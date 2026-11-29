@@ -4856,17 +4856,98 @@ function chipsHTML2(targetId, pares){
 }
 // ETAPA 4: chips que AGREGAN al campo (no reemplazan) — para tendencia y frecuencia/seguimiento,
 // donde el terapeuta ya escribió texto específico que no debe borrarse. Evita duplicar.
+// [SOAP · ETAPA 1 — CLICS RÁPIDOS REVERSIBLES] Los chips de AGREGAR ahora son TOGGLE:
+// tocar agrega el token, tocar de nuevo lo quita. Nunca borran el texto manual
+// (parten por ';', quitan/añaden solo su token y re-unen). Resaltan lo activo.
 function setCampoAppend(id, texto){
   const el=document.getElementById(id); if(!el) return;
-  const cur=(el.value||'').trim();
-  if(cur && cur.indexOf(texto)>=0){ el.focus(); el.blur(); return; }
-  el.value = cur ? (cur.replace(/[.;]\s*$/,'')+'; '+texto) : texto;
-  el.dispatchEvent(new Event('input')); el.focus(); el.blur();
+  let parts=(el.value||'').trim()?el.value.trim().split(/\s*;\s*/):[];
+  const norm=x=>String(x).replace(/[.\s]+$/,'').trim();
+  const idx=parts.findIndex(x=>norm(x)===norm(texto));
+  if(idx>=0) parts.splice(idx,1);   // toggle OFF
+  else parts.push(texto);           // toggle ON
+  el.value=parts.join('; ');
+  el.dispatchEvent(new Event('input'));
+  _appendHilite(el);
 }
 function chipsAppendHTML(targetId, opciones){
-  return '<div class="chip-row">'+opciones.map(o=>
-    `<button type="button" class="chip-quick" onclick="setCampoAppend('${targetId}',${JSON.stringify(o).replace(/"/g,'&quot;')})">${o}</button>`
+  return '<div class="chip-row" data-appendfor="'+targetId+'">'+opciones.map(o=>
+    `<button type="button" class="chip-quick" data-opt="${escapeHTML(o)}" onclick="setCampoAppend('${targetId}',${JSON.stringify(o).replace(/"/g,'&quot;')})">${o}</button>`
   ).join('')+'</div>';
+}
+function _appendHilite(el){
+  if(!el) return;
+  const rows=document.querySelectorAll('.chip-row[data-appendfor="'+el.id+'"]'); if(!rows.length) return;
+  const parts=(el.value||'').split(/\s*;\s*/).map(x=>String(x).replace(/[.\s]+$/,'').trim());
+  rows.forEach(row=>Array.from(row.querySelectorAll('button')).forEach(btn=>{
+    btn.classList.toggle('sel', parts.indexOf(btn.getAttribute('data-opt'))>=0);
+  }));
+}
+// [SOAP · ETAPA 1 — SELECCIÓN ÚNICA REVERSIBLE] Para estados excluyentes (trayectoria,
+// respuesta inmediata): un solo token canónico al frente (" · " + tu texto libre detrás,
+// que se conserva). Tocar el activo lo quita (reversible); tocar otro lo reemplaza sin
+// borrar lo que escribiste.
+function setCampoPick(id, texto, opciones){
+  const el=document.getElementById(id); if(!el) return;
+  let raw=(el.value||'').trim(), manual=raw, activa='';
+  for(const o of (opciones||[])){
+    if(raw===o){ activa=o; manual=''; break; }
+    if(raw.indexOf(o+' · ')===0){ activa=o; manual=raw.slice((o+' · ').length).trim(); break; }
+  }
+  const nueva=(activa===texto)?'':texto;   // toggle
+  el.value = nueva ? (manual ? (nueva+' · '+manual) : nueva) : manual;
+  el.dispatchEvent(new Event('input'));
+  _pickHilite(el, opciones);
+}
+function chipsPickHTML(targetId, opciones){
+  const json=JSON.stringify(opciones).replace(/"/g,'&quot;');
+  return '<div class="chip-row" data-pickfor="'+targetId+'">'+opciones.map(o=>
+    `<button type="button" class="chip-quick" data-opt="${escapeHTML(o)}" onclick="setCampoPick('${targetId}',${JSON.stringify(o).replace(/"/g,'&quot;')},${json})">${o}</button>`
+  ).join('')+'</div>';
+}
+function _pickHilite(el, opciones){
+  if(!el) return;
+  const row=document.querySelector('.chip-row[data-pickfor="'+el.id+'"]'); if(!row) return;
+  const raw=(el.value||'').trim(); let activa='';
+  for(const o of (opciones||[])){ if(raw===o||raw.indexOf(o+' · ')===0){ activa=o; break; } }
+  Array.from(row.querySelectorAll('button')).forEach(btn=>btn.classList.toggle('sel', btn.getAttribute('data-opt')===activa));
+}
+// Sincroniza el resaltado de todos los chips toggle/pick con el valor actual (al abrir/editar).
+function _soapSyncChipHilites(){
+  try{
+    document.querySelectorAll('.chip-row[data-appendfor]').forEach(r=>{ var el=document.getElementById(r.getAttribute('data-appendfor')); if(el) _appendHilite(el); });
+    document.querySelectorAll('.chip-row[data-pickfor]').forEach(r=>{ var el=document.getElementById(r.getAttribute('data-pickfor')); if(el){ var opts=Array.from(r.querySelectorAll('button')).map(b=>b.getAttribute('data-opt')); _pickHilite(el,opts); } });
+  }catch(_){}
+}
+function _lc(s){ s=String(s||'').trim(); return s?(s.charAt(0).toLowerCase()+s.slice(1)):s; }
+// [SOAP · ETAPA 1 — ANÁLISIS GUIADO] Compone la redacción usando SOLO lo que el fisio
+// escribió en la guía + el EVA ya capturado. No inventa; separa la respuesta de hoy de la
+// trayectoria; exige el porqué de la decisión; refleja el EVA tal cual (no asume "favorable").
+function _aaRedactar(){
+  const g=id=>{ var e=document.getElementById(id); return _soapClinVal(e&&e.value); };
+  const mejoro=g('f-aa-mejoro'), limita=g('f-aa-limita'), resp=g('f-aa-respuesta'), decide=g('f-aa-decide'), porque=g('f-aa-porque');
+  if(decide && !porque){ showToast('Agrega el PORQUÉ de la decisión: una decisión sola no es análisis.','warning'); var pq=document.getElementById('f-aa-porque'); if(pq) pq.focus(); return; }
+  let evaFrase='';
+  if(typeof tempEvaI!=='undefined' && tempEvaI!=null && isFinite(Number(tempEvaI)) && typeof tempEvaF!=='undefined' && tempEvaF!=null && isFinite(Number(tempEvaF))){
+    const di=Number(tempEvaI), df=Number(tempEvaF);
+    evaFrase = (df<di) ? ('EVA '+di+'→'+df) : (df>di) ? ('EVA subió '+di+'→'+df) : ('EVA '+di+' sin cambio');
+  }
+  const frases=[];
+  if(mejoro) frases.push('Mejoró '+_lc(mejoro));
+  var rp=[]; if(resp) rp.push(_lc(resp)); if(evaFrase) rp.push(evaFrase);
+  if(rp.length) frases.push('Respuesta de hoy: '+rp.join(', '));
+  if(limita) frases.push('persiste limitado '+_lc(limita));
+  if(decide) frases.push('se decide '+_lc(decide)+(porque?(' porque '+_lc(porque)):''));
+  if(!frases.length){ showToast('Escribe al menos un campo de la guía para redactar.','warning'); return; }
+  let draft=frases.join('. '); draft=draft.charAt(0).toUpperCase()+draft.slice(1)+'.';
+  const el=document.getElementById('f-aanalisis'); if(!el) return;
+  const cur=(el.value||'').trim();
+  if(cur && cur.indexOf(draft)===-1){
+    if(!confirm('El análisis ya tiene texto. ¿Agregar la redacción guiada al final?\n\n'+draft)) return;
+    el.value=cur.replace(/[.;]\s*$/,'')+'. '+draft;
+  } else { el.value=draft; }
+  el.dispatchEvent(new Event('input')); marcarDirty();
+  showToast('Redacción propuesta (editable). Revisa que refleje exactamente lo que valoraste.','');
 }
 // [SOAP · ETAPA 1 — PROTECCIÓN DE RESTRICCIONES] Las restricciones NO se borran con un
 // clic rápido. Una restricción real se AGREGA (nunca pisa lo escrito); "Sin restricciones
@@ -14861,12 +14942,12 @@ function renderSOAPForm(){
         <input class="form-input" type="text" id="f-aevolucion" placeholder="Ej: Semana 2 del episodio; evoluciona según lo esperado hacia el objetivo funcional.">
         <!-- #3 chips (2026-09-27): trayectoria del EPISODIO con criterio objetivo (no la respuesta de hoy,
              que ya la da A·Respuesta desde el EVA). "Estancado" lleva su criterio (≥2 sesiones sin cambio). -->
-        ${chipsHTML('f-aevolucion',['Evoluciona según lo esperado','Más lento de lo esperado','Estancado: sin cambios ≥2 sesiones','Objetivo funcional alcanzado','Recaída / reagudización','No valorable hoy'])}
+        ${chipsPickHTML('f-aevolucion',['Evoluciona según lo esperado','Más lento de lo esperado','Estancado: sin cambios ≥2 sesiones','Objetivo funcional alcanzado','Recaída / reagudización','No valorable hoy'])}
       </div>
       <div class="form-field">
         <div class="form-label">Respuesta inmediata a la sesión <span class="req">*</span></div>
         <textarea class="form-input" id="f-arespuesta" placeholder="Ej: Mejoró tras la sesión. Reducción de dolor en reposo y a la palpación..."></textarea>
-        ${chipsHTML('f-arespuesta',['Mejoró','Sin cambio significativo','Aumento transitorio esperado','Empeoró','No evaluada'])}
+        ${chipsPickHTML('f-arespuesta',['Mejoró','Sin cambio significativo','Aumento transitorio esperado','Empeoró','No evaluada'])}
       </div>
       <!-- Chips "Decisión clínica" RETIRADOS (decisión Carlos 2026-09-27): tapar el chip dejaba el análisis
            en una sola palabra ("Progresar carga" = 34% de sept-2026). Ahora el fisio ESCRIBE su razonamiento
@@ -14880,6 +14961,20 @@ function renderSOAPForm(){
         <div id="soap-a-ejemplo" style="font-size:11px;color:var(--gray-500);background:var(--gray-50);border:1px solid var(--gray-200);border-radius:8px;padding:8px 10px;margin-top:6px;line-height:1.5">
           <b style="color:var(--navy)">Ejemplo:</b> Tendinopatía rotuliana en fase reactiva; tolera excéntricos sin aumento de dolor → se progresa carga. Dolor residual esperado, sin banderas.<br>
           <span style="color:var(--gray-400)">Relaciona lo que mediste (EVA/ROM/fuerza) → qué significa → qué decides.</span>
+        </div>
+        <div class="soap-expand-btn" id="soap-aa-btn" onclick="_tgSoapSec2('soap-aa-guia','soap-aa-btn')" style="margin-top:7px">
+          <span class="seb-icon">🧠</span>
+          <div class="seb-text"><div class="seb-label">Guíame para el análisis</div><div class="seb-sub">Redacta con lo que escribas (opcional, nada se inventa)</div></div>
+          <span class="seb-arrow">›</span>
+        </div>
+        <div id="soap-aa-guia" style="display:none;margin-top:7px;border:1px solid var(--gray-200);border-radius:10px;padding:10px;background:#FAFBFD">
+          <div style="font-size:10.5px;color:var(--gray-400);margin-bottom:7px;line-height:1.4">Contesta lo que aplique (todo opcional). La redacción usa SOLO lo que escribas y el EVA que ya pusiste. La respuesta de hoy y la decisión se separan de la trayectoria; el EVA se refleja tal cual (no se asume "favorable" por bajar el dolor).</div>
+          <input class="form-input" id="f-aa-mejoro" placeholder="¿Qué mejoró? (ej: dolor al bajar escaleras)" style="margin-bottom:6px;font-size:13px">
+          <input class="form-input" id="f-aa-limita" placeholder="¿Qué sigue limitado? (ej: fuerza de cuádriceps, carrera)" style="margin-bottom:6px;font-size:13px">
+          <input class="form-input" id="f-aa-respuesta" placeholder="¿Cómo respondió hoy? (ej: toleró excéntricos sin aumento de dolor)" style="margin-bottom:6px;font-size:13px">
+          <input class="form-input" id="f-aa-decide" placeholder="¿Qué decides? (ej: progresar carga)" style="margin-bottom:6px;font-size:13px">
+          <input class="form-input" id="f-aa-porque" placeholder="¿Por qué? (justificación clínica)" style="margin-bottom:8px;font-size:13px">
+          <button type="button" onclick="_aaRedactar()" style="width:100%;background:var(--navy);color:#fff;border:none;border-radius:9px;padding:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">✍️ Redactar en el análisis</button>
         </div>
       </div>
     </div>
@@ -17041,6 +17136,7 @@ function editarSOAP(soapId){
     const btnGuardar=document.querySelector('[onclick="guardarSOAP()"]');
     if(btnGuardar) btnGuardar.textContent='💾 Guardar cambios';
     _pintarSoapMediaPreview(); // FIX media-edición: mostrar la media ya adjunta a la nota
+    _soapSyncChipHilites();    // resaltar chips toggle/pick según lo ya guardado
     limpiarDirty(); // recién precargado: aún no hay cambios del usuario
   },150);
 }
