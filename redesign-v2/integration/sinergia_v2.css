@@ -79,7 +79,8 @@ body{ background:var(--gray-50); -webkit-font-smoothing:antialiased; -moz-osx-fo
 #screen-login .btn-secondary{ background:#fff !important; color:var(--navy) !important; border:1.5px solid #DCE2EC !important; border-radius:12px; font-weight:700; margin-top:10px; }
 #screen-login a{ color:var(--navy) !important; }
 .login-error{ border-radius:11px; }
-#app-version-chip{ background:rgba(18,41,80,.06) !important; color:var(--v2-ink2) !important; border:1px solid var(--v2-border) !important; border-radius:999px !important; font-weight:600 !important; }
+#app-version-chip{ background:rgba(18,41,80,.06) !important; color:var(--v2-ink2) !important; border:1px solid var(--v2-border) !important; border-radius:999px !important; font-weight:600 !important; font-size:9px !important; padding:2px 7px !important; opacity:.55 !important; }
+#app-version-chip:hover,#app-version-chip:active{ opacity:1 !important; }
 
 /* ============================================================================
    TOPBAR + NAV (global)
@@ -201,6 +202,17 @@ body.modo-oscuro .v2-soapnav button.active{ background:linear-gradient(180deg,va
 body.modo-oscuro .v2-soapnav button.active .k,
 body.modo-oscuro .v2-soapnav button.active .t{ color:#fff; }
 body.modo-oscuro .v2-ic{ color:var(--gold-light); }
+/* FIX modo oscuro (presentación, SOLO dark): la APP deja .form-group/.form-field con fondo
+   blanco y NO los oscurece en modo oscuro (hueco pre-existente de producción, no del reskin);
+   + la capa fidelidad pinta la tarjeta del SOAP clara. En oscuro quedaban cajas blancas con
+   etiquetas claras (ilegibles). Se oscurecen aquí, con !important, para que el modo oscuro
+   se vea correcto. No cambia nada en modo claro ni toca estructura/datos. */
+body.modo-oscuro .form-group{ background:#252A3A !important; border-color:#3A4155 !important; box-shadow:none !important; }
+body.modo-oscuro #content-soap .form-section{ background:#252A3A !important; border-color:#3A4155 !important; }
+body.modo-oscuro #content-soap .sf-subject .form-section-title{ background:#252A3A !important; }
+body.modo-oscuro .form-group .form-label,
+body.modo-oscuro .form-group .soap-label,
+body.modo-oscuro #content-soap .form-section .form-label{ color:#E8EDF5 !important; }
 body.modo-oscuro .bottom-nav{ background:rgba(20,24,36,.97); border-top-color:#2A3346; }
 body.modo-oscuro .nav-item{ color:#9AA6BC; }
 body.modo-oscuro .nav-item.active{ color:var(--gold-light); }

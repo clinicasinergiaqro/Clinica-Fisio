@@ -2,7 +2,7 @@
 // Service Worker — Clínica Sinergia (offline shell)
 // CAMBIAR la fecha de CACHE en cada deploy para forzar actualización
 // ═══════════════════════════════════════════════════════════
-const CACHE = 'sinergia-shell-v1-2026-11-27a';
+const CACHE = 'sinergia-shell-v1-2026-11-29a';
 const SHELL = [
   './',
   './index.html',
@@ -10,6 +10,10 @@ const SHELL = [
   './manifest.webmanifest',
   './protocolos.json',
   './medidor-biomecanico.js',
+  './sinergia_v2.css',
+  './sinergia_v2.js',
+  './sinergia_fidelidad.css',
+  './sinergia_fidelidad.js',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js',

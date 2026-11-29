@@ -12,6 +12,10 @@
       "ejemplos/**",
       "auditoria/**",
       "validacion/**",
+      "redesign/**",
+      "redesign-v2/**",
+      "scratchpad/**",
+      "SINERGIA_Contrato_Clinico_Compartido.md",
       "PENDIENTES.md",
       "CLAUDE.md",
       "README*"

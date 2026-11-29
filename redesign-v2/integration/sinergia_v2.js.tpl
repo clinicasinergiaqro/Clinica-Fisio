@@ -204,17 +204,24 @@
     addCurve(scr.querySelector('.topbar'));   // barra delgada: solo curva (sin encimar el título)
     var full = document.getElementById('soap-full'); if (!full) return;
     if (!document.querySelector('.v2-soapnav')) {
-      var secs = soapSections();
-      if (secs) {
+      var secs0 = soapSections();
+      if (secs0) {
         var nav = document.createElement('div'); nav.className = 'v2-soapnav';
-        secs.forEach(function (s, i) {
+        var spyLock = 0;   // tras un tap, no dejar que el scrollspy pelee el scroll suave
+        function setActiveK(k) {
+          nav.querySelectorAll('button').forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-k') === k); });
+        }
+        secs0.forEach(function (s, i) {
           var b = document.createElement('button'); b.type = 'button';
+          b.setAttribute('data-k', s.k);
           b.innerHTML = "<span class='k'>" + s.k + "</span><span class='t'>" + s.t + "</span>";
           if (i === 0) b.classList.add('active');
           b.addEventListener('click', function () {
-            nav.querySelectorAll('button').forEach(function (x) { x.classList.remove('active'); });
-            b.classList.add('active');
-            try { s.el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { try { s.el.scrollIntoView(); } catch (e2) {} }
+            spyLock = Date.now() + 750;   // ventana para el scroll suave
+            setActiveK(s.k);
+            var now = soapSections(); var m = now && now.find(function (x) { return x.k === s.k; });
+            var el = (m && m.el) || s.el;
+            try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { try { el.scrollIntoView(); } catch (e2) {} }
           });
           nav.appendChild(b);
         });
@@ -222,6 +229,25 @@
         var tb = scr.querySelector('.topbar');
         if (tb && tb.parentNode === scr && tb.nextSibling) scr.insertBefore(nav, tb.nextSibling);
         else full.insertBefore(nav, full.firstChild);
+        // SCROLLSPY: la letra activa sigue al apartado VISIBLE (además del tap). Resuelve las
+        // secciones EN VIVO (robusto al re-render del SOAP) y usa capture:true para atrapar el
+        // scroll de cualquier contenedor (ventana o wrapper interno). No toca datos ni handlers.
+        var spyRaf = 0;
+        function spyScan() {
+          spyRaf = 0; if (Date.now() < spyLock) return;
+          var now = soapSections(); if (!now) return;
+          var line = 90; try { line = nav.getBoundingClientRect().bottom + 20; } catch (e) {}
+          var cur = now[0];
+          for (var i = 0; i < now.length; i++) {
+            var el = now[i].el; if (!el) continue;
+            var top; try { top = el.getBoundingClientRect().top; } catch (e) { continue; }
+            if (top <= line) cur = now[i];
+          }
+          if (cur) setActiveK(cur.k);
+        }
+        function spySched() { if (!spyRaf) spyRaf = requestAnimationFrame(spyScan); }
+        try { window.addEventListener('scroll', spySched, true); window.addEventListener('resize', spySched, true); } catch (e) {}
+        setTimeout(spyScan, 60);
       }
     }
     deEmojiIn(scr, '.soap-label, .section-title, .form-section-title, .btn-primary, .btn-secondary, .seg-toggle-label, .form-label, .alert-banner-text, .alert-banner');

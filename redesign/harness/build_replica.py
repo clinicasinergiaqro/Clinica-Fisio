@@ -32,7 +32,8 @@ html=html[:idx]+boot+html[idx:]
 open(OUT+'/index.html','w',encoding='utf-8').write(html)
 
 # 4) Recursos same-origin que la app carga por fetch/script
-for f in ['protocolos.json','medidor-biomecanico.js','manifest.webmanifest']:
+for f in ['protocolos.json','medidor-biomecanico.js','manifest.webmanifest',
+          'sinergia_v2.css','sinergia_v2.js','sinergia_fidelidad.css','sinergia_fidelidad.js']:
     if os.path.exists(ROOT+'/'+f): shutil.copy(ROOT+'/'+f, OUT+'/'+f)
 
 print('replica OK:', os.path.getsize(OUT+'/index.html'), 'bytes index.html')
