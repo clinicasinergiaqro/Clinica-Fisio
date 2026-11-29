@@ -6286,7 +6286,7 @@ function renderAgenda(){
   // calidad visual, mismas condiciones de aviso (inc/consentimiento/SOAP+7d vía los mismos helpers) y
   // dx COMPLETO. Abre con openExpediente (los pacientes de hoy son activos de patientsDB, igual que antes).
   if(pts.length) pts.forEach(p=>{
-    html+=_pacCardHTML(p, '', 'openExpediente');
+    html+=_pacCardHTML(p, '', 'openExpediente', {agenda:true});
   });
   c.innerHTML=html;
   // G-2: bloque adicional "Agenda del calendario" (async, no bloquea el dashboard de hoy)
@@ -11318,21 +11318,24 @@ function _agregarModalidad(pid, tipo){
     editarValoracionComoNuevo(p.id);
   }catch(e){ showToast('Error','error'); }
 }
-function _pacCardHTML(p, q, abrirFn){
+function _pacCardHTML(p, q, abrirFn, opts){
+  const _ag=!!(opts&&opts.agenda);   // AGENDA conserva sus condiciones originales (OK + aviso simultáneo SOAP+7d + sesiones de p.sesiones)
   const _dm=_esDerma(p);   // DERMATO: tarjeta en rosa + pill para distinguir pacientes de dermato funcional
   const hasConsent=tieneConsentimientoFirmado(p);   // [LOOP-D D1-a] helper único (array+legacy, exige firma real)
   const _vivas=_soapVivas(p);   // RENDIMIENTO: una sola vez por tarjeta (antes se llamaba 3× y cada una copiaba el array)
   const inc=_vivas.some(s=>!s.completa);   // [BORRADO-NOTAS] VISTA
   const soapAtrasado=!String(p.name||'').startsWith('TEST_QA_')&&necesitaAlertaSoapSemanal(p)&&_vivas.length>0;
   const esMio=p.terapeuta===currentUser.name;
-  // [RESKIN v2] estado EXCLUSIVO (mismas condiciones de siempre), como etiqueta compacta legible.
-  const estado=inc
-    ? `<span class="pc2-chip pc2-chip-warn"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>Nota incompleta</span>`
-    : !hasConsent
-    ? `<span class="pc2-chip pc2-chip-consent"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/></svg>Consentimiento pendiente</span>`
-    : soapAtrasado
-    ? `<span class="pc2-chip pc2-chip-late"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>SOAP atrasado +7d</span>`
-    : '';
+  // [RESKIN v2] estado como etiqueta compacta legible, CONSERVANDO las condiciones ORIGINALES de cada pantalla:
+  //  · Directorio (original _pacCardHTML): cadena EXCLUSIVA {incompleta|consentimiento|SOAP+7d}, sin OK.
+  //  · Agenda (original inline): {incompleta|consentimiento|✓ Al día} exclusivo + SOAP+7d SIMULTÁNEO (independiente).
+  const _chWarn=`<span class="pc2-chip pc2-chip-warn"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>Nota incompleta</span>`;
+  const _chConsent=`<span class="pc2-chip pc2-chip-consent"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/></svg>Consentimiento pendiente</span>`;
+  const _chLate=`<span class="pc2-chip pc2-chip-late"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>SOAP atrasado +7d</span>`;
+  const _chOK=`<span class="pc2-chip pc2-chip-ok"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Al día</span>`;
+  const estado=_ag
+    ? ((inc?_chWarn:!hasConsent?_chConsent:_chOK) + (soapAtrasado?_chLate:''))
+    : (inc?_chWarn:!hasConsent?_chConsent:soapAtrasado?_chLate:'');
   // CONEXIÓN CLAUDE — marca persistente en la lista: 💡 sugerencia por revisar (o ⚠️ recapturar).
   const _sugTxt=_sugVisiblePara(p)?p.sugerenciaIA.trim():'';
   const _sugChip=_sugTxt?(_sugTxt.indexOf('RECAPTURAR')>=0
@@ -11340,13 +11343,17 @@ function _pacCardHTML(p, q, abrirFn){
     : `<div style="margin-top:5px;font-size:10.5px;font-weight:800;color:#1E6B45;background:#EAF5EE;border:1px solid #BFE0CC;border-radius:8px;padding:4px 8px;display:inline-block">💡 Sugerencia por revisar</div>`):'';
   const _seg=(typeof p.terapeutaSeguimiento==='string'&&p.terapeutaSeguimiento&&!p.terapeutaSeguimiento.includes('T00:'))?p.terapeutaSeguimiento:'';
   const _nSes=Array.isArray(p.soap)?_vivas.length:null;
+  // Sesiones: Agenda conserva el CAMPO p.sesiones (idéntico al original → correcto para migrados); Directorio usa _vivas.length.
+  const _sesTxt=_ag
+    ? ((p.sesiones!=null&&String(p.sesiones).trim()!=='')?(escapeHTML(String(p.sesiones))+(String(p.sesiones).trim()==='1'?' sesión':' sesiones')):'— sesiones')
+    : (_nSes!==null?(_nSes+(_nSes===1?' sesión':' sesiones')):'— sesiones');
   const _dxTxt=escapeHTML(typeof p.dx==='string'?p.dx:(p.dx?.dxClinico||p.dx?.dxMedico||'Sin diagnóstico'));   // [RESKIN v2] dx COMPLETO (sin truncar por comas); .pc2-dx lo deja envolver
   return `<div class="patient-card pc2${_dm?' pc2-derma':''}" data-pid="${escapeAttr_(p.id)}" onclick="${abrirFn}(this.dataset.pid)">
         <div class="pc2-top">
           <div class="patient-avatar">${initials(p.name)}</div>
           <div class="patient-info">
             <div class="patient-name">${_resaltarNombre(p.name, q)}</div>
-            <div class="patient-meta">${escapeHTML(p.age)} años · <span class="${!esMio?'pc2-ter-otro':''}">${escapeHTML(p.terapeuta)}</span>${_seg?` <span class="pc2-seg">→ ${escapeHTML(_seg)}</span>`:''} · ${_nSes!==null?(_nSes+(_nSes===1?' sesión':' sesiones')):'— sesiones'}</div>
+            <div class="patient-meta">${escapeHTML(p.age)} años · <span class="${!esMio?'pc2-ter-otro':''}">${escapeHTML(p.terapeuta)}</span>${_seg?` <span class="pc2-seg">→ ${escapeHTML(_seg)}</span>`:''} · ${_sesTxt}</div>
             <div class="pc2-dx">${_dxTxt}</div>
             ${Array.isArray(p.etiquetas)&&p.etiquetas.length?`<div class="pc2-tags">${p.etiquetas.slice(0,3).map(e=>`<span class="pc2-tag">${escapeHTML(e)}</span>`).join('')}</div>`:''}
             ${_dm?`<div class="pc2-pill pc2-pill-derma">🧴 Dermato funcional</div>`:''}

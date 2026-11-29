@@ -79,7 +79,7 @@ body{ background:var(--gray-50); -webkit-font-smoothing:antialiased; -moz-osx-fo
 #screen-login .btn-secondary{ background:#fff !important; color:var(--navy) !important; border:1.5px solid #DCE2EC !important; border-radius:12px; font-weight:700; margin-top:10px; }
 #screen-login a{ color:var(--navy) !important; }
 .login-error{ border-radius:11px; }
-#app-version-chip{ background:rgba(18,41,80,.06) !important; color:var(--v2-ink2) !important; border:1px solid var(--v2-border) !important; border-radius:999px !important; font-weight:600 !important; font-size:9px !important; padding:2px 7px !important; opacity:.45 !important; z-index:90 !important; }
+#app-version-chip{ background:rgba(18,41,80,.06) !important; color:var(--v2-ink2) !important; border:1px solid var(--v2-border) !important; border-radius:999px !important; font-weight:600 !important; font-size:8px !important; padding:1px 6px !important; opacity:.32 !important; z-index:90 !important; }
 #app-version-chip:hover,#app-version-chip:active{ opacity:1 !important; }
 
 /* ===== iPhone: respetar la barra de estado superior (notch / Dynamic Island) ===== */
@@ -88,10 +88,17 @@ body{ background:var(--gray-50); -webkit-font-smoothing:antialiased; -moz-osx-fo
    el safe-area del notch gane, misma especificidad + !important (56px = min-height de la topbar). */
 #screen-soap .v2-soapnav{ top:calc(56px + env(safe-area-inset-top,0px)) !important; }
 /* el chip de versión nunca por encima de los avisos/controles (z-index bajo) y a salvo del safe-area */
-#app-version-chip{ left:calc(8px + env(safe-area-inset-left,0px)) !important; }
+#app-version-chip{ left:calc(8px + env(safe-area-inset-left,0px)) !important; bottom:calc(76px + env(safe-area-inset-bottom,0px)) !important; }
+/* el contenido deja hueco inferior suficiente para que la lista no quede DEBAJO del chip en reposo */
+.content{ padding-bottom:calc(112px + env(safe-area-inset-bottom,0px)) !important; }
 /* Barra de título de las tarjetas de medición (biomecánica/valoración) en modo oscuro: .section-title
    usa background:var(--gray-50) y color:var(--navy) sin override dark → salía una BARRA BLANCA. */
 body.modo-oscuro .section-title{ background:#252A3A !important; color:#E8ECF0 !important; border-bottom-color:#3A4155 !important; }
+/* Tarjetas de medición (biomecánica/valoración) en modo oscuro: TODOS los resultados legibles, no solo el
+   encabezado. .field-value usaba gray-800 (texto oscuro) y .field-label gray-400 → ilegibles sobre tarjeta oscura. */
+body.modo-oscuro .field-value{ color:#EEF2F8 !important; }
+body.modo-oscuro .field-label{ color:#AEB8C9 !important; }
+body.modo-oscuro .field-row{ border-bottom-color:#3A4155 !important; }
 
 /* ============================================================================
    TOPBAR + NAV (global)
@@ -137,6 +144,7 @@ body.modo-oscuro .section-title{ background:#252A3A !important; color:#E8ECF0 !i
 .patient-card.pc2 .pc2-chip-consent{ color:#8A5A08; background:#FDF4E3; border:1px solid #F0D9AB; }
 .patient-card.pc2 .pc2-chip-warn{ color:#9A3412; background:#FEF1EC; border:1px solid #FBC9AE; }
 .patient-card.pc2 .pc2-chip-late{ color:#92400E; background:#FEF3C7; border:1px solid #FADF9A; }
+.patient-card.pc2 .pc2-chip-ok{ color:#1E6B45; background:#EAF5EE; border:1px solid #BFE0CC; }   /* estado OK (solo Agenda, como el original) */
 .patient-card.pc2 .pc2-sesion{ margin-left:auto; display:inline-flex; align-items:center; gap:5px; font-family:inherit; font-size:13px; font-weight:800; color:#fff!important; background:var(--navy)!important; border:none!important; border-radius:11px!important; padding:9px 15px!important; cursor:pointer; box-shadow:0 6px 14px -8px rgba(18,41,80,.7); min-height:38px; }
 .patient-card.pc2 .pc2-sesion svg{ stroke:#fff; }
 .patient-card.pc2.pc2-derma{ border-left:4px solid #8E3B6E; }
