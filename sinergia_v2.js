@@ -291,6 +291,31 @@
     deEmojiIn(scr, CHROME_SEL);
   }
 
+  /* ---- Auto-crecer TODOS los recuadros de texto: que SIEMPRE se vea todo el texto
+         (sin scroll interno que "se coma" las líneas de arriba). Solo presentación:
+         ajusta la altura al contenido, respetando la altura mínima del diseño. ---- */
+  function _growTA(el) {
+    try {
+      if (!el || el.offsetParent === null) return;           // no tocar ocultos (scrollHeight no fiable)
+      var minH = parseFloat(getComputedStyle(el).minHeight) || 0;
+      el.style.overflowY = 'hidden';
+      el.style.height = 'auto';
+      var h = el.scrollHeight;
+      if (h > 0) el.style.height = Math.max(minH, h + 2) + 'px';
+    } catch (e) {}
+  }
+  function growTextareas() {
+    var scr = document.querySelector('.screen.active'); if (!scr) return;
+    scr.querySelectorAll('textarea').forEach(function (t) {
+      if (!t.__v2grow) {
+        t.__v2grow = 1;
+        t.addEventListener('input', function () { _growTA(t); });
+        t.addEventListener('focus', function () { _growTA(t); });
+      }
+      _growTA(t);   // ajustar al contenido actual (render / prefill / borrador)
+    });
+  }
+
   /* ---- aplicar todo (idempotente) ---- */
   var busy = false;
   function apply() {
@@ -300,6 +325,7 @@
     try { skinSOAP(); } catch (e) {}
     try { skinAgenda(); } catch (e) {}
     try { skinGeneric(); } catch (e) {}
+    try { growTextareas(); } catch (e) {}                              // que siempre se vea todo el texto
     try { if (!_soapActive()) _soapWasActive = false; } catch (e) {}   // al salir del SOAP -> el regreso cuenta como nota nueva
     busy = false;
   }
