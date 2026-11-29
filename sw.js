@@ -2,7 +2,7 @@
 // Service Worker — Clínica Sinergia (offline shell)
 // CAMBIAR la fecha de CACHE en cada deploy para forzar actualización
 // ═══════════════════════════════════════════════════════════
-const CACHE = 'sinergia-shell-v1-2026-11-27a';
+const CACHE = 'sinergia-shell-v1-2026-11-29a';
 const SHELL = [
   './',
   './index.html',
@@ -10,6 +10,10 @@ const SHELL = [
   './manifest.webmanifest',
   './protocolos.json',
   './medidor-biomecanico.js',
+  './sinergia_v2.css',
+  './sinergia_v2.js',
+  './sinergia_fidelidad.css',
+  './sinergia_fidelidad.js',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js',
@@ -143,10 +147,17 @@ self.addEventListener('fetch', e => {
     );
     return;
   }
-  // Mismo origen (no navegación): cache-first, NUNCA devolver index.html como fallback
+  // Mismo origen (no navegación): cache-first + GUARDAR lo recuperado (auto-sana un recurso del
+  // SHELL que no entró en la instalación: p.ej. una capa visual). NUNCA devolver index.html como fallback.
   if (new URL(url).origin === self.location.origin) {
     e.respondWith(
-      caches.match(req).then(hit => hit || fetch(req).catch(() => new Response('', {status:504, statusText:'Offline'})))
+      caches.match(req).then(hit => {
+        if (hit) return hit;
+        return fetch(req).then(resp => {
+          if (resp && resp.ok) { const copy = resp.clone(); caches.open(CACHE).then(c => c.put(req, copy)).catch(()=>{}); }
+          return resp;
+        }).catch(() => new Response('', { status:504, statusText:'Offline' }));
+      })
     );
   }
 });
