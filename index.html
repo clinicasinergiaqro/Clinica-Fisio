@@ -14450,6 +14450,111 @@ function _refRutinaEjHTML(){
     return '<div style="font-size:11px;color:#2E7D52;margin-top:4px;padding:0 2px;font-weight:600">'+base+'</div>'+aviso;
   }catch(_){ return ''; }
 }
+// ========================================================================
+// [SOAP · ETAPA 1 — CONEXIÓN CON VALORACIÓN Y SESIÓN ANTERIOR]  (solo lectura)
+// Resumen clínico de continuidad + objetivos junto a Progreso + ROM/fuerza
+// basal y anterior junto a sus campos. NO modifica datos, NO toca saveDB ni
+// validaciones. Lee currentPatient (activo=migrado: mismas claves). Nunca
+// presenta una medición anterior como la de hoy (siempre con fecha/origen).
+// ========================================================================
+function _soapClinVal(v){
+  // string limpio; trata placeholders/vacíos como "no disponible" (honesto, nunca inventa)
+  var s=(v==null)?'':String(v).trim();
+  if(!s) return '';
+  if(/^\[?\s*pendiente\s*\]?$/i.test(s)) return '';
+  if(/^(no\s+evaluad[oa]s?|sin\s+(evaluar|datos|valorar)|n\/?a|-{1,2}|—|undefined|null)$/i.test(s)) return '';
+  return s;
+}
+function _soapUltimaNotaPertinente(p){
+  // última nota VIVA, en la lente activa (derma/trauma) si el paciente es dual,
+  // distinta de la que se edita. Reusa _soapVivas (copia nueva, no muta p.soap).
+  try{
+    var vivas=_soapVivas(p).filter(function(s){ return s && (!editingSoapId || s.id!==editingSoapId); });
+    if((typeof _tieneDerma==='function') && _tieneDerma(p)){
+      var lente=((typeof _esDerma==='function') && _esDerma(p))?'derma':'trauma';
+      var mismaLente=vivas.filter(function(s){ return !s.modalidad || s.modalidad===lente; });
+      if(mismaLente.length) vivas=mismaLente;   // sin coincidencia → caer a todas (legacy sin modalidad)
+    }
+    return vivas.length?vivas[vivas.length-1]:null;
+  }catch(_){ return null; }
+}
+function _soapResumenClinicoHTML(p){
+  if(!p) return '';
+  try{
+    var dxf=p.dxFuncional||{};
+    var med=_soapClinVal(dxf.dxClinico)||(/no cuenta con diagn/i.test(String(p.dx||''))?'':_soapClinVal(p.dx));
+    var fun=_soapClinVal(dxf.dxFuncional);
+    var cp=_soapClinVal(dxf.objetivosCP), lp=_soapClinVal(dxf.objetivosLP), mp=_soapClinVal(dxf.objetivosMP);
+    var val=p.valoracion||{};
+    var vEva=_soapClinVal(val.eva), vRom=_soapClinVal(val.rom), vFz=_soapClinVal(val.fuerza);
+    var restr=_soapClinVal(p.planTto&&p.planTto.contraindicaciones);
+    var tieneEps=Array.isArray(p.motivosAnteriores)&&p.motivosAnteriores.length>0;
+    var na=_soapUltimaNotaPertinente(p);
+    var rows=[];
+    var dxParts=[];
+    if(med) dxParts.push('<b>Médico:</b> '+escapeHTML(med));
+    if(fun) dxParts.push('<b>Funcional:</b> '+escapeHTML(fun));
+    if(dxParts.length) rows.push('<div style="margin-bottom:5px">'+dxParts.join(' · ')+'</div>');
+    if(tieneEps) rows.push('<div style="margin-bottom:5px">📁 <b>Episodio '+((p.motivoActualIndex||0)+1)+'</b> · '+(p.numSesionEpisodioActual||0)+' sesión(es) previas en este motivo</div>');
+    var objParts=[];
+    if(cp) objParts.push('CP: '+escapeHTML(cp));
+    if(mp) objParts.push('MP: '+escapeHTML(mp));
+    if(lp) objParts.push('LP: '+escapeHTML(lp));
+    if(objParts.length) rows.push('<div style="margin-bottom:5px">🎯 <b>Objetivos (plan inicial):</b> '+objParts.join(' · ')+'</div>');
+    if(restr && !/^sin\s+(restric|contraindic|precauc)/i.test(restr)) rows.push('<div style="margin-bottom:5px;color:#8A4B00">⚠️ <b>Restricciones del plan:</b> '+escapeHTML(restr)+'</div>');
+    if(na){
+      var fecha=_soapClinVal(na.fecha)||'fecha s/d';
+      var terap=_soapClinVal(na.terapeuta)||(Array.isArray(na.atendidoPor)&&na.atendidoPor.length?na.atendidoPor.join(', '):'');
+      var mods=Array.isArray(na.modalidades)?na.modalidades.filter(Boolean):[];
+      var plan=_soapClinVal(na.objetivoSesion);
+      var ev=''; if(na.evaI!=null&&na.evaI!==''){ ev='EVA '+na.evaI+((na.evaF!=null&&na.evaF!=='')?('→'+na.evaF):''); }
+      var rom=_soapClinVal(na.o&&na.o.rom), fz=_soapClinVal(na.o&&na.o.fuerza);
+      var med2=[]; if(ev) med2.push(ev); if(rom) med2.push('ROM: '+rom); if(fz) med2.push('Fz: '+fz);
+      var inner='<div style="font-weight:700;color:var(--navy);margin-bottom:3px">🗓️ Última sesión: '+escapeHTML(fecha)+(terap?(' · '+escapeHTML(terap)):'')+'</div>';
+      if(mods.length) inner+='<div style="margin-bottom:2px"><span style="color:var(--gray-500)">Trató:</span> '+escapeHTML(mods.join(', '))+'</div>';
+      if(med2.length) inner+='<div style="margin-bottom:2px"><span style="color:var(--gray-500)">Midió:</span> '+escapeHTML(med2.join(' · '))+'</div>';
+      if(plan) inner+='<div><span style="color:var(--gray-500)">Dejó de plan:</span> '+escapeHTML(plan)+'</div>';
+      rows.push('<div style="background:var(--gray-50);border:1px solid var(--gray-200);border-radius:9px;padding:8px 10px;margin:6px 0 3px">'+inner+'</div>');
+    } else {
+      var hayHist=(typeof p.sesiones==='number'&&p.sesiones>0)||tieneEps||(Array.isArray(p.soap)&&p.soap.length>0);
+      rows.push('<div style="color:var(--gray-400);margin:4px 0 2px">🗓️ '+(hayHist?'Sesión anterior no disponible en este dispositivo — revisa el historial de notas.':'Sin sesión previa (primera nota de este motivo).')+'</div>');
+    }
+    var vParts=[]; if(vEva) vParts.push('EVA '+escapeHTML(vEva)); if(vRom) vParts.push('ROM: '+escapeHTML(vRom)); if(vFz) vParts.push('Fuerza: '+escapeHTML(vFz));
+    if(vParts.length) rows.push('<div style="margin-top:3px"><span style="color:var(--gray-500)">📊 Valoración inicial:</span> '+vParts.join(' · ')+'</div>');
+    if(!rows.length) return '';
+    return '<div class="form-section" id="soap-resumen-clinico">'
+      +'<div class="form-section-title">🧭 Resumen clínico (continuidad)</div>'
+      +'<div style="padding:0 14px 10px;font-size:12.5px;line-height:1.5;color:var(--gray-700)">'
+      +rows.join('')
+      +'<div style="font-size:10px;color:var(--gray-400);margin-top:7px;line-height:1.4">Solo lectura. No modifica la valoración ni los objetivos. Las mediciones mostradas son históricas (con su fecha/origen), nunca las de hoy.</div>'
+      +'</div></div>';
+  }catch(_){ return ''; }
+}
+function _soapObjetivosRefHTML(p){
+  if(!p) return '';
+  try{
+    var dxf=p.dxFuncional||{};
+    var cp=_soapClinVal(dxf.objetivosCP), lp=_soapClinVal(dxf.objetivosLP), mp=_soapClinVal(dxf.objetivosMP);
+    var parts=[]; if(cp) parts.push('<b>CP:</b> '+escapeHTML(cp)); if(mp) parts.push('<b>MP:</b> '+escapeHTML(mp)); if(lp) parts.push('<b>LP:</b> '+escapeHTML(lp));
+    if(!parts.length) return '';
+    return '<div style="font-size:11px;color:var(--gray-600);background:var(--gray-50);border:1px solid var(--gray-200);border-radius:8px;padding:7px 9px;margin:6px 0 2px;line-height:1.5">🎯 <span style="color:var(--gray-500)">Objetivos (plan inicial) — avanza el Progreso contra esto:</span><br>'+parts.join(' · ')+'</div>';
+  }catch(_){ return ''; }
+}
+function _soapBasalRefHTML(p, campo){
+  if(!p) return '';
+  try{
+    var val=p.valoracion||{};
+    var base=_soapClinVal(campo==='rom'?val.rom:val.fuerza);
+    var na=_soapUltimaNotaPertinente(p);
+    var prev=na?_soapClinVal(campo==='rom'?(na.o&&na.o.rom):(na.o&&na.o.fuerza)):'';
+    var fprev=na?(_soapClinVal(na.fecha)||''):'';
+    var parts=[];
+    if(base) parts.push('<b>Inicial:</b> '+escapeHTML(base));
+    if(prev) parts.push('<b>Última'+(fprev?(' ('+escapeHTML(fprev)+')'):'')+':</b> '+escapeHTML(prev));
+    if(!parts.length) return '';
+    return '<div style="font-size:11px;color:var(--gray-600);margin:4px 0 2px;line-height:1.45">📈 <span style="color:var(--gray-500)">Referencia (no es lo de hoy):</span> '+parts.join(' · ')+'</div>';
+  }catch(_){ return ''; }
+}
 function renderSOAPForm(){
   const p=currentPatient;
   // FIX HEADER: total real PRIMERO (cache hidratado vía obtenerSesiones) — inmune al campo
@@ -14603,7 +14708,7 @@ function renderSOAPForm(){
       })()}</div></div>
       <div class="form-field"><div class="form-label">Terapeuta</div><div style="font-size:15px;font-weight:700;color:var(--navy)">${ter}</div></div>
     </div>
-  </div>`+selectorMotivoHtml+nuevoMotivoHtml+`
+  </div>`+_soapResumenClinicoHTML(p)+selectorMotivoHtml+nuevoMotivoHtml+`
 
   <!-- SPRINT3 L4A: dictado clínico SOAP — colapsado por default (ocupaba media pantalla
        aunque no se usara). La maquinaria de dictado NO cambia; solo se muestra al tocar. -->
@@ -14695,11 +14800,13 @@ function renderSOAPForm(){
     <div class="form-group">
       <div class="form-field" id="soap-o-rom">
         <div class="form-label">ROM (valores específicos) ${_traerBtn('f-orom')}</div>
+        ${_soapBasalRefHTML(p,'rom')}
         <textarea class="form-input" id="f-orom" placeholder="Ej: Flexión 130°, dolor 3/10 a partir de 60°..."></textarea>
         ${_romChipsHTML()}
       </div>
       <div class="form-field" id="soap-o-fuerza">
         <div class="form-label">Fuerza muscular <span style="font-weight:400;color:var(--gray-400);font-size:11px">· 10 = lado sano/control; califica el afectado (simetría)</span> ${_traerBtn('f-ofuerza')}</div>
+        ${_soapBasalRefHTML(p,'fuerza')}
         <textarea class="form-input" id="f-ofuerza" placeholder="Ej: Cuádriceps sano 10/10, afectado 7/10 con dolor en arco 30-60°..."></textarea>
         ${_fuerzaPickerHTML()}
       </div>
@@ -14717,6 +14824,7 @@ function renderSOAPForm(){
     <div class="form-group">
       <div class="form-field">
         <div class="form-label">Progreso vs. objetivos <span class="req" id="req-aevolucion">*</span><span id="opt-aevolucion" style="display:none;font-size:11px;font-weight:700;color:#8A6D1A"> · opcional (1ª nota del motivo nuevo)</span></div>
+        ${_soapObjetivosRefHTML(p)}
         <input class="form-input" type="text" id="f-aevolucion" placeholder="Ej: Semana 2 del episodio; evoluciona según lo esperado hacia el objetivo funcional.">
         <!-- #3 chips (2026-09-27): trayectoria del EPISODIO con criterio objetivo (no la respuesta de hoy,
              que ya la da A·Respuesta desde el EVA). "Estancado" lleva su criterio (≥2 sesiones sin cambio). -->
