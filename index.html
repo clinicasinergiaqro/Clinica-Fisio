@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Clínica Sinergia — Sistema Clínico</title>
 <!-- [MIGRACIÓN HOSTING] Redirige el sitio VIEJO (GitHub Pages) al nuevo (Firebase Hosting), donde Telcel
      sí carga. Solo actúa en *.github.io; en el sitio nuevo (.web.app / .firebaseapp.com) es no-op (evita
@@ -1377,7 +1377,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-11-29c';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-11-29d';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -11336,31 +11336,40 @@ function _pacCardHTML(p, q, abrirFn){
   const inc=_vivas.some(s=>!s.completa);   // [BORRADO-NOTAS] VISTA
   const soapAtrasado=!String(p.name||'').startsWith('TEST_QA_')&&necesitaAlertaSoapSemanal(p)&&_vivas.length>0;
   const esMio=p.terapeuta===currentUser.name;
-  const badge=inc?`<span class="badge badge-alert" style="font-size:10px">⚠</span>`:!hasConsent?`<span class="badge badge-pending" style="font-size:10px">📋</span>`:soapAtrasado?`<span class="badge badge-alert" style="font-size:9px;background:#FEF3C7;color:#92400E">⚠️ +7d</span>`:'';
+  // [RESKIN v2] estado EXCLUSIVO (mismas condiciones de siempre), como etiqueta compacta legible.
+  const estado=inc
+    ? `<span class="pc2-chip pc2-chip-warn"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>Nota incompleta</span>`
+    : !hasConsent
+    ? `<span class="pc2-chip pc2-chip-consent"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/></svg>Consentimiento pendiente</span>`
+    : soapAtrasado
+    ? `<span class="pc2-chip pc2-chip-late"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>SOAP atrasado +7d</span>`
+    : '';
   // CONEXIÓN CLAUDE — marca persistente en la lista: 💡 sugerencia por revisar (o ⚠️ recapturar).
   const _sugTxt=_sugVisiblePara(p)?p.sugerenciaIA.trim():'';
   const _sugChip=_sugTxt?(_sugTxt.indexOf('RECAPTURAR')>=0
     ? `<div style="margin-top:5px;font-size:10.5px;font-weight:800;color:#8A5A08;background:#FDF4E3;border:1px solid #F0D9AB;border-radius:8px;padding:4px 8px;display:inline-block">⚠️ Recapturar anamnesis</div>`
     : `<div style="margin-top:5px;font-size:10.5px;font-weight:800;color:#1E6B45;background:#EAF5EE;border:1px solid #BFE0CC;border-radius:8px;padding:4px 8px;display:inline-block">💡 Sugerencia por revisar</div>`):'';
-  return `<div class="patient-card" data-pid="${escapeAttr_(p.id)}" onclick="${abrirFn}(this.dataset.pid)" style="${_dm?'border-left:5px solid #8E3B6E;background:#FDF6FA':''}">
-        <div class="patient-avatar" style="${_dm?'background:#F2D7E6;color:#7A2F5D':''}">${initials(p.name)}</div>
-        <div class="patient-info">
-          <div class="patient-name">${_resaltarNombre(p.name, q)}</div>
-          <div class="patient-meta">
-            <span>👤 ${escapeHTML(p.age)}a</span>
-            <span style="${!esMio?'color:var(--gold);font-weight:700':''}">🩺 ${escapeHTML(p.terapeuta)}</span>
-            ${(typeof p.terapeutaSeguimiento==='string'&&p.terapeutaSeguimiento&&!p.terapeutaSeguimiento.includes('T00:'))?`<span style="color:var(--green);font-size:10px">→ ${escapeHTML(p.terapeutaSeguimiento)}</span>`:''}
-            <span>${Array.isArray(p.soap)?_vivas.length+' ses.':'— ses.'}</span>
+  const _seg=(typeof p.terapeutaSeguimiento==='string'&&p.terapeutaSeguimiento&&!p.terapeutaSeguimiento.includes('T00:'))?p.terapeutaSeguimiento:'';
+  const _nSes=Array.isArray(p.soap)?_vivas.length:null;
+  const _dxTxt=escapeHTML(typeof p.dx==='string'?p.dx.split(',')[0]:(p.dx?.dxClinico||p.dx?.dxMedico||'Sin diagnóstico'));
+  return `<div class="patient-card pc2${_dm?' pc2-derma':''}" data-pid="${escapeAttr_(p.id)}" onclick="${abrirFn}(this.dataset.pid)">
+        <div class="pc2-top">
+          <div class="patient-avatar">${initials(p.name)}</div>
+          <div class="patient-info">
+            <div class="patient-name">${_resaltarNombre(p.name, q)}</div>
+            <div class="patient-meta">${escapeHTML(p.age)} años · <span class="${!esMio?'pc2-ter-otro':''}">${escapeHTML(p.terapeuta)}</span>${_seg?` <span class="pc2-seg">→ ${escapeHTML(_seg)}</span>`:''} · ${_nSes!==null?(_nSes+(_nSes===1?' sesión':' sesiones')):'— sesiones'}</div>
+            <div class="pc2-dx">${_dxTxt}</div>
+            ${Array.isArray(p.etiquetas)&&p.etiquetas.length?`<div class="pc2-tags">${p.etiquetas.slice(0,3).map(e=>`<span class="pc2-tag">${escapeHTML(e)}</span>`).join('')}</div>`:''}
+            ${_dm?`<div class="pc2-pill pc2-pill-derma">🧴 Dermato funcional</div>`:''}
+            ${_sugChip}
+            ${(typeof _sinRespaldoTiene==='function'&&_sinRespaldoTiene(p.id))?`<div class="pc2-pill pc2-pill-nobak">🆘 Sin respaldo en la nube — abre con señal</div>`:''}
           </div>
-          <div class="patient-meta" style="margin-top:3px;font-size:11px;color:#5A6478;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px">${escapeHTML(typeof p.dx==='string'?p.dx.split(',')[0]:(p.dx?.dxClinico||p.dx?.dxMedico||'Sin diagnóstico'))}</div>
-          ${(typeof _sinRespaldoTiene==='function'&&_sinRespaldoTiene(p.id))?`<div style="margin-top:5px;font-size:10.5px;font-weight:800;color:#7C2D12;background:#FEF2F2;border:1px solid #FCA5A5;border-radius:8px;padding:4px 8px;display:inline-block">🆘 Sin respaldo en la nube — abre con señal</div>`:''}
-          ${Array.isArray(p.etiquetas)&&p.etiquetas.length?`<div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px">${p.etiquetas.slice(0,3).map(e=>`<span style="font-size:9px;font-weight:700;background:#E8EEF7;color:var(--navy);padding:2px 7px;border-radius:8px">${escapeHTML(e)}</span>`).join('')}</div>`:''}
-          ${_dm?`<div style="margin-top:5px;font-size:10.5px;font-weight:800;color:#7A2F5D;background:#FBEAF3;border:1px solid #EFC9DE;border-radius:8px;padding:4px 8px;display:inline-block">🧴 Dermato funcional</div>`:''}
-          ${_sugChip}
-          <button data-pid="${escapeAttr_(p.id)}" onclick="event.stopPropagation();nuevaSesionRapida(this.dataset.pid)" style="font-size:11px;padding:4px 10px;border-radius:12px;background:var(--navy);color:white;border:none;cursor:pointer;margin-top:6px;font-family:inherit;font-weight:700">➕ Sesión</button>
+          <svg class="pc2-arrow" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
         </div>
-        ${badge}
-        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="color:#9BA3B5;flex-shrink:0"><polyline points="9 18 15 12 9 6"/></svg>
+        <div class="pc2-foot">
+          <div class="pc2-states">${estado}</div>
+          <button class="pc2-sesion" data-pid="${escapeAttr_(p.id)}" onclick="event.stopPropagation();nuevaSesionRapida(this.dataset.pid)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Sesión</button>
+        </div>
       </div>`;
 }
 // SHELL: botón Nuevo + search-wrap + chips. Sticky top:0. Idempotente: si ya existe, NO lo toca

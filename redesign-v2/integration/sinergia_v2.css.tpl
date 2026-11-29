@@ -79,8 +79,14 @@ body{ background:var(--gray-50); -webkit-font-smoothing:antialiased; -moz-osx-fo
 #screen-login .btn-secondary{ background:#fff !important; color:var(--navy) !important; border:1.5px solid #DCE2EC !important; border-radius:12px; font-weight:700; margin-top:10px; }
 #screen-login a{ color:var(--navy) !important; }
 .login-error{ border-radius:11px; }
-#app-version-chip{ background:rgba(18,41,80,.06) !important; color:var(--v2-ink2) !important; border:1px solid var(--v2-border) !important; border-radius:999px !important; font-weight:600 !important; font-size:9px !important; padding:2px 7px !important; opacity:.55 !important; }
+#app-version-chip{ background:rgba(18,41,80,.06) !important; color:var(--v2-ink2) !important; border:1px solid var(--v2-border) !important; border-radius:999px !important; font-weight:600 !important; font-size:9px !important; padding:2px 7px !important; opacity:.45 !important; z-index:90 !important; }
 #app-version-chip:hover,#app-version-chip:active{ opacity:1 !important; }
+
+/* ===== iPhone: respetar la barra de estado superior (notch / Dynamic Island) ===== */
+.topbar{ padding-top:env(safe-area-inset-top,0px)!important; height:auto!important; min-height:56px; box-sizing:border-box; }
+.v2-soapnav{ top:calc(58px + env(safe-area-inset-top,0px)); }
+/* el chip de versión nunca por encima de los avisos/controles (z-index bajo) y a salvo del safe-area */
+#app-version-chip{ left:calc(8px + env(safe-area-inset-left,0px)) !important; }
 
 /* ============================================================================
    TOPBAR + NAV (global)
@@ -102,6 +108,73 @@ body{ background:var(--gray-50); -webkit-font-smoothing:antialiased; -moz-osx-fo
 .patient-card{ border-radius:var(--radius); border:1px solid var(--v2-border); box-shadow:var(--v2-shadow-card); }
 .patient-avatar{ border-radius:14px; }
 .badge{ border-radius:999px; }
+
+/* ===== Tarjeta de paciente v2 (directorio/agenda) — reproduce la referencia ===== */
+.patient-card.pc2{ display:flex!important; flex-direction:column!important; grid-template-columns:none!important; gap:10px!important; padding:12px 13px!important; border-radius:15px!important; align-items:stretch!important; background:var(--v2-surface); border:1px solid var(--v2-border); box-shadow:var(--v2-shadow-card); }
+.patient-card.pc2 .pc2-top{ display:flex!important; flex-direction:row!important; flex-wrap:nowrap!important; align-items:flex-start!important; gap:11px!important; }
+.patient-card.pc2 .patient-avatar{ width:42px!important; height:42px!important; min-width:42px; border-radius:50%!important; background:#F2DFAD!important; color:#17345D!important; font-weight:800; font-size:15px; display:flex!important; align-items:center; justify-content:center; }
+.patient-card.pc2 .patient-info{ flex:1 1 auto!important; min-width:0!important; display:block!important; }
+.patient-card.pc2 .patient-name{ font-weight:800; font-size:15px; color:var(--navy); line-height:1.2; }
+.patient-card.pc2 .patient-meta{ margin-top:2px; font-size:12px; color:var(--v2-ink2); display:block!important; white-space:normal; }
+.patient-card.pc2 .pc2-ter-otro{ color:#B4851F; font-weight:700; }
+.patient-card.pc2 .pc2-seg{ color:#1E6B45; }
+.patient-card.pc2 .pc2-dx{ margin-top:4px; font-size:13px; line-height:1.35; color:#334863; font-weight:500; white-space:normal!important; overflow:visible!important; max-width:none!important; text-overflow:clip!important; overflow-wrap:anywhere; }
+.patient-card.pc2 .pc2-tags{ display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
+.patient-card.pc2 .pc2-tag{ font-size:11px; font-weight:700; background:#EEF1F6; color:#44506A; padding:3px 10px; border-radius:999px; }
+.patient-card.pc2 .pc2-pill{ margin-top:7px; font-size:11.5px; font-weight:700; border-radius:9px; padding:5px 9px; display:inline-flex; align-items:center; gap:5px; }
+.patient-card.pc2 .pc2-pill-derma{ color:#7A2F5D; background:#FBEAF3; border:1px solid #EFC9DE; }
+.patient-card.pc2 .pc2-pill-nobak{ color:#7C2D12; background:#FEF2F2; border:1px solid #FCA5A5; }
+.patient-card.pc2 .pc2-arrow{ color:#B2BCCF; flex:0 0 auto!important; align-self:flex-start; margin-top:2px; }
+.patient-card.pc2 .pc2-foot{ display:flex!important; flex-direction:row!important; flex-wrap:wrap!important; align-items:center!important; justify-content:space-between!important; gap:8px!important; grid-column:auto!important; border-top:1px solid var(--v2-border); padding-top:10px; }
+.patient-card.pc2 .pc2-states{ display:flex; flex-wrap:wrap; gap:6px; min-width:0; }
+.patient-card.pc2 .pc2-chip{ display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:800; padding:5px 10px; border-radius:999px; line-height:1; }
+.patient-card.pc2 .pc2-chip svg{ flex:0 0 auto; }
+.patient-card.pc2 .pc2-chip-consent{ color:#8A5A08; background:#FDF4E3; border:1px solid #F0D9AB; }
+.patient-card.pc2 .pc2-chip-warn{ color:#9A3412; background:#FEF1EC; border:1px solid #FBC9AE; }
+.patient-card.pc2 .pc2-chip-late{ color:#92400E; background:#FEF3C7; border:1px solid #FADF9A; }
+.patient-card.pc2 .pc2-sesion{ margin-left:auto; display:inline-flex; align-items:center; gap:5px; font-family:inherit; font-size:13px; font-weight:800; color:#fff!important; background:var(--navy)!important; border:none!important; border-radius:11px!important; padding:9px 15px!important; cursor:pointer; box-shadow:0 6px 14px -8px rgba(18,41,80,.7); min-height:38px; }
+.patient-card.pc2 .pc2-sesion svg{ stroke:#fff; }
+.patient-card.pc2.pc2-derma{ border-left:4px solid #8E3B6E; }
+.patient-card.pc2.pc2-derma .patient-avatar{ background:#F2D7E6!important; color:#7A2F5D!important; }
+.patient-card.pc2 > .sf-card-status{ grid-column:auto!important; }
+body.modo-oscuro .patient-card.pc2{ background:#252A3A; border-color:#3A4155; }
+body.modo-oscuro .patient-card.pc2 .patient-name{ color:#E8EDF5; }
+body.modo-oscuro .patient-card.pc2 .pc2-dx{ color:#C4CEDE; }
+body.modo-oscuro .patient-card.pc2 .pc2-foot{ border-top-color:#3A4155; }
+body.modo-oscuro .patient-card.pc2 .pc2-tag{ background:#30384A; color:#C4CEDE; }
+
+/* ===== Biomecánica — interior institucional (reproduce la referencia) ===== */
+#screen-expediente .bio-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; background:linear-gradient(135deg,#1C3C6B,#12294C); color:#fff; border-radius:16px; padding:15px 17px; margin-bottom:13px; box-shadow:0 12px 26px -16px rgba(15,36,68,.75); }
+#screen-expediente .bio-head-eyebrow{ font-size:10.5px; font-weight:800; letter-spacing:.09em; color:var(--gold-light,#D9BE72); }
+#screen-expediente .bio-head-title{ font-size:21px; font-weight:800; line-height:1.1; margin-top:2px; }
+#screen-expediente .bio-head-sub{ font-size:12.5px; opacity:.82; margin-top:2px; }
+#screen-expediente .bio-head-ic{ flex:0 0 auto; width:44px; height:44px; border-radius:12px; background:rgba(201,162,75,.14); display:flex; align-items:center; justify-content:center; }
+#screen-expediente .bio-panel{ background:var(--v2-surface,#fff); border:1px solid var(--v2-border,#E6EBF2); border-radius:15px; box-shadow:var(--v2-shadow-card,0 8px 22px -16px rgba(18,41,80,.28)); padding:14px; margin-bottom:14px; }
+#screen-expediente .bio-sec-label{ font-size:14px; font-weight:800; color:var(--navy,#15325C); margin:2px 0 10px; }
+#screen-expediente .bio-tools{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:9px; margin-bottom:11px; }
+#screen-expediente .bio-tool{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; background:#F3F6FB; border:1px solid #E3E9F3; border-radius:13px; padding:14px 6px; cursor:pointer; color:var(--navy,#15325C); font-family:inherit; font-size:12.5px; font-weight:700; min-height:82px; transition:transform .12s, box-shadow .12s; }
+#screen-expediente .bio-tool:active{ transform:scale(.97); box-shadow:0 6px 14px -10px rgba(18,41,80,.5); }
+#screen-expediente .bio-tool svg{ color:var(--navy,#15325C); }
+#screen-expediente .bio-tool span{ text-align:center; line-height:1.15; }
+#screen-expediente .bio-new{ width:100%; display:flex; align-items:center; justify-content:center; gap:9px; background:linear-gradient(180deg,#1C3C6B,#15325C); color:#fff; border:none; border-radius:13px; padding:14px; font-family:inherit; font-size:15px; font-weight:800; cursor:pointer; box-shadow:0 10px 22px -12px rgba(18,41,80,.7); position:relative; overflow:hidden; }
+#screen-expediente .bio-new::after{ content:""; position:absolute; left:18px; right:18px; bottom:7px; height:2px; background:linear-gradient(90deg,transparent,var(--gold,#C9A24B),transparent); opacity:.75; }
+#screen-expediente .bio-new:active{ transform:translateY(1px) scale(.995); }
+#screen-expediente .bio-panel-foot{ text-align:center; font-size:12px; color:var(--v2-ink2,#5A6478); margin-top:9px; }
+#screen-expediente .bio-hist-label{ margin-top:4px; }
+#screen-expediente .bio-empty{ background:var(--v2-surface,#fff); border:1px solid var(--v2-border,#E6EBF2); border-radius:15px; box-shadow:var(--v2-shadow-card,0 8px 22px -16px rgba(18,41,80,.28)); padding:26px 20px; text-align:center; }
+#screen-expediente .bio-empty-ic{ color:#9FB0C8; margin-bottom:9px; }
+#screen-expediente .bio-empty-t{ font-size:14px; font-weight:800; color:var(--navy,#15325C); }
+#screen-expediente .bio-empty-s{ font-size:12.5px; color:var(--v2-ink2,#5A6478); margin-top:5px; line-height:1.4; max-width:30em; margin-left:auto; margin-right:auto; }
+#screen-expediente .bio-cmp{ width:100%; display:flex; align-items:center; justify-content:center; gap:7px; background:var(--navy,#15325C); color:#fff; border:none; border-radius:12px; padding:12px; font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; margin-bottom:11px; }
+/* dark */
+body.modo-oscuro #screen-expediente .bio-panel,
+body.modo-oscuro #screen-expediente .bio-empty{ background:#252A3A; border-color:#3A4155; }
+body.modo-oscuro #screen-expediente .bio-sec-label,
+body.modo-oscuro #screen-expediente .bio-empty-t{ color:#E8EDF5; }
+body.modo-oscuro #screen-expediente .bio-tool{ background:#1E2533; border-color:#323C4F; color:#E8EDF5; }
+body.modo-oscuro #screen-expediente .bio-tool svg{ color:var(--gold-light,#D9BE72); }
+body.modo-oscuro #screen-expediente .bio-panel-foot,
+body.modo-oscuro #screen-expediente .bio-empty-s{ color:#AEB8CA; }
 .btn-primary{ background:linear-gradient(180deg,var(--navy-light),var(--navy)); border-radius:13px; box-shadow:0 10px 22px -12px rgba(18,41,80,.6); letter-spacing:.2px; position:relative; overflow:hidden; }
 .btn-primary::after{ content:""; position:absolute; left:16px; right:16px; bottom:7px; height:2px; background:linear-gradient(90deg,transparent,var(--gold),transparent); opacity:.7; }
 .btn-primary:active{ transform:translateY(1px) scale(.995); }
