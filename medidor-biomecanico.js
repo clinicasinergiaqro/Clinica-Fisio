@@ -3242,14 +3242,36 @@
     // un equipo que no midió nunca JALA lo que otro equipo guardó (bug "Sin mediciones" en el 2º equipo).
     try{ if(typeof window!=='undefined' && typeof window._syncBiomecanicaFS==='function' && p){ if(!Array.isArray(p.biomecanica)) p.biomecanica=[]; window._syncBiomecanicaFS(p); } }catch(e){}
     var lista = Array.isArray(p.biomecanica) ? p.biomecanica.filter(function(s){ return s && !s.eliminado; }) : [];
-    var html = ''
-      + '<button class="btn-gold" style="width:100%;margin-bottom:12px;font-size:15px;font-weight:800;border:none;border-radius:var(--radius);padding:14px;cursor:pointer;background:var(--gold);color:var(--navy-dark)" onclick="abrirMedidorBiomecanico()">▶️ Nueva medición ROM</button>';
+    // [RESKIN v2] sistema visual institucional (solo PRESENTACIÓN; reutiliza las funciones reales).
+    var _IC_HEAD='';   // el emblema oficial de la clínica lo pinta el CSS como fondo de .bio-head-ic
+    var _IC_GON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M4 19a12 12 0 0 1 12-12"/><path d="M4 19 13.5 9.5"/></svg>';
+    var _IC_SEN='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.6" r="2"/><path d="M12 6.8v5.2l-2.6 4.8M12 12l2.6 4.8M9.2 12h5.6"/></svg>';
+    var _IC_MAR='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="none"><ellipse cx="7.5" cy="15" rx="2.5" ry="3.8"/><circle cx="5.2" cy="9.3" r=".95"/><circle cx="7.4" cy="8.3" r="1"/><circle cx="9.6" cy="9" r=".95"/><ellipse cx="16.5" cy="11" rx="2.5" ry="3.8"/><circle cx="14.2" cy="5.3" r=".95"/><circle cx="16.4" cy="4.3" r="1"/><circle cx="18.6" cy="5" r=".95"/></svg>';
+    var _IC_ROM='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="18.5" r="1.7"/><path d="M5.5 18.5 5.5 8"/><path d="M5.5 18.5 14 13.5"/><path d="M8 6.5a11 11 0 0 1 10 5"/></svg>';
+    var _IC_PLUS='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8.2v7.6M8.2 12h7.6"/></svg>';
+    var _IC_EMPTY='<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><path d="M9 12h6M9 16h4"/></svg>';
+    var _tool=function(t,ic,lab){ return '<button class="bio-tool" onclick="abrirMedidorBiomecanico(\''+t+'\')">'+ic+'<span>'+lab+'</span></button>'; };
+    var head = '<div class="bio-head">'
+      + '<div class="bio-head-txt"><div class="bio-head-eyebrow">CLÍNICA SINERGIA</div>'
+      +   '<div class="bio-head-title">Biomecánica</div>'
+      +   '<div class="bio-head-sub">Evaluación objetiva del movimiento</div></div>'
+      + '<div class="bio-head-ic">'+_IC_HEAD+'</div></div>';
+    var panel = '<div class="bio-panel">'
+      + '<div class="bio-sec-label">Evaluación biomecánica</div>'
+      + '<div class="bio-tools">'+_tool('rom',_IC_ROM,'ROM de brazos')+_tool('gonio',_IC_GON,'Goniometría')+_tool('sent',_IC_SEN,'Sentadilla')+_tool('marcha',_IC_MAR,'Marcha')+'</div>'
+      + '<button class="bio-new" onclick="abrirMedidorBiomecanico()">'+_IC_PLUS+'<span>Nueva evaluación biomecánica</span></button>'
+      + '<div class="bio-panel-foot">Evaluaciones mediante cámara o video.</div>'
+      + '</div>';
+    var histLabel = '<div class="bio-sec-label bio-hist-label">Historial de mediciones</div>';
     if(!lista.length){
-      html += '<div style="text-align:center;padding:22px;color:var(--gray-400);font-size:13px">Sin mediciones — toca <b>▶️ Nueva medición ROM</b> para empezar.<br>Mide ROM de brazos (codo y hombro) o analiza una SENTADILLA (valgo de rodilla), con la cámara o subiendo un video.</div>';
-      return html;
+      return head + panel + histLabel
+        + '<div class="bio-empty"><div class="bio-empty-ic">'+_IC_EMPTY+'</div>'
+        + '<div class="bio-empty-t">Todavía no hay evaluaciones registradas.</div>'
+        + '<div class="bio-empty-s">Aquí podrás consultar y comparar la evolución del paciente.</div></div>';
     }
+    var html = head + panel + histLabel;
     if(lista.length>=2){
-      html += '<button style="width:100%;margin-bottom:12px;font-size:14px;font-weight:800;border:none;border-radius:var(--radius);padding:12px;cursor:pointer;background:var(--navy);color:#fff" onclick="BIO_comparar()">⚖️ Comparar antes / después</button>';
+      html += '<button class="bio-cmp" onclick="BIO_comparar()">⚖️ Comparar antes / después</button>';
     }
     var orden = lista.slice().reverse(); // más reciente primero
     html += orden.map(function(s){
