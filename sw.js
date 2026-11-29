@@ -147,10 +147,17 @@ self.addEventListener('fetch', e => {
     );
     return;
   }
-  // Mismo origen (no navegación): cache-first, NUNCA devolver index.html como fallback
+  // Mismo origen (no navegación): cache-first + GUARDAR lo recuperado (auto-sana un recurso del
+  // SHELL que no entró en la instalación: p.ej. una capa visual). NUNCA devolver index.html como fallback.
   if (new URL(url).origin === self.location.origin) {
     e.respondWith(
-      caches.match(req).then(hit => hit || fetch(req).catch(() => new Response('', {status:504, statusText:'Offline'})))
+      caches.match(req).then(hit => {
+        if (hit) return hit;
+        return fetch(req).then(resp => {
+          if (resp && resp.ok) { const copy = resp.clone(); caches.open(CACHE).then(c => c.put(req, copy)).catch(()=>{}); }
+          return resp;
+        }).catch(() => new Response('', { status:504, statusText:'Offline' }));
+      })
     );
   }
 });
