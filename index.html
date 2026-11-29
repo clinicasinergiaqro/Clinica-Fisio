@@ -4919,36 +4919,11 @@ function _soapSyncChipHilites(){
     document.querySelectorAll('.chip-row[data-pickfor]').forEach(r=>{ var el=document.getElementById(r.getAttribute('data-pickfor')); if(el){ var opts=Array.from(r.querySelectorAll('button')).map(b=>b.getAttribute('data-opt')); _pickHilite(el,opts); } });
   }catch(_){}
 }
-function _lc(s){ s=String(s||'').trim(); return s?(s.charAt(0).toLowerCase()+s.slice(1)):s; }
-// [SOAP · ETAPA 1 — ANÁLISIS GUIADO] Compone la redacción usando SOLO lo que el fisio
-// escribió en la guía + el EVA ya capturado. No inventa; separa la respuesta de hoy de la
-// trayectoria; exige el porqué de la decisión; refleja el EVA tal cual (no asume "favorable").
-function _aaRedactar(){
-  const g=id=>{ var e=document.getElementById(id); return _soapClinVal(e&&e.value); };
-  const mejoro=g('f-aa-mejoro'), limita=g('f-aa-limita'), resp=g('f-aa-respuesta'), decide=g('f-aa-decide'), porque=g('f-aa-porque');
-  if(decide && !porque){ showToast('Agrega el PORQUÉ de la decisión: una decisión sola no es análisis.','warning'); var pq=document.getElementById('f-aa-porque'); if(pq) pq.focus(); return; }
-  let evaFrase='';
-  if(typeof tempEvaI!=='undefined' && tempEvaI!=null && isFinite(Number(tempEvaI)) && typeof tempEvaF!=='undefined' && tempEvaF!=null && isFinite(Number(tempEvaF))){
-    const di=Number(tempEvaI), df=Number(tempEvaF);
-    evaFrase = (df<di) ? ('EVA '+di+'→'+df) : (df>di) ? ('EVA subió '+di+'→'+df) : ('EVA '+di+' sin cambio');
-  }
-  const frases=[];
-  if(mejoro) frases.push('Mejoró '+_lc(mejoro));
-  var rp=[]; if(resp) rp.push(_lc(resp)); if(evaFrase) rp.push(evaFrase);
-  if(rp.length) frases.push('Respuesta de hoy: '+rp.join(', '));
-  if(limita) frases.push('persiste limitado '+_lc(limita));
-  if(decide) frases.push('se decide '+_lc(decide)+(porque?(' porque '+_lc(porque)):''));
-  if(!frases.length){ showToast('Escribe al menos un campo de la guía para redactar.','warning'); return; }
-  let draft=frases.join('. '); draft=draft.charAt(0).toUpperCase()+draft.slice(1)+'.';
-  const el=document.getElementById('f-aanalisis'); if(!el) return;
-  const cur=(el.value||'').trim();
-  if(cur && cur.indexOf(draft)===-1){
-    if(!confirm('El análisis ya tiene texto. ¿Agregar la redacción guiada al final?\n\n'+draft)) return;
-    el.value=cur.replace(/[.;]\s*$/,'')+'. '+draft;
-  } else { el.value=draft; }
-  el.dispatchEvent(new Event('input')); marcarDirty();
-  showToast('Redacción propuesta (editable). Revisa que refleje exactamente lo que valoraste.','');
-}
+// [SOAP · C7] El análisis guiado ya NO usa cajas de texto extra (eran 5 inputs que sumaban trabajo).
+// Ahora son CLICS REVERSIBLES (chipsAppendHTML, toggle) que escriben directo en el campo de análisis
+// —que ya se guarda en el borrador— y el fisio completa la justificación libre. La respuesta inmediata
+// NO se duplica aquí (vive en A·Respuesta). Helper de chips agrupados para el análisis:
+function _aaChips(opts){ return chipsAppendHTML('f-aanalisis', opts); }
 // [SOAP · ETAPA 1 — PROTECCIÓN DE RESTRICCIONES] Las restricciones NO se borran con un
 // clic rápido. Una restricción real se AGREGA (nunca pisa lo escrito); "Sin restricciones
 // vigentes" solo reemplaza si confirmas (porque contradice lo ya anotado).
@@ -4971,6 +4946,19 @@ function _restrChip(txt){
 function _restrChipsHTML(){
   const opts=['Sin restricciones vigentes','Sin impacto','Sin flexión lumbar','Sin carga en extremidad'];
   return '<div class="chip-row">'+opts.map(o=>`<button type="button" class="chip-quick" onclick="_restrChip(${JSON.stringify(o).replace(/"/g,'&quot;')})">${o}</button>`).join('')+'</div>';
+}
+// [SOAP · C4] Restricción MÉDICA del plan (heredada): read-only, SIEMPRE visible e independiente
+// de lo que se escriba en la nota de hoy. No se edita ni se borra desde el SOAP; se cambia en el
+// expediente (Dx funcional / plan de tratamiento). El campo de abajo es solo la restricción de ESTA sesión.
+function _soapRestriccionPlanHTML(p){
+  try{
+    if(!p) return '';
+    var r=(typeof _soapClinVal==='function')?_soapClinVal(p.planTto&&p.planTto.contraindicaciones):'';
+    if(!r || /^sin\s+(restric|contraindic|precauc)/i.test(r)) return '';
+    return '<div style="font-size:11.5px;color:#8A4B00;background:#FFF4E2;border:1px solid #F0D9B5;border-radius:8px;padding:7px 9px;margin:0 0 6px;line-height:1.45">'
+      +'🔒 <b>Restricción médica del plan:</b> '+escapeHTML(r)
+      +'<div style="font-size:10px;color:#A9784A;margin-top:3px">Heredada del expediente — sigue vigente aunque no la escribas aquí. Para cambiarla, edita el plan en el expediente, no la nota.</div></div>';
+  }catch(_){ return ''; }
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -5005,95 +4993,98 @@ window._FZ_MUS = {
   "Tronco/Core":["Recto abdominal","Transverso","Oblicuos","Paravertebrales","Cuadrado lumbar"],
   "Cadera":["Glúteo mayor","Glúteo medio","Glúteo menor","Psoas (flexores)","Aductores","Abductores","Rotadores","Tensor fascia lata"],
   "Rodilla":["Cuádriceps","Vasto medial (VMO)","Isquiotibiales","Poplíteo"],
-  "Tobillo/Pie":["Gastrocnemio/Sóleo","Tibial anterior","Peroneos","Inversores","Eversores"]
+  "Tobillo/Pie":["Gastrocnemio","Sóleo","Tibial posterior","Tibial anterior","Peroneos","Inversores","Eversores"]
 };
-window._fzSel = {reg:'',mus:'',n:'',lado:''};
+window._fzSel = {reg:'',lado:''};
+// [SOAP · C6] Fuerza 0–10 en TABLA COMPACTA multigrupo. Región y lado se eligen UNA vez; aparecen
+// los músculos pertinentes, cada uno con su valor (0–10 / No evaluado / sin registro) y, si está en
+// la sesión anterior, su referencia. "Agregar" compila todos los músculos con valor → texto editable
+// en f-ofuerza (se conserva la captura manual). No se asume el otro lado sano (10 = referencia).
 function _fuerzaPickerHTML(){
   const regs=Object.keys(window._FZ_MUS);
-  // 0–10: 0 = sin contracción (grado real), NO "no evaluado" (eso = dejar vacío). 10 = igual a la referencia.
-  let nums=''; for(let i=0;i<=10;i++){ nums+=`<button type="button" class="chip-quick" data-n="${i}" onclick="_fzPickNum(this,'${i}')">${i}</button>`; }
-  return '<div style="font-size:10.5px;color:var(--gray-400);margin:7px 0 3px">Llenado guiado (opcional): Región → Músculo → número. Puedes agregar varios grupos; la región y el lado se eligen una vez.</div>'
+  return '<div style="font-size:10.5px;color:var(--gray-400);margin:7px 0 3px">Llenado guiado (opcional): elige <b>región</b> y <b>lado</b> una vez; captura el valor de cada músculo. 0 = sin contracción · 10 = referencia (lado control o lo esperado); deja «—» si no lo mediste.</div>'
     + '<div class="chip-row" id="fz-reg">'+regs.map(r=>`<button type="button" class="chip-quick" onclick="_fzPickReg(this,${JSON.stringify(r).replace(/"/g,'&quot;')})">${r}</button>`).join('')+'</div>'
-    + '<div id="fz-mus-wrap" style="display:none;margin-top:5px"><div style="font-size:10px;color:var(--gray-400);margin:0 0 2px">Músculo:</div><div class="chip-row" id="fz-mus"></div></div>'
-    + '<div id="fz-num-wrap" style="display:none;margin-top:5px"><div style="font-size:10px;color:var(--gray-400);margin:0 0 2px">Fuerza 0–10 (0 = sin contracción · 10 = igual a la referencia/lado control). Deja vacío si no evaluaste.</div>'
-      + '<div class="chip-row" id="fz-num">'+nums+'</div>'
-      + '<div style="font-size:10px;color:var(--gray-400);margin:6px 0 2px">Lado (opcional, se conserva para los siguientes grupos):</div>'
-      + '<div class="chip-row" id="fz-lado"><button type="button" class="chip-quick" onclick="_fzPickLado(this,\'der\')">Der</button><button type="button" class="chip-quick" onclick="_fzPickLado(this,\'izq\')">Izq</button><button type="button" class="chip-quick" onclick="_fzPickLado(this,\'bilateral\')">Bilateral</button></div>'
-      + '<div style="font-size:9.5px;color:var(--gray-400);margin:4px 0 0;line-height:1.35">La referencia (10) es el lado control o lo esperado — no se asume que el otro lado esté sano. En afectación bilateral, compara contra lo esperado.</div>'
-      + '<div id="fz-prev" style="margin-top:7px;font-size:12px;background:#F1F4F8;border:1px solid var(--gray-200);color:var(--gray-500);border-radius:9px;padding:7px 10px">Elige músculo y número.</div>'
-      + '<button type="button" id="fz-add" class="chip-quick" disabled style="margin-top:8px;width:100%;background:var(--gray-200);color:var(--gray-500);border-color:var(--gray-200);padding:10px;font-size:13px;min-height:44px" onclick="_fzAgregar()">➕ Agregar a la nota</button>'
-    + '</div>';
+    + '<div id="fz-lado-wrap" style="display:none;margin-top:6px"><div style="font-size:10px;color:var(--gray-400);margin:0 0 2px">Lado (se conserva para toda la región):</div>'
+      + '<div class="chip-row" id="fz-lado"><button type="button" class="chip-quick" onclick="_fzPickLado(this,\'der\')">Der</button><button type="button" class="chip-quick" onclick="_fzPickLado(this,\'izq\')">Izq</button><button type="button" class="chip-quick" onclick="_fzPickLado(this,\'bilateral\')">Bilateral</button></div></div>'
+    + '<div id="fz-tabla-wrap" style="display:none;margin-top:7px"></div>'
+    + '<button type="button" id="fz-add" class="chip-quick" disabled style="display:none;margin-top:8px;width:100%;background:var(--gray-200);color:var(--gray-500);border-color:var(--gray-200);padding:10px;font-size:13px;min-height:44px" onclick="_fzAgregarTabla()">➕ Agregar a la nota</button>';
 }
-function _fzReset(){ window._fzSel={reg:'',mus:'',n:'',lado:''}; }
+function _fzReset(){ window._fzSel={reg:'',lado:''}; }
 function _fzSelOne(container,el,okClass){
   if(!container) return;
   Array.from(container.children).forEach(c=>c.classList.remove('sel','sel-ok'));
   if(el) el.classList.add(okClass||'sel');
 }
+// Mapa de referencias (sesión anterior) por músculo: parsea "<músculo> N/10" del texto de fuerza previo. Best-effort.
+function _fzPrevRefMap(){
+  var m={}; try{
+    var na=(typeof _soapUltimaNotaPertinente==='function')?_soapUltimaNotaPertinente(currentPatient):null;
+    var txt=na&&na.o?String(na.o.fuerza||''):''; if(!txt) return m;
+    (window._FZ_MUS[window._fzSel.reg]||[]).forEach(function(mus){
+      var esc=mus.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+      var re=new RegExp(esc+'\\s*(\\d{1,2})\\s*/\\s*10','i'); var hit=txt.match(re);
+      if(hit) m[mus]=hit[1];
+    });
+  }catch(_){}
+  return m;
+}
 function _fzPickReg(el,reg){
-  window._fzSel.reg=reg; window._fzSel.mus=''; window._fzSel.n=''; window._fzSel.lado='';
+  window._fzSel.reg=reg;
   _fzSelOne(document.getElementById('fz-reg'), el);
-  const mw=document.getElementById('fz-mus-wrap'), mc=document.getElementById('fz-mus');
-  mc.innerHTML=(window._FZ_MUS[reg]||[]).map(m=>`<button type="button" class="chip-quick" onclick="_fzPickMus(this,${JSON.stringify(m).replace(/"/g,'&quot;')})">${m}</button>`).join('');
-  mw.style.display='block';
-  document.getElementById('fz-num-wrap').style.display='none';
-  _fzPrev();
-}
-function _fzPickMus(el,mus){
-  window._fzSel.mus=mus; window._fzSel.n='';   // conserva el LADO: se elige una vez por región
-  _fzSelOne(document.getElementById('fz-mus'), el);
-  document.getElementById('fz-num-wrap').style.display='block';
-  Array.from(document.getElementById('fz-num').children).forEach(c=>c.classList.remove('sel','sel-ok'));
+  document.getElementById('fz-lado-wrap').style.display='block';
   _fzHiliteLado();
-  _fzPrev();
-}
-function _fzPickNum(el,n){
-  const was=el.classList.contains('sel')||el.classList.contains('sel-ok');
-  _fzSelOne(document.getElementById('fz-num'), was?null:el, n==='10'?'sel-ok':'sel');
-  window._fzSel.n = was?'':n;
-  _fzPrev();   // ya NO agrega solo: espera a que toques "Agregar"
+  _fzRenderTabla();
+  document.getElementById('fz-tabla-wrap').style.display='block';
+  var btn=document.getElementById('fz-add'); if(btn){ btn.style.display='block'; }
+  _fzActualizarBtn();
 }
 function _fzPickLado(el,l){
   const was=el.classList.contains('sel');
   _fzSelOne(document.getElementById('fz-lado'), was?null:el);
   window._fzSel.lado = was?'':l;
-  _fzPrev();
 }
-function _fzFrase(){
-  const s=window._fzSel; if(!s.mus||s.n===''||s.n==null) return '';
-  // sin auto-"(sano)": el 10 es la referencia, no una afirmación sobre el otro lado.
-  return s.mus+' '+s.n+'/10'+(s.lado?(' '+s.lado):'');
-}
-// re-aplica el resaltado del lado que ya se eligió (se conserva entre grupos)
 function _fzHiliteLado(){
   var cont=document.getElementById('fz-lado'); if(!cont) return;
   Array.from(cont.children).forEach(c=>c.classList.remove('sel'));
   var map={der:0,izq:1,bilateral:2}, i=map[window._fzSel.lado];
   if(i!=null && cont.children[i]) cont.children[i].classList.add('sel');
 }
-function _fzPrev(){
-  const p=document.getElementById('fz-prev'); if(!p) return;
-  const btn=document.getElementById('fz-add');
-  const f=_fzFrase();
-  if(f){
-    p.style.background='#E9F6EF'; p.style.borderColor='#2FA36B'; p.style.color='#1c6b46';
-    p.innerHTML='Se escribirá: <b>'+f+'</b>';
-    if(btn){ btn.disabled=false; btn.style.background='var(--navy)'; btn.style.color='#fff'; btn.style.borderColor='var(--navy)'; }
-  } else {
-    p.style.background='#F1F4F8'; p.style.borderColor='var(--gray-200)'; p.style.color='var(--gray-500)';
-    p.textContent = window._fzSel.mus ? 'Elige el número (1-10).' : 'Elige músculo y número.';
-    if(btn){ btn.disabled=true; btn.style.background='var(--gray-200)'; btn.style.color='var(--gray-500)'; btn.style.borderColor='var(--gray-200)'; }
-  }
+function _fzRenderTabla(){
+  var wrap=document.getElementById('fz-tabla-wrap'); if(!wrap) return;
+  var mus=window._FZ_MUS[window._fzSel.reg]||[];
+  var ref=_fzPrevRefMap();
+  // opciones del select: sin registro (default) · No evaluado · 0–10
+  var opts='<option value="">—</option><option value="NE">No eval.</option>';
+  for(var i=0;i<=10;i++){ opts+='<option value="'+i+'">'+i+'/10</option>'; }
+  var rows=mus.map(function(m,idx){
+    var r=ref[m]?('<span style="font-size:10.5px;color:var(--gray-400)"> · ant: '+escapeHTML(ref[m])+'/10</span>'):'';
+    return '<div style="display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid var(--gray-100)">'
+      +'<div style="flex:1;font-size:12.5px;color:var(--gray-700)">'+escapeHTML(m)+r+'</div>'
+      +'<select id="fzv-'+idx+'" class="form-input fz-val" data-mus="'+escapeHTML(m)+'" style="width:92px;min-height:40px;padding:4px 6px;font-size:13px" onchange="_fzActualizarBtn()">'+opts+'</select>'
+      +'</div>';
+  }).join('');
+  wrap.innerHTML='<div style="font-size:10px;color:var(--gray-400);margin:0 0 3px">Músculos de '+escapeHTML(window._fzSel.reg)+' — «—» = sin registro (no entra) · «No eval.» = evaluado sin grado.</div>'+rows;
 }
-// Agrega la frase completa (músculo + número + lado) SOLO cuando tocas el botón.
-function _fzAgregar(){
-  const f=_fzFrase(); if(!f) return;
-  setCampoAppend('f-ofuerza', f);
-  // conserva REGIÓN y LADO (se eligen una vez); reinicia músculo+número para el siguiente grupo
-  window._fzSel.mus=''; window._fzSel.n='';
-  const mc=document.getElementById('fz-mus'); if(mc) Array.from(mc.children).forEach(c=>c.classList.remove('sel'));
-  document.getElementById('fz-num-wrap').style.display='none';
-  _fzPrev();
+function _fzActualizarBtn(){
+  var btn=document.getElementById('fz-add'); if(!btn) return;
+  var n=0; document.querySelectorAll('#fz-tabla-wrap .fz-val').forEach(function(s){ if(s.value!=='') n++; });
+  if(n>0){ btn.disabled=false; btn.style.background='var(--navy)'; btn.style.color='#fff'; btn.style.borderColor='var(--navy)'; btn.textContent='➕ Agregar '+n+' a la nota'; }
+  else { btn.disabled=true; btn.style.background='var(--gray-200)'; btn.style.color='var(--gray-500)'; btn.style.borderColor='var(--gray-200)'; btn.textContent='➕ Agregar a la nota'; }
+}
+function _fzAgregarTabla(){
+  var lado=window._fzSel.lado?(' '+window._fzSel.lado):'';
+  var partes=[];
+  document.querySelectorAll('#fz-tabla-wrap .fz-val').forEach(function(s){
+    if(s.value==='') return;                    // sin registro → no entra
+    var mus=s.getAttribute('data-mus');
+    if(s.value==='NE') partes.push(mus+': no evaluado'+lado);   // evaluado sin grado ≠ grado 0 ≠ sin registro
+    else partes.push(mus+' '+s.value+'/10'+lado);               // incluye 0/10 (grado real)
+  });
+  if(!partes.length) return;
+  setCampoAppend('f-ofuerza', partes.join('; '));
+  // conserva región+lado; reinicia los selects para el siguiente grupo
+  document.querySelectorAll('#fz-tabla-wrap .fz-val').forEach(function(s){ s.value=''; });
+  _fzActualizarBtn();
 }
 function initials(n){return n.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase()}
 // ── Modo oscuro (persiste en localStorage; no afecta PDFs ni vista pública) ──
@@ -14476,6 +14467,7 @@ function seleccionarMotivoSesion(sel){
   todos.forEach(function(b){ b.style.background=''; b.style.color=''; });
   var act=(sel==='actual')?document.getElementById('chip-motivo-actual'):document.getElementById('chip-motivo-'+sel);
   if(act){ act.style.background='var(--navy)'; act.style.color='white'; }
+  if(typeof _soapRefrescarRefs==='function') _soapRefrescarRefs();   // [C1] referencias siguen al episodio elegido
 }
 // UNIFICADO: switch "🆕 Motivo NUEVO" desde el SOAP. Prende/apaga el bloque, marca el flag y esconde el
 // selector de motivo previo (mutuamente excluyente: o eliges un episodio existente, o inicias uno nuevo).
@@ -14502,6 +14494,7 @@ function _toggleNuevoMotivoSoap(){
   }
   var selM=document.getElementById('soap-selector-motivo'); if(selM) selM.style.display=on?'none':'';
   try{ marcarDirty(); }catch(_){}
+  if(typeof _soapRefrescarRefs==='function') _soapRefrescarRefs();   // [C1] motivo nuevo = sin nota anterior que traer
 }
 // Archiva el motivo actual (snapshot → motivosAnteriores, sube episodio, limpia el motivo) y deja el
 // motivo/dx NUEVOS puestos. NO guarda ni navega (guardarSOAP persiste). Mismo criterio que
@@ -14579,22 +14572,70 @@ function _soapClinVal(v){
   if(/^(no\s+evaluad[oa]s?|sin\s+(evaluar|datos|valorar)|n\/?a|-{1,2}|—|undefined|null)$/i.test(s)) return '';
   return s;
 }
-function _soapUltimaNotaPertinente(p){
-  // última nota VIVA, en la lente activa (derma/trauma) si el paciente es dual,
-  // distinta de la que se edita. Reusa _soapVivas (copia nueva, no muta p.soap).
+// [SOAP · C1] fecha de nota (DD/MM/AAAA o ISO) → timestamp para ordenar/comparar.
+function _soapFechaATs(f){
+  if(!f) return null; f=String(f).trim();
+  var m=f.match(/^(\d{4})-(\d{2})-(\d{2})$/); if(m) return new Date(+m[1],+m[2]-1,+m[3]).getTime();
+  m=f.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if(m) return new Date(+m[3],+m[2]-1,+m[1]).getTime();
+  return null;
+}
+// [SOAP · C1] contexto de referencias leído del FORM (fecha de consulta + episodio + nota editada).
+// Se usa en el refresco (DOM ya montado); en el build de plantilla se pasa ctx explícito.
+function _soapCtxRef(p){
+  var ctx={ excluirId:(typeof editingSoapId!=='undefined')?editingSoapId:null, episodio:null, fechaISO:null, num:null, nuevoMotivo:false };
   try{
-    var vivas=_soapVivas(p).filter(function(s){ return s && (!editingSoapId || s.id!==editingSoapId); });
+    var fEl=document.getElementById('f-fecha-consulta');
+    if(fEl && /^\d{4}-\d{2}-\d{2}$/.test(fEl.value)) ctx.fechaISO=fEl.value;
+    if(ctx.excluirId && p && Array.isArray(p.soap)){
+      var ne=p.soap.find(function(s){return s&&s.id===ctx.excluirId;});
+      if(ne){ ctx.num=(Number(ne.num)||null); if(typeof ne.motivoIndex==='number') ctx.episodio=ne.motivoIndex; }
+    }
+    if(ctx.episodio==null){
+      if(typeof tempMotivoIndex==='number') ctx.episodio=tempMotivoIndex;
+      else if(p && typeof p.motivoActualIndex==='number') ctx.episodio=p.motivoActualIndex;
+      else ctx.episodio=0;
+    }
+    // "Motivo NUEVO" activo = primera nota de un episodio que aún no existe → no hay nota anterior que traer.
+    if(window._soapNuevoMotivoOn && !ctx.excluirId) ctx.nuevoMotivo=true;
+  }catch(_){}
+  return ctx;
+}
+// [SOAP · C1] RESOLVER UNIFICADO de "nota anterior": mismo paciente, misma MODALIDAD (sin
+// fallback silencioso a la otra), mismo EPISODIO (motivoIndex), fecha ESTRICTAMENTE anterior
+// a la de consulta (empate de fecha → menor num), excluyendo la nota que se edita. Nunca
+// trae una nota de otra lesión/episodio como referencia automática.
+function _soapNotaAnterior(p, ctx){
+  try{
+    ctx=ctx||{};
+    if(ctx.nuevoMotivo) return null;   // motivo nuevo: primera nota del episodio, nada que traer
+    var excl=(ctx.excluirId!==undefined)?ctx.excluirId:((typeof editingSoapId!=='undefined')?editingSoapId:null);
+    var vivas=_soapVivas(p).filter(function(s){ return s && (!excl || s.id!==excl); });
     if((typeof _tieneDerma==='function') && _tieneDerma(p)){
       var lente=((typeof _esDerma==='function') && _esDerma(p))?'derma':'trauma';
-      var mismaLente=vivas.filter(function(s){ return !s.modalidad || s.modalidad===lente; });
-      if(mismaLente.length) vivas=mismaLente;   // sin coincidencia → caer a todas (legacy sin modalidad)
+      vivas=vivas.filter(function(s){ return s.modalidad===lente; });   // legacy sin modalidad se excluye: no cruzar lente
     }
+    var epi=(ctx.episodio!=null)?Number(ctx.episodio):((typeof tempMotivoIndex==='number')?tempMotivoIndex:((p&&typeof p.motivoActualIndex==='number')?p.motivoActualIndex:0));
+    vivas=vivas.filter(function(s){ return ((typeof s.motivoIndex==='number')?s.motivoIndex:0)===epi; });
+    var tgt=(ctx.fechaISO!=null)?_soapFechaATs(ctx.fechaISO):null;
+    var tnum=(ctx.num!=null)?Number(ctx.num):null;
+    if(tgt!=null){
+      vivas=vivas.filter(function(s){
+        var ts=_soapFechaATs(s.fecha); if(ts==null) return false;
+        if(ts<tgt) return true;
+        if(ts===tgt && tnum!=null) return (Number(s.num)||0)<tnum;
+        return false;
+      });
+    }
+    vivas.sort(function(a,b){ var ta=_soapFechaATs(a.fecha)||0, tb=_soapFechaATs(b.fecha)||0; if(ta!==tb) return ta-tb; return (Number(a.num)||0)-(Number(b.num)||0); });
     return vivas.length?vivas[vivas.length-1]:null;
   }catch(_){ return null; }
 }
-function _soapResumenClinicoHTML(p){
+// Compat: resolver con el contexto del form (DOM montado).
+function _soapUltimaNotaPertinente(p){ return _soapNotaAnterior(p, _soapCtxRef(p)); }
+function _soapResumenClinicoHTML(p, ctx){
   if(!p) return '';
   try{
+    ctx=ctx||_soapCtxRef(p);
     var dxf=p.dxFuncional||{};
     var med=_soapClinVal(dxf.dxClinico)||(/no cuenta con diagn/i.test(String(p.dx||''))?'':_soapClinVal(p.dx));
     var fun=_soapClinVal(dxf.dxFuncional);
@@ -14603,18 +14644,22 @@ function _soapResumenClinicoHTML(p){
     var vEva=_soapClinVal(val.eva), vRom=_soapClinVal(val.rom), vFz=_soapClinVal(val.fuerza);
     var restr=_soapClinVal(p.planTto&&p.planTto.contraindicaciones);
     var tieneEps=Array.isArray(p.motivosAnteriores)&&p.motivosAnteriores.length>0;
-    var na=_soapUltimaNotaPertinente(p);
+    var na=_soapNotaAnterior(p, ctx);
     var rows=[];
     var dxParts=[];
     if(med) dxParts.push('<b>Médico:</b> '+escapeHTML(med));
     if(fun) dxParts.push('<b>Funcional:</b> '+escapeHTML(fun));
     if(dxParts.length) rows.push('<div style="margin-bottom:5px">'+dxParts.join(' · ')+'</div>');
-    if(tieneEps) rows.push('<div style="margin-bottom:5px">📁 <b>Episodio '+((p.motivoActualIndex||0)+1)+'</b> · '+(p.numSesionEpisodioActual||0)+' sesión(es) previas en este motivo</div>');
+    if(tieneEps){
+      var _epShow=(ctx.episodio!=null)?(Number(ctx.episodio)+1):((p.motivoActualIndex||0)+1);
+      var _prevEp=_soapVivas(p).filter(function(s){ return ((typeof s.motivoIndex==='number')?s.motivoIndex:0)===(ctx.episodio!=null?Number(ctx.episodio):(p.motivoActualIndex||0)) && (!ctx.excluirId||s.id!==ctx.excluirId); }).length;
+      rows.push('<div style="margin-bottom:5px">📁 <b>Episodio '+_epShow+'</b> · '+_prevEp+' nota(s) en este motivo</div>');
+    }
     var objParts=[];
     if(cp) objParts.push('CP: '+escapeHTML(cp));
     if(mp) objParts.push('MP: '+escapeHTML(mp));
     if(lp) objParts.push('LP: '+escapeHTML(lp));
-    if(objParts.length) rows.push('<div style="margin-bottom:5px">🎯 <b>Objetivos (plan inicial):</b> '+objParts.join(' · ')+'</div>');
+    if(objParts.length) rows.push('<div style="margin-bottom:5px">🎯 <b>Objetivos del plan:</b> '+objParts.join(' · ')+'</div>');
     if(restr && !/^sin\s+(restric|contraindic|precauc)/i.test(restr)) rows.push('<div style="margin-bottom:5px;color:#8A4B00">⚠️ <b>Restricciones del plan:</b> '+escapeHTML(restr)+'</div>');
     if(na){
       var fecha=_soapClinVal(na.fecha)||'fecha s/d';
@@ -14624,23 +14669,23 @@ function _soapResumenClinicoHTML(p){
       var ev=''; if(na.evaI!=null&&na.evaI!==''){ ev='EVA '+na.evaI+((na.evaF!=null&&na.evaF!=='')?('→'+na.evaF):''); }
       var rom=_soapClinVal(na.o&&na.o.rom), fz=_soapClinVal(na.o&&na.o.fuerza);
       var med2=[]; if(ev) med2.push(ev); if(rom) med2.push('ROM: '+rom); if(fz) med2.push('Fz: '+fz);
-      var inner='<div style="font-weight:700;color:var(--navy);margin-bottom:3px">🗓️ Última sesión: '+escapeHTML(fecha)+(terap?(' · '+escapeHTML(terap)):'')+'</div>';
+      var inner='<div style="font-weight:700;color:var(--navy);margin-bottom:3px">🗓️ Sesión anterior ('+escapeHTML(fecha)+')'+(terap?(' · '+escapeHTML(terap)):'')+'</div>';
       if(mods.length) inner+='<div style="margin-bottom:2px"><span style="color:var(--gray-500)">Trató:</span> '+escapeHTML(mods.join(', '))+'</div>';
       if(med2.length) inner+='<div style="margin-bottom:2px"><span style="color:var(--gray-500)">Midió:</span> '+escapeHTML(med2.join(' · '))+'</div>';
       if(plan) inner+='<div><span style="color:var(--gray-500)">Dejó de plan:</span> '+escapeHTML(plan)+'</div>';
       rows.push('<div style="background:var(--gray-50);border:1px solid var(--gray-200);border-radius:9px;padding:8px 10px;margin:6px 0 3px">'+inner+'</div>');
     } else {
       var hayHist=(typeof p.sesiones==='number'&&p.sesiones>0)||tieneEps||(Array.isArray(p.soap)&&p.soap.length>0);
-      rows.push('<div style="color:var(--gray-400);margin:4px 0 2px">🗓️ '+(hayHist?'Sesión anterior no disponible en este dispositivo — revisa el historial de notas.':'Sin sesión previa (primera nota de este motivo).')+'</div>');
+      rows.push('<div style="color:var(--gray-400);margin:4px 0 2px">🗓️ '+(hayHist?'Sin sesión anterior en este episodio antes de esta fecha.':'Sin sesión previa (primera nota de este motivo).')+'</div>');
     }
     var vParts=[]; if(vEva) vParts.push('EVA '+escapeHTML(vEva)); if(vRom) vParts.push('ROM: '+escapeHTML(vRom)); if(vFz) vParts.push('Fuerza: '+escapeHTML(vFz));
-    if(vParts.length) rows.push('<div style="margin-top:3px"><span style="color:var(--gray-500)">📊 Valoración inicial:</span> '+vParts.join(' · ')+'</div>');
+    if(vParts.length) rows.push('<div style="margin-top:3px"><span style="color:var(--gray-500)">📊 Valoración del expediente (última disponible):</span> '+vParts.join(' · ')+'</div>');
     if(!rows.length) return '';
     return '<div class="form-section" id="soap-resumen-clinico">'
       +'<div class="form-section-title">🧭 Resumen clínico (continuidad)</div>'
       +'<div style="padding:0 14px 10px;font-size:12.5px;line-height:1.5;color:var(--gray-700)">'
       +rows.join('')
-      +'<div style="font-size:10px;color:var(--gray-400);margin-top:7px;line-height:1.4">Solo lectura. No modifica la valoración ni los objetivos. Las mediciones mostradas son históricas (con su fecha/origen), nunca las de hoy.</div>'
+      +'<div style="font-size:10px;color:var(--gray-400);margin-top:7px;line-height:1.4">Solo lectura. No modifica la valoración ni los objetivos. Las mediciones mostradas son del expediente/sesiones previas (con su fecha), nunca las de hoy.</div>'
       +'</div></div>';
   }catch(_){ return ''; }
 }
@@ -14651,23 +14696,36 @@ function _soapObjetivosRefHTML(p){
     var cp=_soapClinVal(dxf.objetivosCP), lp=_soapClinVal(dxf.objetivosLP), mp=_soapClinVal(dxf.objetivosMP);
     var parts=[]; if(cp) parts.push('<b>CP:</b> '+escapeHTML(cp)); if(mp) parts.push('<b>MP:</b> '+escapeHTML(mp)); if(lp) parts.push('<b>LP:</b> '+escapeHTML(lp));
     if(!parts.length) return '';
-    return '<div style="font-size:11px;color:var(--gray-600);background:var(--gray-50);border:1px solid var(--gray-200);border-radius:8px;padding:7px 9px;margin:6px 0 2px;line-height:1.5">🎯 <span style="color:var(--gray-500)">Objetivos (plan inicial) — avanza el Progreso contra esto:</span><br>'+parts.join(' · ')+'</div>';
+    return '<div style="font-size:11px;color:var(--gray-600);background:var(--gray-50);border:1px solid var(--gray-200);border-radius:8px;padding:7px 9px;margin:6px 0 2px;line-height:1.5">🎯 <span style="color:var(--gray-500)">Objetivos del plan — avanza el Progreso contra esto:</span><br>'+parts.join(' · ')+'</div>';
   }catch(_){ return ''; }
 }
-function _soapBasalRefHTML(p, campo){
+function _soapBasalRefHTML(p, campo, ctx){
   if(!p) return '';
   try{
+    ctx=ctx||_soapCtxRef(p);
     var val=p.valoracion||{};
     var base=_soapClinVal(campo==='rom'?val.rom:val.fuerza);
-    var na=_soapUltimaNotaPertinente(p);
+    var na=_soapNotaAnterior(p, ctx);
     var prev=na?_soapClinVal(campo==='rom'?(na.o&&na.o.rom):(na.o&&na.o.fuerza)):'';
     var fprev=na?(_soapClinVal(na.fecha)||''):'';
     var parts=[];
-    if(base) parts.push('<b>Inicial:</b> '+escapeHTML(base));
-    if(prev) parts.push('<b>Última'+(fprev?(' ('+escapeHTML(fprev)+')'):'')+':</b> '+escapeHTML(prev));
+    if(base) parts.push('<b>Valoración:</b> '+escapeHTML(base));
+    if(prev) parts.push('<b>Sesión anterior'+(fprev?(' ('+escapeHTML(fprev)+')'):'')+':</b> '+escapeHTML(prev));
     if(!parts.length) return '';
-    return '<div style="font-size:11px;color:var(--gray-600);margin:4px 0 2px;line-height:1.45">📈 <span style="color:var(--gray-500)">Referencia (no es lo de hoy):</span> '+parts.join(' · ')+'</div>';
+    return '<div style="font-size:11px;color:var(--gray-600);margin:4px 0 2px;line-height:1.45">📈 <span style="color:var(--gray-500)">Referencia histórica (no es la medición de hoy):</span> '+parts.join(' · ')+'</div>';
   }catch(_){ return ''; }
+}
+// [SOAP · C1] refresca las referencias al cambiar de episodio o de fecha de consulta.
+function _soapRefrescarRefs(){
+  try{
+    var p=currentPatient; if(!p) return;
+    var ctx=_soapCtxRef(p);
+    var set=function(id,html){ var el=document.getElementById(id); if(el) el.innerHTML=html; };
+    set('soap-resumen-wrap', _soapResumenClinicoHTML(p,ctx));
+    set('soap-basal-rom-wrap', _soapBasalRefHTML(p,'rom',ctx));
+    set('soap-basal-fuerza-wrap', _soapBasalRefHTML(p,'fuerza',ctx));
+    set('soap-obj-ref-wrap', _soapObjetivosRefHTML(p));
+  }catch(_){}
 }
 function renderSOAPForm(){
   const p=currentPatient;
@@ -14712,6 +14770,17 @@ function renderSOAPForm(){
     var _naFecha=p.soap.find(function(s){return s.id===editingSoapId;});
     if(_naFecha && _naFecha.fecha){ var _fi=_normalizarFechaParaInput(_naFecha.fecha); if(_fi) _fechaConsultaVal=_fi; }
   }
+
+  // [SOAP · C1] contexto de referencias en el build de plantilla (el DOM aún no está montado;
+  // el refresco posterior lo recalcula con _soapCtxRef leyendo la fecha/episodio del form).
+  var _ctxRef = { excluirId: editingSoapId||null, fechaISO: _fechaConsultaVal||null, num:null, episodio:null, nuevoMotivo: !!(window._soapNuevoMotivoOn && !editingSoapId) };
+  try{
+    if(editingSoapId && Array.isArray(p.soap)){
+      var _neRef=p.soap.find(function(s){return s&&s.id===editingSoapId;});
+      if(_neRef){ _ctxRef.num=(Number(_neRef.num)||null); if(typeof _neRef.motivoIndex==='number') _ctxRef.episodio=_neRef.motivoIndex; }
+    }
+    if(_ctxRef.episodio==null){ _ctxRef.episodio=(typeof tempMotivoIndex==='number')?tempMotivoIndex:((typeof p.motivoActualIndex==='number')?p.motivoActualIndex:0); }
+  }catch(_){}
 
   // get last soap for reference
   const lastSoap=Array.isArray(p.soap)&&p.soap.length?p.soap[p.soap.length-1]:null;
@@ -14822,7 +14891,7 @@ function renderSOAPForm(){
       })()}</div></div>
       <div class="form-field"><div class="form-label">Terapeuta</div><div style="font-size:15px;font-weight:700;color:var(--navy)">${ter}</div></div>
     </div>
-  </div>`+_soapResumenClinicoHTML(p)+selectorMotivoHtml+nuevoMotivoHtml+`
+  </div>`+'<div id="soap-resumen-wrap">'+_soapResumenClinicoHTML(p,_ctxRef)+'</div>'+selectorMotivoHtml+nuevoMotivoHtml+`
 
   <!-- SPRINT3 L4A: dictado clínico SOAP — colapsado por default (ocupaba media pantalla
        aunque no se usara). La maquinaria de dictado NO cambia; solo se muestra al tocar. -->
@@ -14857,7 +14926,7 @@ function renderSOAPForm(){
     <div class="form-group">
       <div class="form-field">
         <div class="form-label">Fecha real de la cita <span style="font-size:11px;color:var(--gray-400)">(si la nota se llena después, corrígela aquí)</span></div>
-        <input type="date" class="form-input" id="f-fecha-consulta" style="max-width:180px" max="${_isoMasDias(0)}" value="${_fechaConsultaVal}">
+        <input type="date" class="form-input" id="f-fecha-consulta" style="max-width:180px" max="${_isoMasDias(0)}" value="${_fechaConsultaVal}" onchange="if(typeof _soapRefrescarRefs==='function')_soapRefrescarRefs()">
       </div>
     </div>
   </div>
@@ -14914,13 +14983,13 @@ function renderSOAPForm(){
     <div class="form-group">
       <div class="form-field" id="soap-o-rom">
         <div class="form-label">ROM (valores específicos) ${_traerBtn('f-orom')}</div>
-        ${_soapBasalRefHTML(p,'rom')}
+        <div id="soap-basal-rom-wrap">${_soapBasalRefHTML(p,'rom',_ctxRef)}</div>
         <textarea class="form-input" id="f-orom" placeholder="Ej: Flexión 130°, dolor 3/10 a partir de 60°..."></textarea>
         ${_romChipsHTML()}
       </div>
       <div class="form-field" id="soap-o-fuerza">
         <div class="form-label">Fuerza muscular <span style="font-weight:400;color:var(--gray-400);font-size:11px">· 0–10: 10 = referencia (lado control o lo esperado), no se asume el otro lado sano</span> ${_traerBtn('f-ofuerza')}</div>
-        ${_soapBasalRefHTML(p,'fuerza')}
+        <div id="soap-basal-fuerza-wrap">${_soapBasalRefHTML(p,'fuerza',_ctxRef)}</div>
         <textarea class="form-input" id="f-ofuerza" placeholder="Ej: Cuádriceps sano 10/10, afectado 7/10 con dolor en arco 30-60°..."></textarea>
         ${_fuerzaPickerHTML()}
       </div>
@@ -14938,7 +15007,7 @@ function renderSOAPForm(){
     <div class="form-group">
       <div class="form-field">
         <div class="form-label">Progreso vs. objetivos <span class="req" id="req-aevolucion">*</span><span id="opt-aevolucion" style="display:none;font-size:11px;font-weight:700;color:#8A6D1A"> · opcional (1ª nota del motivo nuevo)</span></div>
-        ${_soapObjetivosRefHTML(p)}
+        <div id="soap-obj-ref-wrap">${_soapObjetivosRefHTML(p)}</div>
         <input class="form-input" type="text" id="f-aevolucion" placeholder="Ej: Semana 2 del episodio; evoluciona según lo esperado hacia el objetivo funcional.">
         <!-- #3 chips (2026-09-27): trayectoria del EPISODIO con criterio objetivo (no la respuesta de hoy,
              que ya la da A·Respuesta desde el EVA). "Estancado" lleva su criterio (≥2 sesiones sin cambio). -->
@@ -14962,19 +15031,17 @@ function renderSOAPForm(){
           <b style="color:var(--navy)">Ejemplo:</b> Tendinopatía rotuliana en fase reactiva; tolera excéntricos sin aumento de dolor → se progresa carga. Dolor residual esperado, sin banderas.<br>
           <span style="color:var(--gray-400)">Relaciona lo que mediste (EVA/ROM/fuerza) → qué significa → qué decides.</span>
         </div>
-        <div class="soap-expand-btn" id="soap-aa-btn" onclick="_tgSoapSec2('soap-aa-guia','soap-aa-btn')" style="margin-top:7px">
-          <span class="seb-icon">🧠</span>
-          <div class="seb-text"><div class="seb-label">Guíame para el análisis</div><div class="seb-sub">Redacta con lo que escribas (opcional, nada se inventa)</div></div>
-          <span class="seb-arrow">›</span>
-        </div>
-        <div id="soap-aa-guia" style="display:none;margin-top:7px;border:1px solid var(--gray-200);border-radius:10px;padding:10px;background:#FAFBFD">
-          <div style="font-size:10.5px;color:var(--gray-400);margin-bottom:7px;line-height:1.4">Contesta lo que aplique (todo opcional). La redacción usa SOLO lo que escribas y el EVA que ya pusiste. La respuesta de hoy y la decisión se separan de la trayectoria; el EVA se refleja tal cual (no se asume "favorable" por bajar el dolor).</div>
-          <input class="form-input" id="f-aa-mejoro" placeholder="¿Qué mejoró? (ej: dolor al bajar escaleras)" style="margin-bottom:6px;font-size:13px">
-          <input class="form-input" id="f-aa-limita" placeholder="¿Qué sigue limitado? (ej: fuerza de cuádriceps, carrera)" style="margin-bottom:6px;font-size:13px">
-          <input class="form-input" id="f-aa-respuesta" placeholder="¿Cómo respondió hoy? (ej: toleró excéntricos sin aumento de dolor)" style="margin-bottom:6px;font-size:13px">
-          <input class="form-input" id="f-aa-decide" placeholder="¿Qué decides? (ej: progresar carga)" style="margin-bottom:6px;font-size:13px">
-          <input class="form-input" id="f-aa-porque" placeholder="¿Por qué? (justificación clínica)" style="margin-bottom:8px;font-size:13px">
-          <button type="button" onclick="_aaRedactar()" style="width:100%;background:var(--navy);color:#fff;border:none;border-radius:9px;padding:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">✍️ Redactar en el análisis</button>
+        <!-- [C7] Clics reversibles (toca para agregar, toca de nuevo para quitar): arman el esqueleto en
+             el MISMO campo de análisis (se guarda en el borrador). No sustituyen el razonamiento: el fisio
+             completa el PORQUÉ. La respuesta inmediata NO va aquí (ya está en A·Respuesta). -->
+        <div style="margin-top:8px;border:1px solid var(--gray-200);border-radius:10px;padding:9px 10px;background:#FAFBFD">
+          <div style="font-size:10.5px;color:var(--gray-400);margin-bottom:5px;line-height:1.4">Atajos reversibles (opcional): toca para agregar al análisis, vuelve a tocar para quitar. Completa el <b>porqué</b> con tus palabras.</div>
+          <div style="font-size:10.5px;color:var(--gray-500);font-weight:700;margin:4px 0 2px">Mejoría / avance</div>
+          ${_aaChips(['Mejora el dolor','Mejora la movilidad','Gana fuerza','Mejora la función/marcha','Tolera mejor la carga'])}
+          <div style="font-size:10.5px;color:var(--gray-500);font-weight:700;margin:7px 0 2px">Sigue limitado</div>
+          ${_aaChips(['Persiste déficit de fuerza','Persiste limitación de ROM','Dolor residual al esfuerzo','Limitación funcional para su gesto'])}
+          <div style="font-size:10.5px;color:var(--gray-500);font-weight:700;margin:7px 0 2px">Decisión</div>
+          ${_aaChips(['Progresar carga','Mantener el plan','Ajustar dosificación','Revalorar','Derivar a médico'])}
         </div>
       </div>
     </div>
@@ -15018,6 +15085,7 @@ function renderSOAPForm(){
       </div>
       <div class="form-field">
         <div class="form-label">Precauciones / restricciones vigentes</div>
+        ${_soapRestriccionPlanHTML(p)}
         <textarea class="form-input" id="f-pcontra" placeholder="Ej: Sin impacto, sin carrera, sin sentadilla profunda. Sin AINEs."></textarea>
         ${_restrChipsHTML()}
       </div>
@@ -15414,15 +15482,21 @@ function _setEvaTap(cual,v){
 // campo está vacío o trae una respuesta auto previa → NO pisa lo que el fisio escribió a mano ni un
 // chip que haya elegido. Sin número (EVA "No evaluado") no autollena. Solo desde tap manual
 // (_setEvaTap); la vía IA/dictado (_setEvaProg) trae su propia redacción y no se toca.
+// [SOAP · C5] Descripción OBJETIVA del cambio de EVA intra-sesión (mismo contexto inicio→final =
+// comparación válida). NO califica la respuesta global ("Favorable") — ese juicio clínico lo hace
+// el fisio en su Análisis; aquí solo se describe el dato medido.
 function _respuestaDesdeEva(i,f){
   if(i==null||f==null||isNaN(Number(f))||isNaN(Number(i))) return '';
   i=Number(i); f=Number(f);
-  if(f<i) return 'Favorable: EVA '+i+'→'+f+' (disminución del dolor).';
-  if(f===i) return 'Sin cambio en dolor: EVA '+i+'→'+f+'.';
-  return 'EVA '+i+'→'+f+' (aumento); vigilar irritabilidad/respuesta la próxima sesión.';
+  if(f<i) return 'EVA '+i+'→'+f+', disminución del dolor referido tras la sesión.';
+  if(f===i) return 'EVA '+i+'→'+f+', sin cambio en el dolor referido tras la sesión.';
+  return 'EVA '+i+'→'+f+', aumento del dolor referido tras la sesión.';
 }
 function _esRespuestaAutoEva(txt){
-  return /^(Favorable: EVA \d+→\d+|Sin cambio en dolor: EVA \d+→\d+|EVA \d+→\d+ \(aumento\))/.test(String(txt||'').trim());
+  txt=String(txt||'').trim();
+  // formas nuevas (C5) + formas viejas (compat con notas/borradores previos)
+  return /^EVA \d+→\d+, (disminución|sin cambio en el|aumento del) /.test(txt)
+    || /^(Favorable: EVA \d+→\d+|Sin cambio en dolor: EVA \d+→\d+|EVA \d+→\d+ \(aumento\))/.test(txt);
 }
 function _autofillRespuestaEva(){
   var el=document.getElementById('f-arespuesta'); if(!el) return;
@@ -15466,24 +15540,39 @@ var _TRAER_CAMPO_ANT={
   'f-pindicaciones': function(s){return s.p&&s.p.indicaciones;},
   'f-objetivo-sesion': function(s){return s.objetivoSesion;}
 };
+// [SOAP · C1/C3] "anterior" = la nota del MISMO paciente/episodio/lente ANTERIOR a la fecha de
+// consulta (resolver unificado), nunca la de otra lesión. [BORRADO-NOTAS] nunca de una nota borrada.
 function _notaAnteriorParaTraer(){
   var p=currentPatient; if(!p) return null;
-  // [BORRADO-NOTAS] FILTRAR: jamás traer contenido de una nota borrada. Al EDITAR,
-  // "anterior" = la última viva DISTINTA de la nota que se está editando.
-  var vivas=_soapVivas(p).filter(function(s){return !editingSoapId||s.id!==editingSoapId;});
-  return vivas.length?vivas[vivas.length-1]:null;
+  return _soapNotaAnterior(p, _soapCtxRef(p));
 }
+// [SOAP · C3] campos de MEDICIÓN: traerlos NO los presenta como medición de hoy; se confirma
+// expresamente que hoy se midió lo mismo antes de registrarlos. El resto (contexto/plan) se
+// arrastra como borrador. En ningún caso se borra lo que el fisio ya escribió (se agrega).
+var _TRAER_CAMPO_MEDICION={ 'f-orom':1, 'f-ofuerza':1, 'f-ohallazgos':1 };
 function traerCampoAnterior(id){
   var el=document.getElementById(id), fn=_TRAER_CAMPO_ANT[id];
   if(!el||!fn) return;
   var nota=_notaAnteriorParaTraer();
-  if(!nota){ showToast('No hay sesión anterior para traer.','error'); return; }
+  if(!nota){ showToast('No hay sesión anterior (de este motivo) para traer.','error'); return; }
   var val=fn(nota);
   val=(val!=null&&val!=='undefined'&&val!=='null')?String(val).trim():'';
   if(!val||val==='[pendiente]'){ showToast('La sesión anterior no tiene ese campo.','warning'); return; }
-  if(el.value.trim()&&el.value.trim()!==val&&!confirm('Este campo ya tiene texto. ¿Reemplazarlo por el de la sesión anterior?')) return;
-  el.value=val; marcarDirty();
-  showToast('⧉ Traído de la sesión anterior. Ajusta lo que cambió hoy.','');
+  var fecha=(nota.fecha!=null&&nota.fecha!=='')?String(nota.fecha):'sesión anterior';
+  var actual=String(el.value||'').trim();
+  if(_TRAER_CAMPO_MEDICION[id]){
+    // MEDICIÓN: no se hereda como "hoy". El fisio confirma expresamente que midió lo mismo.
+    if(!confirm('Medición de la sesión anterior ('+fecha+'):\n\n«'+val+'»\n\n¿Mediste HOY lo mismo? Acepta solo si lo confirmaste con el paciente; se registrará como medición de HOY. Si no, Cancela y mídelo.')) return;
+    el.value = actual ? (actual.replace(/\s*$/,'')+' · '+val) : val;   // nunca borra lo ya escrito
+    marcarDirty();
+    showToast('Registrado como medición de HOY (confirmaste que es igual a la del '+fecha+').','');
+  } else {
+    // Contexto/plan (dolor-contexto, actividad, indicaciones, plan): se arrastra como borrador editable.
+    if(actual && actual!==val && !confirm('Este campo ya tiene texto. ¿Agregar lo de la sesión anterior ('+fecha+') al final?')){ return; }
+    el.value = (actual && actual!==val) ? (actual.replace(/\s*$/,'')+'\n'+val) : val;
+    marcarDirty();
+    showToast('⧉ Traído de la sesión del '+fecha+'. Ajusta lo que cambió hoy.','');
+  }
 }
 function _renderModDetailCards(){
   var wrap=document.getElementById('mod-detail-cards'); if(!wrap) return;
@@ -16374,7 +16463,9 @@ async function guardarDescarga(){
   set('f-aevolucion','Sesión de descarga muscular');
   set('f-arespuesta',(tempEvaF===null)
     ? 'Tolera la sesión sin complicaciones. EVA final no evaluado.'
-    : ((Number(tempEvaF)<=Number(tempEvaI))?'Favorable: EVA '+tempEvaI+'→'+tempEvaF+'.':'EVA '+tempEvaI+'→'+tempEvaF+'; vigilar respuesta en la siguiente sesión.'));
+    : ((Number(tempEvaF)<Number(tempEvaI))?'EVA '+tempEvaI+'→'+tempEvaF+', disminución del dolor referido tras la sesión.'
+       :(Number(tempEvaF)===Number(tempEvaI)?'EVA '+tempEvaI+'→'+tempEvaF+', sin cambio en el dolor referido tras la sesión.'
+         :'EVA '+tempEvaI+'→'+tempEvaF+', aumento del dolor referido tras la sesión.')));
   set('f-aanalisis','Sesión de mantenimiento/descarga; no modifica el plan terapéutico vigente.');
   set('f-ptratamiento','Descarga muscular: '+donde+'.'+compTxt);
   set('f-pindicaciones','Hidratación y descanso. Continuar indicaciones vigentes.');
@@ -17510,43 +17601,96 @@ function usarSoapIA(){
 // mediciones ni el razonamiento (EVA, ROM, fuerza, hallazgos, respuesta,
 // análisis, ejercicios realizados): eso se captura en esta sesión. Fusiona sin
 // borrar lo que ya escribiste y deja la nota original intacta.
+// [SOAP · C2] Reutilizar el PLAN de la sesión anterior = SUGERENCIAS SELECCIONABLES, no un volcado.
+// Las modalidades aplicadas HOY se marcan EXPRESAMENTE (ninguna viene marcada por defecto: documentar
+// un tratamiento como hecho exige confirmarlo). Indicaciones de casa, restricciones y plan próximo son
+// plan-level (se arrastran como borrador editable, separados de la intervención realizada). Nunca borra
+// lo ya escrito. El resolver ya acota a la MISMA lente y MISMO episodio anterior a la fecha de consulta.
 function copiarSesionAnterior(){
   const p = currentPatient;
-  const na = _soapUltimaNotaPertinente(p);   // última VIVA, en la lente activa, ≠ la que se edita
-  if(!p || !na){ showToast('No hay sesión anterior para reutilizar.','error'); return; }
-  const limpio = v => { v=(v==null)?'':String(v).trim(); return (!v||v==='[pendiente]'||v==='undefined'||v==='null')?'':v; };
-  const fecha = limpio(na.fecha)||'fecha s/d';
-  const mods  = Array.isArray(na.modalidades)?na.modalidades.filter(Boolean):[];
-  const indic = limpio(na.p&&na.p.indicaciones);
-  const restr = limpio(na.p&&na.p.contraindicaciones);
-  const plan  = limpio(na.objetivoSesion);
-  const lista=[];
-  if(mods.length) lista.push('• Modalidades / parámetros: '+mods.join(', '));
-  if(indic)       lista.push('• Indicaciones para casa');
-  if(restr)       lista.push('• Restricciones / precauciones vigentes');
-  if(plan)        lista.push('• Plan para próximas sesiones');
-  if(!lista.length){ showToast('La sesión del '+fecha+' no tiene plan/indicaciones para reutilizar.','warning'); return; }
-  const aviso='Reutilizar el PLAN de la sesión del '+fecha+':\n\n'+lista.join('\n')
-    +'\n\nNO se copian las mediciones ni el análisis de hoy (EVA, ROM, fuerza, hallazgos, respuesta, análisis): esos se capturan en esta sesión.'
-    +(window._soapNuevoMotivoOn?'\n\n⚠️ Marcaste MOTIVO NUEVO: este plan es de otro episodio, revísalo bien.':'')
-    +'\n\n¿Continuar? No borra lo que ya escribiste: se fusiona.';
-  if(!confirm(aviso)) return;
-  // fusión que NUNCA borra texto manual (si ya hay texto, agrega lo que falte)
-  const mergeInto=(id,val)=>{ const el=document.getElementById(id); if(!el||!val) return; const cur=(el.value||'').trim();
+  const na = _soapUltimaNotaPertinente(p);
+  if(!p || !na){ showToast('No hay sesión anterior (de este motivo) para reutilizar.','error'); return; }
+  window._reusarPlanNota = na;
+  _reusarPlanAbrir(na);
+}
+function _reusarPlanLimpio(v){ v=(v==null)?'':String(v).trim(); return (!v||v==='[pendiente]'||v==='undefined'||v==='null')?'':v; }
+// modalidades puede venir como array (notas nuevas) o como string separada por comas (notas legacy/migradas)
+function _reusarPlanMods(na){
+  var m=na&&na.modalidades;
+  if(Array.isArray(m)) return m.filter(Boolean);
+  if(typeof m==='string') return m.split(/[,;]+/).map(function(x){return x.trim();}).filter(Boolean);
+  return [];
+}
+function _reusarPlanAbrir(na){
+  const fecha = _reusarPlanLimpio(na.fecha)||'fecha s/d';
+  const terap = _reusarPlanLimpio(na.terapeuta)||(Array.isArray(na.atendidoPor)&&na.atendidoPor.length?na.atendidoPor.join(', '):'');
+  const mods  = _reusarPlanMods(na);
+  const det   = (na.modalidadesDetalle && typeof na.modalidadesDetalle==='object')?na.modalidadesDetalle:{};
+  const indic = _reusarPlanLimpio(na.p&&na.p.indicaciones);
+  const restr = _reusarPlanLimpio(na.p&&na.p.contraindicaciones);
+  const plan  = _reusarPlanLimpio(na.objetivoSesion);
+  if(!mods.length && !indic && !restr && !plan){ showToast('La sesión del '+fecha+' no tiene plan/indicaciones para reutilizar.','warning'); return; }
+  var modRows = mods.map(function(m,i){
+    var d=_reusarPlanLimpio(det[m]);
+    return '<label class="rp-item" style="display:flex;gap:9px;align-items:flex-start;padding:9px 10px;border:1px solid var(--gray-200);border-radius:9px;margin-bottom:6px;cursor:pointer">'
+      +'<input type="checkbox" class="rp-mod" data-mod="'+escapeHTML(m)+'" style="margin-top:2px;width:18px;height:18px">'
+      +'<span style="font-size:13px;line-height:1.4"><b>'+escapeHTML(m)+'</b>'+(d?('<br><span style="color:var(--gray-500);font-size:12px">'+escapeHTML(d)+'</span>'):'')+'</span></label>';
+  }).join('');
+  var textRows='';
+  var tRow=function(key,label,val,hint){
+    if(!val) return '';
+    return '<label class="rp-item" style="display:flex;gap:9px;align-items:flex-start;padding:9px 10px;border:1px solid var(--gray-200);border-radius:9px;margin-bottom:6px;cursor:pointer">'
+      +'<input type="checkbox" class="rp-txt" data-key="'+key+'" checked style="margin-top:2px;width:18px;height:18px">'
+      +'<span style="font-size:13px;line-height:1.4"><b>'+label+'</b>'+(hint?(' <span style="color:var(--gray-400);font-size:11px">'+hint+'</span>'):'')+'<br><span style="color:var(--gray-600);font-size:12px">'+escapeHTML(val)+'</span></span></label>';
+  };
+  textRows+=tRow('indic','Indicaciones para casa',indic,'(para el paciente)');
+  textRows+=tRow('restr','Restricciones / precauciones',restr,'(se agregan, no borran)');
+  textRows+=tRow('plan','Plan para próximas sesiones',plan,'');
+  var avisoNuevo = window._soapNuevoMotivoOn
+    ? '<div style="background:#FFF4D6;border:1px solid var(--gold);border-radius:8px;padding:8px 10px;font-size:12px;color:#8A6D1A;margin-bottom:10px">⚠️ Marcaste <b>MOTIVO NUEVO</b>. Esta nota es del motivo anterior; reutiliza su plan solo si de verdad aplica al episodio nuevo.</div>'
+    : '';
+  var html=''
+    +'<div id="reusar-plan-ov" style="position:fixed;inset:0;z-index:9000;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center" onclick="if(event.target===this)_reusarPlanCerrar()">'
+    +'<div style="background:var(--surface,#fff);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><div style="font-size:16px;font-weight:800;color:var(--navy)">♻️ Reutilizar de la sesión anterior</div>'
+    +'<button type="button" onclick="_reusarPlanCerrar()" style="background:none;border:none;font-size:22px;color:var(--gray-400);cursor:pointer;line-height:1">✕</button></div>'
+    +'<div style="font-size:12px;color:var(--gray-500);margin-bottom:10px">Sesión del <b>'+escapeHTML(fecha)+'</b>'+(terap?(' · '+escapeHTML(terap)):'')+'. Marca lo que corresponde a HOY. <b>No</b> se copian EVA/ROM/fuerza/hallazgos/respuesta/análisis: eso se mide hoy.</div>'
+    +avisoNuevo
+    +(modRows?('<div style="font-size:12px;font-weight:700;color:var(--navy);margin:4px 0 6px">Modalidades / agentes — marca SOLO los aplicados hoy:</div>'+modRows):'')
+    +(textRows?('<div style="font-size:12px;font-weight:700;color:var(--navy);margin:10px 0 6px">Indicaciones y plan (editable tras aplicar):</div>'+textRows):'')
+    +'<div style="display:flex;gap:9px;margin-top:14px">'
+    +'<button type="button" onclick="_reusarPlanCerrar()" style="flex:1;padding:12px;border:1px solid var(--gray-300);border-radius:11px;background:#fff;font-weight:700;color:var(--gray-600);cursor:pointer">Cancelar</button>'
+    +'<button type="button" onclick="_reusarPlanAplicar()" style="flex:2;padding:12px;border:none;border-radius:11px;background:var(--navy);color:#fff;font-weight:800;cursor:pointer">Aplicar seleccionados</button>'
+    +'</div></div></div>';
+  var host=document.createElement('div'); host.id='reusar-plan-host'; host.innerHTML=html;
+  document.body.appendChild(host);
+}
+function _reusarPlanCerrar(){ var h=document.getElementById('reusar-plan-host'); if(h) h.remove(); }
+function _reusarPlanAplicar(){
+  var na=window._reusarPlanNota; if(!na){ _reusarPlanCerrar(); return; }
+  var det=(na.modalidadesDetalle && typeof na.modalidadesDetalle==='object')?na.modalidadesDetalle:{};
+  var mergeInto=function(id,val){ var el=document.getElementById(id); if(!el||!val) return; var cur=(el.value||'').trim();
     if(!cur){ el.value=val; } else if(cur.indexOf(val)===-1){ el.value=cur.replace(/[.;]\s*$/,'')+'; '+val; }
     el.dispatchEvent(new Event('input')); };
-  // modalidades: UNIÓN (conserva las que ya elegiste; no quita ninguna)
-  _migrarMods(mods).forEach(m=>{ if(tempMods.indexOf(m)===-1) tempMods.push(m); });
-  if(na.modalidadesDetalle && typeof na.modalidadesDetalle==='object'){
-    Object.keys(na.modalidadesDetalle).forEach(k=>{ if(tempMods.indexOf(k)>=0 && !tempModDetalles[k]) tempModDetalles[k]=na.modalidadesDetalle[k]; });
-  }
-  _renderModGrid(); _renderModDetailCards();
-  mergeInto('f-pindicaciones', indic);
-  mergeInto('f-pcontra',       restr);   // restricciones: se CONSERVAN/fusionan, nunca se borran
-  mergeInto('f-objetivo-sesion', plan);
+  var nMods=0;
+  // SOLO las modalidades marcadas EXPRESAMENTE como aplicadas hoy entran a tempMods (unión; no quita las ya elegidas).
+  document.querySelectorAll('#reusar-plan-ov .rp-mod:checked').forEach(function(cb){
+    var raw=cb.getAttribute('data-mod'); var migr=_migrarMods([raw]); var m=(migr&&migr[0])||raw;
+    if(tempMods.indexOf(m)===-1){ tempMods.push(m); nMods++; }
+    var d=_reusarPlanLimpio(det[raw]); if(d && !tempModDetalles[m]) tempModDetalles[m]=d;
+  });
+  var limpio=_reusarPlanLimpio;
+  document.querySelectorAll('#reusar-plan-ov .rp-txt:checked').forEach(function(cb){
+    var k=cb.getAttribute('data-key');
+    if(k==='indic') mergeInto('f-pindicaciones', limpio(na.p&&na.p.indicaciones));
+    else if(k==='restr') mergeInto('f-pcontra', limpio(na.p&&na.p.contraindicaciones));   // se CONSERVAN/fusionan
+    else if(k==='plan') mergeInto('f-objetivo-sesion', limpio(na.objetivoSesion));
+  });
+  if(nMods){ _renderModGrid(); _renderModDetailCards(); }
   marcarDirty();
-  showToast('♻️ Plan reutilizado (fusionado). Captura hoy EVA / ROM / fuerza / hallazgos y tu análisis.','');
-  document.getElementById('content-soap')?.scrollTo({top:0,behavior:'smooth'});
+  _reusarPlanCerrar();
+  showToast('♻️ Aplicado. Captura hoy EVA / ROM / fuerza / hallazgos y tu análisis.','');
+  var c=document.getElementById('content-soap'); if(c) c.scrollTo({top:0,behavior:'smooth'});
 }
 // FA-prev: comprime una imagen a JPEG ~0.7 (máx 1600px) → Blob. Reusa canvas.
 function _comprimirImagenSoap(file){

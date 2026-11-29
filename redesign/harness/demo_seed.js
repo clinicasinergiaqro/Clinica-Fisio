@@ -187,6 +187,59 @@
     E.forEach(function(x){ P.push(x); });
   })();
 
+  // ───────────────────────────────────────────────────────────────────────
+  // [C8] Pacientes de prueba para los casos límite de las correcciones del SOAP.
+  // ───────────────────────────────────────────────────────────────────────
+  // T1) MÚLTIPLES EPISODIOS: episodio 0 cerrado (nota vieja) + episodio 1 activo (2 notas).
+  //     El resolver NO debe traer la nota del episodio 0 como referencia del episodio 1.
+  var t1 = base('test_eps','Episodios Demo',40,'Masculino','ZARA','Lumbalgia (2º episodio)',6);
+  t1.motivoActualIndex=1;
+  t1.motivo={ padecimiento:'Segundo episodio de lumbalgia tras recaída tras esfuerzo.', mecanismo:'Sobreesfuerzo', zonaPrincipal:'Columna lumbar', lado:'Central', desdeCuando:'2 semanas', evolucion:'Aguda', dxMedico:'Lumbalgia mecánica (recaída)' };
+  t1.valoracion={ eva:'6', rom:'Flexión lumbar 60%', fuerza:'Core 3/5', pruebasEspeciales:'SLR negativo', palpacion:'Contractura', marcha:'Normal', inflamacion:'No' };
+  t1.dxFuncional={ dxClinico:'Lumbalgia recurrente.', objetivosCP:'Control del dolor.', objetivosLP:'Prevención de recaídas.', pronostico:'Favorable', limitaciones:'Cargar peso' };
+  t1.antecedentes={ patologicos:'', cirugias:'', medicamentos:'', deportivos:'Gym' };
+  t1.seguridadClinica={ tienePrecaucion:false, implantes:[], condiciones:[], banderasRojas:[], contraindicaciones:'' };
+  t1.planTto={ enfoqueTerapeutico:'Control motor + carga', contraindicaciones:'' };
+  t1.motivosAnteriores=[{ motivoConsulta:'Lumbalgia (1er episodio)', dx:'Lumbalgia mecánica', motivoIndex:0, fechaInicio:'2026-06-01', fechaCierre:'15/07/2026', numSesionesEpisodio:5 }];
+  // nota del EPISODIO 0 (vieja, NO debe aparecer como referencia del episodio 1)
+  var t1n0 = soap('10/07/2026','ZARA','3','2','Dolor 3/10 residual (episodio 1)','ROM lumbar 90%','Alta del 1er episodio','Alta: continuar ejercicio en casa','Ejercicio terapéutico'); t1n0.motivoIndex=0; t1n0.numEpisodio=5;
+  // notas del EPISODIO 1 (actual)
+  var t1a = soap('05/11/2026','ZARA','6','5','Dolor 6/10 recaída','ROM lumbar 60%','Inicio 2º episodio','Tecar C + control motor','Ejercicio terapéutico, Tecarterapia C'); t1a.motivoIndex=1; t1a.numEpisodio=1;
+  var t1b = soap('12/11/2026','ZARA','5','4','Dolor 5/10','ROM lumbar 70%','Mejora','Progresar core','Ejercicio terapéutico, Tecarterapia C'); t1b.motivoIndex=1; t1b.numEpisodio=2;
+  t1.soap=[t1n0, t1a, t1b];
+  t1.ejercicios=[]; t1.estudiosDocs=[]; t1.biomecanica=[];
+  P.push(t1);
+
+  // T2) NOTA POSTERIOR A LA FECHA EDITADA: 3 notas (02, 09, 16 nov). Al EDITAR la del 09,
+  //     la referencia debe ser la del 02 (anterior), NUNCA la del 16 (posterior).
+  var t2 = base('test_fut','Futuro Demo',35,'Femenino','DAF','Cervicalgia mecánica',7);
+  t2.motivo={ padecimiento:'Dolor cervical por postura prolongada.', mecanismo:'Postural', zonaPrincipal:'Columna cervical', lado:'Central', desdeCuando:'1 mes', evolucion:'Fluctuante', dxMedico:'Cervicalgia mecánica' };
+  t2.valoracion={ eva:'5', rom:'Rotación cervical 70%', fuerza:'Flexores profundos 3/5', pruebasEspeciales:'Spurling negativo', palpacion:'Trapecio superior tenso', marcha:'No aplica', inflamacion:'No' };
+  t2.dxFuncional={ dxClinico:'Cervicalgia mecánica con déficit de control.', objetivosCP:'Reducir dolor.', objetivosLP:'Ergonomía laboral.', pronostico:'Favorable', limitaciones:'Pantalla prolongada' };
+  t2.antecedentes={ patologicos:'', cirugias:'', medicamentos:'', deportivos:'Yoga' };
+  t2.seguridadClinica={ tienePrecaucion:false, implantes:[], condiciones:[], banderasRojas:[], contraindicaciones:'' };
+  t2.planTto={ enfoqueTerapeutico:'Control motor cervical', contraindicaciones:'' };
+  var t2a=soap('02/11/2026','DAF','5','4','Dolor 5/10','Rotación 60°','Inicio','Terapia manual + ejercicio','Terapia manual, Ejercicio terapéutico'); t2a.num=1;
+  var t2b=soap('09/11/2026','DAF','4','3','Dolor 4/10','Rotación 70°','Mejora','Progresar control','Ejercicio terapéutico'); t2b.num=2;
+  var t2c=soap('16/11/2026','DAF','3','2','Dolor 3/10','Rotación 80°','Buena evolución','Mantener','Ejercicio terapéutico'); t2c.num=3;
+  t2.soap=[t2a,t2b,t2c];
+  t2.ejercicios=[]; t2.estudiosDocs=[]; t2.biomecanica=[];
+  P.push(t2);
+
+  // T3) RESTRICCIÓN MÉDICA HEREDADA (planTto.contraindicaciones): debe verse read-only en el SOAP
+  //     y un clic en "Sin restricciones vigentes" NO debe borrarla del plan.
+  var t3 = base('test_restr','Restriccion Demo',52,'Masculino','CAMI','Fractura de tibia en consolidación',4);
+  t3.motivo={ padecimiento:'Rehabilitación tras fractura de tibia, en fase de consolidación.', mecanismo:'Traumático (caída)', zonaPrincipal:'Tibia', lado:'Derecho', desdeCuando:'6 semanas', evolucion:'En consolidación', dxMedico:'Fractura diafisaria de tibia derecha' };
+  t3.valoracion={ eva:'4', rom:'Rodilla flexión 100°', fuerza:'Cuádriceps 3/5', pruebasEspeciales:'', palpacion:'Sin dolor en foco', marcha:'Con muletas, carga parcial', inflamacion:'Leve' };
+  t3.dxFuncional={ dxClinico:'Fractura en consolidación con carga protegida.', objetivosCP:'Mantener ROM y activación sin comprometer el foco.', objetivosLP:'Carga completa tras consolidación radiológica.', pronostico:'Favorable', limitaciones:'Carga completa, impacto' };
+  t3.antecedentes={ patologicos:'', cirugias:'Enclavado endomedular de tibia 2026', medicamentos:'', deportivos:'' };
+  t3.seguridadClinica={ tienePrecaucion:true, implantes:['Material de osteosíntesis'], implantesDetalle:'Clavo endomedular tibia derecha', condiciones:[], banderasRojas:[], contraindicaciones:'' };
+  t3.planTto={ enfoqueTerapeutico:'Carga protegida + ROM', contraindicaciones:'Carga parcial (máx 50% peso) hasta consolidación radiológica; no impacto; no RF/US térmico sobre el clavo.' };
+  var t3a=soap('18/11/2026','CAMI','4','3','Dolor 4/10 al apoyar','Rodilla flexión 100°','En consolidación','ROM + isométricos + carga parcial','Ejercicio terapéutico'); t3a.num=1; t3a.p.contraindicaciones='Carga parcial, sin impacto';
+  t3.soap=[t3a];
+  t3.ejercicios=[]; t3.estudiosDocs=[]; t3.biomecanica=[];
+  P.push(t3);
+
   window.__SEED_PACIENTES = P;
 
   window.__demoBoot = function(){
