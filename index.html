@@ -6282,22 +6282,11 @@ function renderAgenda(){
     <div class="alert-banner-text">${incomplete} paciente${incomplete>1?'s':''} de hoy con notas importadas sin revisar</div></div>`;
   // G-6(1): empty-state "Sin pacientes hoy / Toca + para agregar" omitido — las citas vienen de
   // Google Calendar (bloque de abajo), no de patientsDB. Evita el hueco grande del centro.
+  // [RESKIN v2] Agenda y Directorio comparten el MISMO generador de tarjeta (_pacCardHTML) → misma
+  // calidad visual, mismas condiciones de aviso (inc/consentimiento/SOAP+7d vía los mismos helpers) y
+  // dx COMPLETO. Abre con openExpediente (los pacientes de hoy son activos de patientsDB, igual que antes).
   if(pts.length) pts.forEach(p=>{
-    const inc=_soapVivas(p).some(s=>!s.completa);   // [BORRADO-NOTAS] VISTA
-    const hasConsent=tieneConsentimientoFirmado(p);   // [LOOP-D D1-a] helper único (array+legacy, exige firma real)
-    const soapAtrasado=necesitaAlertaSoapSemanal(p);
-    const badge=inc?`<span class="badge badge-alert">⚠ Importada</span>`
-      :!hasConsent?`<span class="badge badge-pending">Sin consentimiento</span>`
-      :`<span class="badge badge-done">✓ OK</span>`;
-    const badgeAtraso=soapAtrasado?`<span class="badge badge-alert" style="font-size:9px;background:#FEF3C7;color:#92400E">⚠️ SOAP +7d</span>`:'';
-    html+=`<div class="patient-card" data-pid="${escapeAttr_(p.id)}" onclick="openExpediente(this.dataset.pid)">
-      <div class="patient-avatar">${initials(p.name)}</div>
-      <div class="patient-info">
-        <div class="patient-name">${escapeHTML(p.name)}</div>
-        <div class="patient-meta"><span>👤 ${escapeHTML(p.age)}a</span><span>🩺 ${escapeHTML(p.terapeuta)}</span><span>Ses.${escapeHTML(p.sesiones)}</span></div>
-        <div class="patient-meta" style="margin-top:3px;font-size:11px;color:#5A6478;">${escapeHTML(typeof p.dx==='string'?p.dx.split(',')[0]:(p.dx?.dxClinico||p.dx?.dxMedico||'—'))}</div>
-        <button data-pid="${escapeAttr_(p.id)}" onclick="event.stopPropagation();nuevaSesionRapida(this.dataset.pid)" style="font-size:11px;padding:4px 10px;border-radius:12px;background:var(--navy);color:white;border:none;cursor:pointer;margin-top:6px;font-family:inherit;font-weight:700">➕ Sesión</button>
-      </div><div style="display:flex;flex-direction:column;gap:3px;align-items:flex-end">${badge}${badgeAtraso}</div></div>`;
+    html+=_pacCardHTML(p, '', 'openExpediente');
   });
   c.innerHTML=html;
   // G-2: bloque adicional "Agenda del calendario" (async, no bloquea el dashboard de hoy)
@@ -11351,7 +11340,7 @@ function _pacCardHTML(p, q, abrirFn){
     : `<div style="margin-top:5px;font-size:10.5px;font-weight:800;color:#1E6B45;background:#EAF5EE;border:1px solid #BFE0CC;border-radius:8px;padding:4px 8px;display:inline-block">💡 Sugerencia por revisar</div>`):'';
   const _seg=(typeof p.terapeutaSeguimiento==='string'&&p.terapeutaSeguimiento&&!p.terapeutaSeguimiento.includes('T00:'))?p.terapeutaSeguimiento:'';
   const _nSes=Array.isArray(p.soap)?_vivas.length:null;
-  const _dxTxt=escapeHTML(typeof p.dx==='string'?p.dx.split(',')[0]:(p.dx?.dxClinico||p.dx?.dxMedico||'Sin diagnóstico'));
+  const _dxTxt=escapeHTML(typeof p.dx==='string'?p.dx:(p.dx?.dxClinico||p.dx?.dxMedico||'Sin diagnóstico'));   // [RESKIN v2] dx COMPLETO (sin truncar por comas); .pc2-dx lo deja envolver
   return `<div class="patient-card pc2${_dm?' pc2-derma':''}" data-pid="${escapeAttr_(p.id)}" onclick="${abrirFn}(this.dataset.pid)">
         <div class="pc2-top">
           <div class="patient-avatar">${initials(p.name)}</div>
@@ -12132,7 +12121,7 @@ function renderExpediente(tab='historia'){
     <div class="exp-name">${escapeHTML(p.name)}</div>
     <div class="exp-meta"><span>👤 ${escapeHTML(p.age)} años</span><span>🩺 ${escapeHTML(p.terapeuta)}</span><span>Ses. ${_sesVisibles==null?'—':_sesVisibles}</span></div>
     <div class="exp-pills">
-      <span class="exp-pill">${escapeHTML(typeof p.dx==='string'?p.dx.split(',')[0]:(p.dx?.dxClinico||p.dx?.dxMedico||'—'))}</span>
+      <span class="exp-pill">${escapeHTML(typeof p.dx==='string'?p.dx:(p.dx?.dxClinico||p.dx?.dxMedico||'—'))}</span>
       ${(p.valoracion&&p.valoracion.dermato&&p.valoracion.dermato.es)?'<span class="exp-pill" style="background:rgba(142,59,110,.35);color:#F7C8E0">🧴 Dermato funcional</span>':''}
       ${hasContra?'<span class="exp-pill red">⚠ Contraindicación</span>':''}
       ${hasAllergy?'<span class="exp-pill" style="background:rgba(173,20,87,.3);color:#FFC0D4;">🚫 Alergia</span>':''}

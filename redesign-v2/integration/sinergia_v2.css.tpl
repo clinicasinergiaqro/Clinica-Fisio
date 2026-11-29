@@ -84,9 +84,14 @@ body{ background:var(--gray-50); -webkit-font-smoothing:antialiased; -moz-osx-fo
 
 /* ===== iPhone: respetar la barra de estado superior (notch / Dynamic Island) ===== */
 .topbar{ padding-top:env(safe-area-inset-top,0px)!important; height:auto!important; min-height:56px; box-sizing:border-box; }
-.v2-soapnav{ top:calc(58px + env(safe-area-inset-top,0px)); }
+/* La nav S/O/A/P: fidelidad.css fija `#screen-soap .v2-soapnav{top:56px}` y carga DESPUÉS → para que
+   el safe-area del notch gane, misma especificidad + !important (56px = min-height de la topbar). */
+#screen-soap .v2-soapnav{ top:calc(56px + env(safe-area-inset-top,0px)) !important; }
 /* el chip de versión nunca por encima de los avisos/controles (z-index bajo) y a salvo del safe-area */
 #app-version-chip{ left:calc(8px + env(safe-area-inset-left,0px)) !important; }
+/* Barra de título de las tarjetas de medición (biomecánica/valoración) en modo oscuro: .section-title
+   usa background:var(--gray-50) y color:var(--navy) sin override dark → salía una BARRA BLANCA. */
+body.modo-oscuro .section-title{ background:#252A3A !important; color:#E8ECF0 !important; border-bottom-color:#3A4155 !important; }
 
 /* ============================================================================
    TOPBAR + NAV (global)
@@ -151,7 +156,7 @@ body.modo-oscuro .patient-card.pc2 .pc2-tag{ background:#30384A; color:#C4CEDE; 
 #screen-expediente .bio-head-ic{ flex:0 0 auto; width:44px; height:44px; border-radius:12px; background:rgba(201,162,75,.14); display:flex; align-items:center; justify-content:center; }
 #screen-expediente .bio-panel{ background:var(--v2-surface,#fff); border:1px solid var(--v2-border,#E6EBF2); border-radius:15px; box-shadow:var(--v2-shadow-card,0 8px 22px -16px rgba(18,41,80,.28)); padding:14px; margin-bottom:14px; }
 #screen-expediente .bio-sec-label{ font-size:14px; font-weight:800; color:var(--navy,#15325C); margin:2px 0 10px; }
-#screen-expediente .bio-tools{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:9px; margin-bottom:11px; }
+#screen-expediente .bio-tools{ display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-bottom:11px; }   /* 4 modos: ROM · Goniometría · Sentadilla · Marcha (2×2) */
 #screen-expediente .bio-tool{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; background:#F3F6FB; border:1px solid #E3E9F3; border-radius:13px; padding:14px 6px; cursor:pointer; color:var(--navy,#15325C); font-family:inherit; font-size:12.5px; font-weight:700; min-height:82px; transition:transform .12s, box-shadow .12s; }
 #screen-expediente .bio-tool:active{ transform:scale(.97); box-shadow:0 6px 14px -10px rgba(18,41,80,.5); }
 #screen-expediente .bio-tool svg{ color:var(--navy,#15325C); }

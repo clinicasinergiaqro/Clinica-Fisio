@@ -3247,6 +3247,7 @@
     var _IC_GON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M4 19a12 12 0 0 1 12-12"/><path d="M4 19 13.5 9.5"/></svg>';
     var _IC_SEN='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.6" r="2"/><path d="M12 6.8v5.2l-2.6 4.8M12 12l2.6 4.8M9.2 12h5.6"/></svg>';
     var _IC_MAR='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5c-1.3 1.8-1.3 4.7 0 6.6.6.9.4 2.4 0 3.4l-1 2.4"/><path d="M16 7c1.3 1.8 1.3 4.2 0 6-.6.8-.4 2.3 0 3.3l1 2.2"/></svg>';
+    var _IC_ROM='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="18.5" r="1.7"/><path d="M5.5 18.5 5.5 8"/><path d="M5.5 18.5 14 13.5"/><path d="M8 6.5a11 11 0 0 1 10 5"/></svg>';
     var _IC_PLUS='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8.2v7.6M8.2 12h7.6"/></svg>';
     var _IC_EMPTY='<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><path d="M9 12h6M9 16h4"/></svg>';
     var _tool=function(t,ic,lab){ return '<button class="bio-tool" onclick="abrirMedidorBiomecanico(\''+t+'\')">'+ic+'<span>'+lab+'</span></button>'; };
@@ -3257,7 +3258,7 @@
       + '<div class="bio-head-ic">'+_IC_HEAD+'</div></div>';
     var panel = '<div class="bio-panel">'
       + '<div class="bio-sec-label">Evaluación biomecánica</div>'
-      + '<div class="bio-tools">'+_tool('gonio',_IC_GON,'Goniometría')+_tool('sent',_IC_SEN,'Sentadilla')+_tool('marcha',_IC_MAR,'Marcha')+'</div>'
+      + '<div class="bio-tools">'+_tool('rom',_IC_ROM,'ROM de brazos')+_tool('gonio',_IC_GON,'Goniometría')+_tool('sent',_IC_SEN,'Sentadilla')+_tool('marcha',_IC_MAR,'Marcha')+'</div>'
       + '<button class="bio-new" onclick="abrirMedidorBiomecanico()">'+_IC_PLUS+'<span>Nueva evaluación biomecánica</span></button>'
       + '<div class="bio-panel-foot">Evaluaciones mediante cámara o video.</div>'
       + '</div>';
