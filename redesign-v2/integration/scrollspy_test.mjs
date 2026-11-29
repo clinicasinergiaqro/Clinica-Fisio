@@ -49,5 +49,7 @@ ok('tap: tocar P activa P', (await activeK()) === 'P');
 console.log('\n===== SCROLLSPY S/O/A/P =====');
 R.forEach(r => console.log('  ' + (r.ok ? 'OK   ' : 'FALLA ') + r.n + (r.i ? '  [' + r.i + ']' : '')));
 console.log('\npageerrors:', errs.length ? errs.slice(0, 4) : 'NINGUNO');
-console.log('RESULTADO:', R.every(r => r.ok) && errs.length === 0 ? 'SCROLLSPY OK ✓' : 'REVISAR');
+const _pass = R.every(r => r.ok) && errs.length === 0;
+console.log('RESULTADO:', _pass ? 'SCROLLSPY OK ✓' : 'REVISAR');
 await b.close();
+process.exit(_pass ? 0 : 1);   // exit != 0 si CUALQUIER comprobación falla

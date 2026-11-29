@@ -90,5 +90,7 @@ ok('SOAP: botón Guardar alcanzable (scroll)', kbd.found && kbd.reachable, JSON.
 console.log('\n===== VALIDACIÓN FINAL (servida por HTTP) =====');
 R.forEach(r => console.log('  ' + (r.ok ? 'OK   ' : 'REVISAR ') + r.name + (r.info ? '  [' + r.info + ']' : '')));
 console.log('\npageerrors:', errs.length ? errs.slice(0, 6) : 'NINGUNO');
-console.log('RESULTADO:', R.every(r => r.ok) && errs.length === 0 ? 'TODO OK ✓' : 'HAY PUNTOS A REVISAR');
+const _pass = R.every(r => r.ok) && errs.length === 0;
+console.log('RESULTADO:', _pass ? 'TODO OK ✓' : 'HAY PUNTOS A REVISAR');
 await b.close();
+process.exit(_pass ? 0 : 1);   // exit != 0 si CUALQUIER comprobación falla

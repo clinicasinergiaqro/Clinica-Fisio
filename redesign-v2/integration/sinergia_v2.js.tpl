@@ -82,13 +82,12 @@
         if (m) {
           var key = null, g = m[1];
           for (var c of g) { if (EMAP[c]) { key = EMAP[c]; break; } }
-          // quitar el/los emoji del texto
+          if (!key) { el.__v2em = 1; return; }   // sin sustitución segura en EMAP -> CONSERVAR el símbolo (status/acción/pruebas/clínico)
+          // hay icono equivalente: reemplazar el emoji inicial por el icono de línea
           n.nodeValue = txt.replace(/^\s*[←-⯿☀-➿️\u{1F000}-\u{1FAFF}]+\s?/u, '');
-          if (key) {
-            var span = document.createElement('span');
-            span.innerHTML = svg(key);
-            el.insertBefore(span.firstChild, n);
-          }
+          var span = document.createElement('span');
+          span.innerHTML = svg(key);
+          el.insertBefore(span.firstChild, n);
           el.__v2em = 1;
           return;
         }
@@ -187,7 +186,7 @@
     deEmojiIn(scr, '.section-title, .btn-primary, .btn-secondary, .exp-pill, .seg-toggle-label');
   }
 
-  /* ---- SOAP: hero + control segmentado S/O/A/P ---- */
+  /* ---- SOAP: hero + control segmentado S/O/A/P (con scrollspy robusto) ---- */
   function soapSections() {
     var scr = document.getElementById('screen-soap'); if (!scr) return null;
     var titles = Array.prototype.slice.call(scr.querySelectorAll('.form-section-title, .soap-s, .soap-o, .soap-a, .soap-p'));
@@ -199,57 +198,81 @@
     });
     return out.every(function (o) { return o.el; }) ? out : null;
   }
+  // --- estado del scrollspy a nivel MÓDULO: un solo par de listeners, sin refs obsoletas ---
+  var _spyLock = 0, _spyRaf = 0, _spyInit = false, _soapWasActive = false;
+  function _soapActive() { var s = document.getElementById('screen-soap'); return !!(s && s.classList.contains('active')); }
+  function _soapScrollTop(full) {   // llevar la nota nueva al inicio (apartado S); no toca datos
+    try { window.scrollTo(0, 0); } catch (e) {}
+    var el = full;
+    while (el && el !== document.body) { try { if (el.scrollTop) el.scrollTop = 0; } catch (e) {} el = el.parentElement; }
+    try { if (document.scrollingElement) document.scrollingElement.scrollTop = 0; } catch (e) {}
+  }
+  function _soapSetActiveK(k) {
+    var nav = document.querySelector('.v2-soapnav'); if (!nav) return;
+    nav.querySelectorAll('button').forEach(function (x) {
+      var on = x.getAttribute('data-k') === k;
+      x.classList.toggle('active', on);
+      if (on) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current');
+    });
+  }
+  function _soapSpyScan() {
+    _spyRaf = 0;
+    if (!_soapActive()) return;                                   // NUNCA actualizar fuera del SOAP
+    var nav = document.querySelector('.v2-soapnav'); if (!nav) return;
+    if (Date.now() < _spyLock) return;                            // respeta la ventana del scroll suave
+    var now = soapSections(); if (!now) return;                   // refs EN VIVO (sin obsoletas)
+    var line = 90; try { line = nav.getBoundingClientRect().bottom + 20; } catch (e) {}
+    var cur = now[0];
+    for (var i = 0; i < now.length; i++) {
+      var el = now[i].el; if (!el) continue;
+      var top; try { top = el.getBoundingClientRect().top; } catch (e) { continue; }
+      if (top <= line) cur = now[i];
+    }
+    if (cur) _soapSetActiveK(cur.k);
+  }
+  function _soapSpySched() { if (!_spyRaf) _spyRaf = requestAnimationFrame(_soapSpyScan); }
+  function _buildSoapNav(scr, full) {
+    var secs = soapSections(); if (!secs) return;
+    var nav = document.createElement('div'); nav.className = 'v2-soapnav';
+    nav.setAttribute('role', 'tablist'); nav.setAttribute('aria-label', 'Secciones del SOAP');
+    secs.forEach(function (s, i) {
+      var b = document.createElement('button'); b.type = 'button';
+      b.setAttribute('data-k', s.k); b.setAttribute('role', 'tab'); b.setAttribute('aria-label', s.k + ' — ' + s.t);
+      b.innerHTML = "<span class='k'>" + s.k + "</span><span class='t'>" + s.t + "</span>";
+      if (i === 0) { b.classList.add('active'); b.setAttribute('aria-current', 'true'); }
+      b.addEventListener('click', function () {
+        _spyLock = Date.now() + 700;          // ventana para el scroll suave
+        _soapSetActiveK(s.k);
+        var now = soapSections(); var m = now && now.find(function (x) { return x.k === s.k; });
+        var el = (m && m.el) || s.el;
+        try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { try { el.scrollIntoView(); } catch (e2) {} }
+        setTimeout(_soapSpyScan, 740);        // re-sincroniza al terminar el scroll (el lock no impide actualizar después)
+      });
+      nav.appendChild(b);
+    });
+    // colocar el segmentado JUSTO bajo el hero (nivel pantalla) para llegar rápido a la S
+    var tb = scr.querySelector('.topbar');
+    if (tb && tb.parentNode === scr && tb.nextSibling) scr.insertBefore(nav, tb.nextSibling);
+    else full.insertBefore(nav, full.firstChild);
+  }
   function skinSOAP() {
     var scr = document.getElementById('screen-soap'); if (!scr || !scr.classList.contains('active')) return;
     addCurve(scr.querySelector('.topbar'));   // barra delgada: solo curva (sin encimar el título)
     var full = document.getElementById('soap-full'); if (!full) return;
-    if (!document.querySelector('.v2-soapnav')) {
-      var secs0 = soapSections();
-      if (secs0) {
-        var nav = document.createElement('div'); nav.className = 'v2-soapnav';
-        var spyLock = 0;   // tras un tap, no dejar que el scrollspy pelee el scroll suave
-        function setActiveK(k) {
-          nav.querySelectorAll('button').forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-k') === k); });
-        }
-        secs0.forEach(function (s, i) {
-          var b = document.createElement('button'); b.type = 'button';
-          b.setAttribute('data-k', s.k);
-          b.innerHTML = "<span class='k'>" + s.k + "</span><span class='t'>" + s.t + "</span>";
-          if (i === 0) b.classList.add('active');
-          b.addEventListener('click', function () {
-            spyLock = Date.now() + 750;   // ventana para el scroll suave
-            setActiveK(s.k);
-            var now = soapSections(); var m = now && now.find(function (x) { return x.k === s.k; });
-            var el = (m && m.el) || s.el;
-            try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { try { el.scrollIntoView(); } catch (e2) {} }
-          });
-          nav.appendChild(b);
-        });
-        // colocar el segmentado JUSTO bajo el hero (nivel pantalla) para llegar rápido a la S
-        var tb = scr.querySelector('.topbar');
-        if (tb && tb.parentNode === scr && tb.nextSibling) scr.insertBefore(nav, tb.nextSibling);
-        else full.insertBefore(nav, full.firstChild);
-        // SCROLLSPY: la letra activa sigue al apartado VISIBLE (además del tap). Resuelve las
-        // secciones EN VIVO (robusto al re-render del SOAP) y usa capture:true para atrapar el
-        // scroll de cualquier contenedor (ventana o wrapper interno). No toca datos ni handlers.
-        var spyRaf = 0;
-        function spyScan() {
-          spyRaf = 0; if (Date.now() < spyLock) return;
-          var now = soapSections(); if (!now) return;
-          var line = 90; try { line = nav.getBoundingClientRect().bottom + 20; } catch (e) {}
-          var cur = now[0];
-          for (var i = 0; i < now.length; i++) {
-            var el = now[i].el; if (!el) continue;
-            var top; try { top = el.getBoundingClientRect().top; } catch (e) { continue; }
-            if (top <= line) cur = now[i];
-          }
-          if (cur) setActiveK(cur.k);
-        }
-        function spySched() { if (!spyRaf) spyRaf = requestAnimationFrame(spyScan); }
-        try { window.addEventListener('scroll', spySched, true); window.addEventListener('resize', spySched, true); } catch (e) {}
-        setTimeout(spyScan, 60);
-      }
+    var elNew = (full.__v2soap !== true); if (elNew) full.__v2soap = true;   // #soap-full recién renderizado
+    var fresh = elNew || !_soapWasActive;   // nota NUEVA, o REGRESO al SOAP desde otra pantalla
+    _soapWasActive = true;
+    if (!document.querySelector('.v2-soapnav')) _buildSoapNav(scr, full);
+    if (!_spyInit) {                                                         // UN solo par de listeners globales
+      _spyInit = true;
+      try { window.addEventListener('scroll', _soapSpySched, true); window.addEventListener('resize', _soapSpySched, true); } catch (e) {}
     }
+    if (fresh) {                                                             // NO conservar la letra de una nota anterior
+      _soapScrollTop(full);                                                  // la nota nueva arranca arriba (S)
+      _spyLock = Date.now() + 350;                                           // el scan no pelea con el scroll-to-top
+      _soapSetActiveK('S');
+    }
+    _soapSpySched();                                                        // sincroniza con la posición actual
     deEmojiIn(scr, '.soap-label, .section-title, .form-section-title, .btn-primary, .btn-secondary, .seg-toggle-label, .form-label, .alert-banner-text, .alert-banner');
   }
 
@@ -277,6 +300,7 @@
     try { skinSOAP(); } catch (e) {}
     try { skinAgenda(); } catch (e) {}
     try { skinGeneric(); } catch (e) {}
+    try { if (!_soapActive()) _soapWasActive = false; } catch (e) {}   // al salir del SOAP -> el regreso cuenta como nota nueva
     busy = false;
   }
 
