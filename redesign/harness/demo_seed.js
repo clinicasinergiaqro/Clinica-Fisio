@@ -159,6 +159,33 @@
   p6.soap=[]; p6.ejercicios=[]; p6.estudiosDocs=[]; p6.biomecanica=[];
   P.push(p6);
 
+  // [AUDITORÍA SOAP] 7 pacientes ficticios por especialidad (sin PHI) para simular el llenado del SOAP.
+  (function(){
+    function esp(id,name,age,sexo,ter,dx,dxf,obj,seg,val){
+      return {id:id,name:name,age:age,sexo:sexo,terapeuta:ter,terapeutaSeguimiento:ter,sesiones:4,date:'',
+        dx:dx,motivoConsulta:dx,
+        dxFuncional:{dxClinico:dxf,dxFuncional:'',objetivosCP:obj,objetivosLP:'',pronostico:'Favorable',limitaciones:''},
+        valoracion:val||{eva:'4',rom:'Flexión 110°',fuerza:'Cuádriceps 7/10'},
+        seguridadClinica:seg||{},antecedentes:{},planTto:{sesiones:12,contraindicaciones:''},
+        soap:[{id:id+'_n1',num:1,fecha:'08/11/2026',completa:true,terapeuta:ter,creadoPor:ter,
+          s:{dolor:'5/10 al inicio',cambios:'Primera sesión',actFisica:''},o:{rom:'Flexión 110°',fuerza:'7/10',hallazgos:''},
+          a:{evolucion:'Inicio de tratamiento',respuesta:'Toleró bien',analisis:'Fase inicial'},
+          p:{tratamiento:'Ultrasonido. Ejercicio.',indicaciones:'Movilidad',contraindicaciones:''},
+          evaI:5,evaF:4,modalidades:['Ultrasonido'],atendidoPor:[ter]}],
+        motivosAnteriores:[],estudiosDocs:[],ejercicios:[],biomecanica:[]};
+    }
+    var E=[
+      esp('sim_orto','Orto Demo',32,'Masculino','ZARA','Reconstrucción de LCA rodilla derecha','LCA en fase de fuerza; déficit de cuádriceps','Cuádriceps LSI ≥80% en 4 semanas',{}),
+      esp('sim_postqx','Postqx Demo',68,'Femenino','DAF','Artroplastia total de cadera derecha (abordaje posterior)','Post-THA con precauciones de luxación','Marcha con andadera sin dolor',{implantes:['Prótesis metálica'],implantesDetalle:'PTC derecha',condiciones:['Anticoagulantes']}),
+      esp('sim_deporte','Deporte Demo',24,'Masculino','ZARA','Desgarro grado II de isquiotibiales','Isquiotibiales en readaptación; corredor','Sprint al 80% sin dolor',{}),
+      esp('sim_neuro','Neuro Demo',59,'Masculino','JESS','Hemiparesia izquierda post-EVC','Hemiparesia espástica; marcha asistida','Marcha 10 m con bastón',{condiciones:['Epilepsia']},{eva:'2',rom:'Hombro limitado por espasticidad',fuerza:'Hemicuerpo izq disminuida'}),
+      esp('sim_geri','Geri Demo',81,'Femenino','CAMI','Gonartrosis bilateral + síndrome de caídas','Fragilidad; riesgo de caídas','Levantarse de la silla sin apoyo',{condiciones:['Diabetes','Alteración vascular']}),
+      esp('sim_pedia','Pedia Demo',3,'Masculino','DULCE','Retraso psicomotor / tortícolis congénita','Retraso del desarrollo motor','Sedestación estable sin apoyo',{},{eva:'',rom:'Cuello: rotación limitada',fuerza:'Hipotonía axial'}),
+      esp('sim_derma','Derma Demo',41,'Femenino','JESS','Fibroedema post-lipoabdominoplastia','Fibrosis post-quirúrgica en fase inflamatoria','Reducir edema y prevenir fibrosis',{},{eva:'3',rom:'',fuerza:'',dermato:{es:true,version:6,tipos:['postqx'],procedimiento:'Lipoabdominoplastia',fechaCirugia:'2026-10-25',edema:'+2',fibrosis:'N1',faja:'Cumple'}})
+    ];
+    E.forEach(function(x){ P.push(x); });
+  })();
+
   window.__SEED_PACIENTES = P;
 
   window.__demoBoot = function(){
