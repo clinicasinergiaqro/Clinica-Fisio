@@ -4868,6 +4868,29 @@ function chipsAppendHTML(targetId, opciones){
     `<button type="button" class="chip-quick" onclick="setCampoAppend('${targetId}',${JSON.stringify(o).replace(/"/g,'&quot;')})">${o}</button>`
   ).join('')+'</div>';
 }
+// [SOAP · ETAPA 1 — PROTECCIÓN DE RESTRICCIONES] Las restricciones NO se borran con un
+// clic rápido. Una restricción real se AGREGA (nunca pisa lo escrito); "Sin restricciones
+// vigentes" solo reemplaza si confirmas (porque contradice lo ya anotado).
+function _restrChip(txt){
+  const el=document.getElementById('f-pcontra'); if(!el) return;
+  const cur=(el.value||'').trim();
+  const esNinguna=/^sin\s+restricc/i.test(txt);
+  if(esNinguna){
+    if(cur && !/^sin\s+restricc/i.test(cur)){
+      if(!confirm('Ya hay restricciones escritas:\n\n"'+cur+'"\n\n¿Reemplazarlas por "Sin restricciones vigentes"?')) return;
+    }
+    el.value='Sin restricciones vigentes';
+  } else {
+    if(cur && cur.indexOf(txt)>=0){ el.focus(); el.blur(); return; }          // ya está → no duplica
+    if(/^sin\s+restricc/i.test(cur)) el.value=txt;                            // había "ninguna" → la real manda
+    else el.value = cur ? (cur.replace(/[.;]\s*$/,'')+'; '+txt) : txt;         // agrega, nunca borra
+  }
+  el.dispatchEvent(new Event('input')); marcarDirty();
+}
+function _restrChipsHTML(){
+  const opts=['Sin restricciones vigentes','Sin impacto','Sin flexión lumbar','Sin carga en extremidad'];
+  return '<div class="chip-row">'+opts.map(o=>`<button type="button" class="chip-quick" onclick="_restrChip(${JSON.stringify(o).replace(/"/g,'&quot;')})">${o}</button>`).join('')+'</div>';
+}
 
 // ─────────────────────────────────────────────────────────────
 // LLENADO GUIADO de ROM y FUERZA (O del SOAP) — toca y escribe la frase solo.
@@ -14901,7 +14924,7 @@ function renderSOAPForm(){
       <div class="form-field">
         <div class="form-label">Precauciones / restricciones vigentes</div>
         <textarea class="form-input" id="f-pcontra" placeholder="Ej: Sin impacto, sin carrera, sin sentadilla profunda. Sin AINEs."></textarea>
-        ${chipsHTML('f-pcontra',['Sin restricciones vigentes','Sin impacto','Sin flexión lumbar','Sin carga en extremidad'])}
+        ${_restrChipsHTML()}
       </div>
       <div class="form-field" style="border-bottom:none">
         <div style="border:2px solid #C9A84C;border-radius:14px;background:#FBF6E9;overflow:hidden">
@@ -17385,68 +17408,48 @@ function usarSoapIA(){
   cerrarPanelIA();
   showToast('Campos del SOAP precargados desde la IA. Revisa y guarda.','success');
 }
+// [SOAP · ETAPA 1 — REUTILIZACIÓN SEGURA] Reutiliza SOLO el PLAN de la sesión
+// anterior (modalidades/parámetros, indicaciones, restricciones vigentes y plan
+// para próximas sesiones), tras confirmar. NUNCA copia como "de hoy" las
+// mediciones ni el razonamiento (EVA, ROM, fuerza, hallazgos, respuesta,
+// análisis, ejercicios realizados): eso se captura en esta sesión. Fusiona sin
+// borrar lo que ya escribiste y deja la nota original intacta.
 function copiarSesionAnterior(){
-  // 1. Verificar que existe currentPatient con notas previas
   const p = currentPatient;
-  // [BORRADO-NOTAS] FILTRAR (no es display): copiar contenido de una nota BORRADA a una nota nueva
-  // resucitaría contenido clínico eliminado dentro de un registro vivo. Copia la última NO-borrada.
-  const _svCopia = _soapVivas(p);
-  if(!p || _svCopia.length === 0){
-    showToast('No hay sesión anterior para copiar.','error');
-    return;
+  const na = _soapUltimaNotaPertinente(p);   // última VIVA, en la lente activa, ≠ la que se edita
+  if(!p || !na){ showToast('No hay sesión anterior para reutilizar.','error'); return; }
+  const limpio = v => { v=(v==null)?'':String(v).trim(); return (!v||v==='[pendiente]'||v==='undefined'||v==='null')?'':v; };
+  const fecha = limpio(na.fecha)||'fecha s/d';
+  const mods  = Array.isArray(na.modalidades)?na.modalidades.filter(Boolean):[];
+  const indic = limpio(na.p&&na.p.indicaciones);
+  const restr = limpio(na.p&&na.p.contraindicaciones);
+  const plan  = limpio(na.objetivoSesion);
+  const lista=[];
+  if(mods.length) lista.push('• Modalidades / parámetros: '+mods.join(', '));
+  if(indic)       lista.push('• Indicaciones para casa');
+  if(restr)       lista.push('• Restricciones / precauciones vigentes');
+  if(plan)        lista.push('• Plan para próximas sesiones');
+  if(!lista.length){ showToast('La sesión del '+fecha+' no tiene plan/indicaciones para reutilizar.','warning'); return; }
+  const aviso='Reutilizar el PLAN de la sesión del '+fecha+':\n\n'+lista.join('\n')
+    +'\n\nNO se copian las mediciones ni el análisis de hoy (EVA, ROM, fuerza, hallazgos, respuesta, análisis): esos se capturan en esta sesión.'
+    +(window._soapNuevoMotivoOn?'\n\n⚠️ Marcaste MOTIVO NUEVO: este plan es de otro episodio, revísalo bien.':'')
+    +'\n\n¿Continuar? No borra lo que ya escribiste: se fusiona.';
+  if(!confirm(aviso)) return;
+  // fusión que NUNCA borra texto manual (si ya hay texto, agrega lo que falte)
+  const mergeInto=(id,val)=>{ const el=document.getElementById(id); if(!el||!val) return; const cur=(el.value||'').trim();
+    if(!cur){ el.value=val; } else if(cur.indexOf(val)===-1){ el.value=cur.replace(/[.;]\s*$/,'')+'; '+val; }
+    el.dispatchEvent(new Event('input')); };
+  // modalidades: UNIÓN (conserva las que ya elegiste; no quita ninguna)
+  _migrarMods(mods).forEach(m=>{ if(tempMods.indexOf(m)===-1) tempMods.push(m); });
+  if(na.modalidadesDetalle && typeof na.modalidadesDetalle==='object'){
+    Object.keys(na.modalidadesDetalle).forEach(k=>{ if(tempMods.indexOf(k)>=0 && !tempModDetalles[k]) tempModDetalles[k]=na.modalidadesDetalle[k]; });
   }
-
-  // 2. Tomar la última nota VIVA — sin modificarla
-  const lastSoap = _svCopia[_svCopia.length - 1];
-
-  // 3. Helper para setear campos (nunca muestra null/undefined)
-  const set = (id, val) => {
-    const el = document.getElementById(id);
-    if(el) el.value = (val && val !== 'undefined' && val !== 'null') ? String(val) : '';
-  };
-
-  // 4. Copiar S — Subjetivo
-  set('f-sdolor',     lastSoap.s?.dolor);
-  set('f-scambios',   lastSoap.s?.cambios);
-  set('f-sactfisica', lastSoap.s?.actFisica);
-
-  // 5. Copiar O — Objetivo
-  set('f-orom',       lastSoap.o?.rom);
-  set('f-ofuerza',    lastSoap.o?.fuerza);
-  set('f-ohallazgos', lastSoap.o?.hallazgos);
-
-  // 6. Copiar A — Análisis
-  set('f-aevolucion', lastSoap.a?.evolucion);
-  set('f-arespuesta', lastSoap.a?.respuesta);
-  set('f-aanalisis',  lastSoap.a?.analisis);
-
-  // 7. Copiar P — Plan
-  set('f-ptratamiento',  lastSoap.p?.tratamiento);
-  set('f-pindicaciones', lastSoap.p?.indicaciones);
-  set('f-pcontra',       lastSoap.p?.contraindicaciones);
-
-  // 8. Copiar modalidades
-  tempMods = _migrarMods(lastSoap.modalidades);
-  tempModDetalles = (lastSoap.modalidadesDetalle && typeof lastSoap.modalidadesDetalle==='object') ? Object.assign({},lastSoap.modalidadesDetalle) : {};
-  // Copiar también los ejercicios trabajados de la sesión anterior como punto de partida (editable).
-  tempEjerciciosSesion = Array.isArray(lastSoap.ejerciciosSesion) ? lastSoap.ejerciciosSesion.map(function(x){return Object.assign({},x);}) : [];
-
-  // 9. Copiar EVA inicial (1A: botones; solo si trae número real)
-  if(lastSoap.evaI != null && isFinite(Number(lastSoap.evaI))){
-    _setEvaProg('i', Number(lastSoap.evaI));
-  }
-
-  // 10. Copiar EVA final (1A: botones; evaF null de la nota anterior = "No evaluado" NO se copia
-  // — el EVA final de HOY se captura hoy)
-  if(lastSoap.evaF != null && isFinite(Number(lastSoap.evaF))){
-    _setEvaProg('f', Number(lastSoap.evaF));
-  }
-
-  // 11. Actualizar grid de modalidades visualmente
   _renderModGrid(); _renderModDetailCards();
-
-  // 12. Aviso — nunca guarda automáticamente
-  showToast('Sesión anterior copiada como base editable. Revisa cambios antes de guardar.','');
+  mergeInto('f-pindicaciones', indic);
+  mergeInto('f-pcontra',       restr);   // restricciones: se CONSERVAN/fusionan, nunca se borran
+  mergeInto('f-objetivo-sesion', plan);
+  marcarDirty();
+  showToast('♻️ Plan reutilizado (fusionado). Captura hoy EVA / ROM / fuerza / hallazgos y tu análisis.','');
   document.getElementById('content-soap')?.scrollTo({top:0,behavior:'smooth'});
 }
 // FA-prev: comprime una imagen a JPEG ~0.7 (máx 1600px) → Blob. Reusa canvas.

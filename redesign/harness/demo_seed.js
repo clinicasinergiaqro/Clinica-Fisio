@@ -170,7 +170,8 @@
         soap:[{id:id+'_n1',num:1,fecha:'08/11/2026',completa:true,terapeuta:ter,creadoPor:ter,
           s:{dolor:'5/10 al inicio',cambios:'Primera sesión',actFisica:''},o:{rom:'Flexión 110°',fuerza:'7/10',hallazgos:''},
           a:{evolucion:'Inicio de tratamiento',respuesta:'Toleró bien',analisis:'Fase inicial'},
-          p:{tratamiento:'Ultrasonido. Ejercicio.',indicaciones:'Movilidad',contraindicaciones:''},
+          p:{tratamiento:'Ultrasonido. Ejercicio.',indicaciones:'Movilidad articular diaria',contraindicaciones:'Sin carga en extremidad'},
+          objetivoSesion:'Progresar carga la próxima cita',
           evaI:5,evaF:4,modalidades:['Ultrasonido'],atendidoPor:[ter]}],
         motivosAnteriores:[],estudiosDocs:[],ejercicios:[],biomecanica:[]};
     }
