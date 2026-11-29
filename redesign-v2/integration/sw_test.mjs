@@ -26,7 +26,7 @@ await pg.waitForTimeout(4000); // dar tiempo al waitUntil del install (fetch no-
 
 const r = await ev(async () => {
   const keys = await caches.keys();
-  const NEW = keys.find(k => k.includes('2026-11-29a'));
+  const NEW = keys.find(k => k.includes('2026-11-29d'));
   const c = NEW ? await caches.open(NEW) : null;
   const has = async p => !!(c && await c.match(p));
   return {
@@ -38,7 +38,7 @@ const r = await ev(async () => {
     controller: !!navigator.serviceWorker.controller
   };
 });
-ok('SW: caché nueva v1-2026-11-29a creada', r.hasNew, r.keys.join(','));
+ok('SW: caché nueva v1-2026-11-29d creada', r.hasNew, r.keys.join(','));
 ok('SW: caché vieja v1-2026-11-27a eliminada (no borra datos, solo shell)', r.oldGone);
 ok('SW: sinergia_v2.css en caché', r.v2css);
 ok('SW: sinergia_v2.js en caché', r.v2js);

@@ -1,4 +1,4 @@
-// Actualización REAL del service worker 27a -> 29a en entorno aislado.
+// Actualización REAL del service worker 27a -> 29d en entorno aislado.
 // Siembra borrador + IndexedDB + localStorage + cola de sync con el SW VIEJO (main),
 // actualiza al NUEVO (candidato) y confirma que TODO permanece intacto.
 // Además: recuperación cuando una capa visual no se cachea en la instalación.
@@ -43,16 +43,16 @@ const seeded = await ev(async () => {
 });
 ok('FASE A: SW viejo 27a instalado y caché presente', /27a/.test(seeded.oldCache), seeded.oldCache);
 
-// ===== FASE B: actualizar al SW NUEVO (29a) =====
+// ===== FASE B: actualizar al SW NUEVO (29d) =====
 fs.copyFileSync(DIR + '/sw_new.js', DIR + '/sw.js');          // servir el nuevo
 await ev(async () => { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); });
-// esperar a que el nuevo active (skipWaiting+claim) -> caché 29a presente y 27a borrada
+// esperar a que el nuevo active (skipWaiting+claim) -> caché 29d presente y 27a borrada
 let upd = null;
 for (let i = 0; i < 20; i++) {
   await wait(700);
   upd = await ev(async () => {
     const keys = await caches.keys();
-    const NEW = keys.find(k => k.includes('29a'));
+    const NEW = keys.find(k => k.includes('29d'));
     const c = NEW ? await caches.open(NEW) : null;
     const has = async p => !!(c && await c.match(p));
     return { keys, hasNew: !!NEW, oldGone: !keys.some(k => k.includes('27a')),
@@ -60,9 +60,9 @@ for (let i = 0; i < 20; i++) {
   });
   if (upd.hasNew && upd.oldGone) break;
 }
-ok('FASE B: caché nueva 29a creada', upd.hasNew, upd.keys.join(','));
+ok('FASE B: caché nueva 29d creada', upd.hasNew, upd.keys.join(','));
 ok('FASE B: caché vieja 27a eliminada', upd.oldGone);
-ok('FASE B: capa visual precacheada en 29a (v2.js, fidelidad.js)', upd.v2js && upd.fidjs);
+ok('FASE B: capa visual precacheada en 29d (v2.js, fidelidad.js)', upd.v2js && upd.fidjs);
 
 // ===== VERIFICAR que los DATOS CLÍNICOS sobreviven la actualización =====
 const data = await ev(async () => {
@@ -83,7 +83,7 @@ ok('IndexedDB (respaldo durable) INTACTO', data.idbNota === 'EXPEDIENTE BORRADOR
 
 // ===== RECUPERACIÓN: capa visual que NO se cacheó se auto-sana al primer fetch con red =====
 const rec = await ev(async () => {
-  const keys = await caches.keys(); const NEW = keys.find(k => k.includes('29a')); const c = await caches.open(NEW);
+  const keys = await caches.keys(); const NEW = keys.find(k => k.includes('29d')); const c = await caches.open(NEW);
   await c.delete('./sinergia_fidelidad.css');                       // simular que NO entró en la instalación
   const before = !!(await c.match('./sinergia_fidelidad.css'));
   const resp = await fetch('./sinergia_fidelidad.css', { cache: 'no-store' }); // el SW (fix) debe re-cachearla
@@ -94,7 +94,7 @@ const rec = await ev(async () => {
 ok('recuperación: recurso ausente tras borrarlo', rec.before === false);
 ok('recuperación: el SW re-cachea la capa recuperada (auto-sana offline)', rec.respOk && rec.after === true, 'after=' + rec.after);
 
-console.log('\n===== ACTUALIZACIÓN PWA 27a -> 29a (datos intactos) =====');
+console.log('\n===== ACTUALIZACIÓN PWA 27a -> 29d (datos intactos) =====');
 R.forEach(x => console.log('  ' + (x.ok ? 'OK   ' : 'FALLA ') + x.n + (x.i ? '  [' + x.i + ']' : '')));
 const pass = R.every(x => x.ok);
 console.log('\nRESULTADO:', pass ? 'ACTUALIZACIÓN OK ✓' : 'REVISAR');
