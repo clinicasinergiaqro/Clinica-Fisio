@@ -4899,21 +4899,23 @@ window._FZ_MUS = {
   "Codo":["Bíceps","Tríceps","Braquial","Supinadores","Pronadores"],
   "Muñeca/Mano":["Flexores muñeca","Extensores muñeca","Prensión (grip)","Intrínsecos mano"],
   "Tronco/Core":["Recto abdominal","Transverso","Oblicuos","Paravertebrales","Cuadrado lumbar"],
-  "Cadera":["Glúteo mayor","Glúteo medio","Psoas (flexores)","Aductores","Abductores","Rotadores"],
-  "Rodilla":["Cuádriceps","Isquiotibiales","Poplíteo"],
+  "Cadera":["Glúteo mayor","Glúteo medio","Glúteo menor","Psoas (flexores)","Aductores","Abductores","Rotadores","Tensor fascia lata"],
+  "Rodilla":["Cuádriceps","Vasto medial (VMO)","Isquiotibiales","Poplíteo"],
   "Tobillo/Pie":["Gastrocnemio/Sóleo","Tibial anterior","Peroneos","Inversores","Eversores"]
 };
 window._fzSel = {reg:'',mus:'',n:'',lado:''};
 function _fuerzaPickerHTML(){
   const regs=Object.keys(window._FZ_MUS);
-  let nums=''; for(let i=1;i<=10;i++){ nums+=`<button type="button" class="chip-quick" data-n="${i}" onclick="_fzPickNum(this,'${i}')">${i}</button>`; }
-  return '<div style="font-size:10.5px;color:var(--gray-400);margin:7px 0 3px">Llenado guiado (opcional): Región → Músculo → número.</div>'
+  // 0–10: 0 = sin contracción (grado real), NO "no evaluado" (eso = dejar vacío). 10 = igual a la referencia.
+  let nums=''; for(let i=0;i<=10;i++){ nums+=`<button type="button" class="chip-quick" data-n="${i}" onclick="_fzPickNum(this,'${i}')">${i}</button>`; }
+  return '<div style="font-size:10.5px;color:var(--gray-400);margin:7px 0 3px">Llenado guiado (opcional): Región → Músculo → número. Puedes agregar varios grupos; la región y el lado se eligen una vez.</div>'
     + '<div class="chip-row" id="fz-reg">'+regs.map(r=>`<button type="button" class="chip-quick" onclick="_fzPickReg(this,${JSON.stringify(r).replace(/"/g,'&quot;')})">${r}</button>`).join('')+'</div>'
     + '<div id="fz-mus-wrap" style="display:none;margin-top:5px"><div style="font-size:10px;color:var(--gray-400);margin:0 0 2px">Músculo:</div><div class="chip-row" id="fz-mus"></div></div>'
-    + '<div id="fz-num-wrap" style="display:none;margin-top:5px"><div style="font-size:10px;color:var(--gray-400);margin:0 0 2px">Fuerza (1 = muy débil · 10 = sano):</div>'
+    + '<div id="fz-num-wrap" style="display:none;margin-top:5px"><div style="font-size:10px;color:var(--gray-400);margin:0 0 2px">Fuerza 0–10 (0 = sin contracción · 10 = igual a la referencia/lado control). Deja vacío si no evaluaste.</div>'
       + '<div class="chip-row" id="fz-num">'+nums+'</div>'
-      + '<div style="font-size:10px;color:var(--gray-400);margin:6px 0 2px">Lado (opcional):</div>'
+      + '<div style="font-size:10px;color:var(--gray-400);margin:6px 0 2px">Lado (opcional, se conserva para los siguientes grupos):</div>'
       + '<div class="chip-row" id="fz-lado"><button type="button" class="chip-quick" onclick="_fzPickLado(this,\'der\')">Der</button><button type="button" class="chip-quick" onclick="_fzPickLado(this,\'izq\')">Izq</button><button type="button" class="chip-quick" onclick="_fzPickLado(this,\'bilateral\')">Bilateral</button></div>'
+      + '<div style="font-size:9.5px;color:var(--gray-400);margin:4px 0 0;line-height:1.35">La referencia (10) es el lado control o lo esperado — no se asume que el otro lado esté sano. En afectación bilateral, compara contra lo esperado.</div>'
       + '<div id="fz-prev" style="margin-top:7px;font-size:12px;background:#F1F4F8;border:1px solid var(--gray-200);color:var(--gray-500);border-radius:9px;padding:7px 10px">Elige músculo y número.</div>'
       + '<button type="button" id="fz-add" class="chip-quick" disabled style="margin-top:8px;width:100%;background:var(--gray-200);color:var(--gray-500);border-color:var(--gray-200);padding:10px;font-size:13px;min-height:44px" onclick="_fzAgregar()">➕ Agregar a la nota</button>'
     + '</div>';
@@ -4934,11 +4936,11 @@ function _fzPickReg(el,reg){
   _fzPrev();
 }
 function _fzPickMus(el,mus){
-  window._fzSel.mus=mus; window._fzSel.n=''; window._fzSel.lado='';
+  window._fzSel.mus=mus; window._fzSel.n='';   // conserva el LADO: se elige una vez por región
   _fzSelOne(document.getElementById('fz-mus'), el);
   document.getElementById('fz-num-wrap').style.display='block';
   Array.from(document.getElementById('fz-num').children).forEach(c=>c.classList.remove('sel','sel-ok'));
-  Array.from(document.getElementById('fz-lado').children).forEach(c=>c.classList.remove('sel'));
+  _fzHiliteLado();
   _fzPrev();
 }
 function _fzPickNum(el,n){
@@ -4954,8 +4956,16 @@ function _fzPickLado(el,l){
   _fzPrev();
 }
 function _fzFrase(){
-  const s=window._fzSel; if(!s.mus||!s.n) return '';
-  return s.mus+' '+s.n+'/10'+(s.n==='10'?' (sano)':'')+(s.lado?(' '+s.lado):'');
+  const s=window._fzSel; if(!s.mus||s.n===''||s.n==null) return '';
+  // sin auto-"(sano)": el 10 es la referencia, no una afirmación sobre el otro lado.
+  return s.mus+' '+s.n+'/10'+(s.lado?(' '+s.lado):'');
+}
+// re-aplica el resaltado del lado que ya se eligió (se conserva entre grupos)
+function _fzHiliteLado(){
+  var cont=document.getElementById('fz-lado'); if(!cont) return;
+  Array.from(cont.children).forEach(c=>c.classList.remove('sel'));
+  var map={der:0,izq:1,bilateral:2}, i=map[window._fzSel.lado];
+  if(i!=null && cont.children[i]) cont.children[i].classList.add('sel');
 }
 function _fzPrev(){
   const p=document.getElementById('fz-prev'); if(!p) return;
@@ -4975,8 +4985,8 @@ function _fzPrev(){
 function _fzAgregar(){
   const f=_fzFrase(); if(!f) return;
   setCampoAppend('f-ofuerza', f);
-  // reset músculo/número/lado para seguir con otro; deja la región activa
-  window._fzSel.mus=''; window._fzSel.n=''; window._fzSel.lado='';
+  // conserva REGIÓN y LADO (se eligen una vez); reinicia músculo+número para el siguiente grupo
+  window._fzSel.mus=''; window._fzSel.n='';
   const mc=document.getElementById('fz-mus'); if(mc) Array.from(mc.children).forEach(c=>c.classList.remove('sel'));
   document.getElementById('fz-num-wrap').style.display='none';
   _fzPrev();
@@ -14805,7 +14815,7 @@ function renderSOAPForm(){
         ${_romChipsHTML()}
       </div>
       <div class="form-field" id="soap-o-fuerza">
-        <div class="form-label">Fuerza muscular <span style="font-weight:400;color:var(--gray-400);font-size:11px">· 10 = lado sano/control; califica el afectado (simetría)</span> ${_traerBtn('f-ofuerza')}</div>
+        <div class="form-label">Fuerza muscular <span style="font-weight:400;color:var(--gray-400);font-size:11px">· 0–10: 10 = referencia (lado control o lo esperado), no se asume el otro lado sano</span> ${_traerBtn('f-ofuerza')}</div>
         ${_soapBasalRefHTML(p,'fuerza')}
         <textarea class="form-input" id="f-ofuerza" placeholder="Ej: Cuádriceps sano 10/10, afectado 7/10 con dolor en arco 30-60°..."></textarea>
         ${_fuerzaPickerHTML()}
