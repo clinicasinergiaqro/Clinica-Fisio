@@ -153,7 +153,7 @@ body.modo-oscuro .patient-card.pc2 .pc2-tag{ background:#30384A; color:#C4CEDE; 
 #screen-expediente .bio-head-eyebrow{ font-size:10.5px; font-weight:800; letter-spacing:.09em; color:var(--gold-light,#D9BE72); }
 #screen-expediente .bio-head-title{ font-size:21px; font-weight:800; line-height:1.1; margin-top:2px; }
 #screen-expediente .bio-head-sub{ font-size:12.5px; opacity:.82; margin-top:2px; }
-#screen-expediente .bio-head-ic{ flex:0 0 auto; width:44px; height:44px; border-radius:12px; background:rgba(201,162,75,.14); display:flex; align-items:center; justify-content:center; }
+#screen-expediente .bio-head-ic{ flex:0 0 auto; width:48px; height:48px; border-radius:50%; background:#fff url('__EMBLEMA_DATAURI__') center/90% no-repeat; box-shadow:0 2px 9px -2px rgba(0,0,0,.4), 0 0 0 1px rgba(201,162,75,.5); display:flex; align-items:center; justify-content:center; }
 #screen-expediente .bio-panel{ background:var(--v2-surface,#fff); border:1px solid var(--v2-border,#E6EBF2); border-radius:15px; box-shadow:var(--v2-shadow-card,0 8px 22px -16px rgba(18,41,80,.28)); padding:14px; margin-bottom:14px; }
 #screen-expediente .bio-sec-label{ font-size:14px; font-weight:800; color:var(--navy,#15325C); margin:2px 0 10px; }
 #screen-expediente .bio-tools{ display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-bottom:11px; }   /* 4 modos: ROM · Goniometría · Sentadilla · Marcha (2×2) */
