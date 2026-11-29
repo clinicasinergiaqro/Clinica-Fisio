@@ -1377,7 +1377,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-11-29b';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-11-29c';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -7636,6 +7636,25 @@ async function _computarBannerPendientes(){
     }
   }catch(_eCojo){}
   items.forEach(function(x){ delete x._pidHist; delete x._citaCanon; delete x._claveHist; delete x._pidActivo; delete x._pActivo; delete x._fsPids; });   // limpiar campos internos antes de cachear/rendir
+  // [FIX FALSOS "SIN DOCUMENTAR" DE MIGRADOS · 2026-11-29] Si la lectura de los HISTÓRICOS fue INCOMPLETA
+  // (permission-denied / FST no listo / corte de red en móvil → window._triHistLecturaIncompleta), sus
+  // fechasSesiones/inasistencias NO se pudieron confirmar: el pre-guard no pudo saldar y el banner estaba
+  // RINDIENDO y CACHEANDO falsos positivos de migrados que reaparecían en TODOS los equipos (cada celular
+  // falla la lectura por su cuenta; al forzar actualización con buena red la lectura entra y desaparecen).
+  // El flag ya existe para "nunca inventar faltas con datos incompletos" (lo honra el PDF); aquí el banner
+  // lo honra también: NO rendir NI cachear los pendientes de migrados en esa corrida (los ACTIVOS se
+  // confirman por vía independiente y SÍ se conservan), y reintentar en unos segundos. Un migrado con
+  // falta REAL reaparece solo cuando la lectura SÍ se complete → nunca se oculta de forma permanente.
+  if(window._triHistLecturaIncompleta){
+    var _soloAct=items.filter(function(x){ return String(x.pid||'').indexOf('mig_pac_')!==0; });   // activos (p…) confirmados aparte; se conservan
+    var _prov={ts:Date.now(), cod:cod, total:_soloAct.length, items:_soloAct, _parcial:true};
+    if((window._bannerPendRetry||0)<3){   // reintento acotado: cuando la red/reglas se estabilicen, la lectura entra y salda solo
+      window._bannerPendRetry=(window._bannerPendRetry||0)+1;
+      setTimeout(function(){ try{ window._bannerPendCache=null; _montarBannerPendientes(); }catch(_){} }, 6000);
+    }
+    return _prov;   // NO se cachea (ni window._bannerPendCache ni localStorage): el próximo cálculo reintenta con lectura fresca
+  }
+  window._bannerPendRetry=0;   // lectura confiable → reinicia el contador de reintentos
   var out={ts:Date.now(), cod:cod, total:items.length, items:items};
   window._bannerPendCache=out;
   // SWR: persistir en localStorage para que la caja SOBREVIVA recargas (SW nuevo, cold start) y no
@@ -7650,6 +7669,13 @@ function _renderBannerPendientes(r){
   var extra='';   // AUTO-REVISOR: nudge "notas por completar" (se pinta SIEMPRE, aun estando al día en citas)
   try{ extra=_htmlNotasPorCompletar(); }catch(_){}
   if(!r){ el.innerHTML=extra; return; }
+  // [FIX FALSOS MIGRADOS · 2026-11-29] Resultado PARCIAL (lectura de migrados incompleta) y sin pendientes
+  // de activos: NO afirmar "✅ al día" (no se pudo confirmar a los migrados) ni caer a la caché vieja con
+  // falsos positivos → estado neutro "verificando". El reintento acotado re-confirma al estabilizarse la red.
+  if(r._parcial && !r.total){
+    el.innerHTML='<div style="margin-bottom:10px;padding:8px 12px;background:#F3F6FB;border-radius:10px;font-size:12px;font-weight:700;color:#334155">⏳ Verificando la documentación del día…</div>'+extra;
+    return;
+  }
   if(!r.total){
     el.innerHTML='<div style="margin-bottom:10px;padding:8px 12px;background:#ECFDF5;border-radius:10px;font-size:12px;font-weight:700;color:#065F46">✅ Estás al día — sin sesiones por documentar</div>'+extra;
     return;
