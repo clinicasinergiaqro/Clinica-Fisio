@@ -3,10 +3,22 @@
 > Rama `claude/redesign-ux-ui-v2` · PR #603 en **BORRADOR**. **No fusionada · No desplegada.**
 > Para revisión de ChatGPT y tu autorización expresa. Fecha: 2026-11-29 · Versión `v1-2026-11-29a`.
 
-## Commit candidato
-- Rama: `claude/redesign-ux-ui-v2` (ver último commit al final).
-- Base de producción (retorno): `origin/main` **`5fd4787`** (`v1-2026-11-27a`, incluye fix #604).
-- La rama incorporó `main` por merge (sin conflictos). No se pierde ninguna corrección de producción.
+## Commit candidato y ramas
+- **`claude/deploy-estetica-29a` → commit `4271579` (PARA FUSIONAR al autorizar).** Un solo commit
+  desde `main` que toca **exactamente los 7 archivos** acordados; sin prototipos ni docs internos.
+- `claude/redesign-ux-ui-v2` (PR #603, borrador) = registro completo con el historial del rediseño.
+  Los 7 archivos de producción son **byte-idénticos** en ambas ramas.
+- Base de producción (retorno): `origin/main` **`5fd4787`** (`v1-2026-11-27a`, incluye fix #604), reconfirmada.
+
+## Comprobaciones finales pre-despliegue (ChatGPT) — TODAS OK
+1. **Actualización REAL 27a→29a (aislado) con datos sembrados: OK ✓.** Con el SW viejo de `main` (27a) se
+   sembró borrador + IndexedDB + localStorage + cola de sincronización; tras actualizar a 29a: **todos
+   intactos**, caché vieja borrada (solo shell), capa visual precacheada. (`swupd_test.mjs`, exit 0.)
+2. **Recuperación de recurso visual que no se cachea en la instalación: CORREGIDO y OK ✓.** El handler de
+   mismo origen de `sw.js` ahora **re-cachea** lo recuperado de red → una capa que no entró se **auto-sana**
+   (disponible offline tras el primer fetch con red). Verificado borrando un recurso y reponiéndolo.
+3. **Cambio de producción LIMPIO acotado a 7 archivos:** rama `claude/deploy-estetica-29a` (1 commit, 0 internos).
+4. **`main` reconfirmado `5fd4787`** y procedimiento de reversión conservado (`REVERSION.md`).
 
 ## Resultado de pruebas (entorno aislado; cada suite falla con exit≠0 si algo falla)
 - **12 suites del proyecto (`pruebas/*.test.js`): TODAS OK** — 135 asserts, 0 fallos (motor biomecánico intacto).
