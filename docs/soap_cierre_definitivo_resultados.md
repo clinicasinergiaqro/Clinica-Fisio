@@ -3,7 +3,14 @@
 **Rama:** `claude/soap-funcional-auditoria` (NO fusionada, SIN desplegar, SIN bump de versión).
 **Estética:** se conserva la 29d de producción. **Alcance:** SOLO correcciones de integridad pedidas por la revisión de ChatGPT; nada de funciones nuevas ni rediseño.
 **Invariantes:** CERO cambios a `saveDB`, permisos (más allá de la ampliación aditiva de reglas de P1), sincronización, avisos, autoría ni esquema, salvo lo explícitamente pedido. Escala de fuerza SIEMPRE Sinergia 0–10 (sin Daniels/dinamometría/conversiones). Sin cambios a los algoritmos biomecánicos.
-**Dónde se probó:** réplica aislada (`index.html` real + stub de Firebase + pacientes ficticios) + stub de `_fstDb` para ejercitar el mapper de lectura FS. `vm.Script` 9/0 y `node --check` del módulo.
+**Dónde se probó:** réplica aislada (`index.html` real + stub de Firebase + pacientes ficticios) + stub de `_fstDb` para el mapper de lectura FS + **Firebase Emulator** (`@firebase/rules-unit-testing`) para las reglas con pacientes ficticios activos y migrados. `vm.Script` 9/0 y `node --check` del módulo.
+
+## Resolución de la revisión final de ChatGPT (bloqueo de persistencia + endurecimiento)
+
+- **(A) `FST_guardarSesionFirestore` ya NO declara éxito completo tras el strip-retry.** Se centralizó el write en **`_setSesionDoc(ref, payload)`**: ante `permission-denied` reintenta sin los 5 campos y devuelve **`{parcial:true, camposPendientes}`** (el cuerpo se guarda; los campos quedan pendientes). Todas las rutas lo propagan: el guardado de nota nueva/edición (activo y migrado), el replay de las colas `COLA_SOAP_ACT` y `COLA_SYNC_HIST`. En `parcial` se **CONSERVA el snapshot íntegro en la cola** (reintento espaciado de 15 min, SIN escalar a FALLIDOS) y se muestra **sincronización pendiente** (nunca el ✅ completo). La nota migrada de edición ahora también lleva los 5 campos (payloadH, modo queue-safe: omite en vez de `delete()` porque se serializa a JSON) y el lector gatea `evaObs`/`evaMotivo` por `evaModo` (ignora un valor viejo que quede en el doc). Cuando las reglas se desplieguen, el próximo drenado completa la persistencia.
+- **(C) Reglas más estrictas sin ampliar permisos.** `sesionNuevosCamposOK` ahora valida los VALORES de `evaObs` (`escala`/`puntaje` string con tope), además de las claves. `fuerzaEval` se acota a tipo (lista) y tamaño (≤60): las reglas de Firestore NO iteran listas, así que la validación por-elemento (claves, escala `sinergia-0-10`, puntuación 0–10|null) la hace la app en `_fzSanitizeParaFS` antes de escribir (defensa en profundidad, probada en el emulador). `enfoqueEspecialidad` string ≤40; `evaModo` enum de 3.
+- **(D) Biomecánica — episodios no identificables NO se mezclan.** `_episodioVentana` marca `indet:true` cuando un paciente multi-episodio no tiene cómo acotar el episodio (snapshot archivado sin fechas, o episodio actual sin `fechaCreacion`); `_evolGonioSeries` devuelve `[]` en ese caso (no atribuye ninguna medición). Fuerza sigue comparándose solo con la MISMA escala (`sinergia-0-10`), nunca con referencias clínicas incompatibles. El instrumento de dolor (`evaObs`) se conserva.
+- **(E) Reversión de la app NO borra los campos ya guardados.** Verificado: en FS, `set(merge:true)` nunca elimina campos que no se mandan (un `update` de "app vieja" sin los 5 campos los deja intactos — probado en el emulador); en el Sheet, la columna `soap` se parsea con `JSON.parse` (conserva claves desconocidas), no se reconstruye con esquema fijo → una app revertida las conserva.
 
 ## P1 · MIGRADOS = ACTIVOS (los campos nuevos sincronizan en ambos)
 
@@ -37,12 +44,13 @@ Campos nuevos de la nota: `fuerzaEval`, `evaModo`, `evaObs`, `evaMotivo`, `enfoq
 
 | Bloque | Resultado |
 |---|---|
-| Cierre definitivo (P1–P4) | **34/34 · 0 errores JS** |
+| **Firebase Emulator (reglas, activos + migrados)** | **23/23 · 0 fallos** — crear, editar, leer desde otro cliente, reconexión (re-lectura), compat con cliente viejo, validación de tipo/valor/tamaño, seguridad (ajeno denegado), sin ampliar permisos, y reversión (app vieja no borra campos) |
+| Cierre definitivo (réplica: P1–P4 + strip-retry parcial + episodio indeterminado) | **41/41 · 0 errores JS** |
 | Regresión D1–D10 | **verde** (D2 y D3 actualizados al nuevo contrato: `referencia`→`puntuacionAnterior`; escala fuera de lista conservada al editar) |
 | Regresión Fase C (C8 parte 1+2) | **44/44 verde** |
 | `vm.Script` (9 bloques inline) | **9/0** |
-| `node --check medidor-biomecanico.js` | **OK** (no se tocó) |
-| Reglas `config/firestore.rules` | llaves/paréntesis/corchetes balanceados; validador presente; 5 campos en create+update |
+| `node --check medidor-biomecanico.js` | **OK** |
+| Reglas `config/firestore.rules` | balanceadas; validador `sesionNuevosCamposOK` (tipo/valor/tamaño); 5 campos en create+update |
 
 **Suite de cierre (réplica aislada), 34/34:** payload observacional/no_evaluable/autoreporte + sanitizador (clamp 15→10, escala forzada, tope 60); **lectura FS migrado** rehidrata los 5 campos (stub de `_fstDb`); **merge de fuerza** end-to-end por la ruta real `editarSOAP`→`guardarSOAP` (recapturado se actualiza, no recapturado se conserva, no duplica); `puntuacionAnterior` vs `referencia`; borrador guarda/restaura fuerza; Wong-Baker/ESAS fuera de observacional, PAINAD dentro; score y avisos no penalizan observacional/no-evaluable documentado; ventana de episodio + exclusión de medición de otro episodio + paciente de un solo episodio ve todo; import ROM conserva fecha+método.
 

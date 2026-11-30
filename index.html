@@ -445,8 +445,10 @@ async function FST_fetchSesiones(pid){
         // el UNICO almacen → sin esto se perdian al recargar/abrir en otro equipo; activos: la caché FST).
         // Notas viejas sin estos campos → defaults honestos (evaModo 'autoreporte', sin fuerza/obs/motivo).
         evaModo: (typeof d.evaModo==='string' && d.evaModo) ? d.evaModo : 'autoreporte',
-        ...(d.evaObs && typeof d.evaObs==='object' ? { evaObs:{ escala:String(d.evaObs.escala||''), puntaje:String(d.evaObs.puntaje||'') } } : {}),
-        ...(d.evaMotivo ? { evaMotivo:String(d.evaMotivo) } : {}),
+        // [CIERRE SOAP] gatear por evaModo: un evaObs/evaMotivo viejo que quede en el doc (tras editar de
+        // observacional a auto-reporte en el payload migrado, que OMITE en vez de borrar) NO se expone.
+        ...((d.evaModo==='observacional') && d.evaObs && typeof d.evaObs==='object' ? { evaObs:{ escala:String(d.evaObs.escala||''), puntaje:String(d.evaObs.puntaje||'') } } : {}),
+        ...((d.evaModo==='no_evaluable') && d.evaMotivo ? { evaMotivo:String(d.evaMotivo) } : {}),
         ...(d.enfoqueEspecialidad ? { enfoqueEspecialidad:String(d.enfoqueEspecialidad) } : {}),
         ...(Array.isArray(d.fuerzaEval) ? { fuerzaEval:d.fuerzaEval } : {}),
         completa: false, importado: true, _origen: 'firestore_historico'
@@ -902,6 +904,46 @@ function _fzSanitizeParaFS(arr){
     return o;
   });
 }
+// [CIERRE SOAP] los 5 campos nuevos de la nota, saneados para Firestore. Reutilizado por el payload de
+// ACTIVOS (FST_buildSesionPayload) y de MIGRADOS (payloadH de la edición histórica) → mismo contrato.
+// evaModo siempre (lectura determinística); evaObs/evaMotivo con FieldValue.delete() al no aplicar (al
+// editar de observacional a auto-reporte el campo viejo se LIMPIA, merge:true no borra solo).
+var _SOAP_CAMPOS_NUEVOS=['fuerzaEval','evaModo','evaObs','evaMotivo','enfoqueEspecialidad'];
+// usarDelete=true (default, ACTIVOS): usa FieldValue.delete() para LIMPIAR evaObs/evaMotivo cuando no
+// aplican (el payload se reconstruye fresco en cada write/replay → el sentinel nunca se serializa a JSON).
+// usarDelete=false (MIGRADO edit): OMITE los inaplicables (el payloadH se encola como JSON y delete() NO
+// es serializable) → queue-safe. El lector (FST_fetchSesiones) gatea evaObs/evaMotivo por evaModo, así
+// que un valor viejo que quede en el doc tras editar de observacional a auto-reporte se IGNORA al leer.
+function _soapCamposNuevosPayload(sesion, usarDelete){
+  sesion=sesion||{};
+  var del=(usarDelete!==false);
+  var o={ evaModo:(sesion.evaModo==='observacional'||sesion.evaModo==='no_evaluable')?sesion.evaModo:'autoreporte' };
+  if(sesion.evaModo==='observacional' && sesion.evaObs && typeof sesion.evaObs==='object'){
+    o.evaObs={ escala:String(sesion.evaObs.escala||'').slice(0,80), puntaje:String(sesion.evaObs.puntaje||'').slice(0,300) };
+  } else if(del){ o.evaObs=firebase.firestore.FieldValue.delete(); }
+  if(sesion.evaModo==='no_evaluable' && sesion.evaMotivo){ o.evaMotivo=String(sesion.evaMotivo).slice(0,600); }
+  else if(del){ o.evaMotivo=firebase.firestore.FieldValue.delete(); }
+  if(sesion.enfoqueEspecialidad) o.enfoqueEspecialidad=String(sesion.enfoqueEspecialidad).slice(0,40);
+  if(Array.isArray(sesion.fuerzaEval) && sesion.fuerzaEval.length) o.fuerzaEval=_fzSanitizeParaFS(sesion.fuerzaEval);
+  return o;
+}
+// [CIERRE SOAP] Escribe el doc de una sesión con merge. Si las reglas del cierre AÚN no están publicadas
+// y esta app sí, el write rebota permission-denied: en vez de atorar la nota (clase Zara/modalidad) se
+// reintenta SIN los 5 campos nuevos → el CUERPO de la nota se guarda y se devuelve {parcial:true} con los
+// campos que quedaron pendientes. ⚠️ NO se declara éxito COMPLETO en ese caso: el llamador debe CONSERVAR
+// el snapshot íntegro en la cola y mostrar sincronización pendiente, para re-escribir los campos una vez
+// desplegadas las reglas. Cualquier otro error se propaga igual que antes.
+async function _setSesionDoc(ref, payload){
+  try{ await ref.set(_sinUndefined(payload), { merge:true }); return { parcial:false, camposPendientes:[] }; }
+  catch(e){
+    var code=String((e && (e.code||e.name))||'').toLowerCase();
+    if(code.indexOf('permission')<0) throw e;
+    var reint=Object.assign({}, payload), quitados=[];
+    _SOAP_CAMPOS_NUEVOS.forEach(function(k){ if(k in reint){ delete reint[k]; quitados.push(k); } });
+    await ref.set(_sinUndefined(reint), { merge:true });
+    return { parcial:quitados.length>0, camposPendientes:quitados };
+  }
+}
 function FST_buildSesionPayload(sesion, modo) {
   const sg = x => (typeof x === 'object' && x) ? x : {};
   const payload = {
@@ -964,22 +1006,11 @@ function FST_buildSesionPayload(sesion, modo) {
       })), true)
     } : {}),
     ...(sesion.modalidadesDetalle && typeof sesion.modalidadesDetalle === 'object' && Object.keys(sesion.modalidadesDetalle).length ? { modalidadesDetalle: sesion.modalidadesDetalle } : {}),
-    // [CIERRE SOAP] CAMPOS NUEVOS DE LA NOTA → Firestore. Whitelisteados en firestore.rules
-    // (sesionCreateOK/sesionUpdateOK + sesionNuevosCamposOK). ORDEN DE DESPLIEGUE OBLIGATORIO: publicar
-    // las reglas ANTES que esta app; si no, Firestore rebota la nota y el guard de permission-denied de
-    // FST_guardarSesionFirestore la reintenta SIN estos campos (la nota se guarda; los campos quedan
-    // locales hasta que las reglas esten en vivo). evaModo SIEMPRE (lectura deterministica); evaObs/
-    // evaMotivo con delete() cuando no aplican → editar una nota migrada de observacional a auto-reporte
-    // LIMPIA el campo viejo (merge:true no borra solo).
-    evaModo: (sesion.evaModo==='observacional'||sesion.evaModo==='no_evaluable') ? sesion.evaModo : 'autoreporte',
-    evaObs: (sesion.evaModo==='observacional' && sesion.evaObs && typeof sesion.evaObs==='object')
-              ? { escala:String(sesion.evaObs.escala||'').slice(0,80), puntaje:String(sesion.evaObs.puntaje||'').slice(0,300) }
-              : firebase.firestore.FieldValue.delete(),
-    evaMotivo: (sesion.evaModo==='no_evaluable' && sesion.evaMotivo)
-              ? String(sesion.evaMotivo).slice(0,600)
-              : firebase.firestore.FieldValue.delete(),
-    ...(sesion.enfoqueEspecialidad ? { enfoqueEspecialidad: String(sesion.enfoqueEspecialidad).slice(0,40) } : {}),
-    ...(Array.isArray(sesion.fuerzaEval) && sesion.fuerzaEval.length ? { fuerzaEval: _fzSanitizeParaFS(sesion.fuerzaEval) } : {}),
+    // [CIERRE SOAP] CAMPOS NUEVOS DE LA NOTA → Firestore (whitelisteados en firestore.rules:
+    // sesionCreateOK/sesionUpdateOK + sesionNuevosCamposOK). Mismo contrato en activos y migrados.
+    // ORDEN DE DESPLIEGUE OBLIGATORIO: reglas ANTES que la app; si se invierte, _setSesionDoc reintenta
+    // sin estos campos y señala {parcial:true} para que la cola conserve la nota entera (no finge éxito).
+    ..._soapCamposNuevosPayload(sesion),
     completa: !!sesion.completa, modoNota: sesion.modoNota || '',
     importado: false, formatoOriginal: 'soap', revisionPendiente: false,
     origen: 'app_live',
@@ -1046,30 +1077,17 @@ async function FST_guardarSesionFirestore(paciente, sesion, modo) {
     const pacPayload = FST_buildPacientePayload(paciente, sesion, pidInfo);
     const sesPayload = FST_buildSesionPayload(sesion, _modoReal);
     await window._fstDb.collection('pacientes').doc(pid).set(_sinUndefined(pacPayload), { merge: true });
-    // [CIERRE SOAP] red de seguridad de ORDEN DE DESPLIEGUE. Si las reglas con los campos nuevos
-    // (fuerzaEval/evaModo/evaObs/evaMotivo/enfoqueEspecialidad) AUN no estan publicadas y esta app si,
-    // Firestore rebota con permission-denied. En vez de dejar la nota atorada para siempre (clase del
-    // bug Zara/modalidad), se reintenta SIN esos 5 campos → la nota SE GUARDA (los campos quedan
-    // locales y, en activos, siguen viajando por la columna soap del Sheet). Solo para permission-denied;
-    // cualquier otro error se propaga igual que antes. Idempotente al re-desplegar reglas: el proximo
-    // guardado/edicion ya incluye los campos.
-    try {
-      await _sesRef.set(_sinUndefined(sesPayload), { merge: true });
-    } catch(_eW){
-      var _code=String((_eW && (_eW.code||_eW.name))||'').toLowerCase();
-      if(_code.indexOf('permission')>=0){
-        var _reint=Object.assign({}, sesPayload);
-        delete _reint.fuerzaEval; delete _reint.evaModo; delete _reint.evaObs; delete _reint.evaMotivo; delete _reint.enfoqueEspecialidad;
-        await _sesRef.set(_sinUndefined(_reint), { merge: true });
-        console.warn('[FST] nota guardada SIN campos nuevos (reglas del cierre aun no desplegadas) · sid=' + sid);
-      } else { throw _eW; }
-    }
+    // [CIERRE SOAP] write de la sesión con red de seguridad de ORDEN DE DESPLIEGUE (ver _setSesionDoc).
+    // Si tuvo que escribir SIN los campos nuevos (reglas aún no desplegadas), devuelve {parcial:true}:
+    // NO se declara éxito completo → el llamador/cola conserva la nota íntegra y marca pendiente.
+    var _wSes = await _setSesionDoc(_sesRef, sesPayload);
+    if(_wSes.parcial) console.warn('[FST] nota guardada SIN campos nuevos (reglas del cierre aún no desplegadas) · sid=' + sid + ' · pendientes=' + (_wSes.camposPendientes||[]).join(','));
     // RENDIMIENTO/CORRECCIÓN: se agregó/editó una sesión → invalidar el ts del cache (TTL) de ESE pid
     // para que el próximo render del historial re-lea y muestre la nota al instante (el cache en memoria
     // puede no tener aún la sesión nueva). No borra el cache (cache-first sigue pintando sin spinner).
     try{ if(typeof _fstSesionesCacheTs!=='undefined') _fstSesionesCacheTs[pid]=0; }catch(_){}
-    console.log('[FST] dual-write OK · modo=' + _modoReal + '(orig ' + modo + ') · pid=' + pid + ' · sid=' + sid + ' · match=' + pidInfo.matchType);
-    return { ok: true, pid: pid, sid: sid, matchType: pidInfo.matchType };
+    console.log('[FST] dual-write ' + (_wSes.parcial?'PARCIAL':'OK') + ' · modo=' + _modoReal + '(orig ' + modo + ') · pid=' + pid + ' · sid=' + sid + ' · match=' + pidInfo.matchType);
+    return { ok: true, parcial: !!_wSes.parcial, camposPendientes: _wSes.camposPendientes||[], pid: pid, sid: sid, matchType: pidInfo.matchType };
   } catch (e) {
     console.warn('[FST] dual-write error (no crítico):', e.message);
     return { ok: false, reason: 'FIRESTORE_ERROR', message: e.message };
@@ -3311,6 +3329,7 @@ async function drenarColaSoapHistorico(){
     for(const it of q){
       // Backoff: si aún no toca reintentar, conservar el item sin tocarlo.
       if(it && it.proximoIntento && ahora < it.proximoIntento){ restantes.push(it); continue; }
+      var _drenParcial=false;   // [CIERRE SOAP] marca cuerpo-subido-pero-campos-nuevos-pendientes
       try{
         if(it && it.tipo==='nueva'){
           // reintentar nota nueva de histórico: write directo de la sesión.
@@ -3337,7 +3356,8 @@ async function drenarColaSoapHistorico(){
           }catch(_g){ /* fail-safe: sin confirmación → ruta normal de hoy */ }
           await _reSubirMediaDesdeIDB(it.pid, it.sesion && it.sesion.media);   // [LOOP-B #2] rescate de fotos offline
           var sesPayload = FST_buildSesionPayload(it.sesion, 'nueva');
-          await window._fstDb.collection('pacientes').doc(it.pid).collection('sesiones').doc(String(it.sesion.id)).set(_sinUndefined(sesPayload), { merge:true });
+          var _wNueva = await _setSesionDoc(window._fstDb.collection('pacientes').doc(it.pid).collection('sesiones').doc(String(it.sesion.id)), sesPayload);
+          if(_wNueva.parcial) _drenParcial=true;   // [CIERRE SOAP] cuerpo subido, campos nuevos pendientes de reglas
           // CAPA 3 — sumar la fecha al set del doc padre (arrayUnion). Solo fechasSesiones (no toca
           // updatedAt → no interfiere con la detección de conflictos por recencia). AUDITORÍA índice-vivo:
           // ANTES esto iba en try/catch que SOLO avisaba y el ítem igual salía de la cola (el comentario
@@ -3353,9 +3373,13 @@ async function drenarColaSoapHistorico(){
           // offline, ANTES de escribir el payload (muta it.payload.media → el write lleva url/fbPath).
           if(!window._fstDb && typeof FST_init==='function') await FST_init();
           await _reSubirMediaDesdeIDB(it.pid, it.payload && it.payload.media);
-          await _guardarEdicionSoapHistorico(it.sid, it.pid, it.payload);
+          var _wEd = await _guardarEdicionSoapHistorico(it.sid, it.pid, it.payload);
+          if(_wEd && _wEd.parcial) _drenParcial=true;   // [CIERRE SOAP] campos nuevos pendientes de reglas
         }
-        // éxito → no se re-encola
+        // [CIERRE SOAP] PARCIAL (cuerpo subido, campos nuevos pendientes de reglas) → CONSERVAR íntegro en
+        // la cola y reintentar espaciado; NO cuenta como fallo (no va a FALLIDOS). Se completa al desplegar.
+        if(_drenParcial){ restantes.push(Object.assign({}, it, {parcial:true, proximoIntento: ahora + 15*60000, ultimoError:'campos_nuevos_pendientes_reglas'})); continue; }
+        // éxito completo → no se re-encola
       }catch(e){
         var _cod = String((e && (e.code||e.message)) || '');
         if(_esErrorPermanenteHist(e)){
@@ -3496,7 +3520,13 @@ async function drenarColaSoapActivo(){
         // (paridad con la cola histórica) — así el espejo Firestore recibe la media, no solo el texto.
         try{ await _reSubirMediaDesdeIDB(it.pid||(pac&&pac.id), it.sesion && it.sesion.media); }catch(_rm){}
         var r=await _conTimeout(FST_guardarSesionFirestore(pac, it.sesion, _modoReplay), 10000);
-        if(r && r.ok){ /* éxito → no se re-encola */ }
+        if(r && r.ok && !r.parcial){ /* éxito COMPLETO → no se re-encola */ }
+        else if(r && r.ok && r.parcial){
+          // [CIERRE SOAP] cuerpo guardado pero los campos nuevos NO persistieron (reglas del cierre aún no
+          // desplegadas). CONSERVAR el snapshot ÍNTEGRO en la cola y reintentar la persistencia completa;
+          // NO cuenta como fallo (no escala a FALLIDOS). Reintento espaciado hasta que las reglas estén vivas.
+          restantes.push(Object.assign({}, it, {parcial:true, proximoIntento: ahora + 15*60000, ultimoError:'campos_nuevos_pendientes_reglas'}));
+        }
         else {
           // [REPLAY-SEGURO Fix 2] conservar el mensaje real (antes solo 'FIRESTORE_ERROR' a secas
           // → imposible distinguir permiso vs red en los FALLIDOS). No altera la lógica de reintentos.
@@ -11081,7 +11111,7 @@ async function _retroValGenerar(){
         try{
           if(typeof FST_guardarSesionFirestore==='function'){
             var rr=await _to(FST_guardarSesionFirestore(p, nota, 'nueva'), 8000);
-            subido=!!(rr&&rr.ok);
+            subido=!!(rr&&rr.ok&&!rr.parcial);   // [CIERRE SOAP] parcial (campos nuevos pendientes de reglas) → encolar íntegra
           }
         }catch(_s){ subido=false; }
         if(!subido){ try{ _encolarSoapActivo(p.id, nota, 'nueva'); }catch(_e){} }
@@ -15493,16 +15523,25 @@ function _evolEvaSerie(p, ctx){
 // → ventana abierta (no filtra: un paciente de un solo episodio sigue viendo todo, como antes).
 function _episodioVentana(p, epi){
   try{
-    if(!p) return {desde:null, hasta:null};
+    if(!p) return {desde:null, hasta:null, indet:false};
+    var multi=Array.isArray(p.motivosAnteriores) && p.motivosAnteriores.length>0;
     var actual=(typeof p.motivoActualIndex==='number')?p.motivoActualIndex:0;
-    if(epi==null || Number(epi)===actual || !Array.isArray(p.motivosAnteriores) || !p.motivosAnteriores.length){
-      return { desde:_soapFechaATs(p.fechaCreacion||p.date||'')||null, hasta:null };
+    // Un SOLO episodio → ventana abierta, NO indeterminada: todas las mediciones son de ese único motivo.
+    if(!multi) return { desde:_soapFechaATs(p.fechaCreacion||p.date||'')||null, hasta:null, indet:false };
+    // Multi-episodio, episodio ACTUAL → [fechaCreacion, ∞). Sin fecha de inicio = INDETERMINADO (no se
+    // puede separar de episodios previos → no se mezcla).
+    if(epi==null || Number(epi)===actual){
+      var d=_soapFechaATs(p.fechaCreacion||p.date||'')||null;
+      return { desde:d, hasta:null, indet:(d==null) };
     }
+    // Multi-episodio, episodio ARCHIVADO → ventana de su snapshot. Snapshot ausente o sin fechas =
+    // INDETERMINADO (episodio no identificable → no se atribuye medición alguna).
     var snap=null;
     p.motivosAnteriores.forEach(function(m){ if(m && Number(m.motivoIndex)===Number(epi)) snap=m; });
-    if(!snap) return {desde:null, hasta:null};   // episodio no identificable → no filtra (histórico)
-    return { desde:_soapFechaATs(snap.fechaInicio||'')||null, hasta:_soapFechaATs(snap.fechaCierre||'')||null };
-  }catch(_){ return {desde:null, hasta:null}; }
+    if(!snap) return {desde:null, hasta:null, indet:true};
+    var di=_soapFechaATs(snap.fechaInicio||'')||null, df=_soapFechaATs(snap.fechaCierre||'')||null;
+    return { desde:di, hasta:df, indet:(di==null && df==null) };
+  }catch(_){ return {desde:null, hasta:null, indet:false}; }
 }
 // [D8] serie de goniometría/biomecánica con COMPATIBILIDAD ESTRICTA: agrupa por articulación+movimiento,
 // lado, TIPO de medida (ángulo puntual vs rango) y MÉTODO (cámara/foto/video). NUNCA mezcla ángulo con
@@ -15515,7 +15554,10 @@ function _evolGonioSeries(p, ctx){
   try{
     var arr=(p&&Array.isArray(p.biomecanica))?p.biomecanica:[];
     var epi=(ctx&&ctx.episodio!=null)?Number(ctx.episodio):((p&&typeof p.motivoActualIndex==='number')?p.motivoActualIndex:0);
-    var vt=(typeof _episodioVentana==='function')?_episodioVentana(p, epi):{desde:null,hasta:null};
+    var vt=(typeof _episodioVentana==='function')?_episodioVentana(p, epi):{desde:null,hasta:null,indet:false};
+    // [CIERRE SOAP] episodio NO identificable (multi-episodio sin fechas que lo acoten) → NO mezclar: no
+    // se atribuye ninguna medición biomecánica a este episodio (histórica, no de este motivo).
+    if(vt.indet) return [];
     var _tsMed=function(s){ return _soapFechaATs(s.fecha)||_soapFechaATs(String(s.fechaHoraISO||'').slice(0,10)); };
     var _enVentana=function(s){
       if(vt.desde==null && vt.hasta==null) return true;
@@ -17830,7 +17872,10 @@ async function guardarSOAP(){
         ...(datosNota.modalidadesDetalle&&typeof datosNota.modalidadesDetalle==='object'&&Object.keys(datosNota.modalidadesDetalle).length ? { modalidadesDetalle:datosNota.modalidadesDetalle } : {}),
         updatedAt:new Date().toISOString()
       };
-      const cacheList=_fstSesionesCache[pidH];
+      // [CIERRE SOAP] MIGRADOS = ACTIVOS: la edición de una nota migrada también persiste los 5 campos
+      // nuevos (fuerza estructurada + evaluación de dolor + lente). usarDelete=false (payloadH se encola
+      // como JSON → delete() no es serializable); el lector gatea evaObs/evaMotivo por evaModo.
+      Object.assign(payloadH, _soapCamposNuevosPayload(datosNota, false));
       if(Array.isArray(cacheList)){
         const ci=cacheList.findIndex(s=>s.id===sidH);
         if(ci>=0) _fstSesionesCache[pidH][ci]={...notaH,...payloadH,id:sidH,historialEdiciones:histH};
@@ -17854,7 +17899,10 @@ async function guardarSOAP(){
         showToast('📴 Sin conexión — nota histórica respaldada en este equipo. Se sincronizará al reconectar.','warning');
       } else {
         try{
-          await _conTimeout(_guardarEdicionSoapHistorico(docIdH,pidH,payloadH), 10000);
+          var _rhEd = await _conTimeout(_guardarEdicionSoapHistorico(docIdH,pidH,payloadH), 10000);
+          // [CIERRE SOAP] cuerpo guardado pero campos nuevos pendientes (reglas) → CONSERVAR la nota
+          // íntegra en la cola para completarlos; el aviso de pendiente ya lo mostró la función.
+          if(_rhEd && _rhEd.parcial){ _encolarSoapHistorico(docIdH,pidH,payloadH); console.warn('[SOAP-hist] parcial (campos nuevos pendientes de reglas), encolado íntegro'); }
         }catch(err){
           _encolarSoapHistorico(docIdH,pidH,payloadH);
           showToastCritico_('⚠️ Nota histórica NO guardada en la nube — respaldada en este equipo. Se reintentará al reconectar.');
@@ -17946,9 +17994,10 @@ async function guardarSOAP(){
           const _rf = (typeof FST_guardarSesionFirestore === 'function')
             ? await _conTimeout(FST_guardarSesionFirestore(p, p.soap[idx], 'edicion'), 10000)
             : {ok:false, reason:'FN_MISSING'};
-          if(!_rf || !_rf.ok){
-            const _rz=(_rf && _rf.reason)||'desconocido';
-            if(!/FLAG_OFF|NO_STAGING|SKIP_IMPORTADA/.test(_rz)){ _encolarSoapActivo(p.id, p.soap[idx], 'edicion'); console.warn('[SOAP-act] dual-write edición falló, encolado:', _rz); }
+          if(!_rf || !_rf.ok || _rf.parcial){
+            // [CIERRE SOAP] incluye el caso PARCIAL (campos nuevos pendientes de reglas) → conservar en cola.
+            const _rz=(_rf && _rf.reason)||(_rf && _rf.parcial ? 'campos_nuevos_pendientes_reglas' : 'desconocido');
+            if(!/FLAG_OFF|NO_STAGING|SKIP_IMPORTADA/.test(_rz)){ _encolarSoapActivo(p.id, p.soap[idx], 'edicion'); console.warn('[SOAP-act] dual-write edición '+(_rf&&_rf.parcial?'parcial':'falló')+', encolado:', _rz); }
           }
         }catch(_err){ _encolarSoapActivo(p.id, p.soap[idx], 'edicion'); console.warn('[SOAP-act] dual-write edición excepción, encolado:', _err && _err.message); }
       }
@@ -18084,12 +18133,20 @@ async function guardarSOAP(){
       if(_esHistNueva){
         // Bug B fix — nota NUEVA de histórico: Firestore es el ÚNICO almacén. Await + encolar si falla
         // (NO fire-and-forget). Desacoplado de res.ok clínico: la nota se persiste aunque los campos clínicos fallen.
-        let _rOk=false, _rWhy='';
+        let _rOk=false, _rWhy='', _rParcial=false;
         try{
           const r = (typeof FST_guardarSesionFirestore === 'function') ? await _conTimeout(FST_guardarSesionFirestore(p, nuevaSOAP, 'nueva'), 10000) : {ok:false, reason:'FN_MISSING'};
-          _rOk = !!(r && r.ok); _rWhy = (r && r.reason) || '';
+          _rOk = !!(r && r.ok && !r.parcial); _rParcial = !!(r && r.parcial); _rWhy = (r && r.reason) || '';
         }catch(err){ _rOk=false; _rWhy=(err && err.message) || 'excepción'; }
         if(_rOk){ showToast('✅ Nota SOAP guardada — Sesión '+sesNum,'success'); }
+        else if(_rParcial){
+          // [CIERRE SOAP] cuerpo guardado, pero los campos nuevos NO persistieron (reglas aún no
+          // desplegadas). CONSERVAR la nota íntegra en la cola para completarlos; aviso de pendiente
+          // (NO el crítico "NO guardada": el cuerpo sí quedó).
+          _encolarSoapHistoricoNueva(p.id, nuevaSOAP);
+          showToast('✅ Nota guardada — Sesión '+sesNum+' · faltan datos por sincronizar (se completan al habilitar las reglas)','warning');
+          console.warn('[SOAP-hist-nueva] parcial (campos nuevos pendientes de reglas), encolada íntegra');
+        }
         else {
           _encolarSoapHistoricoNueva(p.id, nuevaSOAP);
           showToastCritico_('⚠️ Nota NO guardada en la nube — respaldada en este equipo. Se reintentará al reconectar.');
@@ -18110,11 +18167,14 @@ async function guardarSOAP(){
             const _rf = (typeof FST_guardarSesionFirestore === 'function')
               ? await _conTimeout(FST_guardarSesionFirestore(p, nuevaSOAP, 'nueva'), 10000)
               : {ok:false, reason:'FN_MISSING'};
-            if(!_rf || !_rf.ok){
-              const _rz=(_rf && _rf.reason)||'desconocido';
+            if(!_rf || !_rf.ok || _rf.parcial){
+              // [CIERRE SOAP] incluye el caso PARCIAL (cuerpo guardado, campos nuevos pendientes de reglas):
+              // se conserva la nota en cola para completar la sincronización y se avisa pendiente. En activos
+              // el Sheet ya tiene la nota íntegra; esto solo re-sincroniza el espejo FS.
+              const _rz=(_rf && _rf.reason)||(_rf && _rf.parcial ? 'campos_nuevos_pendientes_reglas' : 'desconocido');
               // FLAG_OFF/NO_STAGING/SKIP_IMPORTADA = el espejo está apagado a propósito → no encolar.
               // [GRUPO-A #13] al encolar por fallo real, avisar — antes solo console.warn invisible.
-              if(!/FLAG_OFF|NO_STAGING|SKIP_IMPORTADA/.test(_rz)){ _encolarSoapActivo(p.id, nuevaSOAP); setTimeout(function(){ showToast('⚠️ Copia en la nube pendiente — se reintentará','warning'); }, 2600); console.warn('[SOAP-act] dual-write falló, encolado:', _rz); }
+              if(!/FLAG_OFF|NO_STAGING|SKIP_IMPORTADA/.test(_rz)){ _encolarSoapActivo(p.id, nuevaSOAP); setTimeout(function(){ showToast('⚠️ Copia en la nube pendiente — se reintentará','warning'); }, 2600); console.warn('[SOAP-act] dual-write '+(_rf&&_rf.parcial?'parcial':'falló')+', encolado:', _rz); }
             }
           }catch(_err){ _encolarSoapActivo(p.id, nuevaSOAP); setTimeout(function(){ showToast('⚠️ Copia en la nube pendiente — se reintentará','warning'); }, 2600); console.warn('[SOAP-act] dual-write excepción, encolado:', _err && _err.message); }
         }
@@ -18299,7 +18359,9 @@ async function _guardarEdicionSoapHistorico(sid, pid, sesion){
   delete payload.id; delete payload.num; delete payload.fechaHoraISO;
   // 1.1 fix — set(merge) en vez de update(): no falla duro si el doc no estuviera presente
   // _sinUndefined: evaI/evaF pueden venir undefined (sliders sin inicializar) y reventarían el write ENTERO.
-  await window._fstDb.collection('pacientes').doc(pid).collection('sesiones').doc(sid).set(_sinUndefined(payload), { merge:true });
+  // [CIERRE SOAP] _setSesionDoc: si las reglas del cierre aún no están, hace strip-retry de los campos
+  // nuevos y devuelve {parcial:true} (el cuerpo se guarda; los campos quedan pendientes). NO finge éxito.
+  var _wH = await _setSesionDoc(window._fstDb.collection('pacientes').doc(pid).collection('sesiones').doc(sid), payload);
   // CAPA 3 — si la edición cambió la fecha, sumarla al set del doc padre. arrayUnion NO borra las
   // viejas (el dashboard solo pregunta "¿existe una sesión ese día?"; una fecha vieja de más no crea
   // un falso ✅ mientras la sesión exista). Solo fechasSesiones (no toca updatedAt).
@@ -18310,7 +18372,9 @@ async function _guardarEdicionSoapHistorico(sid, pid, sesion){
     await window._fstDb.collection('pacientes').doc(pid).set({ fechasSesiones: firebase.firestore.FieldValue.arrayUnion((typeof _aISO==='function' && _aISO(payload.fecha)) || payload.fecha) }, { merge:true });
   }
   try{ if(typeof _fstSesionesCacheTs!=='undefined') _fstSesionesCacheTs[pid]=0; }catch(_){}   // RENDIMIENTO: TTL invalida → próximo render re-lee la edición
-  showToast('✅ Nota histórica actualizada en Firestore','success');
+  if(_wH.parcial){ showToast('✅ Nota actualizada · faltan datos por sincronizar (reglas pendientes)','warning'); }
+  else { showToast('✅ Nota histórica actualizada en Firestore','success'); }
+  return _wH;
 }
 
 // ── ASISTENTE IA PARA NOTAS SOAP ──────────────────────────────────────────
@@ -23369,7 +23433,7 @@ async function guardarNuevoPaciente(){
     try{
       if(typeof FST_guardarSesionFirestore==='function'){
         FST_guardarSesionFirestore(nuevo, notaVal, 'nueva').then(function(r){
-          if(!(r&&r.ok)) _encolarSoapActivo(nuevo.id, notaVal, 'nueva');
+          if(!(r&&r.ok) || (r&&r.parcial)) _encolarSoapActivo(nuevo.id, notaVal, 'nueva');   // [CIERRE SOAP] parcial → conservar en cola
           else if(typeof _sinRespaldoDel==='function'){ _sinRespaldoDel(nuevo.id); }   // [RESPALDO] espejo en la nube confirmado
         }).catch(function(){ _encolarSoapActivo(nuevo.id, notaVal, 'nueva'); });
       } else { _encolarSoapActivo(nuevo.id, notaVal, 'nueva'); }

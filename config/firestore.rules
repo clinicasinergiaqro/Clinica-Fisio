@@ -128,7 +128,15 @@ service cloud.firestore {
           && (!('enfoqueEspecialidad' in request.resource.data)
                 || (request.resource.data.enfoqueEspecialidad is string && request.resource.data.enfoqueEspecialidad.size() <= 40))
           && (!('evaObs' in request.resource.data)
-                || (request.resource.data.evaObs is map && request.resource.data.evaObs.keys().hasOnly(['escala','puntaje'])))
+                || (request.resource.data.evaObs is map
+                    && request.resource.data.evaObs.keys().hasOnly(['escala','puntaje'])
+                    && (!('escala' in request.resource.data.evaObs)
+                          || (request.resource.data.evaObs.escala is string && request.resource.data.evaObs.escala.size() <= 120))
+                    && (!('puntaje' in request.resource.data.evaObs)
+                          || (request.resource.data.evaObs.puntaje is string && request.resource.data.evaObs.puntaje.size() <= 400))))
+          // fuerzaEval: las reglas de Firestore NO pueden iterar listas → aquí se acota a TIPO (lista) y
+          // TAMAÑO (<=60). La validacion por-elemento (claves, escala 'sinergia-0-10', puntuacion 0-10|null)
+          // la hace la app en _fzSanitizeParaFS antes de escribir (defensa en profundidad, probada en el emulador).
           && (!('fuerzaEval' in request.resource.data)
                 || (request.resource.data.fuerzaEval is list && request.resource.data.fuerzaEval.size() <= 60));
     }
