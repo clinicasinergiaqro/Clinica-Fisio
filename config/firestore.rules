@@ -86,9 +86,9 @@ service cloud.firestore {
         // referencias (url/fbPath), nunca base64, para no rebasar 1MB/doc.
         'ejerciciosSesion','mediaObjetivo','modalidadesDetalle',
         'atendidoPor',
-        // [CIERRE SOAP] campos nuevos de la nota: fuerza estructurada Sinergia 0-10, evaluacion de
-        // dolor por capacidad de comunicacion y lente de especialidad. ADITIVOS: una nota que NO los
-        // trae sigue pasando (keys().hasOnly solo prohibe claves de MAS). Validados en sesionNuevosCamposOK.
+        // CIERRE SOAP: 5 campos nuevos de la nota (MIGRADOS = ACTIVOS). Opcionales (clientes viejos
+        // pasan); validados por tipo/valor/tamaño en sesionNuevosCamposOK. fuerzaEval lo sanea la app
+        // por-elemento en _fzSanitizeParaFS (las reglas no iteran listas).
         'fuerzaEval','evaModo','evaObs','evaMotivo','enfoqueEspecialidad'
       ]);
     }
@@ -108,15 +108,12 @@ service cloud.firestore {
           'imagenesPendientes','motivoImagenesPendientes','hashesImagenesPendientes',
           'textoOriginal','textoOriginalUrl',
           'atendidoPor',
-          // [CIERRE SOAP] campos nuevos de la nota. Se permite editarlos y LIMPIARLOS: evaObs/evaMotivo
-          // se borran con FieldValue.delete() al cambiar el modo de EVA (aparecen en affectedKeys).
+          // CIERRE SOAP: 5 campos nuevos de la nota (editar/completar en migrados y activos).
           'fuerzaEval','evaModo','evaObs','evaMotivo','enfoqueEspecialidad'
         ]);
     }
-    // [CIERRE SOAP] Validacion de TIPO / VALOR / TAMANO de los campos nuevos de la nota. Cada campo es
-    // OPCIONAL: una nota que NO lo trae pasa (compatibilidad total con clientes viejos). La validacion
-    // por-elemento del shape de cada medicion de fuerzaEval la hace la app al construir el payload
-    // (reglas no iteran listas); aqui se acota a tipo (lista) y tope de tamano para no rebotar la nota.
+    // CIERRE SOAP: valida TIPO/VALOR/TAMAÑO de los 5 campos nuevos SIN ampliar permisos (cada campo es
+    // OPCIONAL → un cliente viejo que no los trae sigue pasando; keys().hasOnly ya prohibe claves de MAS).
     function sesionNuevosCamposOK() {
       return (!('evaModo' in request.resource.data)
                 || (request.resource.data.evaModo is string
