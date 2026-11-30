@@ -31,14 +31,15 @@ Son campos nuevos del objeto nota. En FS **no** entran a `FST_buildSesionPayload
 |---|---|---|
 | **Guardar nota (nueva/edición)** | `datosNota` los adjunta; la edición conserva los previos si no se recapturan | — (se sella solo en motivo nuevo, ya en `camposHist`) |
 | **Carga / round-trip (ACTIVO, columna `soap` del Sheet = JSON)** | ✅ sincroniza y vuelve (verificado por round-trip JSON) | ✅ (planTto en Sheet/FS) |
-| **Carga (MIGRADO, subcolección FS por whitelist)** | ⚠️ **local** hasta whitelistear (igual que `modalidad`) | ✅ (planTto se hidrata) |
+| **Carga (MIGRADO, subcolección FS por whitelist)** | ✅ **sincroniza** una vez desplegadas las reglas del CIERRE DEFINITIVO (P1: los 5 campos en `sesionCreateOK`/`sesionUpdateOK` + `sesionNuevosCamposOK`, y en `FST_buildSesionPayload` + `FST_fetchSesiones`). Antes de ese despliegue quedan locales sin romper nada (red de seguridad `permission-denied` reintenta sin ellos). | ✅ (planTto se hidrata) |
 | **Snapshot de episodio (`_archivarMotivoActual`)** | las notas del episodio conservan sus campos (viven en la nota) | ✅ el snapshot conserva `planTto.enfoqueEspecialidad` |
 | **Swap trauma/derma (`_cambiarModalidad`)** | ✅ intactos (viven en la nota; el swap solo voltea `valoracion.dermato.es`) | ✅ intacto |
 | **Editor completo del expediente (merge `Object.assign` por campo)** | ✅ no toca las notas; conserva el resto de `valoracion` | ✅ `Object.assign` conserva `planTto` no tocado |
 | **Fusión de duplicados (`claudeFusionarPacientes`, backend)** | las notas se mueven completas → los campos viajan; `planTto` se funde rellenando vacíos | ✅ |
 
-## Activación en producción (gating)
-- Los campos de la NOTA ya funcionan same-device y **sincronizan en ACTIVOS** sin tocar reglas. Para que `fuerzaEval`/`evaModo`/`evaObs`/`evaMotivo`/`enfoqueEspecialidad` **sincronicen también en MIGRADOS**, hay que agregarlos al `hasOnly` de `sesionCreateOK`/`sesionUpdateOK` en `config/firestore.rules` **y** desplegarlos ANTES de incluirlos en `FST_buildSesionPayload`. Hasta entonces, en migrados quedan locales (sin romper nada: el write de la nota no los manda, igual que `modalidad`).
+## Activación en producción (gating) — ACTUALIZADO por el CIERRE DEFINITIVO
+- **YA HECHO en el código (rama, sin desplegar):** los 5 campos están en el `hasOnly` de `sesionCreateOK`/`sesionUpdateOK` + validador `sesionNuevosCamposOK` (tipo/valor/tamaño) en `config/firestore.rules`, en `FST_buildSesionPayload` (sanitizados) y en `FST_fetchSesiones` (lectura). Con esto **MIGRADOS = ACTIVOS**.
+- **ORDEN DE DESPLIEGUE OBLIGATORIO:** publicar PRIMERO `config/firestore.rules` (aditivas, backward-compatible) y DESPUÉS la app. Si se sube la app antes, la red de seguridad (`permission-denied` → reintento sin los 5 campos en `FST_guardarSesionFirestore`) evita que la nota se atore; los campos se toman al re-desplegar las reglas. Ver `docs/soap_cierre_definitivo_resultados.md`.
 - `planTto.enfoqueEspecialidad` no requiere regla nueva (contenedor ya permitido).
 
 ## Pruebas de regresión (réplica aislada, `vm.Script` 9/0 en cada paso)
