@@ -15125,6 +15125,62 @@ function _soapBasalRefHTML(p, campo, ctx){
     return '<div style="font-size:11px;color:var(--gray-600);margin:4px 0 2px;line-height:1.45">📈 <span style="color:var(--gray-500)">Referencia histórica (no es la medición de hoy):</span> '+parts.join(' · ')+'</div>';
   }catch(_){ return ''; }
 }
+// ============================================================================
+// [SOAP · ETAPA 2 · P6] EVOLUCIÓN — comparativa objetiva SOLO de mediciones VERIFICADAS:
+// EVA numérico por sesión (del episodio elegido) + goniometría/biomecánica por articulación.
+// NO convierte el texto libre de notas viejas en números (eso sería inventar); solo compara
+// series ya estructuradas y compatibles (misma clave). Read-only, no toca saveDB ni el esquema.
+// ============================================================================
+function _evolEvaSerie(p, ctx){
+  try{
+    var epi=(ctx&&ctx.episodio!=null)?Number(ctx.episodio):((p&&typeof p.motivoActualIndex==='number')?p.motivoActualIndex:0);
+    var vivas=_soapVivas(p).filter(function(s){ return s && ((typeof s.motivoIndex==='number')?s.motivoIndex:0)===epi && s.evaI!=null && s.evaI!==''; });
+    vivas.sort(function(a,b){ return (_soapFechaATs(a.fecha)||0)-(_soapFechaATs(b.fecha)||0); });
+    return vivas.map(function(s){ return { fecha:s.fecha||'', v:Number(s.evaI), vf:(s.evaF!=null&&s.evaF!=='')?Number(s.evaF):null }; }).filter(function(x){ return !isNaN(x.v); });
+  }catch(_){ return []; }
+}
+function _evolGonioSeries(p){
+  try{
+    var arr=(p&&Array.isArray(p.biomecanica))?p.biomecanica:[];
+    var ses=arr.filter(_romBioEsImportable).slice().sort(function(a,b){ return (_soapFechaATs(a.fecha)||0)-(_soapFechaATs(b.fecha)||0); });
+    var map={};
+    ses.forEach(function(s){ (s.medidas||[]).forEach(function(m){
+      var val=(m.grado!=null&&!isNaN(+m.grado))?+m.grado:((m.rango!=null&&!isNaN(+m.rango))?+m.rango:((m.media!=null&&!isNaN(+m.media))?+m.media:null));
+      if(val==null) return;
+      var etiqueta=((m.grupo||'')+' '+(m.mov||'')).trim()||String(m.etq||'').trim(); if(!etiqueta) return;
+      var lado=_romBioLadoTxt(m.lado);
+      var key=(etiqueta+'|'+lado).toLowerCase();
+      (map[key]=map[key]||{etiqueta:etiqueta, lado:lado, pts:[]}).pts.push({ fecha:s.fecha||'', v:Math.round(val) });
+    }); });
+    return Object.keys(map).map(function(k){ return map[k]; }).filter(function(s){ return s.pts.length>=2; });
+  }catch(_){ return []; }
+}
+function _soapEvolucionHTML(p, ctx){
+  if(!p) return '';
+  try{
+    ctx=ctx||_soapCtxRef(p);
+    var rows=[];
+    var eva=_evolEvaSerie(p, ctx);
+    if(eva.length>=2){
+      var seq=eva.map(function(x){ return x.v+' ('+(x.fecha||'s/f')+')'; }).join(' → ');
+      var d=eva[eva.length-1].v-eva[0].v;
+      var flecha=(d<0?'▼':(d>0?'▲':'='))+' Δ'+(d>0?'+':'')+d;
+      rows.push('<div style="margin-bottom:4px"><b>EVA inicio:</b> '+escapeHTML(seq)+' <span style="color:var(--gray-500)">'+flecha+'</span></div>');
+    }
+    _evolGonioSeries(p).forEach(function(s){
+      var seq=s.pts.map(function(x){ return x.v+'° ('+(x.fecha||'s/f')+')'; }).join(' → ');
+      var d=s.pts[s.pts.length-1].v-s.pts[0].v;
+      var flecha=(d<0?'▼':(d>0?'▲':'='))+' Δ'+(d>0?'+':'')+d+'°';
+      rows.push('<div style="margin-bottom:4px"><b>'+escapeHTML((s.etiqueta+(s.lado?(' '+s.lado):'')).trim())+':</b> '+escapeHTML(seq)+' <span style="color:var(--gray-500)">'+flecha+'</span></div>');
+    });
+    if(!rows.length) return '';
+    return '<details style="margin:2px 0 8px"><summary style="font-size:12px;font-weight:700;color:var(--navy);cursor:pointer">📈 Evolución (mediciones verificadas)</summary>'
+      +'<div style="font-size:12px;color:var(--gray-700);line-height:1.5;background:var(--gray-50);border:1px solid var(--gray-200);border-radius:9px;padding:8px 10px;margin-top:5px">'
+      +rows.join('')
+      +'<div style="font-size:10px;color:var(--gray-400);margin-top:5px;line-height:1.4">Solo EVA numérico y goniometría/biomecánica (mediciones verificadas). El texto libre de notas anteriores NO se convierte en número.</div>'
+      +'</div></details>';
+  }catch(_){ return ''; }
+}
 // [SOAP · C1] refresca las referencias al cambiar de episodio o de fecha de consulta.
 function _soapRefrescarRefs(){
   try{
@@ -15132,6 +15188,7 @@ function _soapRefrescarRefs(){
     var ctx=_soapCtxRef(p);
     var set=function(id,html){ var el=document.getElementById(id); if(el) el.innerHTML=html; };
     set('soap-resumen-wrap', _soapResumenClinicoHTML(p,ctx));
+    set('soap-evol-wrap', _soapEvolucionHTML(p,ctx));   // [P6] evolución verificada sigue al episodio
     set('soap-basal-rom-wrap', _soapBasalRefHTML(p,'rom',ctx));
     set('soap-basal-fuerza-wrap', _soapBasalRefHTML(p,'fuerza',ctx));
     set('soap-obj-ref-wrap', _soapObjetivosRefHTML(p,ctx));
@@ -15304,7 +15361,7 @@ function renderSOAPForm(){
       })()}</div></div>
       <div class="form-field"><div class="form-label">Terapeuta</div><div style="font-size:15px;font-weight:700;color:var(--navy)">${ter}</div></div>
     </div>
-  </div>`+'<div id="soap-resumen-wrap">'+_soapResumenClinicoHTML(p,_ctxRef)+'</div>'+selectorMotivoHtml+nuevoMotivoHtml+`
+  </div>`+'<div id="soap-resumen-wrap">'+_soapResumenClinicoHTML(p,_ctxRef)+'</div>'+'<div id="soap-evol-wrap">'+_soapEvolucionHTML(p,_ctxRef)+'</div>'+selectorMotivoHtml+nuevoMotivoHtml+`
 
   <!-- SPRINT3 L4A: dictado clínico SOAP — colapsado por default (ocupaba media pantalla
        aunque no se usara). La maquinaria de dictado NO cambia; solo se muestra al tocar. -->
@@ -16000,10 +16057,11 @@ function _renderModDetailCards(){
   tempMods.forEach(function(name){
     var ph=MODALIDADES_PH[name]||'';
     var val=tempModDetalles[name]||'';
-    html+='<div class="mod-detail-card"><div class="mod-detail-head"><span class="mod-detail-name">'+escapeHTML(name)+'</span>'
+    html+='<div class="mod-detail-card" data-mod="'+escapeAttr_(name)+'"><div class="mod-detail-head"><span class="mod-detail-name">'+escapeHTML(name)+'</span>'
       +'<span class="mod-detail-x" onclick="removeMod(\''+name.replace(/'/g,"\\'")+'\')">\u2715</span></div>'
       +'<textarea class="mod-detail-input" rows="1" placeholder="'+escapeHTML(ph)+'" '
-      +'oninput="_updateModDetalle(\''+name.replace(/'/g,"\\'")+'\',this.value);_autoGrowMod(this)">'+escapeHTML(val)+'</textarea></div>';
+      +'oninput="_updateModDetalle(\''+name.replace(/'/g,"\\'")+'\',this.value);_autoGrowMod(this)">'+escapeHTML(val)+'</textarea>'
+      +_modParamChipsHTML(name)+'</div>';   // [P5] atajos de parámetros (solo etiquetas; el fisio pone el valor)
   });
   wrap.innerHTML=html;
   wrap.querySelectorAll('.mod-detail-input').forEach(function(t){_autoGrowMod(t);});
@@ -16011,6 +16069,37 @@ function _renderModDetailCards(){
 }
 function _autoGrowMod(el){el.style.height='auto';el.style.height=el.scrollHeight+'px';}
 function _updateModDetalle(mod,val){tempModDetalles[mod]=val;_updateModAutoTto();marcarDirty();}
+// ============================================================================
+// [SOAP · ETAPA 2 · P5] APARATOLOGÍA: atajos de PARÁMETROS (simplifica la captura). Insertan
+// solo la ETIQUETA del parámetro (zona, tiempo, modo, dosis…), nunca un valor → NO auto-recomiendan
+// dosificación; el fisio escribe el número. La dosis de ejercicio NO se sugiere sola. No toca saveDB.
+// ============================================================================
+function _modParamsFor(name){
+  var n=(typeof _asistDeacc==='function')?_asistDeacc(name):String(name||'').toLowerCase();
+  var base=['Zona','Tiempo (min)'];
+  if(/tecar|radiofrecuencia|\brf\b/.test(n)) return base.concat(['Modo (CAP/RES)','Potencia','Nº sesión']);
+  if(/ultrasonido/.test(n)) return base.concat(['Frecuencia (MHz)','Modo (pulsado/continuo)','Intensidad (W/cm²)']);
+  if(/laser|láser|ilib|antares/.test(n)) return base.concat(['Long. onda (nm)','Dosis (J)','Nº sesión']);
+  if(/ondas de choque/.test(n)) return base.concat(['Nº disparos','Intensidad (bar)']);
+  if(/electro|tens|corriente|\bmep\b|microelectr/.test(n)) return base.concat(['Programa','Intensidad','Nº sesión']);
+  if(/presoterapia/.test(n)) return base.concat(['Presión (mmHg)','Modo']);
+  if(/termo|crio/.test(n)) return base;
+  if(/ozono|carboxi/.test(n)) return base.concat(['Dosis','Nº punciones']);
+  return base.concat(['Parámetro','Nº sesión']);
+}
+function _modParamChipsHTML(name){
+  var ps=_modParamsFor(name), esc=String(name||'').replace(/'/g,"\\'");
+  return '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:5px">'+ps.map(function(l){
+    return '<button type="button" onclick="_modParamAdd(\''+esc+'\',\''+l.replace(/'/g,"\\'")+'\')" style="font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:12px;border:1px solid var(--gray-200);background:#fff;color:var(--gray-600);cursor:pointer">+ '+escapeHTML(l)+'</button>';
+  }).join('')+'</div>';
+}
+function _modParamAdd(name,label){
+  var cur=(tempModDetalles[name]||'').trim(), add=label+': ';
+  tempModDetalles[name]= cur ? (cur.replace(/[.;·]\s*$/,'')+' · '+add) : add;
+  _updateModAutoTto(); marcarDirty();
+  var cards=document.querySelectorAll('.mod-detail-card');
+  Array.prototype.forEach.call(cards,function(card){ if(card.getAttribute('data-mod')===name){ var ta=card.querySelector('.mod-detail-input'); if(ta){ ta.value=tempModDetalles[name]; _autoGrowMod(ta); ta.focus(); try{ta.setSelectionRange(ta.value.length,ta.value.length);}catch(_){} } } });
+}
 function _updateModAutoTto(){
   var wrap=document.getElementById('mod-auto-tto-wrap');
   var box=document.getElementById('mod-auto-tto-text');
@@ -16158,7 +16247,8 @@ function _ejSesSeleccionado(id){ return (Array.isArray(tempEjerciciosSesion)?tem
 function _renderEjSesion(){
   var wrap=document.getElementById('ej-sesion-wrap'); if(!wrap) return;
   var sel=Array.isArray(tempEjerciciosSesion)?tempEjerciciosSesion:[];
-  var head='<div style="font-size:12px;font-weight:800;color:var(--navy);margin-bottom:6px">🏋️ Ejercicios trabajados hoy <span style="font-weight:400;color:var(--gray-400)">(los que se hicieron en esta sesión)</span></div>';
+  var head='<div style="font-size:12px;font-weight:800;color:var(--navy);margin-bottom:2px">🏋️ Ejercicios trabajados hoy <span style="font-weight:400;color:var(--gray-400)">(los que se hicieron en esta sesión)</span></div>'
+    +'<div style="font-size:10.5px;color:var(--gray-400);margin-bottom:6px">Esto es lo hecho EN CONSULTA hoy · la <b>rutina de casa</b> y su dosis viven en la pestaña 🏃 Ejercicios.</div>';
   var items;
   if(!sel.length){
     items='<div style="font-size:12px;color:var(--gray-400);background:var(--gray-50);border:1px dashed var(--gray-300);border-radius:10px;padding:10px;margin-bottom:6px">Aún no marcaste ejercicios de hoy. Graba uno nuevo o toca <b>📚 De la biblioteca</b> para elegir de los que ya tiene el paciente. Los anteriores viven en la pestaña <b>Ejercicios</b>.</div>';
