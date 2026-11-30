@@ -4933,6 +4933,25 @@ function _aaSoloAtajos(txt){
   r=r.replace(/[;,.\s·\-]+/g,'').trim();                                      // y separadores
   return r.length<4;   // solo quedaron atajos → no hay razonamiento propio
 }
+// [D9] restricción de SEGURIDAD del paciente (seguridadClinica): vigente CROSS-episodio (metal,
+// anticoagulantes, marcapaso, embarazo…), separada del plan y de la restricción de sesión. Devuelve un
+// texto corto de las activas (filtra las negativas "sin…/no…/ninguna"). Se usa para NO dejar escribir
+// "Sin restricciones vigentes" cuando existe una restricción médica activa del paciente.
+function _restriccionSeguridadTxt(p){
+  try{
+    var sc=(p&&p.seguridadClinica)||{}; var out=[];
+    // negativas/por-defecto: "Sin…", "Ninguna/Ningún…", "Niega…". NO filtra "No carga…"/"No flexión…"
+    // (esas SÍ son restricciones reales que empiezan con "No").
+    var neg=/^(sin\b|ningun|ning[uú]n|niega\b)/i;
+    function add(v){ v=(typeof _soapClinVal==='function')?_soapClinVal(v):String(v||'').trim(); if(v && !neg.test(v)) out.push(v); }
+    [sc.implantes, sc.condiciones, sc.contraindicaciones, sc.banderasRojas].forEach(function(f){
+      if(Array.isArray(f)) f.forEach(add); else add(f);
+    });
+    // dedup
+    var seen={}, u=[]; out.forEach(function(x){ var k=x.toLowerCase(); if(!seen[k]){ seen[k]=1; u.push(x); } });
+    return u.length?u.slice(0,4).join('; '):'';
+  }catch(_){ return ''; }
+}
 // [SOAP · ETAPA 1 — PROTECCIÓN DE RESTRICCIONES] Las restricciones NO se borran con un
 // clic rápido. Una restricción real se AGREGA (nunca pisa lo escrito); "Sin restricciones
 // vigentes" solo reemplaza si confirmas (porque contradice lo ya anotado).
@@ -4947,8 +4966,10 @@ function _restrChip(txt){
       var _pR=currentPatient;
       var _planR=(typeof _soapDatosEpisodio==='function'&&_pR)?_soapDatosEpisodio(_pR,(typeof _soapCtxRef==='function')?_soapCtxRef(_pR):{}).planTto:(_pR&&_pR.planTto);
       var _rPlan=(typeof _soapClinVal==='function')?_soapClinVal(_planR&&_planR.contraindicaciones):'';
-      if(_rPlan && !/^sin\s+(restric|contraindic|precauc)/i.test(_rPlan)){
-        if(!confirm('⚠️ El plan del paciente tiene una RESTRICCIÓN MÉDICA vigente:\n\n"'+_rPlan+'"\n\nSigue vigente aunque la nota de hoy diga "sin restricciones". Confírmalo SOLO si de verdad hoy no aplicó ninguna restricción de sesión.\n\n(Esto NO cambia la restricción del plan — eso se edita en el expediente.)')) return;
+      var _rSeg=(typeof _restriccionSeguridadTxt==='function')?_restriccionSeguridadTxt(_pR):'';   // [D9] también seguridad del paciente
+      var _vig=[]; if(_rPlan && !/^sin\s+(restric|contraindic|precauc)/i.test(_rPlan)) _vig.push('• Plan: '+_rPlan); if(_rSeg) _vig.push('• Seguridad del paciente: '+_rSeg);
+      if(_vig.length){
+        if(!confirm('⚠️ Hay RESTRICCIONES MÉDICAS vigentes del paciente:\n\n'+_vig.join('\n')+'\n\nSiguen vigentes aunque la nota de hoy diga "sin restricciones". Confírmalo SOLO si de verdad hoy no aplicó ninguna restricción adicional de ESTA sesión.\n\n(Esto NO cambia las restricciones médicas — se editan en el expediente / plan.)')) return;
       }
     }catch(_){}
     if(cur && !/^sin\s+restricc/i.test(cur)){
@@ -15234,18 +15255,27 @@ function _soapUltimaNotaPertinente(p){ return _soapNotaAnterior(p, _soapCtxRef(p
 // Así el resumen/objetivos/restricciones/basal corresponden al motivo elegido, no siempre al actual.
 // Defensivo: si no halla el snapshot o es motivo nuevo/actual → raíz (nunca devuelve vacío por error).
 function _soapDatosEpisodio(p, ctx){
+  var vacioNuevo={ dxFuncional:{}, planTto:{}, valoracion:{}, dx:'', motivoConsulta:'', esActual:true, nuevoMotivo:true, epLabel:null };
   var base={ dxFuncional:(p&&p.dxFuncional)||{}, planTto:(p&&p.planTto)||{}, valoracion:(p&&p.valoracion)||{}, dx:(p&&p.dx)||'', motivoConsulta:(p&&p.motivoConsulta)||'', esActual:true, epLabel:null };
   try{
     if(!p) return base;
     ctx=ctx||{};
+    // [D9] MOTIVO NUEVO = lesión fresca → NO heredar objetivos/dx/plan/valoración del episodio vigente
+    // (eso mostraría otra lesión como si fuera el nuevo motivo). Las restricciones de SEGURIDAD del
+    // paciente (seguridadClinica) siguen vigentes y se muestran aparte (no dependen de este episodio).
+    if(ctx.nuevoMotivo) return vacioNuevo;
     var actual=(typeof p.motivoActualIndex==='number')?p.motivoActualIndex:((Array.isArray(p.motivosAnteriores))?p.motivosAnteriores.length:0);
     var epi=(ctx.episodio!=null)?Number(ctx.episodio):actual;
-    if(ctx.nuevoMotivo || epi===actual) return base;           // motivo nuevo o episodio activo → datos vivos (raíz)
+    if(epi===actual) return base;                               // episodio activo → datos vivos (raíz)
     var ma=Array.isArray(p.motivosAnteriores)?p.motivosAnteriores:[];
     var snap=null;
     for(var i=0;i<ma.length;i++){ var s=ma[i]; if(s && ((typeof s.motivoIndex==='number')?s.motivoIndex:i)===epi){ snap=s; break; } }
-    if(!snap && ma[epi]) snap=ma[epi];                          // fallback por índice de array
-    if(!snap) return base;                                      // no hallado → raíz (defensivo)
+    // [D9] fallback por índice SOLO si ese snapshot corresponde a ESE episodio (motivoIndex ausente/igual);
+    // nunca agarrar el snapshot de otro motivo por casualidad de posición.
+    if(!snap){ var cand=ma[epi]; if(cand && (cand.motivoIndex==null || Number(cand.motivoIndex)===epi)) snap=cand; }
+    // [D9] episodio anterior SIN snapshot guardado → NO caer a los datos del episodio ACTUAL (sería la
+    // lesión equivocada). Vacío + noHallado para que el resumen lo diga honestamente.
+    if(!snap) return { dxFuncional:{}, planTto:{}, valoracion:{}, dx:'', motivoConsulta:'', esActual:false, noHallado:true, epLabel:(epi+1) };
     return { dxFuncional:snap.dxFuncional||{}, planTto:snap.planTto||{}, valoracion:snap.valoracion||{}, dx:snap.dx||'', motivoConsulta:snap.motivoConsulta||'', esActual:false, epLabel:(epi+1) };
   }catch(_){ return base; }
 }
@@ -15300,8 +15330,12 @@ function _soapResumenClinicoHTML(p, ctx){
     var vParts=[]; if(vEva) vParts.push('EVA '+escapeHTML(vEva)); if(vRom) vParts.push('ROM: '+escapeHTML(vRom)); if(vFz) vParts.push('Fuerza: '+escapeHTML(vFz));
     var _valLbl=_epActual?'📊 Valoración del expediente (última disponible):':('📊 Valoración del episodio '+(D.epLabel||'')+' (motivo anterior):');
     if(vParts.length) rows.push('<div style="margin-top:3px"><span style="color:var(--gray-500)">'+_valLbl+'</span> '+vParts.join(' · ')+'</div>');
-    if(!_epActual) rows.unshift('<div style="font-size:11px;color:#8A4B00;background:#FFF4E2;border:1px solid #F0D9B5;border-radius:7px;padding:5px 8px;margin-bottom:6px">🗂️ Consultando un <b>motivo anterior</b> (episodio '+(D.epLabel||'')+'). Dx, objetivos, restricciones y valoración mostrados son los de ESE episodio.</div>');
-    if(!rows.length) return '';
+    if(!_epActual && !D.noHallado) rows.unshift('<div style="font-size:11px;color:#8A4B00;background:#FFF4E2;border:1px solid #F0D9B5;border-radius:7px;padding:5px 8px;margin-bottom:6px">🗂️ Consultando un <b>motivo anterior</b> (episodio '+(D.epLabel||'')+'). Dx, objetivos, restricciones y valoración mostrados son los de ESE episodio.</div>');
+    // [D9] motivo NUEVO: no se heredan objetivos/dx/valoración de otra lesión; se capturan en esta valoración.
+    if(D.nuevoMotivo) rows.unshift('<div style="font-size:11px;color:var(--navy);background:#EEF4FF;border:1px solid #BAD3FF;border-radius:7px;padding:5px 8px;margin-bottom:6px">🆕 <b>Motivo nuevo</b> — primera nota de este episodio. No hay objetivos, diagnóstico ni valoración previos de ESTE motivo (captúralos aquí). Las restricciones de seguridad del paciente siguen vigentes arriba.</div>');
+    // [D9] episodio anterior sin detalle guardado: se dice, no se rellena con datos del episodio actual.
+    if(D.noHallado) rows.unshift('<div style="font-size:11px;color:var(--gray-500);background:var(--gray-50);border:1px solid var(--gray-200);border-radius:7px;padding:5px 8px;margin-bottom:6px">🗂️ Motivo anterior (episodio '+(D.epLabel||'')+'): no se guardó el detalle clínico de ese episodio. Se muestra solo lo disponible (no se rellena con datos del motivo actual).</div>');
+    if(!rows.length) return '';   // los avisos de motivo nuevo / sin-detalle ya quedaron en rows (unshift)
     return '<div class="form-section" id="soap-resumen-clinico">'
       +'<div class="form-section-title">🧭 Resumen clínico (continuidad)</div>'
       +'<div style="padding:0 14px 10px;font-size:12.5px;line-height:1.5;color:var(--gray-700)">'
@@ -15347,22 +15381,36 @@ function _evolEvaSerie(p, ctx){
     var epi=(ctx&&ctx.episodio!=null)?Number(ctx.episodio):((p&&typeof p.motivoActualIndex==='number')?p.motivoActualIndex:0);
     var vivas=_soapVivas(p).filter(function(s){ return s && ((typeof s.motivoIndex==='number')?s.motivoIndex:0)===epi && s.evaI!=null && s.evaI!==''; });
     vivas.sort(function(a,b){ return (_soapFechaATs(a.fecha)||0)-(_soapFechaATs(b.fecha)||0); });
-    return vivas.map(function(s){ return { fecha:s.fecha||'', v:Number(s.evaI), vf:(s.evaF!=null&&s.evaF!=='')?Number(s.evaF):null }; }).filter(function(x){ return !isNaN(x.v); });
+    // [D8] solo EVA de AUTO-REPORTE (las observacional/no-evaluable tienen evaI null → fuera). Marca `legacy`
+    // las notas SIN evaModo (pueden traer el default viejo 5/3): se muestran pero el panel lo advierte.
+    return vivas.filter(function(s){ return (s.evaModo||'autoreporte')==='autoreporte'; })
+      .map(function(s){ return { fecha:s.fecha||'', v:Number(s.evaI), vf:(s.evaF!=null&&s.evaF!=='')?Number(s.evaF):null, legacy:!s.evaModo }; })
+      .filter(function(x){ return !isNaN(x.v); });
   }catch(_){ return []; }
 }
+// [D8] serie de goniometría/biomecánica con COMPATIBILIDAD ESTRICTA: agrupa por articulación+movimiento,
+// lado, TIPO de medida (ángulo puntual vs rango) y MÉTODO (cámara/foto/video). NUNCA mezcla ángulo con
+// rango ni métodos distintos en una misma tendencia. Una medida sin valor numérico claro no entra (sin
+// procedencia → no se compara). Cada serie lleva su método y tipo para mostrarlos.
 function _evolGonioSeries(p){
   try{
     var arr=(p&&Array.isArray(p.biomecanica))?p.biomecanica:[];
     var ses=arr.filter(_romBioEsImportable).slice().sort(function(a,b){ return (_soapFechaATs(a.fecha)||0)-(_soapFechaATs(b.fecha)||0); });
     var map={};
-    ses.forEach(function(s){ (s.medidas||[]).forEach(function(m){
-      var val=(m.grado!=null&&!isNaN(+m.grado))?+m.grado:((m.rango!=null&&!isNaN(+m.rango))?+m.rango:((m.media!=null&&!isNaN(+m.media))?+m.media:null));
-      if(val==null) return;
-      var etiqueta=((m.grupo||'')+' '+(m.mov||'')).trim()||String(m.etq||'').trim(); if(!etiqueta) return;
-      var lado=_romBioLadoTxt(m.lado);
-      var key=(etiqueta+'|'+lado).toLowerCase();
-      (map[key]=map[key]||{etiqueta:etiqueta, lado:lado, pts:[]}).pts.push({ fecha:s.fecha||'', v:Math.round(val) });
-    }); });
+    ses.forEach(function(s){
+      var metodo=(typeof _romBioMetodo==='function')?_romBioMetodo(s):(s.tipo||'');
+      (s.medidas||[]).forEach(function(m){
+        var val=null, tipo='';
+        if(m.grado!=null&&!isNaN(+m.grado)){ val=+m.grado; tipo='ángulo'; }
+        else if(m.rango!=null&&!isNaN(+m.rango)){ val=+m.rango; tipo='rango'; }
+        else if(m.media!=null&&!isNaN(+m.media)){ val=+m.media; tipo='ángulo'; }
+        if(val==null) return;                                   // sin valor → sin procedencia, no compara
+        var etiqueta=((m.grupo||'')+' '+(m.mov||'')).trim()||String(m.etq||'').trim(); if(!etiqueta) return;
+        var lado=_romBioLadoTxt(m.lado);
+        var key=(etiqueta+'|'+lado+'|'+tipo+'|'+metodo).toLowerCase();   // [D8] no mezcla ángulo/rango ni método
+        (map[key]=map[key]||{etiqueta:etiqueta, lado:lado, tipo:tipo, metodo:metodo, pts:[]}).pts.push({ fecha:s.fecha||'', v:Math.round(val) });
+      });
+    });
     return Object.keys(map).map(function(k){ return map[k]; }).filter(function(s){ return s.pts.length>=2; });
   }catch(_){ return []; }
 }
@@ -15389,19 +15437,23 @@ function _soapEvolucionHTML(p, ctx){
   if(!p) return '';
   try{
     ctx=ctx||_soapCtxRef(p);
-    var rows=[];
+    var rows=[]; var notas=[];
     var eva=_evolEvaSerie(p, ctx);
     if(eva.length>=2){
       var seq=eva.map(function(x){ return x.v+' ('+(x.fecha||'s/f')+')'; }).join(' → ');
       var d=eva[eva.length-1].v-eva[0].v;
       var flecha=(d<0?'▼':(d>0?'▲':'='))+' Δ'+(d>0?'+':'')+d;
-      rows.push('<div style="margin-bottom:4px"><b>EVA inicio:</b> '+escapeHTML(seq)+' <span style="color:var(--gray-500)">'+flecha+'</span></div>');
+      rows.push('<div style="margin-bottom:4px"><b>EVA inicio:</b> '+escapeHTML(seq)+' <span style="color:var(--gray-500)">'+flecha+'</span> <span style="font-size:9.5px;color:var(--gray-400)">(auto-reporte)</span></div>');
+      // [D8] distinguir el contexto de evaluación del dato histórico posiblemente por DEFECTO (notas viejas sin modo).
+      if(eva.some(function(x){ return x.legacy; })) notas.push('Algunas EVA antiguas (notas sin modo de dolor registrado) podrían ser un valor por defecto, no una medición; tómalas con reserva.');
     }
     _evolGonioSeries(p).forEach(function(s){
       var seq=s.pts.map(function(x){ return x.v+'° ('+(x.fecha||'s/f')+')'; }).join(' → ');
       var d=s.pts[s.pts.length-1].v-s.pts[0].v;
       var flecha=(d<0?'▼':(d>0?'▲':'='))+' Δ'+(d>0?'+':'')+d+'°';
-      rows.push('<div style="margin-bottom:4px"><b>'+escapeHTML((s.etiqueta+(s.lado?(' '+s.lado):'')).trim())+':</b> '+escapeHTML(seq)+' <span style="color:var(--gray-500)">'+flecha+'</span></div>');
+      // [D8] etiqueta con TIPO (ángulo/rango) + MÉTODO → no se confunde una tendencia de ángulo con una de rango.
+      var meta='<span style="font-size:9.5px;color:var(--gray-400)">('+escapeHTML(s.tipo||'')+(s.metodo?(' · '+escapeHTML(s.metodo)):'')+')</span>';
+      rows.push('<div style="margin-bottom:4px"><b>'+escapeHTML((s.etiqueta+(s.lado?(' '+s.lado):'')).trim())+':</b> '+escapeHTML(seq)+' <span style="color:var(--gray-500)">'+flecha+'</span> '+meta+'</div>');
     });
     _evolFuerzaSeries(p, ctx).forEach(function(s){
       var seq=s.pts.map(function(x){ return x.v+'/10 ('+(x.fecha||'s/f')+')'; }).join(' → ');
@@ -15410,10 +15462,12 @@ function _soapEvolucionHTML(p, ctx){
       rows.push('<div style="margin-bottom:4px"><b>Fuerza '+escapeHTML((s.musculo+(s.lado?(' '+s.lado):'')).trim())+':</b> '+escapeHTML(seq)+' <span style="color:var(--gray-500)">'+flecha+'</span> <span style="font-size:9.5px;color:var(--gray-400)">(Sinergia 0–10)</span></div>');
     });
     if(!rows.length) return '';
-    return '<details style="margin:2px 0 8px"><summary style="font-size:12px;font-weight:700;color:var(--navy);cursor:pointer">📈 Evolución (mediciones verificadas)</summary>'
+    var notasHTML=notas.length?('<div style="font-size:10px;color:#8A4B00;background:#FFF9EF;border:1px solid #F0D9B5;border-radius:7px;padding:5px 7px;margin-top:6px;line-height:1.35">⚠️ '+notas.map(escapeHTML).join('<br>')+'</div>'):'';
+    return '<details style="margin:2px 0 8px"><summary style="font-size:12px;font-weight:700;color:var(--navy);cursor:pointer">📈 Evolución de mediciones</summary>'
       +'<div style="font-size:12px;color:var(--gray-700);line-height:1.5;background:var(--gray-50);border:1px solid var(--gray-200);border-radius:9px;padding:8px 10px;margin-top:5px">'
       +rows.join('')
-      +'<div style="font-size:10px;color:var(--gray-400);margin-top:5px;line-height:1.4">Solo EVA numérico, goniometría/biomecánica y fuerza estructurada Sinergia 0–10 (mediciones capturadas con instrumento). El texto libre de notas anteriores NO se convierte en número.</div>'
+      +notasHTML
+      +'<div style="font-size:10px;color:var(--gray-400);margin-top:5px;line-height:1.4">Compara SOLO series compatibles: no mezcla ángulo puntual con rango, ni métodos distintos. EVA = auto-reporte del paciente; goniometría/biomecánica (cámara 2D, cribado) y fuerza Sinergia 0–10 = medición con instrumento. El texto libre de notas anteriores NO se convierte en número.</div>'
       +'</div></details>';
   }catch(_){ return ''; }
 }
