@@ -56,6 +56,21 @@ Campos nuevos de la nota: `fuerzaEval`, `evaModo`, `evaObs`, `evaMotivo`, `enfoq
 
 **Nota sobre las suites p1/p4/p6 (Etapa 2):** marcan FAIL, pero **idéntico en el baseline (HEAD) antes del cierre** → son tests antiguos superados por la D-suite (D5 rehízo el extractor del dictado; D3 cambió la evaluación del dolor; D8 endureció las comparativas). NO son regresiones del cierre. Las vigentes para esas áreas son d5/d3/d8 (verdes).
 
+## Bloqueo final de ChatGPT — drenado parcial vs REPLAY-SEGURO (resuelto)
+
+**Problema:** tras un guardado PARCIAL (cuerpo escrito, 5 campos nuevos stripeados por `permission-denied`), el doc de la sesión EXISTE pero SIN los campos nuevos. Las protecciones "fantasma create-vs-update" de los dos drenados (`drenarColaSoapHistorico` rama nueva y `drenarColaSoapActivo`) daban la nota por subida al ver que el doc existía → retiraban el pendiente de la cola sin completar nunca la escritura de los campos.
+
+**Fix (solo `index.html`, sin tocar reglas, saveDB, sync, autoría ni esquema):** la existencia del doc ya NO basta. Helpers nuevos junto a `_setSesionDoc`:
+- `_soapCamposNuevosFaltan(sesion, cloud)` → qué campos nuevos **significativos** tiene la nota y al doc le FALTAN (fuerzaEval no vacío; `evaModo` solo si es NO-default observacional/no_evaluable; evaObs solo observacional; evaMotivo solo no_evaluable; enfoqueEspecialidad no vacío). Un autoreporte sin fuerza/enfoque no tiene nada que completar.
+- `_soapCamposNuevosSubset(sesion, faltan)` → payload de merge con SOLO los faltantes (sin `FieldValue.delete()`: aquí se COMPLETA, nunca se limpia → imposible borrar un valor clínico más reciente de otro equipo). No incluye s/o/a/p.
+- `_soapCompletarFantasma(ref, cloud, sesion)` → si no falta nada, confirma como antes; si falta, escribe SOLO el subconjunto con `_setSesionDoc` (merge compatible, permitido por `sesionUpdateOK`). Si tras intentarlo SIGUE parcial (reglas aún viejas) → el llamador CONSERVA el pendiente; si completa → lo retira. Un `permission-denied` lo absorbe `_setSesionDoc` (strip→parcial, sin tirar la nota); solo un error de red se propaga al fail-safe de hoy.
+
+Ambos drenados ahora: doc existe → completar faltantes → parcial ⇒ conservar pendiente / completo ⇒ confirmar (y en históricos recién entonces reparar el índice `fechasSesiones`). Nunca reescribe s/o/a/p ni duplica el doc.
+
+**Prueba específica pedida (réplica aislada + Firestore mock gobernado por reglas), 28/28, 0 errores JS:** por paciente **ACTIVO y MIGRADO** — doc pre-sembrado como guardado parcial (cuerpo sin campos) + cola con el snapshot íntegro → **drenado 1 (reglas viejas):** doc sigue sin campos, nota CONSERVADA en cola, 1 solo doc; **drenado 2 (reglas viejas):** sigue pendiente, sin duplicar; **drenado 3 (reglas nuevas):** los 5 campos COMPLETADOS (fuerza saneada clamp 15→10 + escala forzada), cuerpo s/o/a/p INTACTO, cola VACÍA, exactamente 1 doc de sesión, índice del padre reparado (migrado). Caso de control: nota **autoreporte sin campos nuevos** se confirma aun con reglas viejas (no queda clavada) y no duplica.
+
+**Regresión tras el fix:** `vm.Script` 9/0 · `node --check` módulo OK · suite de cierre réplica 41/41 · Emulador de reglas 23/23 (el caso "editar nota (update) + fuerzaEval" ya prueba que un update de SOLO campos nuevos es válido para las reglas — exactamente la forma de la escritura de completado).
+
 ## Persistencia — matriz (activo vs migrado)
 
 | Campo nuevo | ACTIVO | MIGRADO |
