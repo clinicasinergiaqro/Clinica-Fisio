@@ -5062,7 +5062,27 @@ var _ESP_DEFS={
     ['Tono / postura', ['Tono normal','Hipotonía','Hipertonía','Asimetría postural']] ]},
   dermatofuncional:{ label:'🧴 Dermatofuncional', evaObs:false, grupos:[] }
 };
-function _espInicial(p){ return ((typeof _esDerma==='function')&&_esDerma(p))?'dermatofuncional':'ortopedia'; }
+// [D4] episodio clínico activo (para recordar la lente por episodio, no solo por paciente).
+function _espEpisodioActual(p){
+  try{ if(typeof tempMotivoIndex==='number') return tempMotivoIndex; }catch(_){}
+  return (p&&typeof p.motivoActualIndex==='number')?p.motivoActualIndex:0;
+}
+// [D4] lente de especialidad PERSISTIDA POR EPISODIO: al continuar el tratamiento se recuerda y puede
+// cambiarse. Prioridad: (1) la nota que se edita · (2) la última nota del MISMO episodio que la registró
+// · (3) el campo canónico planTto.enfoqueEspecialidad del episodio · (4) derma/ortopedia por defecto.
+// La lente viaja como campo de la nota `enfoqueEspecialidad` (LOCAL en FS; en activos sincroniza vía la
+// columna JSON `soap` del Sheet) → recordar entre sesiones NO requiere tocar la ruta de guardado ni reglas.
+function _espInicial(p){
+  try{
+    if(editingSoapId && p && Array.isArray(p.soap)){ var na=p.soap.find(function(s){return s&&s.id===editingSoapId;}); if(na&&na.enfoqueEspecialidad && _ESP_DEFS[na.enfoqueEspecialidad]) return na.enfoqueEspecialidad; }
+    var epi=_espEpisodioActual(p);
+    var vivas=((typeof _soapVivas==='function')?_soapVivas(p):[]).filter(function(s){ return s && ((typeof s.motivoIndex==='number')?s.motivoIndex:0)===epi && s.enfoqueEspecialidad && _ESP_DEFS[s.enfoqueEspecialidad]; });
+    if(vivas.length){ vivas.sort(function(a,b){return ((_soapFechaATs(b.fecha)||0)-(_soapFechaATs(a.fecha)||0)) || ((Number(b.num)||0)-(Number(a.num)||0));}); return vivas[0].enfoqueEspecialidad; }
+    var pl=(typeof _soapDatosEpisodio==='function')?(_soapDatosEpisodio(p,{episodio:epi}).planTto||{}):((p&&p.planTto)||{});
+    if(pl && pl.enfoqueEspecialidad && _ESP_DEFS[pl.enfoqueEspecialidad]) return pl.enfoqueEspecialidad;
+  }catch(_){}
+  return ((typeof _esDerma==='function')&&_esDerma(p))?'dermatofuncional':'ortopedia';
+}
 function _espSelectorHTML(p){
   if(!window._soapEspecialidad) window._soapEspecialidad=_espInicial(p);
   var esD=(typeof _esDerma==='function')&&_esDerma(p);
@@ -5093,15 +5113,77 @@ function _soapAplicarEspecialidad(){
   try{
     var k=window._soapEspecialidad||'ortopedia', d=_ESP_DEFS[k]||_ESP_DEFS.ortopedia;
     var cont=document.getElementById('soap-o-esp-chips'); if(cont){ cont.innerHTML=_espHallazgosHTML(k); }
-    var obs=document.getElementById('soap-eva-obs');
-    if(obs){
-      obs.innerHTML = d.evaObs
-        ? '<div style="font-size:10.5px;color:#8A4B00;background:#FFF4E2;border:1px solid #F0D9B5;border-radius:8px;padding:6px 8px;margin-top:5px;line-height:1.4">⚠️ Si el paciente NO puede reportar su dolor (deterioro cognitivo, afasia, niño pequeño), usa una escala <b>observacional</b> (PAINAD / FLACC) y anótala en Hallazgos. El cierre con EVA sigue siendo obligatorio por ahora.</div>'
-        : '';
-    }
+    // [D3] el slot #soap-eva-obs ahora lo rinde el MODO DE DOLOR; aquí solo se re-rinde para que la
+    // recomendación de escala observacional se actualice según la lente (evaObs de la especialidad).
+    if(typeof _evaModoRender==='function') _evaModoRender();
     if(typeof _soapSyncChipHilites==='function') _soapSyncChipHilites();   // re-resalta lo ya marcado
   }catch(_){}
 }
+// ============================================================================
+// [SOAP · D3] MODO DE EVALUACIÓN DEL DOLOR — adapta la validación OBLIGATORIA a la CAPACIDAD DE
+// COMUNICACIÓN del paciente (no solo a la especialidad). 3 modos:
+//  · 'autoreporte'  → EVA 0–10 auto-reportado (comportamiento de SIEMPRE; EVA obligatorio).
+//  · 'observacional'→ el paciente NO puede auto-reportar: se registra un INSTRUMENTO observacional
+//                     (PAINAD/FLACC/Wong-Baker…) con su resultado; el EVA numérico NO aplica, NO se
+//                     inventa ni se convierte a 0–10 → evaI/evaF quedan null (ausencia honesta).
+//  · 'no_evaluable' → no se pudo evaluar hoy (sesión pasiva, se retiró): motivo explícito; evaI/evaF null.
+// INVARIANTES: 0 (número) = dolor medido sin dolor ≠ null (no medido). Los reportes/gráficas ya ignoran
+// evaI/evaF null → una nota observacional/no-evaluable no mete números falsos al promedio. Campos de la
+// nota: evaModo, evaObs{escala,puntaje}, evaMotivo (LOCAL en FS; en activos viaja en la columna JSON
+// `soap` del Sheet). Notas viejas sin evaModo = 'autoreporte' → compatibilidad total.
+// ============================================================================
+window._soapEvaModo='autoreporte';
+var _EVA_OBS_ESCALAS=['PAINAD (demencia)','FLACC (pediátrico/no verbal)','Wong-Baker (caras)','ESAS','Observación conductual','Otra'];
+function _evaModoInicial(p){
+  try{
+    if(editingSoapId && Array.isArray(p.soap)){ var na=p.soap.find(function(s){return s&&s.id===editingSoapId;}); if(na&&na.evaModo) return na.evaModo; }
+    // capacidad persistente: si la ÚLTIMA nota del paciente fue observacional, pre-sugerir observacional
+    // ('no_evaluable' es situacional → NO se persiste). El fisio siempre puede cambiarlo.
+    var vivas=(typeof _soapVivas==='function')?_soapVivas(p):[];
+    var ult=vivas.slice().sort(function(a,b){return ((_soapFechaATs(b.fecha)||0)-(_soapFechaATs(a.fecha)||0)) || ((Number(b.num)||0)-(Number(a.num)||0));})[0];
+    if(ult && ult.evaModo==='observacional') return 'observacional';
+  }catch(_){}
+  return 'autoreporte';
+}
+function _evaModoRender(){
+  var cont=document.getElementById('soap-eva-obs'); if(!cont) return;
+  // [D3] preservar lo ya tecleado (re-render por cambio de lente) o SEMBRAR de la nota editada (1ª vez).
+  var prevEsc=(document.getElementById('soap-eva-obs-esc')||{}).value;
+  var prevPunt=(document.getElementById('soap-eva-obs-punt')||{}).value;
+  var prevMot=(document.getElementById('soap-eva-mot')||{}).value;
+  if(prevEsc===undefined && prevPunt===undefined && prevMot===undefined && editingSoapId && currentPatient && Array.isArray(currentPatient.soap)){
+    var _naE=currentPatient.soap.find(function(s){return s&&s.id===editingSoapId;});
+    if(_naE){ if(_naE.evaObs){ prevEsc=_naE.evaObs.escala; prevPunt=_naE.evaObs.puntaje; } if(_naE.evaMotivo) prevMot=_naE.evaMotivo; }
+  }
+  var modo=window._soapEvaModo||'autoreporte';
+  var esp=window._soapEspecialidad||'', recObs=!!(_ESP_DEFS[esp]&&_ESP_DEFS[esp].evaObs);
+  function chip(k,lbl){ var on=modo===k; return '<button type="button" onclick="_evaModoSet(\''+k+'\')" style="font-size:11px;font-weight:700;padding:5px 9px;border-radius:13px;cursor:pointer;border:1.5px solid '+(on?'var(--navy)':'var(--gray-200)')+';background:'+(on?'var(--navy)':'white')+';color:'+(on?'white':'var(--gray-600)')+'">'+lbl+'</button>'; }
+  var h='<div style="margin-top:7px">';
+  h+='<div style="font-size:10.5px;color:var(--gray-500);margin-bottom:4px;line-height:1.4">¿Cómo se evaluó el dolor?'+(recObs?' <span style="color:#8A4B00">· esta lente suele requerir escala observacional</span>':'')+'</div>';
+  h+='<div style="display:flex;flex-wrap:wrap;gap:6px">'+chip('autoreporte','😊 Auto-reporte (EVA 0–10)')+chip('observacional','👁 Escala observacional')+chip('no_evaluable','🚫 No evaluable hoy')+'</div>';
+  if(modo==='observacional'){
+    var escOpts=_EVA_OBS_ESCALAS.map(function(e){return '<option value="'+escapeHTML(e)+'">'+escapeHTML(e)+'</option>';}).join('');
+    h+='<div style="margin-top:7px;border:1px solid #F0D9B5;background:#FFF9EF;border-radius:9px;padding:8px 9px">'
+      +'<div style="font-size:10.5px;color:#8A4B00;margin-bottom:5px;line-height:1.4">El paciente no puede auto-reportar. Registra el <b>instrumento</b> y su <b>resultado</b>. El EVA 0–10 NO se inventa ni se convierte — queda como «no aplica».</div>'
+      +'<select id="soap-eva-obs-esc" class="form-input" style="min-height:40px;font-size:13px;margin-bottom:5px" onchange="marcarDirty&&marcarDirty()">'+escOpts+'</select>'
+      +'<input id="soap-eva-obs-punt" class="form-input" style="min-height:40px;font-size:13px" placeholder="Resultado del instrumento (p. ej. PAINAD 6/10, FLACC 4) + observación" oninput="marcarDirty&&marcarDirty()">'
+      +'</div>';
+  } else if(modo==='no_evaluable'){
+    h+='<div style="margin-top:7px;border:1px solid var(--gray-200);background:#FAFBFD;border-radius:9px;padding:8px 9px">'
+      +'<input id="soap-eva-mot" class="form-input" style="min-height:40px;font-size:13px" placeholder="Motivo: p. ej. sesión pasiva, el paciente se retiró antes, no colabora…" oninput="marcarDirty&&marcarDirty()">'
+      +'</div>';
+  }
+  h+='</div>';
+  cont.innerHTML=h;
+  // [D3] restaurar/sembrar los sub-campos tras el re-render (no se pierde lo tecleado ni lo de la nota editada)
+  var _se=document.getElementById('soap-eva-obs-esc'); if(_se&&prevEsc) _se.value=prevEsc;
+  var _sp=document.getElementById('soap-eva-obs-punt'); if(_sp&&prevPunt!==undefined&&prevPunt!=null) _sp.value=prevPunt;
+  var _sm=document.getElementById('soap-eva-mot'); if(_sm&&prevMot!==undefined&&prevMot!=null) _sm.value=prevMot;
+  // [D3] cuando NO es auto-reporte: atenúa los botones de EVA 0–10 (no se exige número ni se guarda uno inventado)
+  var noAuto=(modo!=='autoreporte');
+  ['eva-field-i','eva-field-f'].forEach(function(id){ var f=document.getElementById(id); if(f){ f.style.opacity=noAuto?'0.4':''; f.style.pointerEvents=noAuto?'none':''; } });
+}
+function _evaModoSet(k){ window._soapEvaModo=k; _evaModoRender(); if(typeof marcarDirty==='function') marcarDirty(); }
 
 // ============================================================================
 // [SOAP · ETAPA 2 · P2] IMPORTAR MEDICIÓN DEL MEDIDOR BIOMECÁNICO → O·ROM.
@@ -5188,6 +5270,10 @@ window._FZ_MUS = {
   "Tobillo/Pie":["Gastrocnemio","Sóleo","Tibial posterior","Tibial anterior","Peroneos","Inversores","Eversores"]
 };
 window._fzSel = {reg:'',lado:''};
+// [D1] selecciones de fuerza pendientes de agregar, por REGIÓN|MÚSCULO|LADO (NO por músculo solo):
+// cada cambio se persiste aquí al instante atado al lado activo en ese momento → cambiar de lado NO
+// traslada el valor de der a izq. Se reinicia al abrir el SOAP (renderSOAPForm) → no cruza pacientes.
+window._fzPend = {};
 // [SOAP · C6] Fuerza 0–10 en TABLA COMPACTA multigrupo. Región y lado se eligen UNA vez; aparecen
 // los músculos pertinentes, cada uno con su valor (0–10 / No evaluado / sin registro) y, si está en
 // la sesión anterior, su referencia. "Agregar" compila todos los músculos con valor → texto editable
@@ -5201,7 +5287,16 @@ function _fuerzaPickerHTML(){
     + '<div id="fz-tabla-wrap" style="display:none;margin-top:7px"></div>'
     + '<button type="button" id="fz-add" class="chip-quick" disabled style="display:none;margin-top:8px;width:100%;background:var(--gray-200);color:var(--gray-500);border-color:var(--gray-200);padding:10px;font-size:13px;min-height:44px" onclick="_fzAgregarTabla()">➕ Agregar a la nota</button>';
 }
-function _fzReset(){ window._fzSel={reg:'',lado:''}; }
+function _fzReset(){ window._fzSel={reg:'',lado:''}; window._fzPend={}; }
+// [D1] clave de una selección pendiente: REGIÓN|MÚSCULO|LADO (lado activo ahora).
+function _fzPendKey(mus, lado){ return window._fzSel.reg+'|'+mus+'|'+(lado||''); }
+// [D1] persiste cada cambio del select al instante, atado al lado activo en ESE momento.
+function _fzSetVal(sel){
+  if(!sel) return;
+  var mus=sel.getAttribute('data-mus'), k=_fzPendKey(mus, window._fzSel.lado||'');
+  if(sel.value==='') delete window._fzPend[k]; else window._fzPend[k]=sel.value;
+  _fzActualizarBtn();
+}
 function _fzSelOne(container,el,okClass){
   if(!container) return;
   Array.from(container.children).forEach(c=>c.classList.remove('sel','sel-ok'));
@@ -5258,23 +5353,26 @@ function _fzRenderTabla(){
   var mus=window._FZ_MUS[window._fzSel.reg]||[];
   var ref=_fzPrevRefMap();
   var lado=window._fzSel.lado||'';
-  // [R3] preserva lo seleccionado sin agregar al re-renderizar (cambio de lado no borra selección)
-  var prev={}; Array.from(wrap.querySelectorAll('.fz-val')).forEach(function(s){ prev[s.getAttribute('data-mus')]=s.value; });
   var opts='<option value="">—</option><option value="NE">No eval.</option>';
   for(var i=0;i<=10;i++){ opts+='<option value="'+i+'">'+i+'/10</option>'; }
   var rows=mus.map(function(m,idx){
-    // [R1] referencia COMPATIBLE: del mismo lado elegido (o sin lado explícito); no mezcla der con izq.
-    var rv = lado ? (ref[m+'|'+lado]!=null?ref[m+'|'+lado]:ref[m+'|']) : (ref[m+'|']!=null?ref[m+'|']:null);
+    // [D1] referencia histórica SOLO del MISMO lado explícito; una referencia sin lateralidad NO se
+    // muestra como si correspondiera al lado elegido. Sin lado elegido → solo la referencia sin lado.
+    var rv = lado ? (ref[m+'|'+lado]!=null?ref[m+'|'+lado]:null) : (ref[m+'|']!=null?ref[m+'|']:null);
     var rlab = lado ? (' ('+lado+')') : '';
     var r = (rv!=null) ? ('<span style="font-size:10.5px;color:var(--gray-400)"> · ant'+rlab+': '+escapeHTML(rv)+'/10</span>') : '';
     return '<div style="display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid var(--gray-100)">'
       +'<div style="flex:1;font-size:12.5px;color:var(--gray-700)">'+escapeHTML(m)+r+'</div>'
-      +'<select id="fzv-'+idx+'" class="form-input fz-val" data-mus="'+escapeHTML(m)+'" style="width:92px;min-height:40px;padding:4px 6px;font-size:13px" onchange="_fzActualizarBtn()">'+opts+'</select>'
+      +'<select id="fzv-'+idx+'" class="form-input fz-val" data-mus="'+escapeHTML(m)+'" style="width:92px;min-height:40px;padding:4px 6px;font-size:13px" onchange="_fzSetVal(this)">'+opts+'</select>'
       +'</div>';
   }).join('');
   wrap.innerHTML='<div style="font-size:10px;color:var(--gray-400);margin:0 0 3px">Músculos de '+escapeHTML(window._fzSel.reg)+(lado?(' · lado: '+lado):'')+' — «—» = sin registro (no entra) · «No eval.» = evaluado sin grado.</div>'+rows;
-  // restaura selección pendiente
-  Array.from(wrap.querySelectorAll('.fz-val')).forEach(function(s){ var v=prev[s.getAttribute('data-mus')]; if(v!=null) s.value=v; });
+  // [D1] el valor mostrado de cada músculo sale de _fzPend POR REGIÓN|MÚSCULO|LADO → cambiar de lado
+  // no arrastra el valor del lado contrario (el del otro lado sigue guardado bajo SU clave).
+  Array.from(wrap.querySelectorAll('.fz-val')).forEach(function(s){
+    var k=_fzPendKey(s.getAttribute('data-mus'), lado);
+    if(window._fzPend[k]!=null) s.value=window._fzPend[k];
+  });
 }
 function _fzActualizarBtn(){
   var btn=document.getElementById('fz-add'); if(!btn) return;
@@ -5282,8 +5380,9 @@ function _fzActualizarBtn(){
   if(n>0){ btn.disabled=false; btn.style.background='var(--navy)'; btn.style.color='#fff'; btn.style.borderColor='var(--navy)'; btn.textContent='➕ Agregar '+n+' a la nota'; }
   else { btn.disabled=true; btn.style.background='var(--gray-200)'; btn.style.color='var(--gray-500)'; btn.style.borderColor='var(--gray-200)'; btn.textContent='➕ Agregar a la nota'; }
 }
-// [R3] nº de músculos seleccionados pero AÚN sin agregar a la nota.
-function _fzPendientes(){ var n=0; document.querySelectorAll('#fz-tabla-wrap .fz-val').forEach(function(s){ if(s.value!=='') n++; }); return n; }
+// [D1] nº de músculos seleccionados y AÚN sin agregar, en TODOS los lados/regiones capturados (desde _fzPend,
+// no solo los visibles en la tabla actual) → el aviso al guardar no se pierde lo de un lado que ya no se ve.
+function _fzPendientes(){ return Object.keys(window._fzPend||{}).length; }
 // [R2] ¿el segmento ya escrito es del MISMO músculo + MISMO lado? (para reemplazar, no duplicar/contradecir)
 function _fzMismoMusLado(seg, mus, lado){
   var sn=_fzDeacc(seg), mn=_fzDeacc(mus);
@@ -5292,25 +5391,53 @@ function _fzMismoMusLado(seg, mus, lado){
   return ladoSeg===(lado||'');
 }
 function _fzAgregarTabla(){
-  var ladoTok=window._fzSel.lado||'';
   var el=document.getElementById('f-ofuerza'); if(!el) return;
+  var keys=Object.keys(window._fzPend||{}); if(!keys.length) return;
   var segs=String(el.value||'').split(';').map(function(s){return s.trim();}).filter(Boolean);
-  var nuevos=[];
-  document.querySelectorAll('#fz-tabla-wrap .fz-val').forEach(function(s){
-    if(s.value==='') return;                    // sin registro → no entra
-    var mus=s.getAttribute('data-mus');
-    var frase=(s.value==='NE') ? (mus+': no evaluado'+(ladoTok?(' '+ladoTok):''))   // evaluado sin grado ≠ 0 ≠ sin registro
-                               : (mus+' '+s.value+'/10'+(ladoTok?(' '+ladoTok):'')); // incluye 0/10 (grado real)
-    // [R2] quita cualquier segmento previo del MISMO músculo+lado (no duplica ni se contradice; conserva otros)
-    segs=segs.filter(function(seg){ return !_fzMismoMusLado(seg, mus, ladoTok); });
+  var nuevos=[], estr=[];
+  // [D1] se agrega CADA selección con SU PROPIO lado (no el lado visible ahora) → captura bilateral y de
+  // varios lados en una sola pasada queda correcta; cada frase lleva el lado con que se capturó.
+  keys.forEach(function(k){
+    var parts=k.split('|'); var mus=parts[1], lado=parts[2]||''; var val=window._fzPend[k];
+    if(val==null||val==='') return;
+    var frase=(val==='NE') ? (mus+': no evaluado'+(lado?(' '+lado):''))     // evaluado sin grado ≠ 0 ≠ sin registro
+                           : (mus+' '+val+'/10'+(lado?(' '+lado):''));       // incluye 0/10 (grado real)
+    // [R2] quita segmento previo del MISMO músculo+lado (no duplica ni se contradice; conserva otros y lo manual)
+    segs=segs.filter(function(seg){ return !_fzMismoMusLado(seg, mus, lado); });
     nuevos.push(frase);
+    estr.push({reg:parts[0], mus:mus, lado:lado, val:val});
   });
   if(!nuevos.length) return;
   el.value=segs.concat(nuevos).join('; ');
   el.dispatchEvent(new Event('input'));   // marca dirty + retro
-  // conserva región+lado; reinicia los selects para el siguiente grupo
-  document.querySelectorAll('#fz-tabla-wrap .fz-val').forEach(function(s){ s.value=''; });
+  if(typeof _fzRegistrarEstructurada==='function'){ try{ _fzRegistrarEstructurada(estr); }catch(_e){} }  // [D2] registro aditivo
+  window._fzPend={};          // [D1] limpia TODO lo agregado (todos los lados)
+  _fzRenderTabla();           // refresca la vista actual (ya vacía)
   _fzActualizarBtn();
+}
+// [D2] REGISTRO ESTRUCTURADO ADITIVO DE FUERZA (Sinergia 0–10) — se acumula en window._fzEvalBuffer y
+// guardarSOAP lo adjunta a la nota como `nuevaSOAP.fuerzaEval`. Es ESCALA PROPIA 0–10 (no Daniels ni
+// dinamometría); NO reemplaza ni reinterpreta el texto libre de O·Fuerza (que se conserva tal cual) y
+// NUNCA se poblará parseando notas viejas (solo lo capturado con el picker en ESTA nota). Contrato del
+// item: {grupo, musculo, lado, puntuacion(0–10|null si NE), noEvaluado, referencia(ant válida|null),
+// fecha, obs}. Persistencia: en ACTIVOS viaja en la columna JSON `soap` del Sheet (sincroniza y vuelve);
+// en MIGRADOS la nota vive en la subcolección FS por whitelist → queda local hasta whitelistear el campo.
+function _fzRegistrarEstructurada(estr){
+  if(!Array.isArray(estr)||!estr.length) return;
+  if(!Array.isArray(window._fzEvalBuffer)) window._fzEvalBuffer=[];
+  var ref=(typeof _fzPrevRefMap==='function')?_fzPrevRefMap():{};
+  estr.forEach(function(e){
+    var lado=e.lado||'';
+    var refVal = lado ? (ref[e.mus+'|'+lado]!=null?Number(ref[e.mus+'|'+lado]):null)
+                      : (ref[e.mus+'|']!=null?Number(ref[e.mus+'|']):null);   // [D1] solo ref del MISMO lado
+    var item={ grupo:e.reg||'', musculo:e.mus||'', lado:lado,
+      puntuacion:(e.val==='NE')?null:Number(e.val),
+      noEvaluado:(e.val==='NE'), referencia:(refVal!=null&&!isNaN(refVal))?refVal:null,
+      escala:'sinergia-0-10', fecha:'', obs:'' };
+    // upsert por músculo+lado (corregir reemplaza; no duplica) — espeja el upsert del texto
+    window._fzEvalBuffer=window._fzEvalBuffer.filter(function(x){ return !(_fzDeacc(x.musculo)===_fzDeacc(item.musculo) && (x.lado||'')===(item.lado||'')); });
+    window._fzEvalBuffer.push(item);
+  });
 }
 function initials(n){return n.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase()}
 // ── Modo oscuro (persiste en localStorage; no afecta PDFs ni vista pública) ──
@@ -15155,6 +15282,25 @@ function _evolGonioSeries(p){
     return Object.keys(map).map(function(k){ return map[k]; }).filter(function(s){ return s.pts.length>=2; });
   }catch(_){ return []; }
 }
+// [D2] serie de FUERZA ESTRUCTURADA (Sinergia 0–10) del episodio elegido, SOLO de notas que capturaron
+// con el picker (note.fuerzaEval). No parsea el texto libre (no inventa); agrupa por músculo+lado y por
+// MISMA escala (no mezcla métodos); "No evaluado" (puntuacion null) NO entra a la serie numérica.
+function _evolFuerzaSeries(p, ctx){
+  try{
+    var epi=(ctx&&ctx.episodio!=null)?Number(ctx.episodio):((p&&typeof p.motivoActualIndex==='number')?p.motivoActualIndex:0);
+    var notas=_soapVivas(p).filter(function(s){ return s && ((typeof s.motivoIndex==='number')?s.motivoIndex:0)===epi && Array.isArray(s.fuerzaEval) && s.fuerzaEval.length; });
+    notas.sort(function(a,b){ return (_soapFechaATs(a.fecha)||0)-(_soapFechaATs(b.fecha)||0); });
+    var map={};
+    notas.forEach(function(s){ s.fuerzaEval.forEach(function(e){
+      if(e==null||e.noEvaluado||e.puntuacion==null||isNaN(+e.puntuacion)) return;   // NE/ausente no entra a la serie numérica
+      if(String(e.escala||'sinergia-0-10')!=='sinergia-0-10') return;                // solo compara la MISMA escala
+      var mus=e.musculo||'', lado=e.lado||''; if(!mus) return;
+      var key=(mus+'|'+lado).toLowerCase();
+      (map[key]=map[key]||{musculo:mus, lado:lado, pts:[]}).pts.push({ fecha:(e.fecha||s.fecha||''), v:+e.puntuacion });
+    }); });
+    return Object.keys(map).map(function(k){ return map[k]; }).filter(function(s){ return s.pts.length>=2; });
+  }catch(_){ return []; }
+}
 function _soapEvolucionHTML(p, ctx){
   if(!p) return '';
   try{
@@ -15173,11 +15319,17 @@ function _soapEvolucionHTML(p, ctx){
       var flecha=(d<0?'▼':(d>0?'▲':'='))+' Δ'+(d>0?'+':'')+d+'°';
       rows.push('<div style="margin-bottom:4px"><b>'+escapeHTML((s.etiqueta+(s.lado?(' '+s.lado):'')).trim())+':</b> '+escapeHTML(seq)+' <span style="color:var(--gray-500)">'+flecha+'</span></div>');
     });
+    _evolFuerzaSeries(p, ctx).forEach(function(s){
+      var seq=s.pts.map(function(x){ return x.v+'/10 ('+(x.fecha||'s/f')+')'; }).join(' → ');
+      var d=s.pts[s.pts.length-1].v-s.pts[0].v;
+      var flecha=(d>0?'▲':(d<0?'▼':'='))+' Δ'+(d>0?'+':'')+d;   // fuerza: subir = mejor
+      rows.push('<div style="margin-bottom:4px"><b>Fuerza '+escapeHTML((s.musculo+(s.lado?(' '+s.lado):'')).trim())+':</b> '+escapeHTML(seq)+' <span style="color:var(--gray-500)">'+flecha+'</span> <span style="font-size:9.5px;color:var(--gray-400)">(Sinergia 0–10)</span></div>');
+    });
     if(!rows.length) return '';
     return '<details style="margin:2px 0 8px"><summary style="font-size:12px;font-weight:700;color:var(--navy);cursor:pointer">📈 Evolución (mediciones verificadas)</summary>'
       +'<div style="font-size:12px;color:var(--gray-700);line-height:1.5;background:var(--gray-50);border:1px solid var(--gray-200);border-radius:9px;padding:8px 10px;margin-top:5px">'
       +rows.join('')
-      +'<div style="font-size:10px;color:var(--gray-400);margin-top:5px;line-height:1.4">Solo EVA numérico y goniometría/biomecánica (mediciones verificadas). El texto libre de notas anteriores NO se convierte en número.</div>'
+      +'<div style="font-size:10px;color:var(--gray-400);margin-top:5px;line-height:1.4">Solo EVA numérico, goniometría/biomecánica y fuerza estructurada Sinergia 0–10 (mediciones capturadas con instrumento). El texto libre de notas anteriores NO se convierte en número.</div>'
       +'</div></details>';
   }catch(_){ return ''; }
 }
@@ -15197,7 +15349,10 @@ function _soapRefrescarRefs(){
 }
 function renderSOAPForm(){
   const p=currentPatient;
-  window._soapEspecialidad=null;   // [P4] lente de especialidad se recalcula por paciente en cada apertura (no persiste)
+  window._soapEspecialidad=null;   // [P4] lente de especialidad: se hidrata del episodio abajo (D4); null = aún sin resolver
+  window._fzPend={};               // [D1] limpia selecciones de fuerza pendientes → no cruzan paciente/borrador
+  window._fzEvalBuffer=[];         // [D2] registro estructurado de fuerza de ESTA nota (se adjunta al guardar)
+  window._soapEvaModo=_evaModoInicial(p);   // [D3] modo de dolor (auto-reporte/observacional/no-evaluable) por capacidad del paciente
   // FIX HEADER: total real PRIMERO (cache hidratado vía obtenerSesiones) — inmune al campo
   // sesionesCount desactualizado del doc índice que hacía divergir header (12) vs cuerpo (15ª).
   const _sesTodas=obtenerSesiones(p);   // CRUDO: alimenta la NUMERACIÓN (sesNum/_mxRealNum). No filtrar aquí:
@@ -15761,7 +15916,7 @@ function renderSOAPForm(){
   </div><!-- /soap-full (1C: se oculta completo en modo descarga) -->
   <div style="height:20px"></div>`;
   // [BORRADOR-SOAP] write-ahead: attach autosave a los campos, y tras el poblado de edición (~150ms) ofrecer restaurar.
-  setTimeout(function(){ try{ _soapAdaptarDerma(p); }catch(_){} try{ _soapAplicarEspecialidad(); }catch(_){} }, 50);
+  setTimeout(function(){ try{ _soapAdaptarDerma(p); }catch(_){} try{ _soapAplicarEspecialidad(); }catch(_){} try{ _evaModoRender(); }catch(_){} }, 50);
   // RETRO DE REDACCIÓN SOAP (coaching read-only): engancha la caja a los campos S/O/A/P en vivo.
   setTimeout(function(){ try{
     if(typeof _soapRetroCheck==='function'){
@@ -15806,6 +15961,7 @@ function _soapFormTieneTexto(){
   if(typeof tempEvaI!=='undefined' && tempEvaI!=null) return true;
   if(typeof tempEvaF!=='undefined' && tempEvaF!=null) return true;
   if(Array.isArray(tempMods)&&tempMods.length) return true;
+  if((window._soapEvaModo||'autoreporte')!=='autoreporte') return true;   // [D3] modo observacional/no-evaluable = hay algo que no perder
   return false;
 }
 function guardarBorradorSoap(){
@@ -15825,7 +15981,12 @@ function guardarBorradorSoap(){
       evolMedia:Array.isArray(tempEvolMedia)?tempEvolMedia.map(function(m){return Object.assign({},m,{data:null});}):[],
       atendido:Array.isArray(tempAtendio)?tempAtendio.slice():[],
       nuevoMotivoOn:!!window._soapNuevoMotivoOn,   // UNIFICADO: estado del switch "motivo nuevo"
-      motivoIndex:(typeof tempMotivoIndex==='number')?tempMotivoIndex:null };
+      motivoIndex:(typeof tempMotivoIndex==='number')?tempMotivoIndex:null,
+      // [D3] modo de dolor + sub-campos observacionales → no se pierden en una recarga a media nota
+      evaModo:(window._soapEvaModo||'autoreporte'),
+      evaObsEsc:(document.getElementById('soap-eva-obs-esc')||{}).value||'',
+      evaObsPunt:(document.getElementById('soap-eva-obs-punt')||{}).value||'',
+      evaMot:(document.getElementById('soap-eva-mot')||{}).value||'' };
     _purgarBorradoresSoapViejos();   // req #5: liberar espacio ANTES de escribir (purga >14 días)
     var payload=JSON.stringify(data);
     try{ localStorage.setItem(key, payload); }
@@ -15864,6 +16025,11 @@ function aplicarBorradorSoap(d){
     try{ if(d.nuevoMotivoOn && !window._soapNuevoMotivoOn && typeof _toggleNuevoMotivoSoap==='function') _toggleNuevoMotivoSoap(); }catch(_){}
     if(typeof d.evaI==='number'){ _setEvaProg('i', d.evaI); }
     if(typeof d.evaF==='number' || d.evaF===null){ _setEvaProg('f', d.evaF); }
+    // [D3] restaurar el modo de dolor + sub-campos observacionales del borrador
+    if(d.evaModo){ window._soapEvaModo=d.evaModo; if(typeof _evaModoRender==='function') _evaModoRender();
+      var _dse=document.getElementById('soap-eva-obs-esc'); if(_dse&&d.evaObsEsc) _dse.value=d.evaObsEsc;
+      var _dsp=document.getElementById('soap-eva-obs-punt'); if(_dsp&&d.evaObsPunt) _dsp.value=d.evaObsPunt;
+      var _dsm=document.getElementById('soap-eva-mot'); if(_dsm&&d.evaMot) _dsm.value=d.evaMot; }
     if(Array.isArray(d.mods)){ tempMods=_migrarMods(d.mods); tempModDetalles=(d.modDetalles&&typeof d.modDetalles==='object')?Object.assign({},d.modDetalles):{}; _renderModGrid(); _renderModDetailCards(); }
     if(Array.isArray(d.ejSesion)){ tempEjerciciosSesion=d.ejSesion.map(function(x){return Object.assign({},x);}); if(typeof _renderEjSesion==='function') _renderEjSesion(); }
     if(Array.isArray(d.mediaObj)){ tempMediaObjetivo=d.mediaObj.map(function(x){return Object.assign({},x);}); if(typeof _renderMediaObjetivo==='function') _renderMediaObjetivo(); }
@@ -17101,8 +17267,19 @@ async function guardarSOAP(){
   // precargan null (jamás undefined — L10508/L10591) y NO se exige inventar un EVA retroactivo:
   // ninguna nota existente se vuelve ineditable por esta validación.
   if(!_esTextoLibreHist && !editingSoapId){
-    if(tempEvaI==null) _push('EVA inicio (toca el número)','n-eva-row');
-    if(typeof tempEvaF==='undefined') _push('EVA final (número o "No evaluado")',null);
+    // [D3] la validación del EVA se ADAPTA al modo de evaluación del dolor (capacidad del paciente):
+    var _modoEva=window._soapEvaModo||'autoreporte';
+    if(_modoEva==='autoreporte'){
+      if(tempEvaI==null) _push('EVA inicio (toca el número)','n-eva-row');
+      if(typeof tempEvaF==='undefined') _push('EVA final (número o "No evaluado")',null);
+    } else if(_modoEva==='observacional'){
+      // el paciente no auto-reporta → exige el INSTRUMENTO observacional con su resultado (no EVA 0–10)
+      var _oe=document.getElementById('soap-eva-obs-punt');
+      if(!_oe || !_oe.value.trim()) _push('Escala observacional: registra el instrumento y su resultado','soap-eva-obs-punt');
+    } else if(_modoEva==='no_evaluable'){
+      var _om=document.getElementById('soap-eva-mot');
+      if(!_om || !_om.value.trim()) _push('Motivo por el que no se evaluó el dolor','soap-eva-mot');
+    }
   }
   if(missing.length){
     // [FIX JESS] En vez de un aviso vago, DESPLAZAR a y RESALTAR en rojo el primer campo que falta, y
@@ -17144,7 +17321,9 @@ async function guardarSOAP(){
     // cerrar con un número de EVA. "No evaluado" (tempEvaF===null) sigue existiendo para el caso real
     // (paciente se retiró, sesión pasiva) pero YA NO pasa en silencio: exige confirmación explícita, así
     // el ~95% cierra con número real sin meter números al azar al score.
-    if(tempEvaF===null){
+    // [D3] solo en AUTO-REPORTE se confirma el "No evaluado" del EVA final; en observacional/no-evaluable
+    // el MODO de dolor ya es la declaración explícita (su propio instrumento/motivo se validó arriba).
+    if((window._soapEvaModo||'autoreporte')==='autoreporte' && tempEvaF===null){
       var _okEva=confirm('El cierre de la sesión con EVA final es obligatorio.\n\nMarcaste "No evaluado". Déjalo así SOLO si de verdad no se pudo medir hoy (p. ej. el paciente se retiró antes o fue sesión pasiva).\n\n¿Confirmas que NO se pudo evaluar el dolor final?\n\n(Cancelar para tocar el número de EVA final.)');
       if(!_okEva){ _liberarGuardSOAP(); return; }
     }
@@ -17187,7 +17366,16 @@ async function guardarSOAP(){
     o:{rom:v('f-orom')||'[pendiente]', fuerza:v('f-ofuerza')||'[pendiente]', hallazgos:v('f-ohallazgos')},
     a:{evolucion:v('f-aevolucion'), respuesta:v('f-arespuesta'), analisis:v('f-aanalisis')},
     p:{tratamiento:v('f-ptratamiento'), indicaciones:v('f-pindicaciones'), contraindicaciones:v('f-pcontra')||'[pendiente]'},
-    modalidades:[...tempMods], modalidadesDetalle:Object.assign({},tempModDetalles), evaI:tempEvaI, evaF:tempEvaF,
+    modalidades:[...tempMods], modalidadesDetalle:Object.assign({},tempModDetalles),
+    // [D3] modo de evaluación del dolor. Solo en auto-reporte se guarda el número EVA; en observacional/
+    // no-evaluable evaI/evaF quedan null (NO se inventa ni se convierte la escala observacional a 0–10).
+    evaModo:(window._soapEvaModo||'autoreporte'),
+    evaI:((window._soapEvaModo||'autoreporte')==='autoreporte')?tempEvaI:null,
+    evaF:((window._soapEvaModo||'autoreporte')==='autoreporte')?tempEvaF:null,
+    ...((window._soapEvaModo==='observacional')?{evaObs:{escala:(document.getElementById('soap-eva-obs-esc')||{}).value||'', puntaje:v('soap-eva-obs-punt')}}:{}),
+    ...((window._soapEvaModo==='no_evaluable')?{evaMotivo:v('soap-eva-mot')}:{}),
+    // [D4] lente de especialidad de ESTA nota → recordar la del episodio en la siguiente sesión.
+    enfoqueEspecialidad:(window._soapEspecialidad||''),
     ejerciciosSesion:(Array.isArray(tempEjerciciosSesion)?tempEjerciciosSesion.map(function(x){return Object.assign({},x);}):[]),
     mediaObjetivo:(Array.isArray(tempMediaObjetivo)?tempMediaObjetivo.map(function(x){return Object.assign({},x);}):[]),
     atendidoPor:[...(Array.isArray(tempAtendio)?tempAtendio:[])],
@@ -17196,6 +17384,18 @@ async function guardarSOAP(){
     // MODALIDAD (swap trauma/derma): etiqueta la nota con la lente activa; al EDITAR conserva la que ya tenía.
     modalidad:(function(){ try{ if(editingSoapId && Array.isArray(p.soap)){ var _na=p.soap.find(function(s){return s&&s.id===editingSoapId;}); if(_na && _na.modalidad) return _na.modalidad; } }catch(_){} return (typeof _esDerma==='function'&&_esDerma(p))?'derma':'trauma'; })(),
     objetivoSesion: v('f-objetivo-sesion'),
+    // [D2] FUERZA ESTRUCTURADA (Sinergia 0–10) de ESTA nota — aditiva, NO reemplaza o.fuerza (texto libre).
+    // Se arma del buffer capturado con el picker (window._fzEvalBuffer). Al EDITAR sin recapturar, conserva
+    // el registro estructurado que ya traía la nota. undefined → la clave no se serializa (notas sin fuerza
+    // estructurada no cargan un array vacío). Campo LOCAL en FS (no está en FST_buildSesionPayload): en
+    // ACTIVOS viaja en la columna JSON `soap` del Sheet (sincroniza); en migrados queda local (ver contrato).
+    fuerzaEval:(function(){
+      var buf=Array.isArray(window._fzEvalBuffer)?window._fzEvalBuffer:[];
+      var fch=v('f-fecha-consulta')||(typeof todayFmt==='function'?todayFmt():'');
+      if(buf.length) return buf.map(function(e){ return Object.assign({},e,{fecha:e.fecha||fch}); });
+      if(editingSoapId && Array.isArray(p.soap)){ var _na=p.soap.find(function(s){return s&&s.id===editingSoapId;}); if(_na && Array.isArray(_na.fuerzaEval) && _na.fuerzaEval.length) return _na.fuerzaEval; }
+      return undefined;
+    })(),
     // #1 limpieza (2026-09-27): se retiraron las lecturas de 5 campos que NO existen en el editor
     // (f-respuesta-tto, f-tolerancia, f-eventos-sesion, f-cambios-plan, f-criterios-progreso,
     // f-indicaciones-dom) → v() siempre daba '' (0% en sept-2026). La info ya se captura en A·Respuesta,
@@ -17554,6 +17754,8 @@ async function guardarSOAP(){
       if(!_nmM){ showToast('Escribe el nuevo motivo de consulta','error'); _liberarGuardSOAP(); return; }
       _archivarMotivoActual(p, _nmM, _nmD);
       tempMotivoIndex=p.motivoActualIndex||0;   // la nota entra al episodio NUEVO (1ª sesión)
+      // [D4] sella la lente del NUEVO episodio en su planTto (campo canónico; ya va en camposHist abajo).
+      if(window._soapEspecialidad){ if(!p.planTto||typeof p.planTto!=='object') p.planTto={}; p.planTto.enfoqueEspecialidad=window._soapEspecialidad; }
       _esNuevoMotivoSave=true;
       window._soapNuevoMotivoOn=false;
     }
