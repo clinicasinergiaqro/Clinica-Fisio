@@ -85,7 +85,11 @@ service cloud.firestore {
         // Estos 3 se perdian porque no viajaban al payload NI estaban aqui. mediaObjetivo va por
         // referencias (url/fbPath), nunca base64, para no rebasar 1MB/doc.
         'ejerciciosSesion','mediaObjetivo','modalidadesDetalle',
-        'atendidoPor'
+        'atendidoPor',
+        // CIERRE SOAP: 5 campos nuevos de la nota (MIGRADOS = ACTIVOS). Opcionales (clientes viejos
+        // pasan); validados por tipo/valor/tamaño en sesionNuevosCamposOK. fuerzaEval lo sanea la app
+        // por-elemento en _fzSanitizeParaFS (las reglas no iteran listas).
+        'fuerzaEval','evaModo','evaObs','evaMotivo','enfoqueEspecialidad'
       ]);
     }
     function sesionUpdateOK() {
@@ -103,8 +107,35 @@ service cloud.firestore {
           'terapeutaEstado','terapeutaOriginal','motivosRevision',
           'imagenesPendientes','motivoImagenesPendientes','hashesImagenesPendientes',
           'textoOriginal','textoOriginalUrl',
-          'atendidoPor'
+          'atendidoPor',
+          // CIERRE SOAP: 5 campos nuevos de la nota (editar/completar en migrados y activos).
+          'fuerzaEval','evaModo','evaObs','evaMotivo','enfoqueEspecialidad'
         ]);
+    }
+    // CIERRE SOAP: valida TIPO/VALOR/TAMAÑO de los 5 campos nuevos SIN ampliar permisos (cada campo es
+    // OPCIONAL → un cliente viejo que no los trae sigue pasando; keys().hasOnly ya prohibe claves de MAS).
+    function sesionNuevosCamposOK() {
+      return (!('evaModo' in request.resource.data)
+                || (request.resource.data.evaModo is string
+                    && (request.resource.data.evaModo == 'autoreporte'
+                        || request.resource.data.evaModo == 'observacional'
+                        || request.resource.data.evaModo == 'no_evaluable')))
+          && (!('evaMotivo' in request.resource.data)
+                || (request.resource.data.evaMotivo is string && request.resource.data.evaMotivo.size() <= 600))
+          && (!('enfoqueEspecialidad' in request.resource.data)
+                || (request.resource.data.enfoqueEspecialidad is string && request.resource.data.enfoqueEspecialidad.size() <= 40))
+          && (!('evaObs' in request.resource.data)
+                || (request.resource.data.evaObs is map
+                    && request.resource.data.evaObs.keys().hasOnly(['escala','puntaje'])
+                    && (!('escala' in request.resource.data.evaObs)
+                          || (request.resource.data.evaObs.escala is string && request.resource.data.evaObs.escala.size() <= 120))
+                    && (!('puntaje' in request.resource.data.evaObs)
+                          || (request.resource.data.evaObs.puntaje is string && request.resource.data.evaObs.puntaje.size() <= 400))))
+          // fuerzaEval: las reglas de Firestore NO pueden iterar listas → aquí se acota a TIPO (lista) y
+          // TAMAÑO (<=60). La validacion por-elemento (claves, escala 'sinergia-0-10', puntuacion 0-10|null)
+          // la hace la app en _fzSanitizeParaFS antes de escribir (defensa en profundidad, probada en el emulador).
+          && (!('fuerzaEval' in request.resource.data)
+                || (request.resource.data.fuerzaEval is list && request.resource.data.fuerzaEval.size() <= 60));
     }
     function asignacionAgendaOK() {
       return request.resource.data.keys().hasOnly([
@@ -145,8 +176,8 @@ service cloud.firestore {
     }
     match /pacientes/{pacienteId}/sesiones/{sesionId} {
       allow read: if isWriter();
-      allow create: if isWriter() && sesionCreateOK();
-      allow update: if (isWriter() && sesionUpdateOK())
+      allow create: if isWriter() && sesionCreateOK() && sesionNuevosCamposOK();
+      allow update: if (isWriter() && sesionUpdateOK() && sesionNuevosCamposOK())
                     || (isSupervisor() && sesionBorradoOK());
       // CERRADO: verificado cero rutas de borrado fisico de sesiones en el codigo.
       // _limpiarTodosLosTest borra solo el doc padre, nunca la subcoleccion.
