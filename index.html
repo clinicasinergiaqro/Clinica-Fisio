@@ -944,6 +944,45 @@ async function _setSesionDoc(ref, payload){
     return { parcial:quitados.length>0, camposPendientes:quitados };
   }
 }
+// [CIERRE SOAP · REPLAY-SEGURO] Tras un guardado PARCIAL el doc de la sesión EXISTE pero SIN los campos
+// nuevos (las reglas aún no estaban). Por eso la existencia del doc NO basta para dar la nota por subida.
+// _soapCamposNuevosFaltan compara la nota local contra el doc en la nube y devuelve SOLO los campos nuevos
+// que la nota tiene de forma significativa y al doc le faltan. evaModo cuenta solo si es NO-default
+// (observacional/no_evaluable): un doc sin evaModo ya se lee como 'autoreporte', no hay nada que completar.
+function _soapCamposNuevosFaltan(sesion, cloud){
+  sesion=sesion||{}; cloud=cloud||{};
+  var em=sesion.evaModo, f=[];
+  if(Array.isArray(sesion.fuerzaEval) && sesion.fuerzaEval.length && !(Array.isArray(cloud.fuerzaEval) && cloud.fuerzaEval.length)) f.push('fuerzaEval');
+  if((em==='observacional'||em==='no_evaluable') && cloud.evaModo!==em) f.push('evaModo');
+  if(em==='observacional' && sesion.evaObs && (String(sesion.evaObs.escala||'').trim()||String(sesion.evaObs.puntaje||'').trim())){
+    var co=cloud.evaObs; if(!(co && typeof co==='object' && (String(co.escala||'').trim()||String(co.puntaje||'').trim()))) f.push('evaObs');
+  }
+  if(em==='no_evaluable' && String(sesion.evaMotivo||'').trim() && !String(cloud.evaMotivo||'').trim()) f.push('evaMotivo');
+  if(String(sesion.enfoqueEspecialidad||'').trim() && !String(cloud.enfoqueEspecialidad||'').trim()) f.push('enfoqueEspecialidad');
+  return f;
+}
+// Payload de merge con SOLO los campos nuevos faltantes (sin FieldValue.delete(): aquí se COMPLETA, nunca
+// se limpia → imposible borrar un valor clínico más reciente que otro equipo haya escrito). Subconjunto
+// del payload queue-safe (usarDelete=false) acotado a las claves faltantes.
+function _soapCamposNuevosSubset(sesion, faltan){
+  var full=_soapCamposNuevosPayload(sesion, false), out={};
+  (faltan||[]).forEach(function(k){ if(k in full) out[k]=full[k]; });
+  return out;
+}
+// Completa en la nube los campos nuevos faltantes de una nota cuyo doc YA existe (fantasma create-vs-update).
+// NO reescribe s/o/a/p ni nada más: solo hace merge de los campos nuevos ausentes. Devuelve:
+//   {completar:false}            → no faltaba nada (confirmar la nota como de siempre)
+//   {completar:true, parcial:T}  → se intentó; parcial=true si SIGUEN faltando (reglas aún viejas) → el
+//                                   llamador debe CONSERVAR el pendiente y reintentar; parcial=false = listo.
+// Un permission-denied lo absorbe _setSesionDoc (strip→parcial); solo un error de red/otro se propaga.
+async function _soapCompletarFantasma(ref, cloud, sesion){
+  var faltan=_soapCamposNuevosFaltan(sesion, cloud);
+  if(!faltan.length) return { completar:false, parcial:false };
+  var sub=_soapCamposNuevosSubset(sesion, faltan);
+  if(!Object.keys(sub).length) return { completar:false, parcial:false };
+  var w=await _setSesionDoc(ref, sub);
+  return { completar:true, parcial:!!w.parcial, camposPendientes:w.camposPendientes||[] };
+}
 function FST_buildSesionPayload(sesion, modo) {
   const sg = x => (typeof x === 'object' && x) ? x : {};
   const payload = {
@@ -3342,15 +3381,25 @@ async function drenarColaSoapHistorico(){
           // no crítico) por si el write original murió entre sesión e índice. Ante cualquier fallo
           // del get() → ruta normal de hoy (la nota nunca sale de la cola sin confirmación).
           try{
-            var _snapH=await _conTimeout(window._fstDb.collection('pacientes').doc(it.pid).collection('sesiones').doc(String(it.sesion.id)).get(), 10000);
+            var _sesRefH=window._fstDb.collection('pacientes').doc(it.pid).collection('sesiones').doc(String(it.sesion.id));
+            var _snapH=await _conTimeout(_sesRefH.get(), 10000);
             if(_snapH && _snapH.exists){
+              // [CIERRE SOAP] La existencia del doc NO basta: un guardado PARCIAL previo (reglas aún no
+              // desplegadas) pudo dejarlo SIN los 5 campos nuevos. Completar SOLO los faltantes con un merge
+              // compatible (no reescribe s/o/a/p ni datos más recientes). Si tras intentarlo SIGUEN faltando
+              // (reglas viejas) → CONSERVAR el pendiente, NO dar por subida.
+              var _compH=await _soapCompletarFantasma(_sesRefH, (_snapH.data&&_snapH.data())||{}, it.sesion);
+              if(_compH.completar && _compH.parcial){
+                restantes.push(Object.assign({}, it, {parcial:true, proximoIntento: ahora + 15*60000, ultimoError:'campos_nuevos_pendientes_reglas'}));
+                continue;
+              }
               // AUDITORÍA índice-vivo: NO tragar el fallo de fechasSesiones. La agenda de históricos LEE
               // este índice; si se traga, el badge queda en verde con la cita aún "pendiente" y nunca se
               // reintenta. Si falla aquí, se propaga (catch _g → ruta normal de abajo → reintento del índice).
               if(it.sesion && it.sesion.fecha){
                 await window._fstDb.collection('pacientes').doc(it.pid).set({ fechasSesiones: firebase.firestore.FieldValue.arrayUnion((typeof _aISO==='function' && _aISO(it.sesion.fecha)) || it.sesion.fecha) }, { merge:true });
               }
-              console.log('[SOAP-hist] fantasma confirmado en nube · pid='+it.pid+' · sid='+it.sesion.id+' — se da por subida');
+              console.log('[SOAP-hist] fantasma confirmado en nube · pid='+it.pid+' · sid='+it.sesion.id+' — campos nuevos'+(_compH.completar?' completados':' ya presentes')+', se da por subida');
               continue;
             }
           }catch(_g){ /* fail-safe: sin confirmación → ruta normal de hoy */ }
@@ -3510,8 +3559,21 @@ async function drenarColaSoapActivo(){
             if(_pi && _pi.ok && _pi.pid && String(_pi.pid).indexOf('app_live_')!==0){
               if(!window._fstDb && typeof FST_init==='function') await FST_init();
               if(window._fstDb){
-                var _snap=await _conTimeout(window._fstDb.collection('pacientes').doc(_pi.pid).collection('sesiones').doc(String(it.sesion.id)).get(), 10000);
-                if(_snap && _snap.exists){ console.log('[SOAP-act] fantasma confirmado en nube · pid='+_pi.pid+' · sid='+it.sesion.id+' — se da por subida'); continue; }
+                var _sesRefA=window._fstDb.collection('pacientes').doc(_pi.pid).collection('sesiones').doc(String(it.sesion.id));
+                var _snap=await _conTimeout(_sesRefA.get(), 10000);
+                if(_snap && _snap.exists){
+                  // [CIERRE SOAP] existencia ≠ completo: un guardado PARCIAL pudo dejar el doc sin los campos
+                  // nuevos. Completar SOLO los faltantes (merge compatible; subconjunto permitido por
+                  // sesionUpdateOK, no reescribe s/o/a/p). Si siguen faltando (reglas viejas) → CONSERVAR el
+                  // pendiente; NO dar por subida.
+                  var _compA=await _soapCompletarFantasma(_sesRefA, (_snap.data&&_snap.data())||{}, it.sesion);
+                  if(_compA.completar && _compA.parcial){
+                    restantes.push(Object.assign({}, it, {parcial:true, proximoIntento: ahora + 15*60000, ultimoError:'campos_nuevos_pendientes_reglas'}));
+                    continue;
+                  }
+                  console.log('[SOAP-act] fantasma confirmado en nube · pid='+_pi.pid+' · sid='+it.sesion.id+' — campos nuevos'+(_compA.completar?' completados':' ya presentes')+', se da por subida');
+                  continue;
+                }
               }
             }
           }catch(_g){ /* fail-safe: sin confirmación → ruta normal de hoy */ }
