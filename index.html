@@ -13928,8 +13928,27 @@ const _MAPA_MOD_V2={
   'tracciones':'Tracciones','liberación miofascial':'Lib. miofascial','liberacion miofascial':'Lib. miofascial',
   'programa domiciliario':'Programa domic.'
 };
+// [D5] NEGACIÓN / FUTURO / HISTÓRICO — para NO tomar como "tratamiento aplicado HOY" lo que el dictado
+// niega ("no se aplicó US"), pospone ("se recomienda… la próxima sesión") o relata del pasado ("en la
+// sesión anterior recibió tecar"). Solo afecta la detección de modalidades/tratamiento (lo que se hizo
+// hoy); EVA/ROM/subjetivo se leen del texto completo.
+var _RE_NEG_HOY=/\b(no\s+se\s+(aplic|realiz|hiz|coloc|us|trabaj)|no\s+se\s+le\s+(aplic|realiz)|se\s+(suspend|omiti|cancel|evit|pospus|descart)|sin\s+(aplicar|realizar|usar)|no\s+toler)/;
+var _RE_FUT_HOY=/\b(se\s+recomienda|se\s+sugiere|se\s+indicar[aá]|la\s+pr[oó]xima|pr[oó]xima\s+sesi[oó]n|la\s+siguiente\s+sesi[oó]n|a\s+futuro|m[aá]s\s+adelante|pendiente\s+de|para\s+la\s+pr[oó]xima|iniciar[aá]\b|quedar[aá]\s+pendiente)/;
+var _RE_HIST_HOY=/\b(sesi[oó]n\s+anterior|la\s+vez\s+pasada|previamente|anteriormente|la\s+semana\s+pasada|[uú]ltima\s+sesi[oó]n|hab[ií]a\s+recibido|recibi[oó]\s+(?:antes|la\s+vez)|en\s+la\s+pasada)/;
+function _soapSegHoy(t){
+  var s=' '+String(t||'')+' ';
+  // corta por puntuación fuerte, conectores adversativos y "y no/y se suspendió" (cláusula negada tras "y")
+  var frases=s.split(/[.;\n]+|\s+(?:pero|aunque|sin embargo)\s+|\s+y\s+(?=(?:no\s+se\b|se\s+(?:suspend|omiti|cancel)))/);
+  var buenas=[];
+  frases.forEach(function(f){ f=(f||'').trim(); if(!f) return;
+    if(_RE_NEG_HOY.test(f)||_RE_FUT_HOY.test(f)||_RE_HIST_HOY.test(f)) return;   // fuera del "hoy"
+    buenas.push(f);
+  });
+  return ' '+buenas.join('. ')+' ';
+}
 function detectarModalidadesv2(t){
-  let work=' '+t+' ';
+  // [D5] detectar modalidades SOLO en lo que se aplicó HOY (descarta negado/futuro/histórico).
+  let work=' '+_soapSegHoy(t)+' ';
   const found=[];
   if(/(?:radiofrecuencia|tecarterapia|tecar)\s+resistiva\s+y\s+capacitiva/.test(work)){
     found.push('Tecarterapia R','Tecarterapia C');
@@ -13942,10 +13961,18 @@ function detectarModalidadesv2(t){
       work=work.split(term).join(' ');
     }
   });
-  if(/(?:radiofrecuencia|tecarterapia|tecar)\b/.test(work) && !found.includes('Tecarterapia R')) found.push('Tecarterapia R');
-  if(/trabajo de fuerza|ejercicio/.test(t) && !found.includes('Ejercicio terap.')) found.push('Ejercicio terap.');
-  if(/estiramiento/.test(t) && !found.includes('Estiramiento')) found.push('Estiramiento');
+  // [D5] Tecar/RF GENÉRICA (sin resistiva/capacitiva) → NO se auto-asigna R; queda pendiente de que el
+  // fisio elija el modo (la advertencia la emite estructurarTranscripcionSOAPv2). (antes: push R a ciegas)
+  if(/trabajo de fuerza|ejercicio/.test(work) && !found.includes('Ejercicio terap.')) found.push('Ejercicio terap.');
+  if(/estiramiento/.test(work) && !found.includes('Estiramiento')) found.push('Estiramiento');
   return found;
+}
+// [D5] ¿el texto de HOY menciona tecar/RF genérica sin especificar capacitiva/resistiva?
+function _soapTecarGenericaHoy(t){
+  var w=' '+_soapSegHoy(t)+' ';
+  if(!/(?:radiofrecuencia|tecarterapia|tecar)\b/.test(w)) return false;
+  // si ya dijo resistiva o capacitiva (en cualquier parte del "hoy"), no es genérica
+  return !/\b(resistiva|capacitiva)\b/.test(w);
 }
 // Loop A — Snippet B: convierte soap.modalidades de la IA en valores REALES de MODALIDADES.
 // Devuelve { seleccionar:[canónicos existentes], pendientes:[avisos] }. No inventa, no muta MODALIDADES ni el array de entrada.
@@ -13979,7 +14006,15 @@ function resolverModalidadesIA(arr){
   return {seleccionar, pendientes};
 }
 const _BANDERAS_V2=['fiebre','dolor nocturno','pérdida de fuerza progresiva','perdida de fuerza progresiva','alteración de sensibilidad','alteracion de sensibilidad','pérdida de control de esfínteres','perdida de control de esfinteres','trauma fuerte','caída fuerte','caida fuerte','dolor torácico','dolor toracico','disnea','mareo','signos neurológicos','signos neurologicos'];
-function detectarBanderasv2(t){ return _BANDERAS_V2.filter(b=>t.includes(b)); }
+// [D5] banderas NEGADAS no cuentan ("paciente no refiere fiebre", "niega dolor nocturno", "sin disnea").
+function detectarBanderasv2(t){
+  return _BANDERAS_V2.filter(function(b){
+    var i=t.indexOf(b); if(i<0) return false;
+    var pre=t.slice(Math.max(0,i-32), i);                 // ventana inmediata previa (misma cláusula)
+    if(/\b(no|niega|sin|ning[uú]n|ninguna|descarta|refiere\s+no)\b[^.;]*$/.test(pre)) return false;   // negada → no es bandera
+    return true;
+  });
+}
 function extraerTratamientov2(t){
   let m=t.match(/se aplica\s+(.+?)(?:\.\s|se deja|se indica|para casa|$)/)
       || t.match(/se realiza\s+(.+?)(?:\.\s|se deja|se indica|para casa|$)/)
@@ -13994,6 +14029,9 @@ function extraerTratamientov2(t){
 function extraerIndicacionesv2(t){
   let m=t.match(/(?:se deja|se indica|para casa)\s+(.+?)$/);
   if(m) return 'Se deja '+m[1].trim().replace(/^para casa\s+/,'').replace(/\.$/,'')+'.';
+  // [D5] recomendación a FUTURO (no es un procedimiento hecho hoy) → va a P·Indicaciones, no a Tratamiento.
+  let r=t.match(/(?:se recomienda|se sugiere)\s+(.+?)(?:\.\s|$)/);
+  if(r) return 'Se recomienda '+r[1].trim().replace(/\.$/,'')+'.';
   return null;
 }
 function extraerSubjetivoDolorv2(t, eva){
@@ -14027,7 +14065,11 @@ function estructurarTranscripcionSOAPv2(textoOriginal){
   if(eva.inicio!=null && eva.final!=null && eva.final>eva.inicio) advertencias.push('EVA final mayor que EVA inicial. Revisar irritabilidad/respuesta antes de guardar.');
   if(eva.ambiguo) advertencias.push(`EVA detectada: ${eva.inicio}. Confírmala manualmente (contexto ambiguo).`);
   const rom=detectarROMv2(t), fuerza=detectarFuerzav2(t), modalidades=detectarModalidadesv2(t);
-  const banderas=detectarBanderasv2(t), tratamiento=extraerTratamientov2(t);
+  // [D5] tratamiento = SOLO lo aplicado HOY (descarta negado/futuro/histórico). Banderas con negación-aware.
+  const banderas=detectarBanderasv2(t), tratamiento=extraerTratamientov2(_soapSegHoy(t));
+  // [D5] Tecar/RF genérica sin modo → advertencia (no se auto-asigna R); el fisio elige C/R manualmente.
+  if(_soapTecarGenericaHoy(t) && !modalidades.includes('Tecarterapia R') && !modalidades.includes('Tecarterapia C'))
+    advertencias.push('Tecar/RF mencionada sin especificar capacitiva o resistiva: selecciónala manualmente (no se asignó sola).');
   const indicaciones=extraerIndicacionesv2(t), sDolor=extraerSubjetivoDolorv2(t, eva), evolucion=extraerEvolucionv2(t);
   const campos={};
   if(sDolor) campos['f-sdolor']=sDolor;
@@ -14120,22 +14162,39 @@ function insertarTextoEnCampoSeguro(id, texto){
 function _asistDeacc(s){ try{ return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }catch(_){ return String(s||'').toLowerCase(); } }
 var _ASIST_MUS=[['cuadriceps','Cuádriceps'],['vasto medial','Vasto medial (VMO)'],['isquiotibiales','Isquiotibiales'],['gluteo mayor','Glúteo mayor'],['gluteo medio','Glúteo medio'],['gluteo','Glúteo mayor'],['manguito','Manguito rotador'],['deltoides','Deltoides'],['biceps','Bíceps'],['triceps','Tríceps'],['gastrocnemio','Gastrocnemio'],['soleo','Sóleo'],['tibial anterior','Tibial anterior'],['tibial posterior','Tibial posterior'],['peroneos','Peroneos'],['core','Core'],['psoas','Psoas (flexores)'],['aductores','Aductores'],['abductores','Abductores']];
 function _asistLadoTok(tok){ tok=_asistDeacc(tok); if(/bilat/.test(tok))return'bilateral'; if(/izq/.test(tok))return'izq'; if(/der/.test(tok))return'der'; return''; }
-// Fuerza por músculo+lado: "<músculo> <lado?> N de 10 / N/10" → "Músculo N/10 lado" (literal, no inventa).
+// [D5] Fuerza por músculo+lado en AMBOS órdenes de dictado, SIEMPRE en escala Sinergia 0–10 (nunca /5):
+//  (a) "<músculo> <lado?> N/10"           → "cuádriceps derecho 8/10"
+//  (b) "fuerza N/10 (de) <músculo> <lado>" → "Fuerza 8/10 de cuádriceps derecho"
+// Literal, no inventa; NO acepta "/5" (eso es Daniels; no se convierte). Solo capta "/10" o "de 10".
 function _asistFuerza(tn){
   var out=[], seen={};
+  var push=function(mus,lado,v){ v=+v; if(v<0||v>10) return; var key=mus+'|'+lado; if(seen[key]) return; seen[key]=1; out.push(mus+' '+v+'/10'+(lado?(' '+lado):'')); };
   _ASIST_MUS.forEach(function(pair){
-    var re=new RegExp(pair[0]+'\\s*(derech\\w*|izquierd\\w*|der|izq|bilateral)?\\s*(\\d{1,2})\\s*(?:\\/|de)\\s*10','g'); var h;
-    while((h=re.exec(tn))){ var v=+h[2]; if(v>=0&&v<=10){ var lado=_asistLadoTok(h[1]); var key=pair[1]+'|'+lado; if(!seen[key]){ seen[key]=1; out.push(pair[1]+' '+v+'/10'+(lado?(' '+lado):'')); } } }
+    // (a) músculo (lado?) N/10
+    var reA=new RegExp(pair[0]+'\\s*(derech\\w*|izquierd\\w*|der|izq|bilateral)?\\s*(\\d{1,2})\\s*(?:\\/|de)\\s*10\\b','g'); var h;
+    while((h=reA.exec(tn))){ push(pair[1], _asistLadoTok(h[1]), h[2]); }
+    // (b) N/10 (de|del|en) músculo (lado?)
+    var reB=new RegExp('(\\d{1,2})\\s*(?:\\/|de)\\s*10\\s*(?:de\\s+|del\\s+|de la\\s+|en\\s+)?'+pair[0]+'\\s*(derech\\w*|izquierd\\w*|der|izq|bilateral)?','g'); var h2;
+    while((h2=reB.exec(tn))){ push(pair[1], _asistLadoTok(h2[2]), h2[1]); }
   });
   return out.length?('Fuerza: '+out.join('; ')+'.'):null;
 }
-// ROM por movimiento (tolera "de <articulación>" en medio): "flexión de rodilla 120 grados" → "Flexión 120°".
+// [D5] ROM por movimiento CONSERVANDO articulación, tipo (activa/pasiva) y lado:
+// "flexión activa de rodilla derecha 120 grados" → "Flexión activa rodilla 120° der".
+var _ASIST_ART='(cuello|cervical|hombro|codo|mu[ñn]eca|mano|dedos|cadera|rodilla|tobillo|pie|columna|lumbar|dorsal|tronco)';
 function _asistRom(tn){
-  var movs=[['flexion','Flexión'],['extension','Extensión'],['abduccion','Abducción'],['aduccion','Aducción'],['rotacion interna','Rot. interna'],['rotacion externa','Rot. externa'],['dorsiflexion','Dorsiflexión'],['plantiflexion','Plantiflexión']];
+  var movs=[['flexion','Flexión'],['extension','Extensión'],['abduccion','Abducción'],['aduccion','Aducción'],['rotacion interna','Rot. interna'],['rotacion externa','Rot. externa'],['dorsiflexion','Dorsiflexión'],['plantiflexion','Plantiflexión'],['inversion','Inversión'],['eversion','Eversión']];
   var out=[], seen={};
   movs.forEach(function(pair){
-    var re=new RegExp(pair[0]+'(?:\\s+(?:de|del|de la)\\s+[a-z]+)?\\s+(\\d{2,3})\\s*(?:grados|grado|°)','g'); var h;
-    while((h=re.exec(tn))){ var k=pair[1]+h[1]; if(!seen[k]){ seen[k]=1; out.push(pair[1]+' '+h[1]+'°'); } }
+    // <mov> (activa|pasiva)? (de <articulación>)? (lado)? N grados  — lado puede ir antes o después de la articulación
+    var re=new RegExp(pair[0]+'\\s*(activ\\w*|pasiv\\w*)?\\s*(?:de\\s+|del\\s+|de la\\s+)?'+_ASIST_ART+'?\\s*(derech\\w*|izquierd\\w*|der|izq|bilateral)?\\s*(\\d{2,3})\\s*(?:grados|grado|°)','g'); var h;
+    while((h=re.exec(tn))){
+      var tipo=h[1]?(/activ/.test(h[1])?' activa':' pasiva'):'';
+      var art=h[2]?(' '+h[2]):'';
+      var lado=_asistLadoTok(h[3]); var ladoTxt=lado?(' '+lado):'';
+      var k=pair[1]+'|'+(h[2]||'')+'|'+lado+'|'+h[4];
+      if(!seen[k]){ seen[k]=1; out.push(pair[1]+tipo+art+' '+h[4]+'°'+ladoTxt); }
+    }
   });
   return out.length?('ROM: '+out.join(', ')+'.'):null;
 }
@@ -14146,7 +14205,9 @@ function _asistExtraerLocal(textoOriginal){
   var tn=_asistDeacc(base.normalizado||textoOriginal);
   var C=Object.assign({}, base.campos||{});
   var romE=_asistRom(tn); if(romE) C['f-orom']=romE;         // enhanced ROM pisa el básico (más rico)
-  var fzE=_asistFuerza(tn); if(fzE) C['f-ofuerza']=fzE;      // enhanced fuerza por músculo+lado
+  // [D5] en el flujo Sinergia la fuerza es SOLO 0–10 (de _asistFuerza); nunca el /5 de detectarFuerzav2
+  // (el histórico /5 se conserva pero NO se genera por dictado ni se convierte).
+  var fzE=_asistFuerza(tn); if(fzE) C['f-ofuerza']=fzE; else delete C['f-ofuerza'];
   // Subjetivo adicional (literal): "menos/menor dolor …", "dificultad/limitación al/para …"
   var md=textoOriginal.match(/\b(menos|menor|disminuci[oó]n de)\s+dolor[^.;,]{0,40}/i);
   if(md && !C['f-sdolor']) C['f-sdolor']=_capFrase(md[0].trim())+'.';
@@ -14158,7 +14219,7 @@ function _asistExtraerLocal(textoOriginal){
   var ORD=[['f-sdolor','S · Dolor'],['f-scambios','S · Cambios'],['f-sactfisica','S · Act. física'],['f-orom','O · ROM'],['f-ofuerza','O · Fuerza'],['f-ohallazgos','O · Hallazgos'],['f-aevolucion','A · Evolución'],['f-arespuesta','A · Respuesta'],['f-aanalisis','A · Análisis'],['f-ptratamiento','P · Tratamiento'],['f-pindicaciones','P · Indicaciones'],['f-pcontra','P · Contraindicaciones']];
   var campos=[];
   ORD.forEach(function(o){ var t=C[o[0]]; if(t && String(t).trim()) campos.push({id:o[0], label:o[1], texto:String(t).trim()}); });
-  return { origen:'local', textoLimpio:(base.original||textoOriginal), campos:campos, eva:base.eva||{inicio:null,final:null}, modalidades:_migrarMods(base.modalidades||[]), banderas:base.banderas||[], aplic:{} };
+  return { origen:'local', textoLimpio:(base.original||textoOriginal), campos:campos, eva:base.eva||{inicio:null,final:null}, modalidades:_migrarMods(base.modalidades||[]), banderas:base.banderas||[], advertencias:base.advertencias||[], aplic:{} };
 }
 function _capFrase(s){ s=String(s||'').trim(); return s?s.charAt(0).toUpperCase()+s.slice(1):s; }
 // Propuesta desde el resultado de IA (normalizado) → mismo panel por campo.
@@ -14187,9 +14248,12 @@ function _asistRender(){
   // EVA
   if(p.eva && (p.eva.inicio!=null||p.eva.final!=null)){
     var evaAp=p.aplic.__eva==='usar';
-    h+='<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:white;border:1px solid var(--gray-200);border-radius:9px;padding:7px 9px;margin-bottom:7px">'
+    h+='<div style="background:white;border:1px solid '+(p.eva.ambiguo?'#F0D9B5':'var(--gray-200)')+';border-radius:9px;padding:7px 9px;margin-bottom:7px">'
+      +'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">'
       +'<div style="flex:1;min-width:120px;font-size:12px"><b>EVA</b> inicio '+(p.eva.inicio!=null?p.eva.inicio:'—')+(p.eva.final!=null?(' → final '+p.eva.final):'')+'</div>'
       +(evaAp?'<span style="font-size:11px;color:var(--green);font-weight:700">✓ aplicado</span>':'<button type="button" onclick="_asistUsarEva()" style="font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:14px;border:none;background:var(--navy);color:#fff;cursor:pointer">Usar EVA</button>')
+      +'</div>'
+      +(p.eva.ambiguo?'<div style="font-size:10.5px;color:#8A4B00;margin-top:4px;line-height:1.35">⚠️ Valor ambiguo (contexto poco claro): NO se aplica solo — confírmalo tú tocando «Usar EVA».</div>':'')
       +'</div>';
   }
   // Campos
@@ -14220,6 +14284,8 @@ function _asistRender(){
       +'</div>';
   }
   if(p.banderas && p.banderas.length) h+='<div style="color:var(--red);font-size:12px;font-weight:700;margin:4px 0">🚩 '+p.banderas.map(escapeHTML).join('<br>')+'</div>';
+  // [D5] advertencias del extractor (p. ej. tecar genérica sin modo, EVA final > inicial) — se conservan, no se ocultan.
+  if(p.advertencias && p.advertencias.length) h+='<div style="color:#8A4B00;background:#FFF9EF;border:1px solid #F0D9B5;border-radius:8px;padding:6px 8px;font-size:11px;font-weight:600;margin:4px 0;line-height:1.4">⚠️ '+p.advertencias.map(escapeHTML).join('<br>')+'</div>';
   // acciones globales + texto completo
   h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">'
     +'<button type="button" onclick="_asistVaciosTodos()" style="flex:1;min-width:140px;background:var(--navy);color:#fff;border:none;border-radius:14px;padding:9px;font-weight:700;cursor:pointer;font-size:12px">✓ Aplicar a campos vacíos</button>'
@@ -14234,9 +14300,16 @@ function _asistUsar(i){ var c=_asistProp&&_asistProp.campos[i]; if(!c) return; v
 function _asistAgregar(i){ var c=_asistProp&&_asistProp.campos[i]; if(!c) return; insertarTextoEnCampoSeguro(c.id, c.texto); _asistProp.aplic[c.id]='agregar'; marcarDirty(); _asistRender(); }
 function _asistDescartar(i){ var c=_asistProp&&_asistProp.campos[i]; if(!c) return; _asistProp.aplic[c.id]='descartar'; _asistRender(); }
 function _asistReabrir(i){ var c=_asistProp&&_asistProp.campos[i]; if(!c) return; delete _asistProp.aplic[c.id]; _asistRender(); }
-function _asistUsarEva(){ if(!_asistProp) return; var e=_asistProp.eva||{}; if(e.inicio!=null) _setEvaProg('i',Math.max(0,Math.min(10,e.inicio))); if(e.final!=null) _setEvaProg('f',Math.max(0,Math.min(10,e.final))); _asistProp.aplic.__eva='usar'; marcarDirty(); _asistRender(); }
+function _asistUsarEva(soloVacios){ if(!_asistProp) return; var e=_asistProp.eva||{};
+  // [D5] EVA ambigua NO se aplica en el modo "campos vacíos" (exige confirmación explícita del fisio con el botón).
+  if(soloVacios && e.ambiguo){ return; }
+  // [D5] en "campos vacíos" NO pisa un EVA ya capturado en el form; el botón explícito sí puede reemplazar.
+  if(e.inicio!=null && (!soloVacios || tempEvaI==null)) _setEvaProg('i',Math.max(0,Math.min(10,e.inicio)));
+  if(e.final!=null && (!soloVacios || typeof tempEvaF==='undefined')) _setEvaProg('f',Math.max(0,Math.min(10,e.final)));
+  _asistProp.aplic.__eva='usar'; marcarDirty(); _asistRender();
+}
 function _asistAgregarMods(){ if(!_asistProp) return; if(!Array.isArray(tempMods)) tempMods=[]; (_asistProp.modalidades||[]).forEach(function(m){ if(!tempMods.includes(m)) tempMods.push(m); }); _renderModGrid(); _renderModDetailCards(); if(typeof _renderEjSesion==='function') _renderEjSesion(); _asistProp.aplic.__mods='usar'; marcarDirty(); _asistRender(); }
-function _asistVaciosTodos(){ if(!_asistProp) return; var n=0; _asistProp.campos.forEach(function(c,i){ if(_asistProp.aplic[c.id]==='descartar') return; if(!_asistValActual(c.id)){ var el=document.getElementById(c.id); if(el){ el.value=c.texto; el.classList&&el.classList.remove('soap-pendiente'); el.dispatchEvent(new Event('input')); } _asistProp.aplic[c.id]='usar'; n++; } }); if(_asistProp.eva&&(_asistProp.eva.inicio!=null||_asistProp.eva.final!=null)&&!_asistProp.aplic.__eva) _asistUsarEva(); marcarDirty(); _asistRender(); showToast(n?('Aplicado a '+n+' campo(s) vacío(s)'):'No había campos vacíos que llenar','success'); }
+function _asistVaciosTodos(){ if(!_asistProp) return; var n=0; _asistProp.campos.forEach(function(c,i){ if(_asistProp.aplic[c.id]==='descartar') return; if(!_asistValActual(c.id)){ var el=document.getElementById(c.id); if(el){ el.value=c.texto; el.classList&&el.classList.remove('soap-pendiente'); el.dispatchEvent(new Event('input')); } _asistProp.aplic[c.id]='usar'; n++; } }); if(_asistProp.eva&&(_asistProp.eva.inicio!=null||_asistProp.eva.final!=null)&&!_asistProp.aplic.__eva) _asistUsarEva(true); marcarDirty(); _asistRender(); showToast(n?('Aplicado a '+n+' campo(s) vacío(s)'):'No había campos vacíos que llenar','success'); }
 function _asistCerrar(){ var panel=document.getElementById('dictado-preview'); if(panel) panel.innerHTML=''; _asistProp=null; }
 
 function acomodarTranscripcionSOAP_v1_legacy(){
@@ -14432,6 +14505,11 @@ async function acomodarDictadoEnSOAP(){
   try{ _dictado.recognition && _dictado.recognition.stop(); }catch(e){}
   actualizarUIDict('procesando');
   const btn=document.getElementById('btn-acomodar-soap'); if(btn){ btn.disabled=true; btn.textContent='⏳ Procesando…'; }
+  // [D6] ATAR la respuesta IA (async) a PACIENTE + EPISODIO + BORRADOR: si cambian antes de que responda,
+  // la propuesta se DESCARTA (no se aplica a la nota de otro paciente/episodio).
+  const _ctxPid=(currentPatient||{}).id||'';
+  const _ctxEpi=(typeof tempMotivoIndex==='number')?tempMotivoIndex:((currentPatient||{}).motivoActualIndex||0);
+  const _ctxDraft=(typeof _soapDraftKey==='function')?_soapDraftKey():'';
   try{
     const p=currentPatient||{};
     const _timeoutDict=new Promise((_,rej)=>setTimeout(()=>rej(new Error('DICTADO_TIMEOUT')),25000));
@@ -14446,6 +14524,12 @@ async function acomodarDictadoEnSOAP(){
     ]);
     if(res && res.error==='AUTH_REQUIRED'){ mostrarAvisoSesionExpirada(); actualizarUIDict('detenido'); return; }
     if(!res || !res.ok || !res.soap){ showToast('Error de IA — tu texto se conservó. Usa "Reintentar".','error'); actualizarUIDict('error'); _mostrarReintentarDictado(textoLimpio, texto); return; }
+    // [D6] si cambió el paciente / episodio / borrador mientras la IA respondía → DESCARTAR (no aplicar a otra nota).
+    var _draftAhora=(typeof _soapDraftKey==='function')?_soapDraftKey():'';
+    var _epiAhora=(typeof tempMotivoIndex==='number')?tempMotivoIndex:((currentPatient||{}).motivoActualIndex||0);
+    if((currentPatient||{}).id!==_ctxPid || _draftAhora!==_ctxDraft || _epiAhora!==_ctxEpi){
+      showToast('Cambió el contexto de la nota — la propuesta de IA se descartó. Vuelve a acomodar aquí.','warning'); actualizarUIDict('detenido'); return;
+    }
     // [P1] el resultado de IA entra al MISMO panel por campo (revisar/aplicar individualmente; nada se aplica solo).
     _asistProp=_asistExtraerIA(normalizarSOAPIA_(res.soap), textoLimpio); _asistRender();
     actualizarUIDict('listo');
@@ -15896,11 +15980,10 @@ function renderSOAPForm(){
     </div>
   </div>
 
+  <!-- [D6] Entrada ÚNICA de asistente de nota: el bloque de dictado de arriba (#soap-dictado-wrap) con
+       «🧩 Organizar por campo» (offline) y «🧠 Acomodar con IA». Se retiró el 2º botón «✨ Generar con IA»
+       que abría el panel viejo (ia-prev-*/generarSoapConIA/usarSoapIA), hoy inerte y sin auto-aplicar. -->
   <div style="display:flex;gap:8px;margin-bottom:4px;flex-wrap:wrap">
-    <button onclick="abrirPanelIA()"
-      style="flex:1;min-width:140px;background:linear-gradient(135deg,#1B3A6B,#2E5BBE);color:white;border:none;border-radius:var(--radius);padding:12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px">
-      ✨ Generar con IA
-    </button>
     <button onclick="copiarSesionAnterior()"
       style="flex:1;min-width:140px;background:var(--gray-50);color:var(--navy);border:2px solid var(--navy);border-radius:var(--radius);padding:12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px">
       📋 Copiar sesión anterior
@@ -17223,23 +17306,10 @@ async function guardarSOAP(){
   if(typeof _updateModAutoTto==='function') _updateModAutoTto();
   const v=(id)=>document.getElementById(id)?.value.trim()||'';
   const _esTextoLibreHist=editingSoapEsHistorico&&_editingSoapHistoricoNota?.formatoOriginal==='texto_libre';
-  // [FIX JESS/DESKTOP] SALVAVIDAS: si el panel de IA está con contenido en el preview (ia-prev-*) pero
-  // los campos reales del form (f-*) están vacíos, es que se pulsó "Guardar" sin "Usar este SOAP".
-  // [FIX JESS/DESKTOP v2] MERGE preview→form POR CAMPO: rellena SOLO los f-* que estén VACÍOS con el
-  // texto de su preview (ia-prev-*). Antes exigía el form COMPLETAMENTE vacío para auto-aplicar; pero
-  // Jess suele llenar 1-2 campos en el form y redactar Dolor/Progreso en el preview de IA, y pulsar
-  // "Guardar" (visible en laptop) sin "Usar este SOAP" → el auto-aplicado no disparaba y Dolor/Progreso
-  // se validaban vacíos aunque su texto estuviera EN PANTALLA. Ahora se copian sin pisar lo ya escrito.
-  try{
-    if(document.getElementById('ia-prev-sdolor')){
-      [['ia-prev-sdolor','f-sdolor'],['ia-prev-scambios','f-scambios'],['ia-prev-sactfisica','f-sactfisica'],['ia-prev-orom','f-orom'],['ia-prev-ofuerza','f-ofuerza'],['ia-prev-ohallazgos','f-ohallazgos'],['ia-prev-aevolucion','f-aevolucion'],['ia-prev-arespuesta','f-arespuesta'],['ia-prev-aanalisis','f-aanalisis'],['ia-prev-ptratamiento','f-ptratamiento'],['ia-prev-pindicaciones','f-pindicaciones'],['ia-prev-pcontra','f-pcontra']].forEach(function(par){
-        var src=document.getElementById(par[0]), dst=document.getElementById(par[1]);
-        if(!src||!dst) return;
-        var sv=String(src.value||'').trim(), dv=String(dst.value||'').trim();
-        if(sv && sv!=='[pendiente]' && (!dv || dv==='[pendiente]')){ dst.value=src.value; }
-      });
-    }
-  }catch(_ia){}
+  // [D6] ASISTENTE UNIFICADO: se ELIMINÓ el salvavidas que auto-aplicaba el panel viejo (ia-prev-*) al
+  // guardar. Ese era el único punto que escribía algo al form SIN confirmación explícita del fisio. Ahora
+  // nada se aplica solo: todo lo del asistente (offline o IA) se escribe únicamente desde #dictado-preview
+  // con «✓ Usar / ➕ Agregar / ✓ Aplicar a campos vacíos» (revisión por campo). El panel viejo quedó inerte.
   const missing=[];
   var _push=function(l,id){ missing.push({l:l, id:id||null}); };
   if(!_esTextoLibreHist){
@@ -18043,9 +18113,16 @@ async function _guardarEdicionSoapHistorico(sid, pid, sesion){
 }
 
 // ── ASISTENTE IA PARA NOTAS SOAP ──────────────────────────────────────────
+// [D6] UNIFICADO: `abrirPanelIA` ya NO abre el panel viejo (ia-prev-*). Redirige al ÚNICO asistente de
+// nota (#soap-dictado-wrap): despliega el bloque de dictado y enfoca el textarea. Así cualquier referencia
+// residual cae al asistente unificado; el panel viejo queda inerte y no auto-aplica nada al guardar.
 function abrirPanelIA(){
-  const panel=document.getElementById('ia-panel');
-  if(panel){ panel.style.display='block'; panel.scrollIntoView({behavior:'smooth',block:'start'}); }
+  try{
+    var wrap=document.getElementById('soap-dictado-wrap');
+    if(wrap){ wrap.style.display='block'; var fl=document.querySelector('#soap-dictado-head .seb-arrow'); if(fl) fl.textContent='⌄'; }
+    var ta=document.getElementById('dictado-textarea');
+    if(ta){ ta.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(function(){ try{ ta.focus(); }catch(_){} }, 250); }
+  }catch(_){}
 }
 
 function cerrarPanelIA(){
