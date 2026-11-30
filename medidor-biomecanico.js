@@ -3143,14 +3143,25 @@
       medidas:arr, hallazgos:_gonioHallazgos(arr), cita:GONIO_CITA,
       calidad:{ nMedidas:arr.length }, imagenes:imagenes, video:null, reportePdf:null, eliminado:false
     };
-    // Vuelca el resumen de grados al campo ROM de la Valoración (sin borrar lo que el terapeuta escribió;
-    // reemplaza solo una línea previa de "Goniometría (" para no acumular en re-mediciones).
+    // [D7] SEPARAR la medición de HOY de la valoración histórica. La sesión SIEMPRE se guarda en
+    // 🦴 Biomecánica (con su fecha) por _persistirSesion. Escribir el resumen en la VALORACIÓN del
+    // expediente (valoracion.rom, que sale en el reporte) YA NO es automático: es una DECISIÓN EXPLÍCITA
+    // de destino (reevaluación). El tercer destino, el SOAP de HOY, es la importación 📐 del SOAP (P2,
+    // que verifica paciente/fecha). No se cambia ningún algoritmo del medidor; se conserva método +
+    // advertencias de precisión (cribado 2D, no validado contra goniómetro físico) en la etiqueta.
     try{
-      if(!p.valoracion || typeof p.valoracion!=='object') p.valoracion={};
-      var linea='Goniometría cámara 2D ('+sesion.fecha+', cribado ±5–10°, no validado contra goniómetro físico): '+_gonioTexto(arr);
-      var prev=String(p.valoracion.rom||'').split('\n').filter(function(l){ var t=l.trim(); return t && t.indexOf('Goniometría')!==0; });
-      prev.push(linea);
-      p.valoracion.rom = prev.join('\n');
+      var _aValoracion=false;
+      if(typeof confirm==='function'){
+        _aValoracion=confirm('Medición guardada en 🦴 Biomecánica (con su fecha).\n\n¿Agregar también el resumen de grados a la VALORACIÓN del expediente (ROM)?\n\nAceptar = sí (reevaluación: aparece en el reporte, marcada como medición de cámara 2D con su fecha).\nCancelar = no (queda solo en Biomecánica; puedes importarla al SOAP de hoy con 📐).');
+      }
+      if(_aValoracion){
+        if(!p.valoracion || typeof p.valoracion!=='object') p.valoracion={};
+        var linea='Goniometría cámara 2D ('+sesion.fecha+', cribado ±5–10°, no validado contra goniómetro físico): '+_gonioTexto(arr);
+        var prev=String(p.valoracion.rom||'').split('\n').filter(function(l){ var t=l.trim(); return t && t.indexOf('Goniometría')!==0; });
+        prev.push(linea);
+        p.valoracion.rom = prev.join('\n');
+        sesion.aValoracion=true;   // rastro: esta medición se volcó a la valoración (reevaluación)
+      }
     }catch(e){}
     await _persistirSesion(p, sesion, btn, 'Goniometría sagital (cámara)');
   }
@@ -3767,7 +3778,11 @@
     cadenciaDudosa:_cadenciaDudosa, gonioFmtGrado:_gonioFmtGrado, gonioAlerta:_gonioAlerta,
     gonioFueraRango:_gonioFueraRango, romConfiable:_romConfiable,
     scoreVisGonio:_scoreVisGonio, contarVisGonio:_contarVisGonio,
-    GONIO_CAT:GONIO_CAT, ALGO_VER:BIO_ALGO_VER
+    GONIO_CAT:GONIO_CAT, ALGO_VER:BIO_ALGO_VER,
+    // [D7] hooks SOLO de prueba (réplica): permiten ejercitar el guardado del goniómetro con medidas
+    // inyectadas y verificar el destino (Biomecánica siempre; Valoración solo si se confirma). No afectan producción.
+    guardarSesionGonio:guardarSesionGonio,
+    setAccGonio:function(med){ BIO.tipoMedicion='gonio'; BIO.accG=nuevoAccGonio(); BIO.accG.medidas=med||{}; }
   };
 
 })();
