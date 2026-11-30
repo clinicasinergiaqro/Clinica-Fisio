@@ -4924,6 +4924,15 @@ function _soapSyncChipHilites(){
 // —que ya se guarda en el borrador— y el fisio completa la justificación libre. La respuesta inmediata
 // NO se duplica aquí (vive en A·Respuesta). Helper de chips agrupados para el análisis:
 function _aaChips(opts){ return chipsAppendHTML('f-aanalisis', opts); }
+// [R7] Los atajos de Análisis NO sustituyen el razonamiento clínico. Esta lista son las frases de los
+// atajos; _aaSoloAtajos detecta una nota cuyo Análisis quedó SOLO con clics (sin el "porqué" del fisio).
+var _AA_CHIP_FRASES=['Mejora el dolor','Mejora la movilidad','Gana fuerza','Mejora la función/marcha','Tolera mejor la carga','Persiste déficit de fuerza','Persiste limitación de ROM','Dolor residual al esfuerzo','Limitación funcional para su gesto','Progresar carga','Mantener el plan','Ajustar dosificación','Revalorar','Derivar a médico'];
+function _aaSoloAtajos(txt){
+  var s=String(txt||'').trim(); if(!s) return false;   // vacío lo maneja la validación obligatoria
+  var r=s; _AA_CHIP_FRASES.forEach(function(f){ r=r.split(f).join(''); });   // quita cada frase de atajo
+  r=r.replace(/[;,.\s·\-]+/g,'').trim();                                      // y separadores
+  return r.length<4;   // solo quedaron atajos → no hay razonamiento propio
+}
 // [SOAP · ETAPA 1 — PROTECCIÓN DE RESTRICCIONES] Las restricciones NO se borran con un
 // clic rápido. Una restricción real se AGREGA (nunca pisa lo escrito); "Sin restricciones
 // vigentes" solo reemplaza si confirmas (porque contradice lo ya anotado).
@@ -4932,6 +4941,16 @@ function _restrChip(txt){
   const cur=(el.value||'').trim();
   const esNinguna=/^sin\s+restricc/i.test(txt);
   if(esNinguna){
+    // [R6] La restricción MÉDICA del plan sigue VIGENTE aunque la nota de hoy diga "sin restricciones de
+    // sesión": no dejar un texto que la contradiga sin avisar (y sin tocar el plan, que se edita en el expediente).
+    try{
+      var _pR=currentPatient;
+      var _planR=(typeof _soapDatosEpisodio==='function'&&_pR)?_soapDatosEpisodio(_pR,(typeof _soapCtxRef==='function')?_soapCtxRef(_pR):{}).planTto:(_pR&&_pR.planTto);
+      var _rPlan=(typeof _soapClinVal==='function')?_soapClinVal(_planR&&_planR.contraindicaciones):'';
+      if(_rPlan && !/^sin\s+(restric|contraindic|precauc)/i.test(_rPlan)){
+        if(!confirm('⚠️ El plan del paciente tiene una RESTRICCIÓN MÉDICA vigente:\n\n"'+_rPlan+'"\n\nSigue vigente aunque la nota de hoy diga "sin restricciones". Confírmalo SOLO si de verdad hoy no aplicó ninguna restricción de sesión.\n\n(Esto NO cambia la restricción del plan — eso se edita en el expediente.)')) return;
+      }
+    }catch(_){}
     if(cur && !/^sin\s+restricc/i.test(cur)){
       if(!confirm('Ya hay restricciones escritas:\n\n"'+cur+'"\n\n¿Reemplazarlas por "Sin restricciones vigentes"?')) return;
     }
@@ -4950,10 +4969,11 @@ function _restrChipsHTML(){
 // [SOAP · C4] Restricción MÉDICA del plan (heredada): read-only, SIEMPRE visible e independiente
 // de lo que se escriba en la nota de hoy. No se edita ni se borra desde el SOAP; se cambia en el
 // expediente (Dx funcional / plan de tratamiento). El campo de abajo es solo la restricción de ESTA sesión.
-function _soapRestriccionPlanHTML(p){
+function _soapRestriccionPlanHTML(p, ctx){
   try{
     if(!p) return '';
-    var r=(typeof _soapClinVal==='function')?_soapClinVal(p.planTto&&p.planTto.contraindicaciones):'';
+    var _plan=(typeof _soapDatosEpisodio==='function')?_soapDatosEpisodio(p, ctx||(typeof _soapCtxRef==='function'?_soapCtxRef(p):{})).planTto:(p.planTto||{});   // [R4] restricción del episodio elegido
+    var r=(typeof _soapClinVal==='function')?_soapClinVal(_plan&&_plan.contraindicaciones):'';
     if(!r || /^sin\s+(restric|contraindic|precauc)/i.test(r)) return '';
     return '<div style="font-size:11.5px;color:#8A4B00;background:#FFF4E2;border:1px solid #F0D9B5;border-radius:8px;padding:7px 9px;margin:0 0 6px;line-height:1.45">'
       +'🔒 <b>Restricción médica del plan:</b> '+escapeHTML(r)
@@ -5015,15 +5035,26 @@ function _fzSelOne(container,el,okClass){
   Array.from(container.children).forEach(c=>c.classList.remove('sel','sel-ok'));
   if(el) el.classList.add(okClass||'sel');
 }
-// Mapa de referencias (sesión anterior) por músculo: parsea "<músculo> N/10" del texto de fuerza previo. Best-effort.
+// [SOAP · C6/R1] lado canónico desde cualquier token escrito.
+function _fzLadoCanon(tok){
+  tok=String(tok||'').toLowerCase();
+  if(/bilat/.test(tok)) return 'bilateral';
+  if(/izq/.test(tok)) return 'izq';
+  if(/der/.test(tok)) return 'der';
+  return '';
+}
+function _fzDeacc(s){ try{ return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }catch(_){ return String(s||'').toLowerCase(); } }
+// [R1] Mapa de referencias (sesión anterior) por MÚSCULO + LADO: parsea "<músculo> N/10 <lado>" del texto
+// de fuerza previo (de la nota anterior del MISMO episodio/lente/fecha, vía el resolver). Clave `mus|lado`.
 function _fzPrevRefMap(){
   var m={}; try{
-    var na=(typeof _soapUltimaNotaPertinente==='function')?_soapUltimaNotaPertinente(currentPatient):null;
+    var na=(typeof _soapNotaAnterior==='function')?_soapNotaAnterior(currentPatient,_soapCtxRef(currentPatient)):null;
     var txt=na&&na.o?String(na.o.fuerza||''):''; if(!txt) return m;
     (window._FZ_MUS[window._fzSel.reg]||[]).forEach(function(mus){
       var esc=mus.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-      var re=new RegExp(esc+'\\s*(\\d{1,2})\\s*/\\s*10','i'); var hit=txt.match(re);
-      if(hit) m[mus]=hit[1];
+      var re=new RegExp(esc+'[^;]{0,24}?(\\d{1,2})\\s*/\\s*10\\s*(bilateral|bilat|izquierd\\w*|izq|derech\\w*|der)?','ig');
+      var hit;
+      while((hit=re.exec(txt))){ m[mus+'|'+_fzLadoCanon(hit[2])]=hit[1]; }
     });
   }catch(_){}
   return m;
@@ -5042,6 +5073,7 @@ function _fzPickLado(el,l){
   const was=el.classList.contains('sel');
   _fzSelOne(document.getElementById('fz-lado'), was?null:el);
   window._fzSel.lado = was?'':l;
+  _fzRenderTabla();   // [R1] la referencia "ant" se muestra para el lado elegido (compatible)
 }
 function _fzHiliteLado(){
   var cont=document.getElementById('fz-lado'); if(!cont) return;
@@ -5053,35 +5085,57 @@ function _fzRenderTabla(){
   var wrap=document.getElementById('fz-tabla-wrap'); if(!wrap) return;
   var mus=window._FZ_MUS[window._fzSel.reg]||[];
   var ref=_fzPrevRefMap();
-  // opciones del select: sin registro (default) · No evaluado · 0–10
+  var lado=window._fzSel.lado||'';
+  // [R3] preserva lo seleccionado sin agregar al re-renderizar (cambio de lado no borra selección)
+  var prev={}; Array.from(wrap.querySelectorAll('.fz-val')).forEach(function(s){ prev[s.getAttribute('data-mus')]=s.value; });
   var opts='<option value="">—</option><option value="NE">No eval.</option>';
   for(var i=0;i<=10;i++){ opts+='<option value="'+i+'">'+i+'/10</option>'; }
   var rows=mus.map(function(m,idx){
-    var r=ref[m]?('<span style="font-size:10.5px;color:var(--gray-400)"> · ant: '+escapeHTML(ref[m])+'/10</span>'):'';
+    // [R1] referencia COMPATIBLE: del mismo lado elegido (o sin lado explícito); no mezcla der con izq.
+    var rv = lado ? (ref[m+'|'+lado]!=null?ref[m+'|'+lado]:ref[m+'|']) : (ref[m+'|']!=null?ref[m+'|']:null);
+    var rlab = lado ? (' ('+lado+')') : '';
+    var r = (rv!=null) ? ('<span style="font-size:10.5px;color:var(--gray-400)"> · ant'+rlab+': '+escapeHTML(rv)+'/10</span>') : '';
     return '<div style="display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid var(--gray-100)">'
       +'<div style="flex:1;font-size:12.5px;color:var(--gray-700)">'+escapeHTML(m)+r+'</div>'
       +'<select id="fzv-'+idx+'" class="form-input fz-val" data-mus="'+escapeHTML(m)+'" style="width:92px;min-height:40px;padding:4px 6px;font-size:13px" onchange="_fzActualizarBtn()">'+opts+'</select>'
       +'</div>';
   }).join('');
-  wrap.innerHTML='<div style="font-size:10px;color:var(--gray-400);margin:0 0 3px">Músculos de '+escapeHTML(window._fzSel.reg)+' — «—» = sin registro (no entra) · «No eval.» = evaluado sin grado.</div>'+rows;
+  wrap.innerHTML='<div style="font-size:10px;color:var(--gray-400);margin:0 0 3px">Músculos de '+escapeHTML(window._fzSel.reg)+(lado?(' · lado: '+lado):'')+' — «—» = sin registro (no entra) · «No eval.» = evaluado sin grado.</div>'+rows;
+  // restaura selección pendiente
+  Array.from(wrap.querySelectorAll('.fz-val')).forEach(function(s){ var v=prev[s.getAttribute('data-mus')]; if(v!=null) s.value=v; });
 }
 function _fzActualizarBtn(){
   var btn=document.getElementById('fz-add'); if(!btn) return;
-  var n=0; document.querySelectorAll('#fz-tabla-wrap .fz-val').forEach(function(s){ if(s.value!=='') n++; });
+  var n=_fzPendientes();
   if(n>0){ btn.disabled=false; btn.style.background='var(--navy)'; btn.style.color='#fff'; btn.style.borderColor='var(--navy)'; btn.textContent='➕ Agregar '+n+' a la nota'; }
   else { btn.disabled=true; btn.style.background='var(--gray-200)'; btn.style.color='var(--gray-500)'; btn.style.borderColor='var(--gray-200)'; btn.textContent='➕ Agregar a la nota'; }
 }
+// [R3] nº de músculos seleccionados pero AÚN sin agregar a la nota.
+function _fzPendientes(){ var n=0; document.querySelectorAll('#fz-tabla-wrap .fz-val').forEach(function(s){ if(s.value!=='') n++; }); return n; }
+// [R2] ¿el segmento ya escrito es del MISMO músculo + MISMO lado? (para reemplazar, no duplicar/contradecir)
+function _fzMismoMusLado(seg, mus, lado){
+  var sn=_fzDeacc(seg), mn=_fzDeacc(mus);
+  if(sn.indexOf(mn)<0) return false;
+  var ladoSeg=_fzLadoCanon((sn.match(/\b(bilateral|bilat|izquierd\w*|izq|derech\w*|der)\b/)||[])[0]);
+  return ladoSeg===(lado||'');
+}
 function _fzAgregarTabla(){
-  var lado=window._fzSel.lado?(' '+window._fzSel.lado):'';
-  var partes=[];
+  var ladoTok=window._fzSel.lado||'';
+  var el=document.getElementById('f-ofuerza'); if(!el) return;
+  var segs=String(el.value||'').split(';').map(function(s){return s.trim();}).filter(Boolean);
+  var nuevos=[];
   document.querySelectorAll('#fz-tabla-wrap .fz-val').forEach(function(s){
     if(s.value==='') return;                    // sin registro → no entra
     var mus=s.getAttribute('data-mus');
-    if(s.value==='NE') partes.push(mus+': no evaluado'+lado);   // evaluado sin grado ≠ grado 0 ≠ sin registro
-    else partes.push(mus+' '+s.value+'/10'+lado);               // incluye 0/10 (grado real)
+    var frase=(s.value==='NE') ? (mus+': no evaluado'+(ladoTok?(' '+ladoTok):''))   // evaluado sin grado ≠ 0 ≠ sin registro
+                               : (mus+' '+s.value+'/10'+(ladoTok?(' '+ladoTok):'')); // incluye 0/10 (grado real)
+    // [R2] quita cualquier segmento previo del MISMO músculo+lado (no duplica ni se contradice; conserva otros)
+    segs=segs.filter(function(seg){ return !_fzMismoMusLado(seg, mus, ladoTok); });
+    nuevos.push(frase);
   });
-  if(!partes.length) return;
-  setCampoAppend('f-ofuerza', partes.join('; '));
+  if(!nuevos.length) return;
+  el.value=segs.concat(nuevos).join('; ');
+  el.dispatchEvent(new Event('input'));   // marca dirty + retro
   // conserva región+lado; reinicia los selects para el siguiente grupo
   document.querySelectorAll('#fz-tabla-wrap .fz-val').forEach(function(s){ s.value=''; });
   _fzActualizarBtn();
@@ -14582,13 +14636,29 @@ function _soapFechaATs(f){
 // [SOAP · C1] contexto de referencias leído del FORM (fecha de consulta + episodio + nota editada).
 // Se usa en el refresco (DOM ya montado); en el build de plantilla se pasa ctx explícito.
 function _soapCtxRef(p){
-  var ctx={ excluirId:(typeof editingSoapId!=='undefined')?editingSoapId:null, episodio:null, fechaISO:null, num:null, nuevoMotivo:false };
+  var ctx={ excluirId:(typeof editingSoapId!=='undefined')?editingSoapId:null, episodio:null, fechaISO:null, num:null, nuevoMotivo:false, editando:false, migrado:false };
   try{
+    ctx.migrado=!!(p && String(p.id||'').indexOf('mig_pac_')===0);
     var fEl=document.getElementById('f-fecha-consulta');
     if(fEl && /^\d{4}-\d{2}-\d{2}$/.test(fEl.value)) ctx.fechaISO=fEl.value;
-    if(ctx.excluirId && p && Array.isArray(p.soap)){
-      var ne=p.soap.find(function(s){return s&&s.id===ctx.excluirId;});
-      if(ne){ ctx.num=(Number(ne.num)||null); if(typeof ne.motivoIndex==='number') ctx.episodio=ne.motivoIndex; }
+    // [R5] nota en edición: buscarla en p.soap Y en la caché FST (históricos / migrados viven ahí, no en p.soap).
+    var ne=null;
+    if(ctx.excluirId && p){
+      if(Array.isArray(p.soap)) ne=p.soap.find(function(s){return s&&s.id===ctx.excluirId;});
+      if(!ne){
+        var _pid=(typeof editingSoapPid!=='undefined'&&editingSoapPid)?editingSoapPid:p.id;
+        var _cache=(typeof _fstSesionesCache!=='undefined'&&_pid&&_fstSesionesCache[_pid])?_fstSesionesCache[_pid]:null;
+        if(Array.isArray(_cache)) ne=_cache.find(function(s){return s&&s.id===ctx.excluirId;});
+      }
+    }
+    if(ne){
+      ctx.editando=true;
+      ctx.num=(Number(ne.num)||null);
+      if(typeof ne.motivoIndex==='number') ctx.episodio=ne.motivoIndex;
+      // [R5] al EDITAR, la referencia es "lo anterior a ESTA nota": el corte es la FECHA de la nota editada
+      // (no la de hoy ni la que quede en el input), para activos e históricos/migrados por igual.
+      var _iso=(typeof _normalizarFechaParaInput==='function')?_normalizarFechaParaInput(ne.fecha):null;
+      if(_iso && /^\d{4}-\d{2}-\d{2}$/.test(_iso)) ctx.fechaISO=_iso;
     }
     if(ctx.episodio==null){
       if(typeof tempMotivoIndex==='number') ctx.episodio=tempMotivoIndex;
@@ -14609,7 +14679,18 @@ function _soapNotaAnterior(p, ctx){
     ctx=ctx||{};
     if(ctx.nuevoMotivo) return null;   // motivo nuevo: primera nota del episodio, nada que traer
     var excl=(ctx.excluirId!==undefined)?ctx.excluirId:((typeof editingSoapId!=='undefined')?editingSoapId:null);
-    var vivas=_soapVivas(p).filter(function(s){ return s && (!excl || s.id!==excl); });
+    // [R5] Pool = notas vivas de p.soap UNIDAS con la caché FST (históricos/migrados viven ahí, no en
+    // p.soap). Dedup por id (p.soap manda). Así el resolver funciona igual para activo y migrado.
+    var pool=_soapVivas(p);
+    try{
+      var _pid=(typeof editingSoapPid!=='undefined'&&editingSoapPid)?editingSoapPid:(p&&p.id);
+      var _cache=(typeof _fstSesionesCache!=='undefined'&&_pid&&_fstSesionesCache[_pid])?_fstSesionesCache[_pid]:null;
+      if(Array.isArray(_cache) && _cache.length){
+        var _vistos={}; pool.forEach(function(s){ if(s&&s.id!=null) _vistos[String(s.id)]=1; });
+        _cache.forEach(function(s){ if(s&&s.id!=null&&!_vistos[String(s.id)]){ pool=pool.concat([s]); _vistos[String(s.id)]=1; } });
+      }
+    }catch(_pc){}
+    var vivas=pool.filter(function(s){ return s && (!excl || s.id!==excl); });
     if((typeof _tieneDerma==='function') && _tieneDerma(p)){
       var lente=((typeof _esDerma==='function') && _esDerma(p))?'derma':'trauma';
       vivas=vivas.filter(function(s){ return s.modalidad===lente; });   // legacy sin modalidad se excluye: no cruzar lente
@@ -14632,17 +14713,39 @@ function _soapNotaAnterior(p, ctx){
 }
 // Compat: resolver con el contexto del form (DOM montado).
 function _soapUltimaNotaPertinente(p){ return _soapNotaAnterior(p, _soapCtxRef(p)); }
+// [SOAP · R4] Datos clínicos (dxFuncional/planTto/valoracion/dx/motivoConsulta) del EPISODIO seleccionado.
+// El episodio ACTIVO vive en la raíz (p.*); un episodio ANTERIOR vive en su snapshot de p.motivosAnteriores.
+// Así el resumen/objetivos/restricciones/basal corresponden al motivo elegido, no siempre al actual.
+// Defensivo: si no halla el snapshot o es motivo nuevo/actual → raíz (nunca devuelve vacío por error).
+function _soapDatosEpisodio(p, ctx){
+  var base={ dxFuncional:(p&&p.dxFuncional)||{}, planTto:(p&&p.planTto)||{}, valoracion:(p&&p.valoracion)||{}, dx:(p&&p.dx)||'', motivoConsulta:(p&&p.motivoConsulta)||'', esActual:true, epLabel:null };
+  try{
+    if(!p) return base;
+    ctx=ctx||{};
+    var actual=(typeof p.motivoActualIndex==='number')?p.motivoActualIndex:((Array.isArray(p.motivosAnteriores))?p.motivosAnteriores.length:0);
+    var epi=(ctx.episodio!=null)?Number(ctx.episodio):actual;
+    if(ctx.nuevoMotivo || epi===actual) return base;           // motivo nuevo o episodio activo → datos vivos (raíz)
+    var ma=Array.isArray(p.motivosAnteriores)?p.motivosAnteriores:[];
+    var snap=null;
+    for(var i=0;i<ma.length;i++){ var s=ma[i]; if(s && ((typeof s.motivoIndex==='number')?s.motivoIndex:i)===epi){ snap=s; break; } }
+    if(!snap && ma[epi]) snap=ma[epi];                          // fallback por índice de array
+    if(!snap) return base;                                      // no hallado → raíz (defensivo)
+    return { dxFuncional:snap.dxFuncional||{}, planTto:snap.planTto||{}, valoracion:snap.valoracion||{}, dx:snap.dx||'', motivoConsulta:snap.motivoConsulta||'', esActual:false, epLabel:(epi+1) };
+  }catch(_){ return base; }
+}
 function _soapResumenClinicoHTML(p, ctx){
   if(!p) return '';
   try{
     ctx=ctx||_soapCtxRef(p);
-    var dxf=p.dxFuncional||{};
-    var med=_soapClinVal(dxf.dxClinico)||(/no cuenta con diagn/i.test(String(p.dx||''))?'':_soapClinVal(p.dx));
+    var D=_soapDatosEpisodio(p, ctx);                           // [R4] datos del episodio SELECCIONADO
+    var dxf=D.dxFuncional||{};
+    var med=_soapClinVal(dxf.dxClinico)||(/no cuenta con diagn/i.test(String(D.dx||''))?'':_soapClinVal(D.dx));
     var fun=_soapClinVal(dxf.dxFuncional);
     var cp=_soapClinVal(dxf.objetivosCP), lp=_soapClinVal(dxf.objetivosLP), mp=_soapClinVal(dxf.objetivosMP);
-    var val=p.valoracion||{};
+    var val=D.valoracion||{};
     var vEva=_soapClinVal(val.eva), vRom=_soapClinVal(val.rom), vFz=_soapClinVal(val.fuerza);
-    var restr=_soapClinVal(p.planTto&&p.planTto.contraindicaciones);
+    var restr=_soapClinVal(D.planTto&&D.planTto.contraindicaciones);
+    var _epActual=D.esActual;
     var tieneEps=Array.isArray(p.motivosAnteriores)&&p.motivosAnteriores.length>0;
     var na=_soapNotaAnterior(p, ctx);
     var rows=[];
@@ -14679,7 +14782,9 @@ function _soapResumenClinicoHTML(p, ctx){
       rows.push('<div style="color:var(--gray-400);margin:4px 0 2px">🗓️ '+(hayHist?'Sin sesión anterior en este episodio antes de esta fecha.':'Sin sesión previa (primera nota de este motivo).')+'</div>');
     }
     var vParts=[]; if(vEva) vParts.push('EVA '+escapeHTML(vEva)); if(vRom) vParts.push('ROM: '+escapeHTML(vRom)); if(vFz) vParts.push('Fuerza: '+escapeHTML(vFz));
-    if(vParts.length) rows.push('<div style="margin-top:3px"><span style="color:var(--gray-500)">📊 Valoración del expediente (última disponible):</span> '+vParts.join(' · ')+'</div>');
+    var _valLbl=_epActual?'📊 Valoración del expediente (última disponible):':('📊 Valoración del episodio '+(D.epLabel||'')+' (motivo anterior):');
+    if(vParts.length) rows.push('<div style="margin-top:3px"><span style="color:var(--gray-500)">'+_valLbl+'</span> '+vParts.join(' · ')+'</div>');
+    if(!_epActual) rows.unshift('<div style="font-size:11px;color:#8A4B00;background:#FFF4E2;border:1px solid #F0D9B5;border-radius:7px;padding:5px 8px;margin-bottom:6px">🗂️ Consultando un <b>motivo anterior</b> (episodio '+(D.epLabel||'')+'). Dx, objetivos, restricciones y valoración mostrados son los de ESE episodio.</div>');
     if(!rows.length) return '';
     return '<div class="form-section" id="soap-resumen-clinico">'
       +'<div class="form-section-title">🧭 Resumen clínico (continuidad)</div>'
@@ -14689,10 +14794,10 @@ function _soapResumenClinicoHTML(p, ctx){
       +'</div></div>';
   }catch(_){ return ''; }
 }
-function _soapObjetivosRefHTML(p){
+function _soapObjetivosRefHTML(p, ctx){
   if(!p) return '';
   try{
-    var dxf=p.dxFuncional||{};
+    var dxf=_soapDatosEpisodio(p, ctx||_soapCtxRef(p)).dxFuncional||{};   // [R4] objetivos del episodio elegido
     var cp=_soapClinVal(dxf.objetivosCP), lp=_soapClinVal(dxf.objetivosLP), mp=_soapClinVal(dxf.objetivosMP);
     var parts=[]; if(cp) parts.push('<b>CP:</b> '+escapeHTML(cp)); if(mp) parts.push('<b>MP:</b> '+escapeHTML(mp)); if(lp) parts.push('<b>LP:</b> '+escapeHTML(lp));
     if(!parts.length) return '';
@@ -14703,7 +14808,7 @@ function _soapBasalRefHTML(p, campo, ctx){
   if(!p) return '';
   try{
     ctx=ctx||_soapCtxRef(p);
-    var val=p.valoracion||{};
+    var val=_soapDatosEpisodio(p, ctx).valoracion||{};   // [R4] basal del episodio elegido
     var base=_soapClinVal(campo==='rom'?val.rom:val.fuerza);
     var na=_soapNotaAnterior(p, ctx);
     var prev=na?_soapClinVal(campo==='rom'?(na.o&&na.o.rom):(na.o&&na.o.fuerza)):'';
@@ -14724,7 +14829,8 @@ function _soapRefrescarRefs(){
     set('soap-resumen-wrap', _soapResumenClinicoHTML(p,ctx));
     set('soap-basal-rom-wrap', _soapBasalRefHTML(p,'rom',ctx));
     set('soap-basal-fuerza-wrap', _soapBasalRefHTML(p,'fuerza',ctx));
-    set('soap-obj-ref-wrap', _soapObjetivosRefHTML(p));
+    set('soap-obj-ref-wrap', _soapObjetivosRefHTML(p,ctx));
+    set('soap-restr-plan-wrap', _soapRestriccionPlanHTML(p,ctx));   // [R4] restricción sigue al episodio elegido
   }catch(_){}
 }
 function renderSOAPForm(){
@@ -15007,7 +15113,7 @@ function renderSOAPForm(){
     <div class="form-group">
       <div class="form-field">
         <div class="form-label">Progreso vs. objetivos <span class="req" id="req-aevolucion">*</span><span id="opt-aevolucion" style="display:none;font-size:11px;font-weight:700;color:#8A6D1A"> · opcional (1ª nota del motivo nuevo)</span></div>
-        <div id="soap-obj-ref-wrap">${_soapObjetivosRefHTML(p)}</div>
+        <div id="soap-obj-ref-wrap">${_soapObjetivosRefHTML(p,_ctxRef)}</div>
         <input class="form-input" type="text" id="f-aevolucion" placeholder="Ej: Semana 2 del episodio; evoluciona según lo esperado hacia el objetivo funcional.">
         <!-- #3 chips (2026-09-27): trayectoria del EPISODIO con criterio objetivo (no la respuesta de hoy,
              que ya la da A·Respuesta desde el EVA). "Estancado" lleva su criterio (≥2 sesiones sin cambio). -->
@@ -15085,7 +15191,7 @@ function renderSOAPForm(){
       </div>
       <div class="form-field">
         <div class="form-label">Precauciones / restricciones vigentes</div>
-        ${_soapRestriccionPlanHTML(p)}
+        <div id="soap-restr-plan-wrap">${_soapRestriccionPlanHTML(p,_ctxRef)}</div>
         <textarea class="form-input" id="f-pcontra" placeholder="Ej: Sin impacto, sin carrera, sin sentadilla profunda. Sin AINEs."></textarea>
         ${_restrChipsHTML()}
       </div>
@@ -16616,6 +16722,17 @@ async function guardarSOAP(){
     _liberarGuardSOAP();return;
   }
 
+  // [SOAP · R3] Fuerza SELECCIONADA en la tabla pero AÚN sin tocar "Agregar a la nota": no dejarla
+  // perder en silencio al guardar. Se pregunta (no se aplica solo). Corre antes del aviso de "Fuerza
+  // sin medir" para que, si el fisio acepta, ya cuente como medida.
+  try{
+    if(typeof _fzPendientes==='function' && _fzPendientes()>0){
+      var _nfz=_fzPendientes();
+      var _addFz=confirm('Tienes '+_nfz+' músculo(s) con FUERZA seleccionada sin agregar a la nota.\n\n¿Agregarlos a Fuerza (O) antes de guardar?\n\n(Aceptar = agregar · Cancelar = guardar sin ellos)');
+      if(_addFz && typeof _fzAgregarTabla==='function') _fzAgregarTabla();
+    }
+  }catch(_fzp){}
+
   // #1/#2/#4 (2026-09-27): calidad al guardar — NOTAS NUEVAS de seguimiento. Se salta en 'descarga'
   // (mantenimiento, no mide ROM/fuerza), 'valoracion' (captura de examen propia) y al EDITAR notas
   // viejas (!editingSoapId), para no volverlas molestas de corregir.
@@ -16644,6 +16761,11 @@ async function guardarSOAP(){
     if(_gaps.length){
       var _okGaps=confirm('Esta nota se va a guardar sin:\n\n'+_gaps.join('\n')+'\n\nSon datos objetivos recomendados (opcionales). ¿Guardar así de todas formas?\n\n(Toca Cancelar para completarlos.)');
       if(!_okGaps){ _liberarGuardSOAP(); return; }
+    }
+    // [R7] Análisis con SOLO atajos (sin el porqué del fisio): nudge suave, NO bloqueante (no es campo nuevo).
+    if(typeof _aaSoloAtajos==='function' && _aaSoloAtajos(v('f-aanalisis'))){
+      var _okAA=confirm('El Análisis quedó solo con atajos:\n\n"'+v('f-aanalisis')+'"\n\nLos atajos no sustituyen tu razonamiento: agrega el PORQUÉ con tus palabras (relaciona lo que mediste → qué significa → qué decides).\n\n¿Guardar así de todas formas?\n\n(Cancelar para completarlo.)');
+      if(!_okAA){ var _aaEl=document.getElementById('f-aanalisis'); if(_aaEl){ try{ _aaEl.scrollIntoView({behavior:'smooth',block:'center'}); _aaEl.focus(); }catch(_){} } _liberarGuardSOAP(); return; }
     }
   }
 
@@ -17228,6 +17350,7 @@ function editarSOAP(soapId){
     if(btnGuardar) btnGuardar.textContent='💾 Guardar cambios';
     _pintarSoapMediaPreview(); // FIX media-edición: mostrar la media ya adjunta a la nota
     _soapSyncChipHilites();    // resaltar chips toggle/pick según lo ya guardado
+    try{ if(typeof _soapRefrescarRefs==='function') _soapRefrescarRefs(); }catch(_){}  // [R5] refs ancladas a la fecha/episodio de la nota editada (no a hoy)
     limpiarDirty(); // recién precargado: aún no hay cambios del usuario
   },150);
 }
@@ -17285,6 +17408,8 @@ async function editarSoapHistorico(sid, pid){
     var btnGuardar=document.querySelector('[onclick="guardarSOAP()"]');
     if(btnGuardar) btnGuardar.textContent='💾 Guardar cambios (histórico)';
     _pintarSoapMediaPreview(); // FIX media-edición: mostrar la media ya adjunta a la nota histórica
+    try{ if(typeof _soapSyncChipHilites==='function') _soapSyncChipHilites(); }catch(_){}
+    try{ if(typeof _soapRefrescarRefs==='function') _soapRefrescarRefs(); }catch(_){}  // [R5] refs del episodio/fecha de la nota histórica editada
     limpiarDirty();
   },150);
 }

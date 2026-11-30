@@ -200,7 +200,10 @@
   t1.antecedentes={ patologicos:'', cirugias:'', medicamentos:'', deportivos:'Gym' };
   t1.seguridadClinica={ tienePrecaucion:false, implantes:[], condiciones:[], banderasRojas:[], contraindicaciones:'' };
   t1.planTto={ enfoqueTerapeutico:'Control motor + carga', contraindicaciones:'' };
-  t1.motivosAnteriores=[{ motivoConsulta:'Lumbalgia (1er episodio)', dx:'Lumbalgia mecánica', motivoIndex:0, fechaInicio:'2026-06-01', fechaCierre:'15/07/2026', numSesionesEpisodio:5 }];
+  t1.motivosAnteriores=[{ motivoConsulta:'Lumbalgia (1er episodio)', dx:'Lumbalgia mecánica', motivoIndex:0, fechaInicio:'2026-06-01', fechaCierre:'15/07/2026', numSesionesEpisodio:5,
+    valoracion:{ eva:'4', rom:'Flexión lumbar 80%', fuerza:'Core 4/5' },
+    dxFuncional:{ dxClinico:'Lumbalgia mecánica (episodio 1).', objetivosCP:'Analgesia episodio 1.', objetivosLP:'Retorno al gym (episodio 1).' },
+    planTto:{ enfoqueTerapeutico:'Ejercicio', contraindicaciones:'Sin flexión lumbar cargada (episodio 1)' } }];
   // nota del EPISODIO 0 (vieja, NO debe aparecer como referencia del episodio 1)
   var t1n0 = soap('10/07/2026','ZARA','3','2','Dolor 3/10 residual (episodio 1)','ROM lumbar 90%','Alta del 1er episodio','Alta: continuar ejercicio en casa','Ejercicio terapéutico'); t1n0.motivoIndex=0; t1n0.numEpisodio=5;
   // notas del EPISODIO 1 (actual)
