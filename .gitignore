@@ -1,3 +1,6 @@
 node_modules/
 package-lock.json
 package.json
+
+# Scratchpad efímero (herramientas de auditoría, réplicas, zips; puede contener PHI) — nunca al repo
+scratchpad/
