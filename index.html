@@ -5004,6 +5004,79 @@ function _romChipsHTML(){
     + chipsAppendHTML('f-orom', vs);
 }
 
+// ============================================================================
+// [SOAP · ETAPA 2 · P2] IMPORTAR MEDICIÓN DEL MEDIDOR BIOMECÁNICO → O·ROM.
+// Toma las mediciones ya CONFIRMADAS en p.biomecanica (goniometría / ROM de cámara)
+// y las AGREGA al ROM de ESTA nota (f-orom), mostrando fecha, articulación, movimiento,
+// lado y método para que el fisio verifique que corresponden. No cambia los algoritmos
+// del medidor, NO pisa la valoración inicial (valoracion.rom), conserva el texto manual
+// y NO duplica. Mismo paciente por diseño (lee currentPatient.biomecanica).
+// ============================================================================
+function _romBioLadoTxt(l){ l=String(l||'').toLowerCase(); if(/bilat/.test(l))return'bilateral'; if(/izq/.test(l))return'izq'; if(/der/.test(l))return'der'; return''; }
+// Tolerante a las variantes del módulo: {grupo,mov,lado:'der'} (goniometria/rom) y {etq,lado:'Derecho'} (gonio legacy).
+function _romBioTextoMedida(m){
+  if(!m) return '';
+  var lado=_romBioLadoTxt(m.lado);
+  var etiqueta=(m.grupo||m.mov)?((m.grupo||'')+' '+(m.mov||'')).trim():((m.etq||'').trim());
+  var fuenteSrc=(m.fuente&&(m.fuente==='camara'||m.fuente==='video'||m.fuente==='imagen'||m.fuente==='foto'));
+  if(m.grado!=null && !isNaN(+m.grado)) return (etiqueta+' '+Math.round(+m.grado)+'°'+(lado?(' '+lado):'')+(m.hiperext?' (hiperext)':'')).replace(/\s+/g,' ').trim();
+  if(m.rango!=null || (m.min!=null&&m.max!=null)){
+    var val=(m.rango!=null&&!isNaN(+m.rango))?(Math.round(+m.rango)+'°'):'';
+    var rango=(m.min!=null&&m.max!=null)?(' ('+Math.round(+m.min)+'–'+Math.round(+m.max)+'°)'):'';
+    return (etiqueta+' '+val+rango+(lado?(' '+lado):'')).replace(/\s+/g,' ').trim();
+  }
+  if(m.media!=null && !isNaN(+m.media)) return (etiqueta+' '+Math.round(+m.media)+'°'+(lado?(' '+lado):'')).replace(/\s+/g,' ').trim();
+  return (etiqueta+(lado?(' '+lado):'')).replace(/\s+/g,' ').trim();
+}
+function _romBioEsGonio(s){ return s && (s.tipo==='goniometria'||s.tipo==='gonio'); }
+function _romBioMetodo(s){
+  var f=s.fuente==='camara'?'cámara en vivo':(s.fuente==='video'?'video':((s.fuente==='imagen'||s.fuente==='foto')?'foto':(s.fuente||'')));
+  return (_romBioEsGonio(s)?'goniometría de cámara':'ROM de cámara')+(f?(' · '+f):'');
+}
+function _romBioEsImportable(s){ return !!(s && !s.eliminado && (_romBioEsGonio(s)||s.tipo==='rom') && Array.isArray(s.medidas) && s.medidas.length); }
+function _romBioDisponibles(p){
+  var arr=(p&&Array.isArray(p.biomecanica))?p.biomecanica:[];
+  return arr.filter(_romBioEsImportable)
+            .slice().sort(function(a,b){ return String(b.fechaHoraISO||b.fecha||'').localeCompare(String(a.fechaHoraISO||a.fecha||'')); });
+}
+function _romImportAbrir(){
+  var p=currentPatient, cont=document.getElementById('rom-bio-wrap'); if(!cont) return;
+  if(cont.style.display==='block'){ _romBioCerrar(); return; }   // toggle
+  var ses=_romBioDisponibles(p);
+  if(!ses.length){ cont.innerHTML='<div style="font-size:11px;color:var(--gray-400);padding:6px 2px">No hay mediciones del medidor biomecánico para este paciente. Mídelas en la pestaña 🦴 Biomecánica.</div>'; cont.style.display='block'; return; }
+  window._romBioLista=ses;
+  var h='<div style="border:1px solid #BAE6FD;background:#F0F9FF;border-radius:10px;padding:10px;margin-top:6px">';
+  h+='<div style="font-weight:800;color:var(--navy);font-size:12.5px;margin-bottom:3px">📐 Importar del medidor biomecánico</div>';
+  h+='<div style="font-size:10.5px;color:var(--gray-500);margin-bottom:8px;line-height:1.4">Verifica que la medición sea de HOY / de este episodio. Se <b>agrega</b> al ROM sin borrar lo escrito ni duplicar. No cambia la valoración inicial.</div>';
+  ses.slice(0,8).forEach(function(s,i){
+    var meds=s.medidas.map(_romBioTextoMedida).filter(Boolean);
+    h+='<div style="border:1px solid var(--gray-200);border-radius:9px;padding:7px 9px;margin-bottom:6px;background:white">'
+      +'<div style="font-size:11px;color:var(--gray-500);margin-bottom:3px">🗓️ '+escapeHTML(s.fecha||'s/f')+' · '+escapeHTML(_romBioMetodo(s))+(s.terapeuta?(' · '+escapeHTML(s.terapeuta)):'')+'</div>'
+      +'<div style="font-size:12.5px;color:var(--gray-800);margin-bottom:5px">'+escapeHTML(meds.join('; '))+'</div>'
+      +'<button type="button" onclick="_romImportarSesion('+i+')" style="font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:14px;border:none;background:var(--navy);color:#fff;cursor:pointer">✓ Importar a ROM</button>'
+      +'</div>';
+  });
+  h+='<button type="button" onclick="_romBioCerrar()" style="font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:14px;border:1.5px solid var(--gray-200);background:#fff;color:var(--gray-500);cursor:pointer">Cerrar</button>';
+  h+='</div>';
+  cont.innerHTML=h; cont.style.display='block';
+}
+function _romImportarSesion(i){
+  var s=(window._romBioLista||[])[i]; if(!s) return;
+  var el=document.getElementById('f-orom'); if(!el) return;
+  var meds=s.medidas.map(_romBioTextoMedida).filter(Boolean);
+  if(!meds.length){ showToast('Esa medición no tiene valores de ROM','warning'); return; }
+  var curN=(typeof _asistDeacc==='function'?_asistDeacc(el.value):String(el.value||'').toLowerCase()).replace(/\s+/g,'');
+  var nuevas=meds.filter(function(m){ var mn=(typeof _asistDeacc==='function'?_asistDeacc(m):m.toLowerCase()).replace(/\s+/g,''); return curN.indexOf(mn)<0; });   // dedup
+  if(!nuevas.length){ showToast('Esas medidas ya están en el ROM (no se duplicó)','info'); _romBioCerrar(); return; }
+  var etiqueta=' [medidor '+(s.fecha||'')+']';
+  var cur=String(el.value||'').trim();
+  el.value = cur ? (cur.replace(/[.;]\s*$/,'')+'; '+nuevas.join('; ')+etiqueta) : (nuevas.join('; ')+etiqueta);
+  el.dispatchEvent(new Event('input')); marcarDirty();
+  showToast('Importado al ROM: '+nuevas.length+' medida(s)','success');
+  _romBioCerrar();
+}
+function _romBioCerrar(){ var c=document.getElementById('rom-bio-wrap'); if(c){ c.innerHTML=''; c.style.display='none'; } }
+
 // FUERZA: Región → Músculo → número 1-10 (10 = sano). Escribe "Músculo 7/10 der" en f-ofuerza.
 window._FZ_MUS = {
   "Cuello":["Flexores cervicales","Extensores cervicales","ECOM","Trapecio sup."],
@@ -13808,6 +13881,138 @@ function insertarTextoEnCampoSeguro(id, texto){
   return true;
 }
 
+// ============================================================================
+// [SOAP · ETAPA 2 · P1] ASISTENTE DE NOTA — unifica dictado + estructuración.
+// El fisio dicta/escribe de corrido y recibe una PROPUESTA S/O/A/P que:
+//  · organiza EXCLUSIVAMENTE lo dictado (extractor local, NUNCA inventa);
+//  · se revisa y aplica CAMPO POR CAMPO (Usar / Agregar / Descartar);
+//  · conserva el texto manual (Agregar nunca borra);
+//  · muestra EXACTAMENTE lo que se escribirá y NADA se guarda solo (sólo lo aplicado).
+// Reusa estructurarTranscripcionSOAPv2 (offline) y, si hay IA, su resultado entra al
+// MISMO panel por campo. No toca saveDB, permisos, validaciones ni el esquema.
+// ============================================================================
+function _asistDeacc(s){ try{ return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }catch(_){ return String(s||'').toLowerCase(); } }
+var _ASIST_MUS=[['cuadriceps','Cuádriceps'],['vasto medial','Vasto medial (VMO)'],['isquiotibiales','Isquiotibiales'],['gluteo mayor','Glúteo mayor'],['gluteo medio','Glúteo medio'],['gluteo','Glúteo mayor'],['manguito','Manguito rotador'],['deltoides','Deltoides'],['biceps','Bíceps'],['triceps','Tríceps'],['gastrocnemio','Gastrocnemio'],['soleo','Sóleo'],['tibial anterior','Tibial anterior'],['tibial posterior','Tibial posterior'],['peroneos','Peroneos'],['core','Core'],['psoas','Psoas (flexores)'],['aductores','Aductores'],['abductores','Abductores']];
+function _asistLadoTok(tok){ tok=_asistDeacc(tok); if(/bilat/.test(tok))return'bilateral'; if(/izq/.test(tok))return'izq'; if(/der/.test(tok))return'der'; return''; }
+// Fuerza por músculo+lado: "<músculo> <lado?> N de 10 / N/10" → "Músculo N/10 lado" (literal, no inventa).
+function _asistFuerza(tn){
+  var out=[], seen={};
+  _ASIST_MUS.forEach(function(pair){
+    var re=new RegExp(pair[0]+'\\s*(derech\\w*|izquierd\\w*|der|izq|bilateral)?\\s*(\\d{1,2})\\s*(?:\\/|de)\\s*10','g'); var h;
+    while((h=re.exec(tn))){ var v=+h[2]; if(v>=0&&v<=10){ var lado=_asistLadoTok(h[1]); var key=pair[1]+'|'+lado; if(!seen[key]){ seen[key]=1; out.push(pair[1]+' '+v+'/10'+(lado?(' '+lado):'')); } } }
+  });
+  return out.length?('Fuerza: '+out.join('; ')+'.'):null;
+}
+// ROM por movimiento (tolera "de <articulación>" en medio): "flexión de rodilla 120 grados" → "Flexión 120°".
+function _asistRom(tn){
+  var movs=[['flexion','Flexión'],['extension','Extensión'],['abduccion','Abducción'],['aduccion','Aducción'],['rotacion interna','Rot. interna'],['rotacion externa','Rot. externa'],['dorsiflexion','Dorsiflexión'],['plantiflexion','Plantiflexión']];
+  var out=[], seen={};
+  movs.forEach(function(pair){
+    var re=new RegExp(pair[0]+'(?:\\s+(?:de|del|de la)\\s+[a-z]+)?\\s+(\\d{2,3})\\s*(?:grados|grado|°)','g'); var h;
+    while((h=re.exec(tn))){ var k=pair[1]+h[1]; if(!seen[k]){ seen[k]=1; out.push(pair[1]+' '+h[1]+'°'); } }
+  });
+  return out.length?('ROM: '+out.join(', ')+'.'):null;
+}
+var _asistProp=null;
+// Construye la propuesta por campo desde el texto dictado (extractor local — no red, no inventa).
+function _asistExtraerLocal(textoOriginal){
+  var base=estructurarTranscripcionSOAPv2(textoOriginal);   // reutiliza extractor existente
+  var tn=_asistDeacc(base.normalizado||textoOriginal);
+  var C=Object.assign({}, base.campos||{});
+  var romE=_asistRom(tn); if(romE) C['f-orom']=romE;         // enhanced ROM pisa el básico (más rico)
+  var fzE=_asistFuerza(tn); if(fzE) C['f-ofuerza']=fzE;      // enhanced fuerza por músculo+lado
+  // Subjetivo adicional (literal): "menos/menor dolor …", "dificultad/limitación al/para …"
+  var md=textoOriginal.match(/\b(menos|menor|disminuci[oó]n de)\s+dolor[^.;,]{0,40}/i);
+  if(md && !C['f-sdolor']) C['f-sdolor']=_capFrase(md[0].trim())+'.';
+  var mc=textoOriginal.match(/\b(dificultad|limitaci[oó]n|molestia)\s+(al|para|en)\s+[^.;,]{2,50}/i);
+  if(mc && !C['f-scambios']) C['f-scambios']='Refiere '+mc[0].trim().toLowerCase()+'.';
+  // Plan: "continuar/se continúa <x>" → indicaciones
+  var mp=textoOriginal.match(/\b(continuar|se contin[uú]a|mantener|progresar)\s+[^.;]{2,70}/i);
+  if(mp && !C['f-pindicaciones']) C['f-pindicaciones']=_capFrase(mp[0].trim())+'.';
+  var ORD=[['f-sdolor','S · Dolor'],['f-scambios','S · Cambios'],['f-sactfisica','S · Act. física'],['f-orom','O · ROM'],['f-ofuerza','O · Fuerza'],['f-ohallazgos','O · Hallazgos'],['f-aevolucion','A · Evolución'],['f-arespuesta','A · Respuesta'],['f-aanalisis','A · Análisis'],['f-ptratamiento','P · Tratamiento'],['f-pindicaciones','P · Indicaciones'],['f-pcontra','P · Contraindicaciones']];
+  var campos=[];
+  ORD.forEach(function(o){ var t=C[o[0]]; if(t && String(t).trim()) campos.push({id:o[0], label:o[1], texto:String(t).trim()}); });
+  return { origen:'local', textoLimpio:(base.original||textoOriginal), campos:campos, eva:base.eva||{inicio:null,final:null}, modalidades:_migrarMods(base.modalidades||[]), banderas:base.banderas||[], aplic:{} };
+}
+function _capFrase(s){ s=String(s||'').trim(); return s?s.charAt(0).toUpperCase()+s.slice(1):s; }
+// Propuesta desde el resultado de IA (normalizado) → mismo panel por campo.
+function _asistExtraerIA(soap, textoLimpio){
+  var map=[['f-sdolor','S · Dolor',soap.s&&soap.s.dolor],['f-scambios','S · Cambios',soap.s&&soap.s.cambios],['f-sactfisica','S · Act. física',soap.s&&soap.s.actFisica],['f-orom','O · ROM',soap.o&&soap.o.rom],['f-ofuerza','O · Fuerza',soap.o&&soap.o.fuerza],['f-ohallazgos','O · Hallazgos',soap.o&&soap.o.hallazgos],['f-aevolucion','A · Evolución',soap.a&&soap.a.evolucion],['f-arespuesta','A · Respuesta',soap.a&&soap.a.respuesta],['f-aanalisis','A · Análisis',soap.a&&soap.a.analisis],['f-ptratamiento','P · Tratamiento',soap.p&&soap.p.tratamiento],['f-pindicaciones','P · Indicaciones',soap.p&&soap.p.indicaciones],['f-pcontra','P · Contraindicaciones',soap.p&&soap.p.contraindicaciones]];
+  var campos=[];
+  map.forEach(function(m){ var t=m[2]; if(t && t!=='[pendiente]' && t!=='No especificadas en la nota.' && t!=='No especificado en la nota.') campos.push({id:m[0],label:m[1],texto:String(t).trim()}); });
+  var eva=soap.eva||{inicio:null,final:null};
+  return { origen:'ia', textoLimpio:textoLimpio||'', campos:campos, eva:{inicio:eva.inicio!=null?eva.inicio:null,final:eva.final!=null?eva.final:null}, modalidades:_migrarMods(soap.modalidades||[]), banderas:(Array.isArray(soap.alertasPendientes)?soap.alertasPendientes:[]), aplic:{} };
+}
+// Abre el asistente OFFLINE (botón). Lee el texto dictado/escrito y arma la propuesta local.
+function _asistLocal(){
+  var ta=document.getElementById('dictado-textarea');
+  var texto=((ta&&ta.value)||(_dictado&&_dictado.textoFinal)||'').trim();
+  if(!texto || texto.length<6){ showToast('Escribe o dicta primero lo que pasó en la sesión','warning'); return; }
+  _asistProp=_asistExtraerLocal(texto);
+  _asistRender();
+}
+function _asistValActual(id){ var el=document.getElementById(id); var v=el?String(el.value||'').trim():''; return (!v||v==='[pendiente]')?'':v; }
+function _asistRender(){
+  var panel=document.getElementById('dictado-preview'); if(!panel||!_asistProp) return;
+  var p=_asistProp;
+  var h='<div style="background:#F0F9FF;border:1px solid #BAE6FD;border-radius:12px;padding:12px;margin-top:12px">';
+  h+='<div style="font-weight:800;color:var(--navy);margin-bottom:3px">🧩 Asistente de nota — revisa y aplica por campo</div>';
+  h+='<div style="font-size:10.5px;color:var(--gray-500);margin-bottom:9px;line-height:1.4">Organiza SOLO lo que dictaste ('+(p.origen==='ia'?'IA':'sin conexión')+'). <b>Nada se guarda solo</b>: usa <b>✓ Usar</b> (reemplaza), <b>➕ Agregar</b> (conserva lo escrito) o <b>✕ Descartar</b> en cada campo.</div>';
+  // EVA
+  if(p.eva && (p.eva.inicio!=null||p.eva.final!=null)){
+    var evaAp=p.aplic.__eva==='usar';
+    h+='<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:white;border:1px solid var(--gray-200);border-radius:9px;padding:7px 9px;margin-bottom:7px">'
+      +'<div style="flex:1;min-width:120px;font-size:12px"><b>EVA</b> inicio '+(p.eva.inicio!=null?p.eva.inicio:'—')+(p.eva.final!=null?(' → final '+p.eva.final):'')+'</div>'
+      +(evaAp?'<span style="font-size:11px;color:var(--green);font-weight:700">✓ aplicado</span>':'<button type="button" onclick="_asistUsarEva()" style="font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:14px;border:none;background:var(--navy);color:#fff;cursor:pointer">Usar EVA</button>')
+      +'</div>';
+  }
+  // Campos
+  if(!p.campos.length){ h+='<div style="font-size:12px;color:var(--gray-500);padding:6px 2px">No se detectaron datos estructurables. Usa el texto de abajo para copiarlo al campo que corresponda.</div>'; }
+  p.campos.forEach(function(c,i){
+    var st=p.aplic[c.id];
+    var actual=_asistValActual(c.id);
+    var head='<div style="font-size:11px;font-weight:800;color:var(--navy);margin-bottom:2px">'+escapeHTML(c.label)+'</div>';
+    var prop='<div style="font-size:12.5px;color:var(--gray-800);background:#FAFCFF;border-radius:7px;padding:5px 7px;margin-bottom:3px">'+escapeHTML(c.texto)+'</div>';
+    var cur=actual?('<div style="font-size:10.5px;color:var(--gray-400);margin-bottom:4px">Actual: '+escapeHTML(actual.length>80?actual.slice(0,80)+'…':actual)+'</div>'):'<div style="font-size:10.5px;color:var(--gray-400);margin-bottom:4px">Campo vacío</div>';
+    var btns;
+    if(st==='usar') btns='<span style="font-size:11px;color:var(--green);font-weight:700">✓ Usado (reemplazó)</span>';
+    else if(st==='agregar') btns='<span style="font-size:11px;color:var(--green);font-weight:700">➕ Agregado</span>';
+    else if(st==='descartar') btns='<span style="font-size:11px;color:var(--gray-400);font-weight:700">✕ Descartado</span> <button type="button" onclick="_asistReabrir('+i+')" style="font-size:10.5px;padding:3px 8px;border-radius:12px;border:1px solid var(--gray-200);background:#fff;color:var(--gray-500);cursor:pointer">deshacer</button>';
+    else btns='<div style="display:flex;gap:6px;flex-wrap:wrap">'
+      +'<button type="button" onclick="_asistUsar('+i+')" style="font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:14px;border:none;background:var(--navy);color:#fff;cursor:pointer">✓ Usar</button>'
+      +(actual?'<button type="button" onclick="_asistAgregar('+i+')" style="font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:14px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer">➕ Agregar</button>':'')
+      +'<button type="button" onclick="_asistDescartar('+i+')" style="font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:14px;border:1.5px solid var(--gray-200);background:#fff;color:var(--gray-500);cursor:pointer">✕ Descartar</button>'
+      +'</div>';
+    h+='<div style="border:1px solid var(--gray-200);border-radius:9px;padding:7px 9px;margin-bottom:6px;background:white">'+head+prop+cur+btns+'</div>';
+  });
+  // Modalidades
+  if(p.modalidades && p.modalidades.length){
+    var modAp=p.aplic.__mods==='usar';
+    h+='<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:white;border:1px solid var(--gray-200);border-radius:9px;padding:7px 9px;margin-bottom:7px">'
+      +'<div style="flex:1;min-width:120px;font-size:12px">🔧 '+p.modalidades.map(escapeHTML).join(' · ')+'</div>'
+      +(modAp?'<span style="font-size:11px;color:var(--green);font-weight:700">✓ agregadas</span>':'<button type="button" onclick="_asistAgregarMods()" style="font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:14px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer">Agregar modalidades</button>')
+      +'</div>';
+  }
+  if(p.banderas && p.banderas.length) h+='<div style="color:var(--red);font-size:12px;font-weight:700;margin:4px 0">🚩 '+p.banderas.map(escapeHTML).join('<br>')+'</div>';
+  // acciones globales + texto completo
+  h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">'
+    +'<button type="button" onclick="_asistVaciosTodos()" style="flex:1;min-width:140px;background:var(--navy);color:#fff;border:none;border-radius:14px;padding:9px;font-weight:700;cursor:pointer;font-size:12px">✓ Aplicar a campos vacíos</button>'
+    +'<button type="button" onclick="_asistCerrar()" style="flex:0 0 auto;background:#fff;border:1.5px solid var(--gray-200);color:var(--gray-600);border-radius:14px;padding:9px 12px;font-weight:700;cursor:pointer;font-size:12px">Cerrar</button>'
+    +'</div>';
+  h+='<details style="margin-top:9px"><summary style="font-size:11px;color:var(--gray-500);cursor:pointer">📝 Texto dictado completo</summary><div style="font-size:11.5px;color:var(--gray-600);background:white;border:1px solid var(--gray-200);border-radius:8px;padding:7px 9px;margin-top:5px;line-height:1.45">'+escapeHTML(p.textoLimpio||'')+'</div></details>';
+  h+='<div style="font-size:10px;color:var(--gray-400);margin-top:7px;line-height:1.4">Solo se escribe lo que apliques aquí. El asistente no inventa datos ni se guarda solo al presionar «Guardar».</div>';
+  h+='</div>';
+  panel.innerHTML=h;
+}
+function _asistUsar(i){ var c=_asistProp&&_asistProp.campos[i]; if(!c) return; var el=document.getElementById(c.id); if(el){ el.value=c.texto; el.classList&&el.classList.remove('soap-pendiente'); el.dispatchEvent(new Event('input')); } _asistProp.aplic[c.id]='usar'; marcarDirty(); _asistRender(); }
+function _asistAgregar(i){ var c=_asistProp&&_asistProp.campos[i]; if(!c) return; insertarTextoEnCampoSeguro(c.id, c.texto); _asistProp.aplic[c.id]='agregar'; marcarDirty(); _asistRender(); }
+function _asistDescartar(i){ var c=_asistProp&&_asistProp.campos[i]; if(!c) return; _asistProp.aplic[c.id]='descartar'; _asistRender(); }
+function _asistReabrir(i){ var c=_asistProp&&_asistProp.campos[i]; if(!c) return; delete _asistProp.aplic[c.id]; _asistRender(); }
+function _asistUsarEva(){ if(!_asistProp) return; var e=_asistProp.eva||{}; if(e.inicio!=null) _setEvaProg('i',Math.max(0,Math.min(10,e.inicio))); if(e.final!=null) _setEvaProg('f',Math.max(0,Math.min(10,e.final))); _asistProp.aplic.__eva='usar'; marcarDirty(); _asistRender(); }
+function _asistAgregarMods(){ if(!_asistProp) return; if(!Array.isArray(tempMods)) tempMods=[]; (_asistProp.modalidades||[]).forEach(function(m){ if(!tempMods.includes(m)) tempMods.push(m); }); _renderModGrid(); _renderModDetailCards(); if(typeof _renderEjSesion==='function') _renderEjSesion(); _asistProp.aplic.__mods='usar'; marcarDirty(); _asistRender(); }
+function _asistVaciosTodos(){ if(!_asistProp) return; var n=0; _asistProp.campos.forEach(function(c,i){ if(_asistProp.aplic[c.id]==='descartar') return; if(!_asistValActual(c.id)){ var el=document.getElementById(c.id); if(el){ el.value=c.texto; el.classList&&el.classList.remove('soap-pendiente'); el.dispatchEvent(new Event('input')); } _asistProp.aplic[c.id]='usar'; n++; } }); if(_asistProp.eva&&(_asistProp.eva.inicio!=null||_asistProp.eva.final!=null)&&!_asistProp.aplic.__eva) _asistUsarEva(); marcarDirty(); _asistRender(); showToast(n?('Aplicado a '+n+' campo(s) vacío(s)'):'No había campos vacíos que llenar','success'); }
+function _asistCerrar(){ var panel=document.getElementById('dictado-preview'); if(panel) panel.innerHTML=''; _asistProp=null; }
+
 function acomodarTranscripcionSOAP_v1_legacy(){
   const ta=document.getElementById('f-dictado-transcripcion');
   const texto=(ta?.value||'').trim();
@@ -14015,7 +14220,8 @@ async function acomodarDictadoEnSOAP(){
     ]);
     if(res && res.error==='AUTH_REQUIRED'){ mostrarAvisoSesionExpirada(); actualizarUIDict('detenido'); return; }
     if(!res || !res.ok || !res.soap){ showToast('Error de IA — tu texto se conservó. Usa "Reintentar".','error'); actualizarUIDict('error'); _mostrarReintentarDictado(textoLimpio, texto); return; }
-    mostrarPreviewDictadoSOAP(normalizarSOAPIA_(res.soap), textoLimpio, texto);
+    // [P1] el resultado de IA entra al MISMO panel por campo (revisar/aplicar individualmente; nada se aplica solo).
+    _asistProp=_asistExtraerIA(normalizarSOAPIA_(res.soap), textoLimpio); _asistRender();
     actualizarUIDict('listo');
   }catch(e){
     console.error('[Dictado]',e); showToast('Sin red — tu texto se conservó. Usa "Reintentar".','error'); actualizarUIDict('sinRed'); _mostrarReintentarDictado(textoLimpio, texto);
@@ -15018,7 +15224,8 @@ function renderSOAPForm(){
         <button type="button" onclick="iniciarDictadoSOAPv22()" id="btn-dict-iniciar" style="font-size:12px;font-weight:700;padding:7px 12px;border-radius:16px;border:none;background:var(--green);color:white;cursor:pointer">● Iniciar</button>
         <button type="button" onclick="detenerDictadoSOAPv22()" id="btn-dict-detener" style="font-size:12px;font-weight:700;padding:7px 12px;border-radius:16px;border:none;background:var(--gray-400);color:white;cursor:pointer">■ Detener</button>
         <button type="button" onclick="limpiarDictadoSOAPv22()" style="font-size:12px;font-weight:700;padding:7px 12px;border-radius:16px;border:1.5px solid var(--gray-200);background:white;color:var(--gray-600);cursor:pointer">🗑️ Limpiar</button>
-        <button type="button" onclick="acomodarDictadoEnSOAP()" id="btn-acomodar-soap" disabled style="font-size:12px;font-weight:700;padding:7px 12px;border-radius:16px;border:none;background:var(--navy);color:white;cursor:pointer;opacity:.5">🧠 Acomodar en SOAP</button>
+        <button type="button" onclick="_asistLocal()" id="btn-asist-local" style="font-size:12px;font-weight:700;padding:7px 12px;border-radius:16px;border:1.5px solid var(--navy);background:white;color:var(--navy);cursor:pointer">🧩 Organizar por campo</button>
+        <button type="button" onclick="acomodarDictadoEnSOAP()" id="btn-acomodar-soap" disabled style="font-size:12px;font-weight:700;padding:7px 12px;border-radius:16px;border:none;background:var(--navy);color:white;cursor:pointer;opacity:.5">🧠 Acomodar con IA</button>
       </div>
       <textarea class="form-input" id="dictado-textarea" placeholder="Aquí aparece el texto dictado en vivo… (ej: paciente acude con cinco de diez, arcos de movimiento limitados, se aplicó ultrasonido y estiramientos)" style="min-height:90px" oninput="_dictadoTextareaManual()"></textarea>
       <div id="dictado-preview"></div>
@@ -15092,6 +15299,8 @@ function renderSOAPForm(){
         <div id="soap-basal-rom-wrap">${_soapBasalRefHTML(p,'rom',_ctxRef)}</div>
         <textarea class="form-input" id="f-orom" placeholder="Ej: Flexión 130°, dolor 3/10 a partir de 60°..."></textarea>
         ${_romChipsHTML()}
+        ${(Array.isArray(p.biomecanica)&&p.biomecanica.some(_romBioEsImportable))?'<button type="button" onclick="_romImportAbrir()" style="margin-top:7px;font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:14px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer">📐 Importar del medidor biomecánico</button>':''}
+        <div id="rom-bio-wrap" style="display:none"></div>
       </div>
       <div class="form-field" id="soap-o-fuerza">
         <div class="form-label">Fuerza muscular <span style="font-weight:400;color:var(--gray-400);font-size:11px">· 0–10: 10 = referencia (lado control o lo esperado), no se asume el otro lado sano</span> ${_traerBtn('f-ofuerza')}</div>
