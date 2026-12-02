@@ -143,6 +143,11 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:70;background:va
 .mark button{background:none;border:none;color:var(--navy)}
 .tip{font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.4}
 
+.selbar{position:fixed;left:0;right:0;bottom:calc(126px + env(safe-area-inset-bottom,0px));z-index:45;max-width:534px;margin:0 auto;padding:0 max(13px,env(safe-area-inset-left,0px));pointer-events:none}
+.selbar .sbin{pointer-events:auto}
+.selbar .sbin{background:var(--navy);color:#fff;border-radius:14px;padding:11px 14px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);cursor:pointer}
+.selbar #selbar-txt{font-weight:800;font-size:13px}
+.selbar .selbar-cta{margin-left:auto;background:var(--oro);color:#2a2410;border-radius:18px;padding:6px 11px;font-size:12px;font-weight:800;white-space:nowrap}
 .savebar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:linear-gradient(to top,var(--bg) 78%,transparent);padding:10px max(13px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px))}
 .savebar .in2{max-width:560px;margin:0 auto}
 .savebar .rev{width:100%;background:var(--navy);color:#fff;border:none;border-radius:14px;padding:12px;font-weight:800;font-size:14px;margin-bottom:8px}
@@ -264,6 +269,7 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:70;background:va
           <div class="fld"><label>Frecuencia</label><select id="a-frec" onchange="composeApply()"><option value="">-</option><option selected>diario</option><option>2 veces al dia</option><option>un dia si y otro no</option><option>3 veces por semana</option></select></div>
         </div>
         <input class="libre" id="a-libre" placeholder="Dosis (se arma con los campos; puedes editarla)" oninput="markApplyManual()">
+        <div id="a-recompose-warn" style="display:none;font-size:11px;color:var(--amber);background:var(--amber-bg);border:1px solid color-mix(in srgb,var(--amber) 35%,transparent);border-radius:8px;padding:7px 9px;margin-top:6px">&#9888;&#65039; Tu dosis escrita a mano se <b>conservó</b>; los campos no la tocaron. <button type="button" onclick="_aRehacer()" style="background:none;border:none;color:var(--navy);font-weight:800;text-decoration:underline;padding:0;font-size:11px">Rehacer con los campos</button></div>
         <div class="chips" id="a-chips"></div>
         <div class="seg-target">
           <button id="tg-casa" class="on" onclick="setApplyTarget('casa')">&#127968; A la dosis de CASA</button>
@@ -277,6 +283,8 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:70;background:va
         <div class="tip">Tip: al escribir en una dosis de una tarjeta ajustas SOLO esa (excepcion). Las dos dosis (casa / hoy) son independientes.</div>
       </div>
     </details>
+
+    <div class="selbar" id="selbar" style="display:none"><div class="sbin" onclick="_abrirSheetSel()"><span id="selbar-txt">0 seleccionados</span><span class="selbar-cta">&#128138; Dosificar seleccionados</span></div></div>
 
     <div class="savebar">
       <div class="in2">
@@ -445,7 +453,7 @@ function updStatus(v,pid){
 
 /* ============ navegacion ============ */
 function enterDosif(){ if(!$('scr-dosif').hidden) { renderBatch(); return; } $('scr-accesos').hidden=true; $('scr-dosif').hidden=false; markScreen(); renderBatch(); autoOpenApply(); }
-function backToAccesos(){ syncDOM(); $('scr-dosif').hidden=true; $('scr-accesos').hidden=false; $('bib-panel').hidden=true; markScreen(); }
+function backToAccesos(){ syncDOM(); $('scr-dosif').hidden=true; $('scr-accesos').hidden=false; $('bib-panel').hidden=true; var sb=$('selbar'); if(sb) sb.style.display='none'; markScreen(); window._cerrado=true; }
 function autoOpenApply(){ var w=$('applywrap'); if(w){ w.open = (S.mode==='actual'); } }   // ACTUAL: caja arriba y abierta; MEJORADO: cerrada hasta pedirla
 function renderBatch(){
   var el=$('batch'); if(!el) return;
@@ -539,9 +547,34 @@ function reelegirFile(id,ev){
   renderRows(); startUpload(v); toast('Video re-seleccionado - la dosis sigue igual','good');
 }
 function updSel(){ var n=videos().filter(function(v){return v.sel;}).length; var a=$('sel-n'); if(a) a.textContent=n; var b=$('btn-sel'); if(b) b.disabled=(n===0);
-  var ap=$('apply-sel'); if(ap) ap.textContent=n?(n+' sel.'):''; if(n>0){ autoShowApplyOnSel(); } }
+  var ap=$('apply-sel'); if(ap) ap.textContent=n?(n+' sel.'):'';
+  var sb=$('selbar'); if(sb) sb.style.display=(n>0 && !$('scr-dosif').hidden && !window.__NO_STICKY)?'block':'none';   // punto 4: barra fija para dosificar desde donde seleccionas
+  var st=$('selbar-txt'); if(st) st.textContent=n+' seleccionado'+(n===1?'':'s'); }
 function marcarTodos(on){ videos().forEach(function(v){ v.sel=on; var c=$('sel-'+v.id); if(c) c.checked=on; }); updSel(); }
-function autoShowApplyOnSel(){ var w=$('applywrap'); if(w && !w.open) w.open=true; }   // se abre cuando hay seleccion
+/* punto 4: dosis a seleccionados SIN bajar por toda la lista — hoja compacta desde la barra fija */
+function _abrirSheetSel(){
+  var n=videos().filter(function(v){return v.sel;}).length; if(!n){ toast('Marca al menos un ejercicio','warn'); return; }
+  markScreen(); window._shTarget='casa';
+  var chips=ATAJOS.map(function(v){ return '<button type="button" class="chip" onclick="var a=document.getElementById(\'sh-dose\');a.value=\''+v.replace(/'/g,"\\'")+'\';a.focus();">'+esc(v)+'</button>'; }).join('');
+  openOverlay('<div class="ovh">&#128138; <div style="min-width:0"><div style="font-weight:800">Dosis a '+n+' seleccionados</div><div style="font-size:11px;opacity:.85">Sin bajar por toda la lista</div></div><button class="x" onclick="closeOverlay()">&times;</button></div>'+
+    '<div style="padding:13px">'+
+      '<div class="seg-target"><button id="sh-casa" class="on" onclick="_shT(\'casa\')">&#127968; Dosis de CASA</button><button id="sh-hoy" onclick="_shT(\'hoy\')">&#127973; De HOY</button></div>'+
+      '<input class="libre" id="sh-dose" placeholder="Dosis (ej. 3x12 - diario)" style="margin-top:9px">'+
+      '<div class="chips" style="margin-top:6px">'+chips+'</div>'+
+      '<button style="width:100%;border:none;border-radius:11px;padding:12px;color:#fff;font-weight:800;font-size:14px;margin-top:10px;background:var(--green)" onclick="_aplicarSel()">&#10003; Aplicar a '+n+' seleccionados</button>'+
+    '</div>');
+}
+function _shT(t){ window._shTarget=t; var c=$('sh-casa'),h=$('sh-hoy'); if(c) c.className=(t==='casa'?'on':''); if(h) h.className=(t==='hoy'?'on':''); }
+function _aplicarSel(){
+  if(dosingBlocked()){ toast('Espera a que terminen las subidas (flujo actual)','warn'); return; }
+  markFirstDose();
+  var el=$('sh-dose'); var d=(el&&el.value||'').trim(); if(!d){ toast('Escribe una dosis','warn'); return; }
+  var t=window._shTarget||'casa';
+  var tg=videos().filter(function(v){return v.sel;});
+  tg.forEach(function(v){ (t==='casa'?v.dCasa:v.dHoy).libre=d; });
+  B().guardado=false; closeOverlay(); marcarTodos(false); renderRows(); persist();
+  toast('Aplicado a '+tg.length+' - dosis de '+(t==='casa'?'CASA':'HOY'),'good');
+}
 
 /* ============ dosis estructurada -> texto (bug #3) ============ */
 function compose(){
@@ -554,10 +587,24 @@ function compose(){
   return p.join(' - ');
 }
 function toggleUnidad(){ var u=$('a-unidad').value; $('a-replbl').textContent=(u==='seg'?'Segundos':'Repeticiones'); }
-/* bug #3: tocar un campo estructurado SIEMPRE recompone (reactiva applyManual=false) -> los campos
-   visibles y el texto aplicado nunca se contradicen; una personalizacion dura hasta tocar un campo. */
-function composeApply(){ applyManual=false; $('a-libre').value=compose(); }
-function markApplyManual(){ applyManual=true; }
+/* punto 2: NUNCA se borra lo escrito a mano en silencio.
+   - sin edicion manual -> el texto = los campos.
+   - con edicion manual: si la dosis de los campos (aLastComposed) sigue dentro del texto, se ACTUALIZA
+     esa parte EN SU LUGAR y se conserva el resto (ej. "; mantener la ultima 10 s").
+   - si ya no se ubica (el fisio reescribio todo) -> NO se pisa; se avisa y el fisio decide (Rehacer). */
+var aLastComposed='';
+function composeApply(){
+  var nc=compose(); var el=$('a-libre'); if(!el) return;
+  if(!applyManual){ el.value=nc; aLastComposed=nc; _aWarn(false); return; }
+  if(aLastComposed && el.value.indexOf(aLastComposed)!==-1){
+    el.value=el.value.replace(aLastComposed, nc); aLastComposed=nc; _aWarn(false);   // conserva lo manual, actualiza la parte de los campos
+  } else {
+    _aWarn(true);   // no se puede ubicar la parte vieja -> NO se borra lo escrito; se avisa
+  }
+}
+function markApplyManual(){ applyManual=true; _aWarn(false); }
+function _aRehacer(){ applyManual=false; var nc=compose(); var el=$('a-libre'); if(el) el.value=nc; aLastComposed=nc; _aWarn(false); }
+function _aWarn(on){ var w=$('a-recompose-warn'); if(w) w.style.display=on?'block':'none'; }
 function setApplyTarget(t){ applyTarget=t; $('tg-casa').className=(t==='casa'?'on':''); $('tg-hoy').className=(t==='hoy'?'on':''); }
 function aplicar(soloSel){
   if(dosingBlocked()){ toast('Espera a que terminen las subidas para dosificar (flujo actual)','warn'); return; }
@@ -586,6 +633,7 @@ var _dt=null;
 function dirtyPersist(){ clearTimeout(_dt); _dt=setTimeout(function(){ syncDOM(); persist(); },600); }
 function persist(){
   try{
+    if(window.__FORCE_PERSIST_FAIL) throw new Error('forzado (prueba)');
     var b=B();
     var slim=b.videos.map(function(v){ var o=Object.assign({},v); o.blobUrl=''; o.sel=false; o.expand=false; return o; });
     localStorage.setItem(DRAFT_PREFIX+S.patientId, JSON.stringify({ts:Date.now(), guardado:b.guardado, seq:b.seq, patientName:S.patientName, patientAv:S.patientAv, noteId:S.noteId, videos:slim}));
@@ -600,9 +648,9 @@ window.addEventListener('beforeunload', flushNow);
 
 function guardar(){
   syncDOM();
-  var ok=persist();
-  if(!ok){ toast('&#9888; NO guardado: el equipo no pudo almacenar. Reintenta.','bad'); return; }   // nunca confirma en falso
-  B().guardado=true; persist();
+  if(!persist()){ toast('&#9888;&#65039; NO guardado: el equipo no pudo almacenar. Se conserva tu edicion, reintenta.','bad'); return false; }   // nunca confirma en falso
+  B().guardado=true;
+  if(!persist()){ B().guardado=false; toast('&#9888;&#65039; El equipo no confirmo el guardado — NO se da por guardado. Tu edicion sigue aqui.','bad'); return false; }   // punto 3: la 2a escritura tambien se respeta
   var subiendo=videos().filter(function(v){return v.estado==='subiendo';}).length;
   var pend=videos().filter(function(v){return v.estado==='pendiente'||v.estado==='error';}).length;
   var sinDosis=videos().filter(function(v){return v.destino==='casa'&&v.estadoClin==='activo'&&v.estado==='listo'&&!v.dCasa.libre.trim();}).length;
@@ -610,13 +658,13 @@ function guardar(){
   if(subiendo) msg+=' - '+subiendo+' sigue(n) subiendo';
   if(pend) msg+=' - '+pend+' por re-subir';
   if(sinDosis) msg+=' - '+sinDosis+' sin dosis de casa (pendientes de completar)';
-  toast(msg,'good');
+  toast(msg,'good'); return true;
 }
 function intentarCerrar(){
   syncDOM();
   if(B().guardado){ backToAccesos(); toast('Guardado - listo','good'); return; }
   confirmar('Hay dosificacion sin guardar','Si cierras ahora se guarda como borrador y lo recuperas luego. &#191;Guardar y cerrar o descartar?',
-    'Guardar y cerrar', function(){ guardar(); backToAccesos(); },
+    'Guardar y cerrar', function(){ if(guardar()){ backToAccesos(); } /* si falla el guardado NO se cierra: la edicion se conserva */ },
     'Descartar', function(){ B().videos=[]; B().guardado=true; try{localStorage.removeItem(DRAFT_PREFIX+S.patientId);}catch(_){} backToAccesos(); renderRows(); toast('Borrador descartado','warn'); });
 }
 
@@ -656,8 +704,19 @@ function verPaciente(){
     '<button style="background:var(--green);color:#fff'+(pv.disponibles.length?'':';opacity:.5')+'" '+(pv.disponibles.length?'':'disabled ')+'onclick="closeOverlay();enviar()">&#128242; Enviar ('+pv.disponibles.length+')'+(bloqueado?' - faltan '+(pv.subiendo.length+pv.sinDosis.length+pv.fallidos.length):'')+'</button></div>'
   );
 }
-function enviar(){ guardar(); var pv=patientView(); toast('&#128242; Link enviado (simulado) con '+pv.disponibles.length+' ejercicio(s)','good'); }
-function verVideo(id){ var v=find(id); if(!v) return; if(v._reelegir){ toast('Falta re-seleccionar este video','warn'); return; } toast('&#9654; Reproduciendo (demo)',''); }
+function enviar(){ window._lastSent=false; if(!guardar()){ toast('&#9888;&#65039; No se pudo guardar — NO se envió la rutina','bad'); return; } window._lastSent=true; var pv=patientView(); toast('&#128242; Link enviado (simulado) con '+pv.disponibles.length+' ejercicio(s)','good'); }
+function verVideo(id){
+  var v=find(id); if(!v) return;
+  if(v._reelegir || v.estado==='pendiente'){ toast('Falta re-seleccionar el video de este ejercicio','warn'); return; }
+  markScreen();
+  var cuerpo='';
+  if(v.blobUrl && !v._esImg){ cuerpo='<video id="vv-player" src="'+esc(v.blobUrl)+'" controls autoplay playsinline muted style="width:100%;max-height:68vh;background:#000;border-radius:10px"></video><div style="font-size:11px;color:var(--muted);margin-top:8px">&#9654; play / &#9208; pausa — puedes revisarlo aunque siga subiendo (se reproduce del archivo local).</div>'; }
+  else if(v.blobUrl && v._esImg){ cuerpo='<img src="'+esc(v.blobUrl)+'" style="width:100%;border-radius:10px">'; }
+  else if(v.poster){ cuerpo='<img src="'+esc(v.poster)+'" style="width:100%;border-radius:10px"><div style="font-size:11.5px;color:var(--muted);margin-top:8px">Video de muestra (sin archivo real que reproducir). Con un video real se abre el reproductor con play/pausa.</div>'; }
+  else { cuerpo='<div style="color:var(--muted)">Sin vista previa</div>'; }
+  openOverlay('<div class="ovh">&#9654; <div style="min-width:0"><div style="font-weight:800">'+esc(v.nombre||'Ejercicio')+'</div><div style="font-size:11px;opacity:.85">Revisa el video mientras sube para dosificarlo</div></div><button class="x" onclick="_cerrarVideo()">&times;</button></div><div style="padding:13px">'+cuerpo+'</div>');
+}
+function _cerrarVideo(){ try{ var p=$('vv-player'); if(p){ p.pause(); p.removeAttribute('src'); p.load(); } }catch(_){} closeOverlay(); }
 
 /* ============ overlay + confirm ============ */
 function openOverlay(h){ $('overlay').innerHTML='<div class="ov"><div class="sheet">'+h+'</div></div>'; }
@@ -769,9 +828,28 @@ window.__TEST = {
   save:function(){ guardar(); },
   metrics:function(){ var m=window.__METRICS; return {taps:m.taps,keys:m.keys,screens:m.screens,scroll:m.scroll, firstDoseMs:(m.firstDoseAt?m.firstDoseAt-m.t0:null)}; },
   metricsReset:function(){ window.__METRICS.reset(); },
-  reset:function(){ S.buckets={}; S.patientId='p-maria'; S.patientName='Maria Garcia'; S.patientAv='MG'; S.noteId=1; S.forceFail=false;
+  // punto 1: reproduccion real
+  verVideoTieneReproductor:function(id){ verVideo(id); return !!document.getElementById('vv-player'); },
+  cerrarVideo:function(){ _cerrarVideo(); return !document.querySelector('.ov'); },
+  // punto 2: no borrar personalizaciones
+  applyLibre:function(){ var e=$('a-libre'); return e?e.value:null; },
+  setApplyLibre:function(v){ var e=$('a-libre'); if(e){ e.value=v; } markApplyManual(); },
+  rehacer:function(){ _aRehacer(); },
+  recomposeWarn:function(){ var w=$('a-recompose-warn'); return !!(w && w.style.display==='block'); },
+  // punto 3: guardar/enviar/cerrar honestos
+  forcePersistFail:function(on){ window.__FORCE_PERSIST_FAIL=!!on; },
+  guardarRet:function(){ return guardar(); },
+  enviarRet:function(){ window._lastSent=false; enviar(); return !!window._lastSent; },
+  cerrarGuardandoRet:function(){ window._cerrado=false; if(guardar()){ backToAccesos(); } return !!window._cerrado; },
+  // punto 4: dosis a seleccionados desde la barra fija
+  selbarVisible:function(){ var s=$('selbar'); return !!(s && s.style.display==='block'); },
+  noSticky:function(on){ window.__NO_STICKY=!!on; updSel(); },
+  selSheetAplicar:function(dose,target){ _abrirSheetSel(); var e=$('sh-dose'); if(!e) return false; _shT(target||'casa'); e.value=dose; _aplicarSel(); return true; },
+  reset:function(){ S.buckets={}; S.patientId='p-maria'; S.patientName='Maria Garcia'; S.patientAv='MG'; S.noteId=1; S.forceFail=false; S.mode='mejorado'; window.__FORCE_PERSIST_FAIL=false; window.__NO_STICKY=false; window._lastSent=false; window._cerrado=false;
     try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(DRAFT_PREFIX)===0) localStorage.removeItem(k); }); }catch(_){}
-    $('scr-dosif').hidden=true; $('scr-accesos').hidden=false; $('draft-banner').innerHTML=''; renderRows(); _renderCtx(); }
+    try{ $('a-series').value='3'; $('a-reps').value=''; $('a-carga').value=''; $('a-frec').value='diario'; $('a-libre').value=''; }catch(_){}
+    applyManual=false; aLastComposed=''; _aWarn(false);
+    $('scr-dosif').hidden=true; $('scr-accesos').hidden=false; $('draft-banner').innerHTML=''; var sb=$('selbar'); if(sb) sb.style.display='none'; renderRows(); _renderCtx(); }
 };
 
 /* ============ init ============ */

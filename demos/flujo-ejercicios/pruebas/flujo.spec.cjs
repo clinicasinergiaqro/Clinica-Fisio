@@ -137,15 +137,61 @@ function check(cond, msg){ total++; if(cond){ console.log('  PASS - '+msg); } el
   check(sp2.estado==='pendiente' && (await T('patientView')).disponibles.length===0, 'reintentar sin el archivo NO lo vuelve disponible (sigue pendiente)');
   check((await T('getDose', idp2,'casa'))==='dosis p2', 'la dosis se conserva mientras falta el video');
 
-  // ---------- SC-P3: estructurado recompone sin contradecir el texto (bug #3) ----------
-  console.log('\n[SC-P3] campos estructurados recomponen la dosis aun despues de editar el texto');
+  // ---------- SC-P3: NO borrar personalizaciones (punto 2) ----------
+  console.log('\n[SC-P3] los campos NO borran lo escrito a mano en silencio');
   await T('reset'); await T('addSamples',1);
   await T('applyStructured', '3','12',null,null);
   check((await T('applyLibre'))==='3 x 12 - diario', 'los campos arman el texto ("3 x 12 - diario")');
-  await T('typeApplyLibre', 'TEXTO CUSTOM a mano');
-  check((await T('applyLibre'))==='TEXTO CUSTOM a mano', 'se puede personalizar el texto libre');
-  await T('applyStructured', '4','10',null,null);
-  check((await T('applyLibre'))==='4 x 10 - diario', 'tras el texto manual, cambiar series/reps SI actualiza la dosis (sin contradiccion)');
+  // caso A: cola manual AÑADIDA a la base de los campos -> cambiar series actualiza EN SU LUGAR y conserva la cola
+  await T('setApplyLibre', '3 x 12 - diario; mantener la ultima 10 segundos');
+  await T('applyStructured', '4','12',null,null);
+  check((await T('applyLibre'))==='4 x 12 - diario; mantener la ultima 10 segundos', 'cambiar series actualiza la parte de campos y CONSERVA "; mantener la ultima 10 segundos"');
+  check(!(await T('recomposeWarn')), 'caso A: no hace falta aviso (se ubico la parte vieja)');
+  // caso B: dosis 100% a mano (no contiene la base) -> los campos NO la pisan; avisan
+  await T('reset'); await T('addSamples',1);
+  await T('applyStructured', '3','12',null,null);
+  await T('setApplyLibre', '3x12 diario; mantener la ultima 10 segundos');
+  await T('applyStructured', '5','15',null,null);
+  check((await T('applyLibre'))==='3x12 diario; mantener la ultima 10 segundos', 'caso B: la dosis escrita a mano NO se borra al cambiar los campos');
+  check(await T('recomposeWarn'), 'caso B: se avisa que lo escrito a mano se conservo');
+  await T('rehacer');
+  check((await T('applyLibre'))==='5 x 15 - diario' && !(await T('recomposeWarn')), 'Rehacer reemplaza A PROPOSITO con los campos (decision del fisio)');
+
+  // ---------- SC-C1: reproduccion real del video local (punto 1) ----------
+  console.log('\n[SC-C1] reproduccion real del video local mientras sube');
+  await T('reset');
+  await page.evaluate(() => { const f=new File([new Blob([new Uint8Array(4096)])],'clip.mp4',{type:'video/mp4'}); window.addFiles([f]); });
+  ids = await T('ids'); const idc1 = ids[0];
+  check(await T('verVideoTieneReproductor', idc1), 'un video REAL abre un reproductor <video> con play/pausa, aunque siga subiendo');
+  check(await T('cerrarVideo'), 'cerrar el reproductor libera el overlay sin error');
+  await T('addSamples',1); const idm = (await T('ids')).slice(-1)[0];
+  check(!(await T('verVideoTieneReproductor', idm)), 'una muestra sin archivo real NO finge reproductor (muestra el poster)');
+  await T('cerrarVideo');
+
+  // ---------- SC-C3: guardar/enviar/cerrar respetan el fallo (punto 3) ----------
+  console.log('\n[SC-C3] guardar/enviar/cerrar respetan el fallo de almacenamiento');
+  await T('reset'); await T('addSamples',1); ids = await T('ids'); const idc3 = ids[0];
+  await T('completeUpload', idc3); await T('setDose', idc3, 'casa', '3x10 - diario');
+  await T('forcePersistFail', true);
+  check((await T('guardarRet'))===false, 'guardar() devuelve false cuando el almacenamiento falla (no finge)');
+  check((await T('state')).guardado===false, 'el estado queda SIN guardar tras el fallo');
+  check((await T('enviarRet'))===false, 'enviar() NO manda "Link enviado" si el guardado fallo');
+  check((await T('cerrarGuardandoRet'))===false, '"Guardar y cerrar" NO cierra el editor si el guardado fallo (conserva la edicion)');
+  check((await T('getDose', idc3, 'casa'))==='3x10 - diario', 'la edicion se conserva tras el fallo');
+  await T('forcePersistFail', false);
+  check((await T('guardarRet'))===true, 'sin fallo, guardar() confirma');
+  check((await T('enviarRet'))===true, 'sin fallo, enviar() SI manda');
+
+  // ---------- SC-C4: dosis a seleccionados desde la barra fija (punto 4) ----------
+  console.log('\n[SC-C4] dosis a seleccionados desde la barra fija, sin bajar la lista');
+  await T('reset'); await T('addSamples',10); ids = await T('ids');
+  check(!(await T('selbarVisible')), 'sin seleccion no hay barra fija');
+  for(let i=0;i<6;i++) await T('select', ids[i], true);
+  check(await T('selbarVisible'), 'con >=1 seleccionado aparece la barra fija "Dosificar seleccionados"');
+  check(await T('selSheetAplicar','3x12 - diario','casa'), 'la hoja compacta aplica a los seleccionados');
+  let dosed = 0; for(let i=0;i<6;i++){ if((await T('getDose',ids[i],'casa'))==='3x12 - diario') dosed++; }
+  check(dosed===6, 'los 6 seleccionados quedaron dosificados sin abrir sus tarjetas');
+  check((await T('getDose',ids[6],'casa'))==='', 'los no seleccionados NO se tocaron');
 
   // ---------- SC-P4: flush al cerrar/2o plano protege la ultima edicion (bug #4) ----------
   console.log('\n[SC-P4] la ultima edicion se protege al cerrar/2o plano, sin depender del debounce');

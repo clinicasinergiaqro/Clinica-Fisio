@@ -113,6 +113,35 @@ async function capturas(ctx, scratch){
   await page.close();
 }
 
+// Punto 4: ¿la barra fija reduce esfuerzo? dosar 6 seleccionados por panel-abajo vs barra-fija.
+async function medirSticky(ctx){
+  const res={};
+  for(const via of ['panel','sticky']){
+    const page=await ctx.newPage(); await page.setViewportSize(VP);
+    await page.addInitScript((ms)=>{ window.__SIM_UPLOAD_MS=ms; }, 400);
+    await page.goto(HTML);
+    const T=(fn,...a)=>page.evaluate(([f,args])=>window.__TEST[f].apply(null,args),[fn,a]);
+    await T('reset'); await T('setMode','mejorado');
+    await T('noSticky', via==='panel');                      // panel = linea base SIN la barra fija
+    await page.click('.samp button:nth-child(3)');           // 10 de un jalón
+    const ids=await T('ids');
+    for(let i=0;i<6;i++) await page.check('#sel-'+ids[i]);    // selecciona 6 (arriba)
+    await T('metricsReset');                                 // mide SOLO aplicar la dosis
+    if(via==='panel'){
+      const s=await page.$('#applywrap summary'); await s.scrollIntoViewIfNeeded(); await page.click('#applywrap summary');
+      await page.click('#a-reps'); await page.type('#a-reps','12');
+      await page.click('#btn-sel');
+    } else {
+      await page.click('#selbar .sbin');                     // barra fija (sin bajar)
+      await page.click('#sh-dose'); await page.type('#sh-dose','3x12 - diario');
+      await page.click('button[onclick="_aplicarSel()"]');
+    }
+    const m=await T('metrics'); res[via]={taps:m.taps,keys:m.keys,scroll:m.scroll};
+    await page.close();
+  }
+  return res;
+}
+
 async function grabarRecorrido(browser, scratch){
   // contexto con grabacion de video; recorrido mejorado con subida visible (mas lenta)
   const ctx = await browser.newContext({ viewport:VP, recordVideo:{ dir:scratch, size:VP } });
@@ -120,16 +149,50 @@ async function grabarRecorrido(browser, scratch){
   await page.addInitScript(()=>{ window.__SIM_UPLOAD_MS = 5200; });   // mas lento para que se vea la subida
   await page.goto(HTML);
   const T = (fn, ...a) => page.evaluate(([f,args]) => window.__TEST[f].apply(null,args), [fn,a]);
-  await T('reset'); await T('setMode','mejorado'); await T('metricsReset');
-  await page.click('.samp button:nth-child(3)');       // 10 de un jalon
-  await sleep(700);
-  const ids = await T('ids');
-  await dosificar(page, ids);                           // dosifica MIENTRAS suben
-  // esperar a que terminen de subir (visible)
-  const tu=Date.now(); while(true){ const s=await T('state'); if(s.videos.every(v=>v.estado==='listo')) break; if(Date.now()-tu>15000) break; await sleep(120); }
+  await T('reset'); await T('setMode','mejorado');
+  // 1) UN video REAL (grabado con MediaRecorder en el navegador) para mostrar reproduccion real
+  const realOk = await page.evaluate(async () => {
+    try{
+      const c=document.createElement('canvas'); c.width=320;c.height=240; const x=c.getContext('2d');
+      if(!c.captureStream || typeof MediaRecorder==='undefined') return false;
+      const stream=c.captureStream(15);
+      let mime='video/webm'; try{ if(!MediaRecorder.isTypeSupported(mime)) mime=''; }catch(_){ mime=''; }
+      const rec = mime ? new MediaRecorder(stream,{mimeType:mime}) : new MediaRecorder(stream);
+      const chunks=[]; rec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+      const done=new Promise(r=>rec.onstop=r);
+      rec.start();
+      for(let i=0;i<40;i++){ const h=(i*9)%360; x.fillStyle='hsl('+h+',55%,42%)'; x.fillRect(0,0,320,240); x.fillStyle='#fff'; x.font='26px sans-serif'; x.fillText('Ejercicio demo',55,120); x.fillText(i+'/40',135,162); await new Promise(r=>setTimeout(r,40)); }
+      rec.stop(); await done;
+      if(!chunks.length) return false;
+      const file=new File([new Blob(chunks,{type:mime||'video/webm'})],'demo_ejercicio.webm',{type:mime||'video/webm'});
+      window.addFiles([file]); return true;
+    }catch(e){ return false; }
+  });
+  if(!realOk){ await page.evaluate(()=>{ const f=new File([new Blob([new Uint8Array(8192)])],'demo_ejercicio.mp4',{type:'video/mp4'}); window.addFiles([f]); }); }
+  await sleep(600);
+  let ids = await T('ids');
+  // 2) reproducir el video local (tocar la miniatura) — play / pausa / revisar mientras sube
+  await page.click('#row-'+ids[0]+' .thumb'); await sleep(2600);
+  try{ await page.click('#overlay .ovh .x'); }catch(_){}
   await sleep(500);
-  await page.click('#btn-save'); await sleep(500);
-  await page.click('.rev'); await sleep(1600);          // vista del paciente
+  // 3) completar 10 (1 real + 9 muestras) y dosificar MIENTRAS suben
+  await T('addSamples', 9);
+  await sleep(600);
+  ids = await T('ids');
+  // 3a) dosis compartida a 6 via BARRA FIJA (sin bajar la lista)
+  for(let i=0;i<6;i++) await page.check('#sel-'+ids[i]);
+  await sleep(300);
+  await page.click('#selbar .sbin'); await sleep(400);
+  await page.click('#sh-dose'); await page.type('#sh-dose','3x12 - diario', {delay:20});
+  await page.click('button[onclick="_aplicarSel()"]'); await sleep(600);
+  // 3b) 4 individuales
+  for(let i=6;i<10;i++){ const el=await page.$('#dc-'+ids[i]); if(el){ await el.scrollIntoViewIfNeeded(); await el.click(); await el.type('indiv '+(i+1)+' - diario',{delay:12}); } }
+  await sleep(500);
+  // esperar a que terminen de subir (visible)
+  const tu=Date.now(); while(true){ const s=await T('state'); if(s.videos.every(v=>v.estado==='listo')) break; if(Date.now()-tu>16000) break; await sleep(150); }
+  await sleep(500);
+  await page.click('#btn-save'); await sleep(600);
+  await page.click('.rev'); await sleep(1800);          // vista del paciente
   await page.close();
   await ctx.close();                                    // finaliza el .webm
   // renombrar el video
@@ -152,6 +215,10 @@ function fmt(ms){ return ms==null?'-':(ms<1000?ms+' ms':(ms/1000).toFixed(1)+' s
   console.log('  actual  :', JSON.stringify(actual));
   console.log('  mejorado:', JSON.stringify(mejor));
 
+  console.log('\n[PUNTO 4] esfuerzo: panel-abajo vs barra-fija (dosar 6 seleccionados)');
+  const sticky = await medirSticky(ctx);
+  console.log('  sticky  :', JSON.stringify(sticky));
+
   console.log('\n[CAPTURAS] 1 / 4 / 10 ejercicios (390px)');
   await capturas(ctx, SCRATCH);
   await ctx.close();
@@ -163,18 +230,20 @@ function fmt(ms){ return ms==null?'-':(ms<1000?ms+' ms':(ms/1000).toFixed(1)+' s
 
   // ---- tabla markdown durable ----
   const md = [
-'# Flujo de ejercicios — métricas antes / después (10 videos)',
+'# Flujo de ejercicios — métricas (10 videos)',
+'',
+'> **⚠️ QUÉ ES ESTA COMPARACIÓN (honesto).** Las dos columnas de abajo son **DOS MODOS DE LA MISMA**',
+'> **réplica demo** (`demos/flujo-ejercicios/flujo_ejercicios.html`), NO el flujo de producción ni tiempo',
+'> **humano real**. El modo **"ACTUAL (demo)"** imita el comportamiento de hoy (el dosificador se abre al',
+'> terminar el lote); el **"MEJORADO (demo)"** es el flujo nuevo. La **subida es SIMULADA** (un',
+'> temporizador en memoria, `'+SIM_MS+' ms/video`, idéntico en ambos) → lo medido **no es velocidad de red**:',
+'> es el efecto de **dosificar mientras sube** vs **esperar el lote**. La medición en la **app real con**',
+'> **Storage de pruebas** queda **PENDIENTE** (ver el apartado final con lo exacto que falta).',
 '',
 '**Tarea idéntica en ambos modos:** seleccionar 10 videos de un jalón, verlos, dosificar (6 comparten',
 'una dosis aplicada a seleccionados, 4 con ajuste individual) y dejar la rutina lista para enviar.',
 '',
-'> **SUBIDA SIMULADA.** La "subida" es un temporizador en memoria con la **misma** velocidad en los dos',
-'> modos (`'+SIM_MS+' ms/video`). Por eso lo medido **no** es velocidad de red: es el efecto de **poder**',
-'> **dosificar mientras sube** (mejorado) frente a **esperar el lote** (actual). La velocidad real en',
-'> **Firebase Storage** y en **iPhone/Android físico** queda **PENDIENTE** de un entorno autorizado de',
-'> pruebas con videos ficticios — los temporizadores de la réplica no la demuestran.',
-'',
-'| Métrica | Flujo ACTUAL | Flujo MEJORADO |',
+'| Métrica | Réplica demo · modo ACTUAL (simulado) | Réplica demo · modo MEJORADO (simulado) |',
 '|---|---|---|',
 '| ¿Se puede dosificar mientras sube? | **No** (el dosificador se abre al terminar el lote) | **Sí** (las tarjetas entran al instante) |',
 '| Tiempo hasta poder empezar a dosificar | '+fmt(actual.firstDosePosibleMs)+' (tras el lote) | '+fmt(mejor.firstDosePosibleMs)+' (inmediato) |',
@@ -190,14 +259,34 @@ function fmt(ms){ return ms==null?'-':(ms<1000?ms+' ms':(ms/1000).toFixed(1)+' s
 '- La subida y la dosificación **se solapan** en el mejorado, así que el **tiempo total no se suma**: lo',
 '  que el flujo mejorado ahorra = la **espera bloqueada** (≈ la duración del lote, sea cual sea la red).',
 '- El **tiempo total** absoluto depende de la **velocidad real de subida**, que aquí es simulada → tómese',
-'  como ilustrativo; la medición real queda **pendiente** (ver recuadro).',
+'  como ilustrativo; la medición real queda **pendiente** (ver el apartado final).',
 '- Pulsaciones/teclas/pantallas se miden con interacciones reales sobre la réplica (listeners de',
 '  `click`/`keydown`), misma secuencia de tarea en ambos modos.',
 '',
-'## Pendiente de medir EN VIVO (no es testeable headless)',
-'- Velocidad real de subida de 10 videos (tamaño/duración/MB reales) en **Wi-Fi** y **datos móviles**,',
-'  con compresión en servidor, en un **entorno autorizado** con videos ficticios/no identificables.',
-'- Teclado físico, cámara (Grabar), memoria y reanudación en **iPhone/Android**.',
+'## Punto 4 — dosificar a seleccionados SIN recorrer toda la lista (esfuerzo)',
+'Misma tarea: seleccionar 6 de arriba y aplicarles una dosis compartida, por dos vías. Mide solo el',
+'esfuerzo de **aplicar la dosis a los seleccionados** (se reinicia el contador tras seleccionar).',
+'',
+'| Vía | Pulsaciones | Teclas | Desplazamientos (scroll) |',
+'|---|---|---|---|',
+'| Panel de abajo (hay que bajar por los 10 y volver) | '+sticky.panel.taps+' | '+sticky.panel.keys+' | **'+sticky.panel.scroll+'** |',
+'| Barra fija "Dosificar seleccionados" (desde arriba) | '+sticky.sticky.taps+' | '+sticky.sticky.keys+' | **'+sticky.sticky.scroll+'** |',
+'',
+'→ La barra fija aplica la dosis **sin desplazarse** por la lista (scroll '+sticky.sticky.scroll+' vs '+sticky.panel.scroll+'); las pulsaciones son parecidas, el ahorro es **no tener que bajar y regresar**.',
+'',
+'## 🔴 PENDIENTE — medición en una réplica de la APP REAL con Storage de pruebas',
+'Esta tabla **no** representa aún el flujo de producción ni tiempo humano. Para medir de verdad hace falta,',
+'y queda PENDIENTE porque **no está disponible en este entorno (sandbox)**:',
+'- Un **proyecto/bucket de Firebase de PRUEBAS** (credenciales de un entorno autorizado, NO el bucket de',
+'  producción) para medir subida/procesamiento reales; o un **dispositivo físico** (iPhone/Android) que',
+'  suba contra ese Storage de pruebas.',
+'- **Videos ficticios REPRODUCIBLES** documentados: tamaño total (MB), duración de cada uno, resolución.',
+'- Entonces medir, con la misma tarea (6 comunes + 4 individuales): **subida/procesamiento**, **dosificación**,',
+'  **espera bloqueada** y **tiempo total hasta tener los 10 ejercicios disponibles con la dosis correcta**,',
+'  en **Wi-Fi** y en **datos móviles**, anotando **dispositivo** y **conexión**.',
+'- Qué hace falta de parte de Carlos: (a) un proyecto Firebase de pruebas con su `storageBucket` + reglas',
+'  abiertas de prueba, o (b) correrlo en un iPhone/Android físico. Con eso se arma la réplica aislada de la',
+'  app real + un set de videos ficticios reproducibles y se publica la tabla real.',
 '',
 '_Generado por `demos/flujo-ejercicios/pruebas/metricas.cjs` — subida simulada, no Storage real._',
 ''
