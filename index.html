@@ -16852,7 +16852,11 @@ function _renderEjSesion(){
       +'<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;color:var(--ink,#1F2937)">'+escapeHTML(nombre)+'</div>'+(_src?'<div style="font-size:10.5px;color:var(--gray-400);margin-top:1px">Toca el cuadro para ver en grande</div>':'')+'</div>'
       +'<button type="button" onclick="_borrarEjSesion(\''+escapeAttr_(id)+'\')" title="Quitar de hoy (no lo borra de la biblioteca)" style="background:none;border:none;color:var(--gray-400);font-size:16px;cursor:pointer;padding:2px 6px;flex-shrink:0">✕</button>'
       +'</div>';
-    fila+='<div style="margin:-2px 0 8px 39px"><input type="text" value="'+escapeAttr_(dosisSel)+'" oninput="_setEjSesionDosis(\''+escapeAttr_(id)+'\',this.value)" placeholder="Dosis de hoy (ej. 3×12 · 5 kg)" style="width:calc(100% - 39px);box-sizing:border-box;font-size:12.5px;padding:7px 10px;border:1px solid var(--gray-200);border-radius:8px;font-family:inherit"></div>';
+    // [AUDITORÍA 2026-11-30 · riesgo #1] la dosis de HOY arranca vacía (se registra lo realizado en consulta).
+    // Si coincide con la prescrita para casa, un toque la copia (confirmación expresa, no auto). dosisCasaRef = la de casa.
+    var _casa=String(it.dosisCasaRef||'');
+    var _btnCasa=(_casa && !dosisSel)?'<button type="button" onclick="_ejSesionDosisIgualCasa(\''+escapeAttr_(id)+'\')" title="Copiar la dosis de casa como la realizada hoy" style="background:none;border:none;color:var(--navy);font-size:11px;font-weight:700;cursor:pointer;padding:4px 2px;white-space:nowrap">= igual a la de casa ('+escapeHTML(_casa.slice(0,22))+')</button>':'';
+    fila+='<div style="margin:-2px 0 8px 39px"><input type="text" value="'+escapeAttr_(dosisSel)+'" oninput="_setEjSesionDosis(\''+escapeAttr_(id)+'\',this.value)" placeholder="Dosis de hoy (ej. 3×12 · 5 kg)" style="width:calc(100% - 39px);box-sizing:border-box;font-size:12.5px;padding:7px 10px;border:1px solid var(--gray-200);border-radius:8px;font-family:inherit">'+_btnCasa+'</div>';
     return fila;
   }).join('');
   }
@@ -16920,7 +16924,11 @@ function _toggleEjSesion(id){
     var m=ej.media||null;
     tempEjerciciosSesion.push({
       id:id, nombre:String(ej.nombre||ej.name||ej.label||'Ejercicio').trim(),
-      dosisSesion:String(ej.dosis||''),
+      // [AUDITORÍA 2026-11-30 · riesgo #1 ChatGPT] NO precargar la dosis de CASA como "dosis realizada hoy":
+      // son cosas distintas (consulta ≠ prescripción domiciliaria). Arranca VACÍA → el fisio escribe lo que de
+      // verdad se hizo en consulta (confirmación expresa). dosisCasaRef guarda la de casa SOLO como referencia
+      // para el botón "= igual a la de casa" (copia explícita) en _renderEjSesion; nunca se iguala sola.
+      dosisSesion:'', dosisCasaRef:String(ej.dosis||''),
       media:m?{ type:m.type||'', url:m.url||'', fbPath:m.fbPath||'', label:m.label||m.name||'' }:null
     });
   }
@@ -16930,6 +16938,13 @@ function _setEjSesionDosis(id, val){
   id=String(id);
   var it=(Array.isArray(tempEjerciciosSesion)?tempEjerciciosSesion:[]).find(function(x){return x&&String(x.id)===id;});
   if(it){ it.dosisSesion=val; marcarDirty(); }
+}
+// [AUDITORÍA 2026-11-30 · riesgo #1] copia EXPLÍCITA (1 toque) de la dosis de casa como la realizada hoy,
+// cuando el fisio confirma que fue la misma. No se hace sola (esa era la confusión que señaló ChatGPT).
+function _ejSesionDosisIgualCasa(id){
+  id=String(id);
+  var it=(Array.isArray(tempEjerciciosSesion)?tempEjerciciosSesion:[]).find(function(x){return x&&String(x.id)===id;});
+  if(it){ it.dosisSesion=String(it.dosisCasaRef||''); _renderEjSesion(); marcarDirty(); }
 }
 // [BIBLIOTECA] El ✕ del bloque SOAP YA NO borra de la biblioteca del paciente (antes hacía splice de
 // p.ejercicios → se perdía para siempre). Ahora SOLO lo quita de "hoy" (deselecciona la sesión); el
@@ -17488,15 +17503,29 @@ async function _grabarEjSesion(ev){
     var ej={ id:ejId, nombre:'Ejercicio '+ahora+' · '+hora, name:'Ejercicio '+ahora+' · '+hora,
       objetivo:'Registrado en sesión', dosis:'', series:'',repeticiones:'',tiempo:'',frecuencia:'',duracion:'',
       indicaciones:'', precauciones:'', observaciones:'', fecha:ahora, terapeuta:(currentUser&&currentUser.name)||'',
-      estado:'activo', media:media };
+      // [AUDITORÍA 2026-11-30 · riesgo #2 ChatGPT] un video capturado EN SESIÓN es registro CLÍNICO, no una
+      // rutina para casa: NO debe auto-publicarse al enlace domiciliario (sin dosis ni revisión). paraCasa:false
+      // lo deja FUERA de _ejEnRutina (privado!==true && paraCasa!==false && estado==='activo') → queda en la
+      // biblioteca clínica y marcado en la sesión de hoy, pero NO en el enlace del paciente. El fisio lo manda a
+      // casa explícitamente con 🏠 (_toggleParaCasa) tras ponerle dosis. origen:'sesion' lo identifica.
+      estado:'activo', paraCasa:false, privado:false, origen:'sesion', media:media };
     if(!Array.isArray(p.ejercicios)) p.ejercicios=[];
     p.ejercicios.push(ej);
     p.updatedAt=Date.now();
-    if(!Array.isArray(tempEjerciciosSesion)) tempEjerciciosSesion=[];
-    tempEjerciciosSesion.push({ id:ejId, nombre:ej.nombre, dosisSesion:'', media:{ type:media.type, url:media.url, fbPath:media.fbPath, label:'' } });
-    try{ saveDB('pts',[p],{camposHist:['ejercicios']}); }catch(_){}
-    _renderEjSesion(); marcarDirty();
-    showToast('✅ Ejercicio grabado y marcado en la sesión','success');
+    try{ saveDB('pts',[p],{camposHist:['ejercicios']}); }catch(_){}   // SIEMPRE se guarda en la biblioteca de p (pertenece a p, capturado antes del await → nunca se pierde)
+    // [AUDITORÍA 2026-11-30 · riesgo #3 ChatGPT] GUARDIA DE CONTEXTO tras la subida asíncrona: durante el await
+    // el fisio pudo cambiar de paciente o cerrar la nota. Solo marcamos el ejercicio en la SESIÓN ACTUAL si el
+    // contexto sigue siendo el MISMO paciente Y el editor SOAP sigue abierto (evita contaminar la nota de otro
+    // paciente con tempEjerciciosSesion/_renderEjSesion/marcarDirty). El video ya quedó a salvo en p.ejercicios.
+    var _mismoCtx = (currentPatient && currentPatient.id===p.id && document.getElementById('ej-ses-capture'));
+    if(_mismoCtx){
+      if(!Array.isArray(tempEjerciciosSesion)) tempEjerciciosSesion=[];
+      tempEjerciciosSesion.push({ id:ejId, nombre:ej.nombre, dosisSesion:'', dosisCasaRef:'', media:{ type:media.type, url:media.url, fbPath:media.fbPath, label:'' } });
+      _renderEjSesion(); marcarDirty();
+      showToast('✅ Ejercicio grabado y marcado en la sesión','success');
+    } else {
+      showToast('✅ Video guardado en la biblioteca de '+((p.name||'').split(' ').slice(0,2).join(' ')||'el paciente')+' — cambiaste de pantalla, no se marcó en la nota actual','success');
+    }
   }catch(e){ console.warn('[grabar-ej-sesion]', e&&e.message); showToast('No se pudo subir: '+((e&&e.message)||'error'),'error'); }
 }
 // Visor de media (la media viene copiada en la nota / o del ejercicio). Cierra por X, botón o fondo.
@@ -27751,12 +27780,12 @@ function _abrirDosisBloque(ids){
       +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'
         +'<input type="checkbox" id="db-sel-'+e.id+'" onchange="_dbActualizarContadorSel()" style="width:20px;height:20px;flex-shrink:0;accent-color:var(--navy)">'
         +'<span style="font-size:18px">'+ic+'</span>'
-        +'<input id="db-nombre-'+e.id+'" value="'+escapeAttr_(e.nombre||e.name||'')+'" placeholder="Nombre del ejercicio" style="flex:1;min-width:0;font-size:14px;font-weight:700;padding:7px 9px;border:1.5px solid var(--gray-200);border-radius:10px;font-family:inherit">'
+        +'<input id="db-nombre-'+e.id+'" value="'+escapeAttr_(e.nombre||e.name||'')+'" data-init="'+escapeAttr_(e.nombre||e.name||'')+'" placeholder="Nombre del ejercicio" style="flex:1;min-width:0;font-size:14px;font-weight:700;padding:7px 9px;border:1.5px solid var(--gray-200);border-radius:10px;font-family:inherit">'
         +ver
       +'</div>'
       +prev
-      +'<input id="db-dosis-'+e.id+'" value="'+escapeAttr_(dosisVal)+'" placeholder="Dosis (ej: 3×15 · diario)" style="'+inpCss+';margin-bottom:6px">'
-      +'<input id="db-indic-'+e.id+'" value="'+escapeAttr_(_ejValEditable(e.indicaciones))+'" placeholder="Indicaciones (opcional)" style="'+inpCss+'">'
+      +'<input id="db-dosis-'+e.id+'" value="'+escapeAttr_(dosisVal)+'" data-init="'+escapeAttr_(dosisVal)+'" placeholder="Dosis (ej: 3×15 · diario)" style="'+inpCss+';margin-bottom:6px">'
+      +'<input id="db-indic-'+e.id+'" value="'+escapeAttr_(_ejValEditable(e.indicaciones))+'" data-init="'+escapeAttr_(_ejValEditable(e.indicaciones))+'" placeholder="Indicaciones (opcional)" style="'+inpCss+'">'
       +'</div>';
   }).join('');
   // Al tocar un atajo: llena el campo Y pone el cursor ahí para EDITARLO (pedido de Carlos: dejar
@@ -27802,7 +27831,17 @@ function _dbAplicar(soloSel){
   showToast('✓ Aplicado a '+targets.length+(soloSel?(' seleccionado'+(targets.length!==1?'s':'')):' (todos)'),'success');
   if(soloSel){ _dbMarcar(false); }
 }
-function _dbCerrar(){
+function _dbCerrar(force){
+  // [AUDITORÍA 2026-11-30 · riesgo #4 ChatGPT] no cerrar el dosificador perdiendo nombres/dosis/indicaciones
+  // tecleados o aplicados sin «💾 Guardar todos». Compara cada input contra su data-init; si hay cambios y no
+  // es cierre FORZADO (el que hace _dbGuardarTodos tras persistir), pide confirmación. Aceptar = descartar y
+  // cerrar · Cancelar = volver. Tras guardar, input.value === data-init-actualizado → no re-pregunta.
+  if(!force){
+    var ov0=document.getElementById('dosis-bloque-overlay'); var sucio=false;
+    if(ov0){ var ins=ov0.querySelectorAll('input[id^="db-nombre-"],input[id^="db-dosis-"],input[id^="db-indic-"]');
+      for(var i=0;i<ins.length;i++){ if(String(ins[i].value)!==String(ins[i].getAttribute('data-init')||'')){ sucio=true; break; } } }
+    if(sucio && !confirm('Hay dosificación sin guardar.\n\n¿Cerrar y descartar los cambios?\n\n(Aceptar = cerrar sin guardar · Cancelar = volver y tocar «💾 Guardar todos»)')) return;
+  }
   var ov=document.getElementById('dosis-bloque-overlay'); if(ov) ov.remove();
   // [DB-PREVIEW-LOCAL] revoca las URLs de blob de esta apertura (los File refs en _dbLocalBlobs se
   // conservan por si reabre el MISMO lote sin guardar; se liberan al Guardar en _dbGuardarTodos).
@@ -27813,7 +27852,7 @@ function _dbLiberarBlobs(ids){
   try{ if(window._dbLocalBlobs){ (ids||Object.keys(window._dbLocalBlobs)).forEach(function(id){ delete window._dbLocalBlobs[id]; }); } }catch(_){}
 }
 function _dbGuardarTodos(){
-  if(!currentPatient){ _dbCerrar(); return; }
+  if(!currentPatient){ _dbCerrar(true); return; }
   var ids=window._dbIds||[], n=0;
   ids.forEach(function(id){
     var e=(currentPatient.ejercicios||[]).find(function(x){return x.id===id;});
@@ -27828,8 +27867,8 @@ function _dbGuardarTodos(){
   var _idsG=ids.slice();
   saveDB('pts',[currentPatient],{camposHist:['ejercicios']}).then(function(res){
     showToast((res&&res.ok?'✅ ':'⚠️ ')+n+' ejercicio'+(n!==1?'s':'')+(res&&res.ok?' dosificados':' guardados local'), res&&res.ok?'success':'warning');
-    _dbCerrar(); _dbLiberarBlobs(_idsG); try{ renderEjercicios(); }catch(_){}
-  }).catch(function(){ showToast('⚠️ Guardado local — se subirá al reconectar','warning'); _dbCerrar(); _dbLiberarBlobs(_idsG); try{ renderEjercicios(); }catch(_){} });
+    _dbCerrar(true); _dbLiberarBlobs(_idsG); try{ renderEjercicios(); }catch(_){}
+  }).catch(function(){ showToast('⚠️ Guardado local — se subirá al reconectar','warning'); _dbCerrar(true); _dbLiberarBlobs(_idsG); try{ renderEjercicios(); }catch(_){} });
 }
 
 // ── BORRADOR ANTI-PÉRDIDA del formulario de EJERCICIO (mismo patrón que Nuevo/SOAP) ──────
