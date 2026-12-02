@@ -1,3 +1,5 @@
 node_modules/
 package-lock.json
 package.json
+# Scratch de sesión (EFÍMERO): réplicas, capturas, zips, generadores. NUNCA va al repo público.
+scratchpad/

@@ -72,6 +72,9 @@
   .media.vidph .playbtn{width:62px;height:62px;background:#fff;border:3px solid #E3D1A4;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#123165;font-size:23px;padding-left:4px;box-shadow:0 9px 26px rgba(0,0,0,.16);transition:transform .15s ease}
   .media.vidph:hover .playbtn{transform:scale(1.06)}
   .media.vidph .playtxt{font-size:12px;font-weight:650;color:#F6F7FC}
+  /* [FOTOGRAMA 2026-12-02] primer cuadro del video como fondo de la tarjeta (si se pudo capturar; si no, navy) */
+  .media.vidph .vid-poster-img{position:absolute;inset:0;background-size:cover;background-position:center;z-index:0}
+  .media.vidph .media-kicker,.media.vidph .playwrap{z-index:2}
   .nomedia{color:#DFE6EF;padding:20px;font-size:12px;text-align:center}
   .dosis{margin:0 0 15px;background:#F5F7FB;border-radius:12px;padding:14px 13px 12px}
   .dlbl{font-size:10px;color:#607390;text-transform:uppercase;letter-spacing:1.1px;font-weight:800;margin-bottom:10px}
@@ -157,6 +160,44 @@
     }catch(_){}
   };
 
+  // [FOTOGRAMA 2026-12-02] Pone el PRIMER CUADRO del video como fondo de la tarjeta (da idea del ejercicio).
+  // Es best-effort y ACOTADO: carga SOLO metadata, captura 1 frame a canvas y SUELTA el video (no descarga el
+  // archivo completo; tope 9 s). Si falla (CORS del Storage, lento, error) → se queda el fondo navy = cero regresión.
+  window._cargarPosters=function(){
+    try{
+      var cards=document.querySelectorAll('.media.vidph[data-src]:not([data-poster])');
+      Array.prototype.forEach.call(cards,function(card){
+        card.setAttribute('data-poster','1');
+        var src=card.getAttribute('data-src'); if(!src) return;
+        var v=document.createElement('video');
+        v.muted=true; v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
+        v.preload='metadata'; try{ v.crossOrigin='anonymous'; }catch(_){}
+        var done=false;
+        function soltar(){ try{ v.removeAttribute('src'); v.load(); }catch(_){} }
+        var to=setTimeout(function(){ if(!done){ done=true; soltar(); } }, 9000);
+        function capturar(){
+          if(done) return; done=true; clearTimeout(to);
+          try{
+            var w=v.videoWidth, hh=v.videoHeight;
+            if(w&&hh){
+              var cv=document.createElement('canvas'); cv.width=w; cv.height=hh;
+              cv.getContext('2d').drawImage(v,0,0,w,hh);
+              var data=cv.toDataURL('image/jpeg',0.72);   // lanza si el canvas quedó "tainted" por CORS
+              var im=document.createElement('div'); im.className='vid-poster-img';
+              im.style.backgroundImage='linear-gradient(180deg,rgba(6,16,36,.1),rgba(6,16,36,.5)),url('+data+')';
+              card.insertBefore(im, card.firstChild);
+              card.classList.add('has-poster');
+            }
+          }catch(_){ /* navy fallback */ }
+          soltar();
+        }
+        v.addEventListener('loadeddata',function(){ try{ if(v.currentTime<0.05){ v.currentTime=0.08; } else { capturar(); } }catch(_){ capturar(); } });
+        v.addEventListener('seeked',capturar);
+        v.addEventListener('error',function(){ if(!done){ done=true; clearTimeout(to); soltar(); } });
+        try{ v.src=src; }catch(_){ clearTimeout(to); }
+      });
+    }catch(_){}
+  };
   // Estado claro si una imagen no carga (sin romper la tarjeta).
   window._imgErr=function(img){ try{ img.parentNode.innerHTML='<div class="nomedia">⚠️ No se pudo cargar la imagen</div>'; }catch(_){} };
 
@@ -233,6 +274,7 @@
     }
     h+='<div class="foot">Clínica Sinergia · Fisioterapia y Rehabilitación<br>Juriquilla, Querétaro</div></div>';
     app.innerHTML=h;
+    try{ if(window._cargarPosters) _cargarPosters(); }catch(_){}
   }
 
   function fetchConTimeout(ms){

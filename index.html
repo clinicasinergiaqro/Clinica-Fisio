@@ -1425,6 +1425,13 @@ select.form-input{font-size:14px}
 /* Chip de versión SIEMPRE visible (spotear equipos con versión vieja de un vistazo) + 1 toque para actualizar */
 #app-version-chip{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 64px);z-index:150;background:rgba(27,58,107,.72);color:#fff;font-size:10px;font-weight:700;letter-spacing:.02em;padding:3px 8px;border-radius:9px;opacity:.5;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;user-select:none}
 #app-version-chip:active{opacity:1}
+/* [NO-TAPAR-CONTROLES 2026-12-02] El chip (abajo-izquierda) es la señal discreta de "actualización lista":
+   en pantallas de trabajo (expediente/SOAP) NO se abre el banner grande que tapaba la 2ª fila de cuadritos.
+   !important para ganarle al reskin que fuerza el chip tenue (#app-version-chip{opacity:.32!important}). */
+#app-version-chip.upd{opacity:1!important;background:#C9A84C!important;color:#122950!important;font-size:12px!important;font-weight:800!important;padding:7px 12px!important;z-index:160!important;box-shadow:0 2px 10px rgba(0,0,0,.28)!important;animation:chipUpdPulse 2.2s ease-in-out infinite}
+@keyframes chipUpdPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){#app-version-chip.upd{animation:none}}
+#sw-update-banner .swub-x{background:transparent;border:none;color:#cbd5e1;font-size:20px;line-height:1;font-weight:700;padding:4px 8px;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
 .toast.error{background:var(--red)}
 
 .empty-state{text-align:center;padding:48px 24px;color:var(--gray-400)}
@@ -1495,7 +1502,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-02c';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-02d';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -6395,7 +6402,7 @@ function _recargarPorUpdate(){
     if(base && !nuevos.length){
       // Nada más nuevo que lo que esta página ya cargó (evento tardío tras la recarga, o el
       // activate borrando el cache viejo): recargar no aporta — se descarta el pendiente.
-      _swUpdatePendiente = false; _swAplicandoUpdate = false; return;
+      _swUpdatePendiente = false; _swAplicandoUpdate = false; try{_desmarcarChipUpdate();}catch(_){} return;
     }
     var firma = nuevos.sort().join('|');
     try{
@@ -6595,22 +6602,53 @@ function _tapVersionChip(){
     _recargarConShellLimpio(true);
   }catch(e){}
 }
+// [NO-TAPAR-CONTROLES 2026-12-02] El chip de versión (abajo-izquierda, fuera de los controles) es la señal
+// DISCRETA de "actualización lista"; se enciende SIEMPRE que hay una pendiente, sin tapar nada.
+function _marcarChipUpdatePendiente(){
+  try{
+    var c=document.getElementById('app-version-chip'); if(!c) return;
+    c.classList.add('upd');
+    c.textContent='⬆️ Actualizar';
+    c.title='Actualización lista — toca para instalar (guarda tu nota primero)';
+  }catch(_){}
+}
+function _desmarcarChipUpdate(){
+  try{
+    var c=document.getElementById('app-version-chip'); if(!c) return;
+    c.classList.remove('upd');
+    c.textContent=(window.APP_VERSION||'');
+    c.title='Versión de la app en este equipo — toca para buscar actualización';
+  }catch(_){}
+}
 function mostrarBannerActualizacion(){
+  // El chip de versión (abajo-izquierda, pequeño) lleva la señal: nunca tapa la lupa ni los cuadritos.
+  _marcarChipUpdatePendiente();
+  // El banner grande (fixed abajo, todo el ancho) cubría la 2ª fila de cuadritos del expediente y estorbaba
+  // para tocar la lupa y lo demás. Ahora SOLO sale en pantallas de PASO (agenda/login); en expediente/SOAP
+  // basta el chip.
+  var _enPaso = (typeof _pantallaDePasoParaAutoReload==='function') ? _pantallaDePasoParaAutoReload() : true;
+  if(!_enPaso) return;
+  if(window._updBannerCerrado) return;                       // el usuario ya lo cerró esta sesión → respetar
   if(document.getElementById('sw-update-banner')) return;
   var b=document.createElement('div');
   b.id='sw-update-banner';
-  b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:100000;background:#1B3A6B;color:#fff;'
-    +'padding:12px 16px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;'
-    +'gap:12px;font-family:inherit;font-size:14px;box-shadow:0 -2px 12px rgba(0,0,0,.25)';
+  var _nav=document.querySelector('.bottom-nav');
+  var _off=0; try{ if(_nav && getComputedStyle(_nav).display!=='none') _off=_nav.offsetHeight||0; }catch(_){}
+  b.style.cssText='position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + '+_off+'px);z-index:100000;background:#1B3A6B;color:#fff;'
+    +'padding:12px 16px;display:flex;align-items:center;'
+    +'gap:10px;font-family:inherit;font-size:14px;box-shadow:0 -2px 12px rgba(0,0,0,.25)';
   b.innerHTML='<span style="flex:1">✨ Actualización lista — guarda tu nota y se instalará sola.</span>'
     +'<button id="sw-update-btn" style="background:#C9A84C;color:#122950;border:none;border-radius:10px;'
-    +'padding:8px 16px;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap">Actualizar ahora</button>';
+    +'padding:8px 16px;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap">Actualizar ahora</button>'
+    +'<button class="swub-x" id="sw-update-x" aria-label="Cerrar" title="Cerrar — se actualizará sola al volver a la agenda">✕</button>';
   document.body.appendChild(b);
   var btn=document.getElementById('sw-update-btn');
   if(btn) btn.onclick=function(){
     if(esSeguroRecargar()){ _recargarConShellLimpio(true); }
     else { try{ showToast('Guarda tu nota primero — la app se actualizará al terminar','warning'); }catch(e){} }
   };
+  var x=document.getElementById('sw-update-x');
+  if(x) x.onclick=function(){ try{ window._updBannerCerrado=true; var el=document.getElementById('sw-update-banner'); if(el) el.remove(); }catch(e){} };
 }
 
 // Aplica la actualización pendiente: recarga si es seguro (y online); si no, asegura el banner.
@@ -17465,13 +17503,14 @@ async function _grabarEjSesion(ev){
 function _verMediaSesion(url, type, label){
   if(!url){ showToast('Video no disponible','warning'); return; }
   var ov=document.createElement('div');
-  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px';
-  var cerrar=function(){ try{ ov.remove(); }catch(_){} };
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))';
+  // [VIDEO 2026-12-02] Libera el video (memoria) al cerrar → iOS no mata la PWA tras ver un video.
+  var cerrar=function(){ try{ var _v=ov.querySelector('video'); if(_v){ _v.pause(); _v.removeAttribute('src'); _v.load(); } }catch(_){} try{ ov.remove(); }catch(_){} };
   ov.onclick=function(e){ if(e.target===ov) cerrar(); };
   var media=(String(type||'').indexOf('image')===0)
     ? '<img src="'+escapeAttr_(url)+'" style="max-width:100%;max-height:74vh;border-radius:10px">'
     : '<video src="'+escapeAttr_(url)+'" controls autoplay playsinline style="max-width:100%;max-height:74vh;border-radius:10px"></video>';
-  ov.innerHTML='<button id="_vms-x" style="position:absolute;top:14px;right:16px;background:rgba(255,255,255,.92);color:#111;border:none;border-radius:50%;width:40px;height:40px;font-size:18px;font-weight:800;cursor:pointer;z-index:2">✕</button>'
+  ov.innerHTML='<button id="_vms-x" style="position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:16px;background:rgba(255,255,255,.92);color:#111;border:none;border-radius:50%;width:44px;height:44px;font-size:18px;font-weight:800;cursor:pointer;z-index:3">✕</button>'
     +'<div style="color:#fff;font-size:13px;font-weight:700;margin-bottom:10px;max-width:90%;text-align:center">'+escapeHTML(label||'')+'</div>'+media
     +'<button id="_vms-cerrar" style="margin-top:16px;background:#fff;color:#111;border:none;border-radius:10px;padding:11px 26px;font-size:15px;font-weight:800;cursor:pointer">✕ Cerrar</button>';
   document.body.appendChild(ov);
