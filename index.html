@@ -1495,7 +1495,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-02b';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-02c';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -20832,7 +20832,7 @@ async function previewMedia(pid,tipo,i){
       overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center';
       const cerrar=()=>{const o=document.getElementById('media-preview-overlay');if(o)o.remove();};
       overlay.innerHTML=`
-        <div style="position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#1B3A6B;z-index:10">
+        <div style="position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 14px;background:#1B3A6B;z-index:10">
           <span style="color:#fff;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%">${item.label||item.name||'Foto'}</span>
           <div style="display:flex;gap:10px;align-items:center">
             <a href="${item.url}" target="_blank" style="background:var(--gold);color:var(--navy-dark);padding:7px 14px;border-radius:8px;text-decoration:none;font-weight:700;font-size:13px">⬇️ Descargar</a>
@@ -20853,7 +20853,7 @@ async function previewMedia(pid,tipo,i){
         overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center';
         const cerrar=()=>{const o=document.getElementById('media-preview-overlay');if(o)o.remove();};
         overlay.innerHTML=`
-          <div style="position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#1B3A6B;z-index:10">
+          <div style="position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 14px;background:#1B3A6B;z-index:10">
             <span style="color:#fff;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:55%">${item.label||item.name||'PDF'}</span>
             <div style="display:flex;gap:10px;align-items:center">
               <a href="${item.url}" target="_blank" style="background:var(--gold);color:var(--navy-dark);padding:7px 14px;border-radius:8px;text-decoration:none;font-weight:700;font-size:13px">⬇️ Descargar</a>
@@ -20899,7 +20899,7 @@ async function previewMedia(pid,tipo,i){
   overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center';
   const cerrar=()=>{const o=document.getElementById('media-preview-overlay');if(o)o.remove();};
 
-  const header=`<div style="position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#1B3A6B;z-index:10">
+  const header=`<div style="position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 14px;background:#1B3A6B;z-index:10">
     <span style="color:#fff;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%">${item.label||item.name||'Archivo'}</span>
     <div style="display:flex;gap:10px;align-items:center">
       <a href="${srcFinal}" download="${item.name||'archivo'}" style="background:var(--gold);color:var(--navy-dark);padding:7px 14px;border-radius:8px;text-decoration:none;font-weight:700;font-size:13px">⬇️ Descargar</a>
@@ -27150,12 +27150,21 @@ function verMediaEjercicio(idx){
   const prev = document.getElementById('_ejMediaOverlay'); if(prev) prev.remove();
   const ov = document.createElement('div');
   ov.id = '_ejMediaOverlay';
-  ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:#000;display:flex;align-items:center;justify-content:center;padding:56px 12px 12px';
-  function cerrar(){ ov.remove(); } // regresa a la vista de ejercicios sin navegar fuera
+  // Padding-top con área segura: en iPhone standalone (notch/isla dinámica) el botón Cerrar NO debe
+  // caer bajo la barra de estado (ahí el sistema se come el toque y el video queda atorado sin poder cerrar).
+  ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:#000;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 66px) 12px calc(env(safe-area-inset-bottom,0px) + 14px)';
+  var _escH=null;
+  function cerrar(){
+    try{ if(media){ media.pause&&media.pause(); media.removeAttribute('src'); media.load&&media.load(); } }catch(_){}   // detiene el video → no deja la app buffereando/lenta
+    if(_escH){ try{ document.removeEventListener('keydown',_escH); }catch(_){} }
+    ov.remove();
+  } // regresa a la vista de ejercicios sin navegar fuera
   ov.addEventListener('click', function(e){ if(e.target === ov) cerrar(); }); // tap en el fondo oscuro cierra
+  _escH=function(e){ if(e.key==='Escape') cerrar(); }; try{ document.addEventListener('keydown',_escH); }catch(_){}
   const btn = document.createElement('button');
   btn.textContent = '✕ Cerrar';
-  btn.style.cssText = 'position:absolute;top:12px;right:12px;z-index:1;background:rgba(255,255,255,.2);border:none;color:#fff;font-size:15px;font-weight:700;padding:8px 14px;border-radius:20px;cursor:pointer;font-family:inherit';
+  // top con área segura → siempre DEBAJO de la barra de iOS, tocable; pastilla sólida clara y grande (≥44px).
+  btn.style.cssText = 'position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 12px);z-index:2147483647;background:rgba(255,255,255,.95);border:none;color:#111;font-size:16px;font-weight:800;padding:12px 20px;border-radius:24px;cursor:pointer;font-family:inherit;box-shadow:0 2px 12px rgba(0,0,0,.45);-webkit-tap-highlight-color:transparent;min-height:44px';
   btn.onclick = cerrar;
   ov.appendChild(btn);
   let media;
