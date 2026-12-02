@@ -1495,7 +1495,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-11-30a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-02a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -27403,22 +27403,52 @@ async function subirMediaEjercicioAStorage(file, opts){
   // que el fisio espere. opts.comprimir=true re-activa el camino viejo en el cliente si algún día se quiere.
   if(opts.comprimir){ try{ file = await _comprimirVideoEjercicio(file); }catch(_){} }
   const safeName = file.name.replace(/[^\w.\-]+/g,'_');
-  const fbPath = `clinica/sinergia/${_pid}/ejercicios/${Date.now()}_${safeName}`;
-  const ref = fbStorage.ref(fbPath);
   // D: upload con progreso real (actualiza el preview de media de ejercicios)
   const prevEl = document.getElementById('ej-media-preview');
-  const url = await new Promise((resolve,reject)=>{
-    const task = ref.put(file,{ contentType: file.type||'application/octet-stream' });
-    task.on('state_changed',
-      (snapshot)=>{
-        const pct = snapshot.totalBytes ? Math.round((snapshot.bytesTransferred/snapshot.totalBytes)*100) : 0;
-        if(prevEl) prevEl.innerHTML = '<div style="padding:12px;color:var(--gray-400)">☁️ Subiendo… '+pct+'%</div>';
-      },
-      (err)=>reject(err),
-      async()=>{ try{ resolve(await task.snapshot.ref.getDownloadURL()); }catch(e){ reject(e); } }
-    );
-  });
-  return { url, fbPath };
+  // [WATCHDOG 2026-12-02] La subida de Storage NO tenía timeout propio: en iOS con red "en línea pero
+  // muerta" (socket colgado) el ref.put() se queda en 0% PARA SIEMPRE (nunca resuelve ni rechaza) → la
+  // UI "Subiendo… 0%" eterna y el fisio no puede mandar los videos (reporte de Carlos 2026-12-02; el
+  // reskin NO tocó esta función, solo coincidió). Guardia por ESTANCAMIENTO: si los bytes no avanzan en
+  // STALL_MS, cancela la tarea y REINTENTA (hasta MAX_INTENTOS); al agotarse, rechaza con mensaje claro
+  // (el llamador muestra error / encola) en vez de colgarse. CADA avance de bytes RE-ARMA el watchdog,
+  // así que una subida LENTA pero viva (video grande en señal débil) NUNCA se cancela por error.
+  const STALL_MS = 25000, MAX_INTENTOS = 3;
+  let ultimoErr = null;
+  for(let intento=1; intento<=MAX_INTENTOS; intento++){
+    const fbPath = `clinica/sinergia/${_pid}/ejercicios/${Date.now()}_${safeName}`;
+    const ref = fbStorage.ref(fbPath);
+    try{
+      const url = await new Promise((resolve,reject)=>{
+        const task = ref.put(file,{ contentType: file.type||'application/octet-stream' });
+        let ultBytes = -1, wd = null, settled = false;
+        const fin = function(){ if(wd){ clearTimeout(wd); wd = null; } };
+        const armar = function(){ if(wd) clearTimeout(wd); wd = setTimeout(function(){
+          if(settled) return; settled = true; try{ task.cancel(); }catch(_){}
+          reject(new Error('SUBIDA_ESTANCADA'));
+        }, STALL_MS); };
+        armar();
+        task.on('state_changed',
+          (snapshot)=>{
+            if(settled) return;
+            if(snapshot.bytesTransferred !== ultBytes){ ultBytes = snapshot.bytesTransferred; armar(); } // avanzó → re-armar
+            const pct = snapshot.totalBytes ? Math.round((snapshot.bytesTransferred/snapshot.totalBytes)*100) : 0;
+            if(prevEl) prevEl.innerHTML = '<div style="padding:12px;color:var(--gray-400)">☁️ Subiendo… '+pct+'%'+(intento>1?' (reintento '+intento+'/'+MAX_INTENTOS+')':'')+'</div>';
+          },
+          (err)=>{ if(settled) return; settled = true; fin(); reject(err); },
+          async()=>{ if(settled) return; settled = true; fin(); try{ resolve(await task.snapshot.ref.getDownloadURL()); }catch(e){ reject(e); } }
+        );
+      });
+      return { url, fbPath };
+    }catch(e){
+      ultimoErr = e;
+      if(intento < MAX_INTENTOS){
+        if(prevEl) prevEl.innerHTML = '<div style="padding:12px;color:var(--gray-400)">☁️ Reintentando subida ('+(intento+1)+'/'+MAX_INTENTOS+')…</div>';
+        await new Promise(function(r){ setTimeout(r, 1200); });
+        continue;
+      }
+    }
+  }
+  throw ultimoErr || new Error('No se pudo subir (red inestable)');
 }
 
 async function handleEjMedia(ev, tipo){
