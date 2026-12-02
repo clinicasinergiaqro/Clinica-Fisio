@@ -27630,102 +27630,101 @@ function clearEjMedia(){
   try{ if(typeof guardarBorradorEjercicio==='function') guardarBorradorEjercicio(); }catch(_){}
 }
 
-// SUBIR VARIOS EJERCICIOS DE UN JALÓN: elige N videos/fotos de la galería → crea UN ejercicio por cada
-// archivo (nombre = nombre del archivo; dosis/indicaciones por definir, editables después). Cada subida
-// va a Firebase Storage con la misma ruta probada (subirMediaEjercicioAStorage). Persiste UNA sola vez
-// al final (saveDB camposHist:['ejercicios']). No toca el flujo de 1-por-1; es un camino aparte.
+// ════════════════════════════════════════════════════════════════════════════════════════════
+// FLUJO DE EJERCICIOS MEJORADO — integración 2026-12-02 (rama claude/flujo-ejercicios-mejorado)
+// Evoluciona _subirVariosEjercicios + _abrirDosisBloque CONSERVANDO el resto del código real:
+//  • El dosificador abre AL INSTANTE; cada archivo es una fila que se dosifica MIENTRAS sube
+//    (no se espera el lote). Estado de subida por fila con REINTENTO individual.
+//  • DOS dosis independientes por ejercicio: 🏠 casa (e.dosis, SÍ se envía al paciente) y 🏥 hoy
+//    (e.dosisHoy, NO se envía — queda en la consulta). Copia expresa casa↔hoy.
+//  • Tarjetas compactas + barra FIJA para dosificar los seleccionados sin bajar por toda la lista.
+//  • Destino: 🏠 A casa (paraCasa:true) / 🔒 Solo clínica (paraCasa:false). Un ejercicio "solo
+//    clínica" NO llega al paciente (getEjerciciosPublicos exige paraCasa!==false) — así, lo que se
+//    grabó con destino clínico conserva ese destino hasta que el fisio lo mande a casa a propósito.
+//  • Guardado honesto (saveDB verificado); guardia de paciente en la subida async.
+// dosisHoy viaja DENTRO del array ya permitido 'ejercicios' (sub-campo de un objeto del array, NO
+// un campo NUEVO de documento) → NO requiere regla nueva de Firestore. El endpoint del paciente
+// (getEjerciciosPublicos) sigue leyendo e.dosis; dosisHoy lo ignora. ACTIVO=MIGRADO (saveDB enruta
+// Sheet/FS). Android+iOS (DOM puro). En modo SUBIDA las filas viven en window._dbRows hasta
+// «Guardar todos» → currentPatient.ejercicios queda intacto si el fisio cierra sin guardar.
+// ════════════════════════════════════════════════════════════════════════════════════════════
+window._dbRows = window._dbRows || [];   // modo subida: [{nid,nombre,estado,file,media,dCasa,dHoy,indic,destino,ter,pid,idx}]
+window._dbMode = window._dbMode || 'existente';
+window._dbTgt  = window._dbTgt  || { all:'casa', sh:'casa' };   // destino de la dosis en bloque: 'casa'|'hoy'|'ambas'
+
 async function _subirVariosEjercicios(ev){
   const files = Array.from(ev.target.files||[]);
   ev.target.value='';
   if(!files.length) return;
   if(!currentPatient){ showToast('No hay paciente activo','error'); return; }
-  // Videos requieren conexión (igual que handleEjMedia).
   if(files.some(f=>f.type&&f.type.startsWith('video/')) && !navigator.onLine){
     showToast('Sin conexión. Conéctate para subir videos.','error'); return;
   }
   const _pidEj = currentPatient.id;
   const ter = (currentUser && currentUser.role==='terapeuta') ? currentUser.name : (currentPatient.terapeuta||'');
-  const preview = document.getElementById('ej-media-preview');
-  const btnGuardar = document.getElementById('btn-guardar-ej');
-  if(btnGuardar) btnGuardar.disabled = true;
-  if(!currentPatient.ejercicios) currentPatient.ejercicios = [];
   window._dbLocalBlobs = window._dbLocalBlobs || {};
-  // [SUBIR-YA 2026-10-30] Filtra válidos y SUBE LOS ORIGINALES EN PARALELO (sin comprimir → instantáneo).
-  // Antes era un for serial que comprimía+subía uno por uno (8 videos = +4 min, bloqueado). La optimización
-  // es ahora en el servidor. Guardamos el blob LOCAL de cada archivo (window._dbLocalBlobs) para que el
-  // dosificador lo muestre AL INSTANTE desde el teléfono (sin bajar nada de la nube).
   let fallo=0; const validos=[];
   files.forEach(function(f){
     if(f.size > 80*1024*1024){ fallo++; showToast('“'+(f.name||'archivo')+'” muy pesado, se omitió','warning'); return; }
     if(!(f.type && (f.type.startsWith('video/')||f.type.startsWith('image/')))){ fallo++; return; }
     validos.push(f);
   });
-  if(!validos.length){ if(btnGuardar) btnGuardar.disabled=false; if(preview) preview.innerHTML=''; showToast('No hay videos/fotos válidos para subir','error'); return; }
-  const total=validos.length; let done=0;
-  const _pintar=function(){ if(preview) preview.innerHTML='<div style="padding:12px;color:var(--gray-400)">☁️ Subiendo '+done+' de '+total+'… (sin esperas de compresión)</div>'; };
-  _pintar();
-  const nuevos=[];
-  await Promise.allSettled(validos.map(function(f,idx){
-    return subirMediaEjercicioAStorage(f, {pid:_pidEj, comprimir:false}).then(function(r){
-      done++; _pintar();
-      const _nid='ej'+Date.now()+'_'+idx+'_'+Math.floor(Math.random()*100000);
-      const media={ id:'media_'+Date.now()+'_'+idx, name:f.name, label:(f.name||'').replace(/\.[^.]+$/,''), type:f.type, mimeType:f.type, sizeBytes:f.size, storageProvider:'firebase', fbPath:r.fbPath, url:r.url, data:null };
-      nuevos.push({ _nid:_nid, media:media, file:f, idx:idx });
-    }).catch(function(err){ console.warn('[subir-varios-ej]', err&&err.message); fallo++; done++; _pintar(); });
-  }));
-  if(preview) preview.innerHTML='';
-  if(btnGuardar) btnGuardar.disabled = false;
-  // Guard fuga entre pacientes (la subida es async).
-  if(!currentPatient || currentPatient.id!==_pidEj){ showToast('Cambiaste de paciente — no se adjuntaron','warning'); return; }
-  if(!nuevos.length){ showToast('No se pudo subir ningún video'+(fallo?(' ('+fallo+' con error)'):''),'error'); return; }
-  nuevos.sort(function(a,b){ return a.idx-b.idx; });   // conservar el orden en que los eligió
-  const nuevosIds=[];
-  nuevos.forEach(function(n){
-    try{ window._dbLocalBlobs[n._nid]=n.file; }catch(_){}
-    const nombre=(n.media.label||('Ejercicio '+todayFmt()));
-    currentPatient.ejercicios.push({
-      id:n._nid, nombre:nombre, name:nombre,
-      objetivo:'Ejercicio terapéutico indicado en plan de rehabilitación',
-      dosis:'', series:'', repeticiones:'', tiempo:'', frecuencia:'', duracion:'',
-      indicaciones:'', precauciones:'', observaciones:'',
-      fecha:todayFmt(), terapeuta:ter, estado:'activo', paraCasa:true, media:n.media
-    });
-    nuevosIds.push(n._nid);
+  if(!validos.length){ showToast('No hay videos/fotos válidos para subir','error'); return; }
+  // Una fila por archivo con blob local (preview instantáneo) + estado 'subiendo'. NO se tocan aún
+  // currentPatient.ejercicios ni saveDB: eso ocurre al «Guardar todos».
+  const rows = validos.map(function(f,idx){
+    const nid='ej'+Date.now()+'_'+idx+'_'+Math.floor(Math.random()*100000);
+    try{ window._dbLocalBlobs[nid]=f; }catch(_){}
+    const nombre=((f.name||'').replace(/\.[^.]+$/,'')||('Ejercicio '+todayFmt()));
+    return { nid:nid, nombre:nombre, estado:'subiendo', file:f, media:null,
+             dCasa:'', dHoy:'', indic:'', destino:'casa', ter:ter, pid:_pidEj, idx:idx };
   });
-  const ok=nuevos.length;
-  const idxP = patientsDB.findIndex(x=>x.id===currentPatient.id);
-  if(idxP>=0) patientsDB[idxP]=currentPatient;
-  try{ if(typeof window._FST_invalidarVistaPacientes==='function') window._FST_invalidarVistaPacientes(); }catch(_){}
-  saveDB('pts', [currentPatient], {camposHist:['ejercicios']}).then(res=>{
-    showToast((res&&res.ok?'✅ ':'⚠️ ')+ok+' ejercicio'+(ok!==1?'s':'')+(res&&res.ok?' subido'+(ok!==1?'s':''):' guardados local')+(fallo?(' · '+fallo+' con error'):''), res&&res.ok?'success':'warning');
-    goBack();
-    setTimeout(()=>{ try{ renderEjercicios(); }catch(_){} try{ _abrirDosisBloque(nuevosIds); }catch(_){} }, 320);
-  }).catch(()=>{ showToast('⚠️ '+ok+' guardados local — se subirán al reconectar','warning'); goBack(); setTimeout(()=>{ try{ renderEjercicios(); }catch(_){} try{ _abrirDosisBloque(nuevosIds); }catch(_){} }, 320); });
+  window._dbRows = rows;
+  // Abrir el dosificador YA (filas visibles y dosificables mientras suben).
+  _abrirDosisBloque(null, {modo:'subida'});
+  // Lanzar subidas en paralelo; cada una actualiza SU fila (sin re-render global → no pierde lo tecleado).
+  rows.forEach(function(r){ _dbSubirFila(r); });
+  if(fallo){ showToast(fallo+' archivo(s) omitido(s)','warning'); }
 }
 
-// ── DOSIFICACIÓN EN BLOQUE ─────────────────────────────────────────────────────────────────
-// Pantalla rápida para dosificar VARIOS ejercicios SIN abrir uno por uno (pedido de Carlos: 8
-// pacientes seguidos; subir varios videos y dosificar fluido). Cada fila: casilla de selección +
-// nombre + dosis + indicaciones. Arriba: una dosis/indicación que puedes "Aplicar a TODOS" o "Aplicar
-// a SELECCIONADOS" (p.ej. los 4 de fuerza con una dosis; marcas los de estiramiento y les pones otra).
-// Guarda la base COMPLETA de ejercicios por la ruta normal (saveDB camposHist:['ejercicios'] con
-// verificación honesta). NO toca media ni Storage.
+// Sube (o reintenta) UNA fila; actualiza solo su badge de estado en el DOM.
+function _dbSubirFila(r){
+  r.estado='subiendo'; _dbPintarEstadoFila(r.nid);
+  subirMediaEjercicioAStorage(r.file, {pid:r.pid, comprimir:false}).then(function(res){
+    r.media={ id:'media_'+Date.now()+'_'+r.idx, name:r.file.name, label:(r.file.name||'').replace(/\.[^.]+$/,''),
+              type:r.file.type, mimeType:r.file.type, sizeBytes:r.file.size, storageProvider:'firebase',
+              fbPath:res.fbPath, url:res.url, data:null };
+    r.estado='ok'; _dbPintarEstadoFila(r.nid);
+  }).catch(function(err){ console.warn('[subir-fila]', err&&err.message); r.estado='error'; _dbPintarEstadoFila(r.nid); });
+}
+function _dbReintentarFila(nid){ var r=(window._dbRows||[]).find(function(x){return x.nid===nid;}); if(r){ _dbSubirFila(r); } }
+function _dbPintarEstadoFila(nid){
+  var r=(window._dbRows||[]).find(function(x){return x.nid===nid;});
+  var el=document.getElementById('db-estado-'+nid); if(!el) return;
+  if(!r){ el.innerHTML=''; return; }
+  if(r.estado==='subiendo'){ el.innerHTML='<span style="color:var(--gray-400);font-size:12px">☁️ subiendo…</span>'; }
+  else if(r.estado==='ok'){ el.innerHTML='<span style="color:#2E7D52;font-size:12px;font-weight:800">✅ subido</span>'; }
+  else { el.innerHTML='<span style="color:#C0392B;font-size:12px;font-weight:800">⚠️ no subió</span> <button type="button" onclick="_dbReintentarFila(\''+escapeAttr_(nid)+'\')" style="background:#C0392B;color:#fff;border:none;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">🔄 Reintentar</button>'; }
+}
+
+// ── DOSIFICACIÓN EN BLOQUE ──────────────────────────────────────────────────────────────────
 var _DB_DOSIS_PRESETS=['3×15 · diario','3×10 · 2 veces al día','3×12 · un día sí y un día no','45 seg × 3 · diario','10 reps · 3 veces al día','Estiramiento 30 seg × 3 · diario','Movilidad dinámica 10–15 reps · diario','3×12 y mantén la última · diario'];
-// HSR (Heavy Slow Resistance / carga pesada-lenta) para tendinopatías — dosificación de docs/biblioteca_protocolos.md
-// (P1 rotuliano / P2 Aquiles): entrada 15RM → 12RM → 10RM → 8RM pesado → 6RM avanzado, tempo 3-3, 3×/semana días alternos; + isométrico analgésico.
+// HSR (Heavy Slow Resistance / carga pesada-lenta) para tendinopatías — dosificación de docs/biblioteca_protocolos.md.
 var _DB_DOSIS_HSR=['HSR 3×15 (15RM) · tempo 3-3 · 3×/sem','HSR 3×12 (12RM) · tempo 3-3 · 3×/sem','HSR 3×10 (10RM) · tempo 3-3 · 3×/sem','HSR 3×8 (8RM) · lento · 3×/sem','HSR 4×6 (6RM) · lento · 3×/sem','Isométrico 5×45s ~70% CVM · analgésico'];
+
 function _dbActualizarContadorSel(){
   var ids=window._dbIds||[]; var n=0;
   ids.forEach(function(id){ var c=document.getElementById('db-sel-'+id); if(c&&c.checked) n++; });
   var el=document.getElementById('db-sel-count'); if(el) el.textContent=n;
   var b=document.getElementById('db-btn-sel'); if(b) b.disabled=(n===0);
+  // Barra FIJA para dosificar seleccionados (acceso sin bajar por toda la lista).
+  var bar=document.getElementById('db-selbar'); if(bar){ bar.style.display=(n>0)?'block':'none'; var bc=document.getElementById('db-selbar-count'); if(bc) bc.textContent=n; }
 }
 function _dbMarcar(todos){
   (window._dbIds||[]).forEach(function(id){ var c=document.getElementById('db-sel-'+id); if(c) c.checked=!!todos; });
   _dbActualizarContadorSel();
 }
-// [DB-TAP-TO-VIEW] Carga el video SOLO al tocar el placeholder ▶ (para tandas sin copia local, sin
-// forzar la descarga del original pesado que podría colgarse). Global porque el onclick es inline.
+// Carga el video SOLO al tocar el placeholder ▶ (tandas sin copia local). Global (onclick inline).
 window._dbPlayVid=function(el){
   try{
     var src=el && el.dataset && el.dataset.src; if(!src) return;
@@ -27735,137 +27734,243 @@ window._dbPlayVid=function(el){
     if(el.parentNode) el.parentNode.replaceChild(v,el);
   }catch(_){}
 };
-function _abrirDosisBloque(ids){
+
+// Preview de la fila (reproducible). Usa el blob LOCAL si existe (instantáneo), si no la URL de nube.
+function _dbPreviewHTML(r){
+  var m=r.media||null;
+  var isVid=(m&&m.type&&m.type.indexOf('video')===0);
+  var isImg=(m&&m.type&&m.type.indexOf('image')===0);
+  var src=m?(m.url||m.data||''):'';
+  var hasBlob=false;
+  try{
+    var lb=window._dbLocalBlobs&&window._dbLocalBlobs[r.nid];
+    if(lb){ if(!window._dbBlobURLs[r.nid]) window._dbBlobURLs[r.nid]=URL.createObjectURL(lb); src=window._dbBlobURLs[r.nid]; hasBlob=true;
+      isVid=((lb.type||'').indexOf('video')===0); isImg=((lb.type||'').indexOf('image')===0); }
+  }catch(_){}
+  var vst='width:100%;max-height:190px;object-fit:cover;border-radius:10px;background:#000;margin-bottom:6px;display:block';
+  if(src && isVid && hasBlob) return '<video src="'+escapeAttr_(src)+'#t=0.1" controls playsinline preload="metadata" style="'+vst+'"></video>';
+  if(src && isVid) return '<div class="db-vidph" data-src="'+escapeAttr_(src)+'" onclick="_dbPlayVid(this)" style="position:relative;width:100%;height:150px;border-radius:10px;background:#111;margin-bottom:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff"><div style="text-align:center"><div style="font-size:34px;line-height:1">▶</div><div style="font-size:12px;opacity:.85;margin-top:2px">Toca para ver el video</div></div></div>';
+  if(src && isImg) return '<img src="'+escapeAttr_(src)+'" loading="lazy" decoding="async" style="width:100%;max-height:190px;object-fit:cover;border-radius:10px;margin-bottom:6px;display:block">';
+  if(!m && r.estado==='subiendo') return '<div style="padding:14px;text-align:center;color:#9BA3B5;background:#F4F6F9;border-radius:10px;margin-bottom:6px;font-size:12.5px">🎥 Subiendo…</div>';
+  return '';
+}
+
+function _dbRowHTML(r, inpCss){
+  var isVid=(r.media&&r.media.type&&r.media.type.indexOf('video')===0)||(window._dbLocalBlobs&&window._dbLocalBlobs[r.nid]&&(window._dbLocalBlobs[r.nid].type||'').indexOf('video')===0);
+  var ic=isVid?'🎥':((r.media&&r.media.type&&r.media.type.indexOf('image')===0)?'🖼️':'📝');
+  var subida=(window._dbMode==='subida');
+  var ds='font-size:13.5px;padding:7px 9px;border:1.5px solid var(--gray-200);border-radius:9px;font-family:inherit;box-sizing:border-box';
+  var estadoHTML = subida ? '<div id="db-estado-'+r.nid+'" style="min-height:20px;margin:2px 0 6px"></div>' : '';
+  // Destino: 🏠 A casa / 🔒 Solo clínica (controla paraCasa). Hidden db-dest-<nid>.
+  var destCasa=(r.destino!=='clinica');
+  var destBtn=function(val,txt,on){ return '<button type="button" onclick="_dbDestino(\''+escapeAttr_(r.nid)+'\',\''+val+'\')" id="db-destbtn-'+val+'-'+r.nid+'" style="flex:1;border:1.5px solid '+(on?'var(--navy)':'var(--gray-200)')+';background:'+(on?'var(--navy)':'#fff')+';color:'+(on?'#fff':'var(--gray-600)')+';border-radius:9px;padding:6px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">'+txt+'</button>'; };
+  return '<div style="border:1px solid var(--gray-100);border-radius:12px;padding:10px;margin-bottom:8px">'
+    +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'
+      +'<input type="checkbox" id="db-sel-'+r.nid+'" onchange="_dbActualizarContadorSel()" style="width:20px;height:20px;flex-shrink:0;accent-color:var(--navy)">'
+      +'<span style="font-size:18px">'+ic+'</span>'
+      +'<input id="db-nombre-'+r.nid+'" value="'+escapeAttr_(r.nombre||'')+'" data-init="'+escapeAttr_(r.nombre||'')+'" placeholder="Nombre del ejercicio" style="flex:1;min-width:0;font-weight:700;'+ds+'">'
+    +'</div>'
+    +_dbPreviewHTML(r)
+    +estadoHTML
+    +'<input type="hidden" id="db-dest-'+r.nid+'" value="'+(destCasa?'casa':'clinica')+'">'
+    +'<div style="display:flex;gap:6px;margin-bottom:6px">'+destBtn('casa','🏠 A casa',destCasa)+destBtn('clinica','🔒 Solo clínica',!destCasa)+'</div>'
+    // DOS dosis independientes
+    +'<div style="display:flex;align-items:center;gap:6px;margin-bottom:5px">'
+      +'<span style="font-size:12px;font-weight:800;color:var(--navy);width:52px;flex-shrink:0">🏠 Casa</span>'
+      +'<input id="db-casa-'+r.nid+'" value="'+escapeAttr_(r.dCasa||'')+'" data-init="'+escapeAttr_(r.dCasa||'')+'" placeholder="Dosis que SÍ se envía (ej: 3×15 · diario)" style="flex:1;min-width:0;'+ds+'">'
+      +'<button type="button" title="Copiar la de casa a hoy" onclick="_dbCopyDose(\''+escapeAttr_(r.nid)+'\',\'c2h\')" style="background:none;border:none;font-size:15px;cursor:pointer;color:var(--navy);flex-shrink:0">⇄</button>'
+    +'</div>'
+    +'<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">'
+      +'<span style="font-size:12px;font-weight:800;color:#8A5E0C;width:52px;flex-shrink:0">🏥 Hoy</span>'
+      +'<input id="db-hoy-'+r.nid+'" value="'+escapeAttr_(r.dHoy||'')+'" data-init="'+escapeAttr_(r.dHoy||'')+'" placeholder="Dosis de consulta (NO se envía al paciente)" style="flex:1;min-width:0;'+ds+'">'
+    +'</div>'
+    +'<input id="db-indic-'+r.nid+'" value="'+escapeAttr_(r.indic||'')+'" data-init="'+escapeAttr_(r.indic||'')+'" placeholder="Indicaciones (opcional)" style="width:100%;'+ds+'">'
+    +'</div>';
+}
+
+function _dbCopyDose(nid, dir){
+  var c=document.getElementById('db-casa-'+nid), h=document.getElementById('db-hoy-'+nid); if(!c||!h) return;
+  if(dir==='c2h'){ h.value=c.value; } else { c.value=h.value; }
+}
+function _dbDestino(nid,val){
+  var hid=document.getElementById('db-dest-'+nid); if(hid) hid.value=val;
+  ['casa','clinica'].forEach(function(v){
+    var b=document.getElementById('db-destbtn-'+v+'-'+nid); if(!b) return;
+    var on=(v===val);
+    b.style.background=on?'var(--navy)':'#fff'; b.style.color=on?'#fff':'var(--gray-600)'; b.style.borderColor=on?'var(--navy)':'var(--gray-200)';
+  });
+}
+function _dbSetTgt(scope,val){
+  window._dbTgt[scope]=val;
+  ['casa','hoy','ambas'].forEach(function(v){
+    var b=document.getElementById('db-tgt-'+scope+'-'+v); if(!b) return;
+    var on=(v===val);
+    b.style.background=on?'var(--navy)':'#fff'; b.style.color=on?'#fff':'var(--gray-600)'; b.style.borderColor=on?'var(--navy)':'var(--gray-200)';
+  });
+}
+function _dbTgtBtns(scope){
+  var cur=window._dbTgt[scope]||'casa';
+  var mk=function(v,txt){ var on=(v===cur); return '<button type="button" onclick="_dbSetTgt(\''+scope+'\',\''+v+'\')" id="db-tgt-'+scope+'-'+v+'" style="border:1.5px solid '+(on?'var(--navy)':'var(--gray-200)')+';background:'+(on?'var(--navy)':'#fff')+';color:'+(on?'#fff':'var(--gray-600)')+';border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit">'+txt+'</button>'; };
+  return '<div style="display:flex;gap:5px;margin-bottom:6px">'+mk('casa','🏠 Casa')+mk('hoy','🏥 Hoy')+mk('ambas','Ambas')+'</div>';
+}
+
+function _abrirDosisBloque(ids, opts){
+  opts=opts||{};
   if(!currentPatient){ showToast('No hay paciente activo','error'); return; }
-  var todos=Array.isArray(currentPatient.ejercicios)?currentPatient.ejercicios:[];
-  var lista=(Array.isArray(ids)&&ids.length)?todos.filter(function(e){return ids.indexOf(e.id)>=0;}):todos.filter(function(e){return !_ejEliminado(e);});
-  if(!lista.length){ showToast('No hay ejercicios para dosificar','warning'); return; }
-  window._dbIds=lista.map(function(e){return e.id;});
+  var modo=opts.modo||'existente';
+  window._dbMode=modo;
+  var rows;
+  if(modo==='subida'){
+    rows=(window._dbRows||[]);
+    if(!rows.length){ showToast('No hay videos para dosificar','warning'); return; }
+  } else {
+    var todos=Array.isArray(currentPatient.ejercicios)?currentPatient.ejercicios:[];
+    var lista=(Array.isArray(ids)&&ids.length)?todos.filter(function(e){return ids.indexOf(e.id)>=0 && !_ejEliminado(e);}):todos.filter(function(e){return !_ejEliminado(e);});
+    if(!lista.length){ showToast('No hay ejercicios para dosificar','warning'); return; }
+    rows=lista.map(function(e){
+      var dCasa=_ejValEditable(e.dosis)||[e.series,e.repeticiones,e.tiempo,e.frecuencia,e.duracion].filter(Boolean).join(' · ');
+      return { nid:e.id, nombre:(e.nombre||e.name||''), estado:'ok', media:e.media||null,
+               dCasa:dCasa, dHoy:_ejValEditable(e.dosisHoy)||'', indic:_ejValEditable(e.indicaciones)||'',
+               destino:(e.paraCasa===false?'clinica':'casa'), _exist:true };
+    });
+    window._dbRows=rows;   // fuente única para leer/guardar (en modo existente los _exist refieren a currentPatient.ejercicios por nid)
+  }
+  window._dbIds=rows.map(function(r){return r.nid;});
   var old=document.getElementById('dosis-bloque-overlay'); if(old) old.remove();
-  // [DB-PREVIEW-LOCAL] revoca URLs de blob de una apertura anterior antes de crear nuevas (no fugar memoria).
   try{ if(window._dbBlobURLs){ Object.keys(window._dbBlobURLs).forEach(function(k){ try{ URL.revokeObjectURL(window._dbBlobURLs[k]); }catch(_){} }); } }catch(_){}
   window._dbBlobURLs={};
   var ov=document.createElement('div'); ov.id='dosis-bloque-overlay';
   ov.style.cssText='position:fixed;inset:0;z-index:10000;background:rgba(10,20,40,.94);overflow-y:auto;padding:12px';
   var inpCss='width:100%;box-sizing:border-box;font-size:14px;padding:8px 10px;border:1.5px solid var(--gray-200);border-radius:10px;font-family:inherit';
-  var rows=lista.map(function(e){
-    var isVid=(e.media&&e.media.type&&e.media.type.indexOf('video')===0);
-    var isImg=(e.media&&e.media.type&&e.media.type.indexOf('image')===0);
-    var ic=isVid?'🎥':(isImg?'🖼️':'📝');
-    // [DB-PREVIEW-LOCAL 2026-10-30] Si el archivo se acaba de subir en ESTE equipo, usamos el blob LOCAL
-    // (URL.createObjectURL) → se ve AL INSTANTE sin bajar nada de la nube (clave ahora que subimos el
-    // ORIGINAL sin faststart; bajarlo para el póster sería lento). Si no hay blob local (reabrir después),
-    // cae a la URL de la nube (que para entonces ya está optimizada por el servidor).
-    var src=e.media?(e.media.url||e.media.data||''):'';
-    var _hasBlob=false;
-    try{
-      var _lb=window._dbLocalBlobs&&window._dbLocalBlobs[e.id];
-      if(_lb){ if(!window._dbBlobURLs[e.id]) window._dbBlobURLs[e.id]=URL.createObjectURL(_lb); src=window._dbBlobURLs[e.id]; _hasBlob=true; }
-    }catch(_){}
-    var ver=src?('<button type="button" onclick="window.open(\''+escapeAttr_(src)+'\',\'_blank\')" style="background:none;border:none;font-size:13px;color:var(--navy);cursor:pointer;padding:2px 4px;white-space:nowrap">👁 ver</button>'):'';
-    // [DB-PREVIEW] SIEMPRE SE VE el video/la foto en la fila (feedback de Carlos 2026-10-30: con puro
-    // nombre de cámara "IMG_7864" no sabes CUÁL estás dosificando). Mismo patrón que la tarjeta de
-    // ejercicios: #t=0.1 + preload=metadata solo baja el primer cuadro (los videos van con faststart,
-    // es barato) y controls → le das play ahí mismo para confirmar cuál es ANTES de nombrar/dosificar.
-    var prev='';
-    if(src && isVid && _hasBlob){
-      // Copia LOCAL (recién subido): se ve AL INSTANTE desde el teléfono, sin bajar nada.
-      prev='<video src="'+escapeAttr_(src)+'#t=0.1" controls playsinline preload="metadata" style="width:100%;max-height:190px;object-fit:cover;border-radius:10px;background:#000;margin-bottom:6px;display:block"></video>';
-    } else if(src && isVid){
-      // Sin copia local (tanda anterior): NO forzamos descarga del original pesado (podría no tener
-      // faststart y colgarse). Botón ▶ que carga el video SOLO al tocarlo (_dbPlayVid). Nunca se cuelga.
-      prev='<div class="db-vidph" data-src="'+escapeAttr_(src)+'" onclick="_dbPlayVid(this)" style="position:relative;width:100%;height:150px;border-radius:10px;background:#111;margin-bottom:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff">'
-        +'<div style="text-align:center"><div style="font-size:34px;line-height:1">▶</div><div style="font-size:12px;opacity:.85;margin-top:2px">Toca para ver el video</div></div></div>';
-    } else if(src && isImg){
-      prev='<img src="'+escapeAttr_(src)+'" loading="lazy" decoding="async" style="width:100%;max-height:190px;object-fit:cover;border-radius:10px;margin-bottom:6px;display:block">';
-    } else if(e.media){
-      prev='<div style="padding:14px;text-align:center;color:#9BA3B5;background:#F4F6F9;border-radius:10px;margin-bottom:6px;font-size:12.5px">'+ic+' El video aún está subiendo — cierra y vuelve a abrir en un momento</div>';
-    }
-    var dosisVal=_ejValEditable(e.dosis)||[e.series,e.repeticiones,e.tiempo,e.frecuencia,e.duracion].filter(Boolean).join(' · ');
-    return '<div style="border:1px solid var(--gray-100);border-radius:12px;padding:10px;margin-bottom:8px">'
-      +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'
-        +'<input type="checkbox" id="db-sel-'+e.id+'" onchange="_dbActualizarContadorSel()" style="width:20px;height:20px;flex-shrink:0;accent-color:var(--navy)">'
-        +'<span style="font-size:18px">'+ic+'</span>'
-        +'<input id="db-nombre-'+e.id+'" value="'+escapeAttr_(e.nombre||e.name||'')+'" data-init="'+escapeAttr_(e.nombre||e.name||'')+'" placeholder="Nombre del ejercicio" style="flex:1;min-width:0;font-size:14px;font-weight:700;padding:7px 9px;border:1.5px solid var(--gray-200);border-radius:10px;font-family:inherit">'
-        +ver
-      +'</div>'
-      +prev
-      +'<input id="db-dosis-'+e.id+'" value="'+escapeAttr_(dosisVal)+'" data-init="'+escapeAttr_(dosisVal)+'" placeholder="Dosis (ej: 3×15 · diario)" style="'+inpCss+';margin-bottom:6px">'
-      +'<input id="db-indic-'+e.id+'" value="'+escapeAttr_(_ejValEditable(e.indicaciones))+'" data-init="'+escapeAttr_(_ejValEditable(e.indicaciones))+'" placeholder="Indicaciones (opcional)" style="'+inpCss+'">'
-      +'</div>';
-  }).join('');
-  // Al tocar un atajo: llena el campo Y pone el cursor ahí para EDITARLO (pedido de Carlos: dejar
-  // el estiramiento dinámico, o "3×12 y al finalizar mantén la postura"). También puede escribir desde cero.
+  var rowsHTML=rows.map(function(r){ return _dbRowHTML(r, inpCss); }).join('');
   var _mkChips=function(arr){ return arr.map(function(v){ return '<button type="button" class="chip-quick" data-v="'+escapeAttr_(v)+'" onclick="var a=document.getElementById(\'db-all-dosis\');if(a){a.value=this.dataset.v;try{a.focus();a.setSelectionRange(a.value.length,a.value.length);}catch(_){}}">'+escapeHTML(v)+'</button>'; }).join(''); };
-  var chips=_mkChips(_DB_DOSIS_PRESETS);
-  var chipsHSR=_mkChips(_DB_DOSIS_HSR);
-  ov.innerHTML='<div style="max-width:620px;margin:0 auto;background:white;border-radius:14px;padding:14px">'
-    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div style="font-size:17px;font-weight:800;color:var(--navy)">💊 Dosificación rápida · '+lista.length+'</div><button onclick="_dbCerrar()" style="background:none;border:none;font-size:22px;color:var(--gray-400);cursor:pointer">×</button></div>'
+  var titulo=(modo==='subida')?('📥 Subiendo y dosificando · '+rows.length):('💊 Dosificación rápida · '+rows.length);
+  var sub=(modo==='subida')?'<div style="font-size:12px;color:var(--gray-400);margin:-4px 0 10px">Dosifica MIENTRAS suben. Cada fila avisa cuando terminó ✅ (o 🔄 reintenta).</div>':'';
+  ov.innerHTML='<div style="max-width:620px;margin:0 auto;background:white;border-radius:14px;padding:14px;padding-bottom:84px">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div style="font-size:17px;font-weight:800;color:var(--navy)">'+titulo+'</div><button onclick="_dbCerrar()" style="background:none;border:none;font-size:22px;color:var(--gray-400);cursor:pointer">×</button></div>'
+    +sub
     +'<div style="background:#EEF4FB;border:1px solid #C7D8EE;border-radius:12px;padding:10px;margin-bottom:12px">'
-      +'<div style="font-size:12px;font-weight:800;color:var(--navy);margin-bottom:6px">✍️ Escribe tu dosis / indicación (o toca un atajo y edítalo)</div>'
+      +'<div style="font-size:12px;font-weight:800;color:var(--navy);margin-bottom:6px">✍️ Aplicar una dosis a varios</div>'
+      +_dbTgtBtns('all')
       +'<input id="db-all-dosis" placeholder="Escribe aquí: ej. 3×12 y al finalizar mantén la postura" style="'+inpCss+';margin-bottom:6px">'
       +'<div style="font-size:10.5px;font-weight:800;color:var(--gray-600);margin:4px 0 3px">Atajos</div>'
-      +'<div class="chip-row" style="margin-bottom:6px">'+chips+'</div>'
+      +'<div class="chip-row" style="margin-bottom:6px">'+_mkChips(_DB_DOSIS_PRESETS)+'</div>'
       +'<div style="font-size:10.5px;font-weight:800;color:var(--gray-600);margin:6px 0 3px">Tendón · HSR (carga pesada-lenta)</div>'
-      +'<div class="chip-row" style="margin-bottom:6px">'+chipsHSR+'</div>'
+      +'<div class="chip-row" style="margin-bottom:6px">'+_mkChips(_DB_DOSIS_HSR)+'</div>'
       +'<input id="db-all-indic" placeholder="Indicaciones (opcional) — ej. mantén la última repetición 10 s" style="'+inpCss+';margin-bottom:8px">'
       +'<div style="display:flex;gap:8px">'
         +'<button type="button" onclick="_dbAplicar(false)" style="flex:1;background:var(--navy);color:white;border:none;border-radius:12px;padding:10px;font-weight:800;cursor:pointer;font-family:inherit">📋 A TODOS</button>'
         +'<button type="button" id="db-btn-sel" onclick="_dbAplicar(true)" disabled style="flex:1;background:#2E7D52;color:white;border:none;border-radius:12px;padding:10px;font-weight:800;cursor:pointer;font-family:inherit">✓ A seleccionados (<span id="db-sel-count">0</span>)</button>'
       +'</div>'
       +'<div style="display:flex;gap:10px;justify-content:center;margin-top:7px"><button type="button" onclick="_dbMarcar(true)" style="background:none;border:none;color:var(--navy);font-size:12px;font-weight:700;cursor:pointer">Marcar todos</button><span style="color:var(--gray-200)">·</span><button type="button" onclick="_dbMarcar(false)" style="background:none;border:none;color:var(--gray-400);font-size:12px;font-weight:700;cursor:pointer">Desmarcar</button></div>'
-      +'<div style="font-size:11px;color:var(--gray-400);margin-top:6px;line-height:1.4">Tip: marca los de fuerza → "A seleccionados"; luego marca los de estiramiento y ponles su dosis.</div>'
     +'</div>'
-    +'<div>'+rows+'</div>'
-    +'<button type="button" onclick="_dbGuardarTodos()" style="width:100%;background:var(--green);color:white;border:none;border-radius:14px;padding:12px;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit;margin-top:4px">💾 Guardar todos ('+lista.length+')</button>'
+    +'<div>'+rowsHTML+'</div>'
+    +'<button type="button" onclick="_dbGuardarTodos()" style="width:100%;background:var(--green);color:white;border:none;border-radius:14px;padding:12px;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit;margin-top:4px">💾 Guardar todos ('+rows.length+')</button>'
     +'<button type="button" onclick="_dbCerrar()" style="width:100%;background:white;border:1.5px solid var(--gray-200);color:var(--gray-600);border-radius:14px;padding:10px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:8px">Cerrar</button>'
-    +'<div style="height:16px"></div></div>';
+    +'<div style="height:12px"></div></div>'
+    // Barra FIJA para dosificar seleccionados sin bajar por toda la lista.
+    +'<div id="db-selbar" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:10001;background:var(--navy);color:#fff;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px rgba(0,0,0,.3)">'
+      +'<button type="button" onclick="_dbSheetSel()" style="width:100%;max-width:620px;margin:0 auto;display:block;background:#fff;color:var(--navy);border:none;border-radius:12px;padding:11px;font-weight:800;font-size:14.5px;cursor:pointer;font-family:inherit">✓ Dosificar <span id="db-selbar-count">0</span> seleccionados</button>'
+    +'</div>';
   document.body.appendChild(ov);
+  _dbSetTgt('all', window._dbTgt.all||'casa');
+  // pintar estados de subida (modo subida) para las filas que ya hayan avanzado
+  if(modo==='subida'){ (window._dbRows||[]).forEach(function(r){ _dbPintarEstadoFila(r.nid); }); }
   _dbActualizarContadorSel();
 }
+
+// Aplica la dosis/indicación del panel a TODOS o SELECCIONADOS, al destino elegido (casa/hoy/ambas).
 function _dbAplicar(soloSel){
   var ad=document.getElementById('db-all-dosis'), ai=document.getElementById('db-all-indic');
   var d=(ad?ad.value:'').trim(), ind=(ai?ai.value:'').trim();
   if(!d && !ind){ showToast('Escribe o elige una dosis (o indicaciones) arriba','error'); return; }
+  var tgt=window._dbTgt.all||'casa';
   var ids=window._dbIds||[];
   var targets=soloSel?ids.filter(function(id){ var c=document.getElementById('db-sel-'+id); return c&&c.checked; }):ids.slice();
   if(soloSel && !targets.length){ showToast('Marca al menos un ejercicio (casilla)','error'); return; }
-  targets.forEach(function(id){
-    if(d){ var de=document.getElementById('db-dosis-'+id); if(de) de.value=d; }
-    if(ind){ var ie=document.getElementById('db-indic-'+id); if(ie) ie.value=ind; }
-  });
+  _dbAplicarA(targets, d, ind, tgt);
   showToast('✓ Aplicado a '+targets.length+(soloSel?(' seleccionado'+(targets.length!==1?'s':'')):' (todos)'),'success');
   if(soloSel){ _dbMarcar(false); }
 }
+function _dbAplicarA(targets, d, ind, tgt){
+  targets.forEach(function(id){
+    if(d){
+      if(tgt==='casa'||tgt==='ambas'){ var c=document.getElementById('db-casa-'+id); if(c) c.value=d; }
+      if(tgt==='hoy'||tgt==='ambas'){ var h=document.getElementById('db-hoy-'+id); if(h) h.value=d; }
+    }
+    if(ind){ var ie=document.getElementById('db-indic-'+id); if(ie) ie.value=ind; }
+  });
+}
+// Barra fija → hoja compacta para dosificar los seleccionados SIN subir al panel de arriba.
+function _dbSheetSel(){
+  var ids=(window._dbIds||[]).filter(function(id){ var c=document.getElementById('db-sel-'+id); return c&&c.checked; });
+  if(!ids.length){ showToast('Marca al menos un ejercicio','error'); return; }
+  var old=document.getElementById('db-sheet'); if(old) old.remove();
+  var inpCss='width:100%;box-sizing:border-box;font-size:14px;padding:9px 10px;border:1.5px solid var(--gray-200);border-radius:10px;font-family:inherit';
+  var sh=document.createElement('div'); sh.id='db-sheet';
+  sh.style.cssText='position:fixed;inset:0;z-index:10002;background:rgba(10,20,40,.5);display:flex;align-items:flex-end';
+  sh.innerHTML='<div style="background:#fff;width:100%;max-width:620px;margin:0 auto;border-radius:16px 16px 0 0;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))">'
+    +'<div style="font-size:15px;font-weight:800;color:var(--navy);margin-bottom:8px">Dosificar '+ids.length+' seleccionados</div>'
+    +_dbTgtBtns('sh')
+    +'<input id="db-sh-dose" placeholder="Dosis (ej: 3×12 · diario)" style="'+inpCss+';margin-bottom:8px">'
+    +'<div style="display:flex;gap:8px">'
+      +'<button type="button" onclick="_dbSheetCerrar()" style="flex:1;background:#fff;border:1.5px solid var(--gray-200);color:var(--gray-600);border-radius:12px;padding:11px;font-weight:700;cursor:pointer;font-family:inherit">Cancelar</button>'
+      +'<button type="button" onclick="_dbSheetAplicar()" style="flex:2;background:var(--navy);color:#fff;border:none;border-radius:12px;padding:11px;font-weight:800;cursor:pointer;font-family:inherit">Aplicar a '+ids.length+'</button>'
+    +'</div></div>';
+  document.body.appendChild(sh);
+  _dbSetTgt('sh', window._dbTgt.sh||'casa');
+  setTimeout(function(){ var i=document.getElementById('db-sh-dose'); if(i) i.focus(); }, 30);
+}
+function _dbSheetCerrar(){ var s=document.getElementById('db-sheet'); if(s) s.remove(); }
+function _dbSheetAplicar(){
+  var i=document.getElementById('db-sh-dose'); var d=(i?i.value:'').trim();
+  if(!d){ showToast('Escribe una dosis','error'); return; }
+  var ids=(window._dbIds||[]).filter(function(id){ var c=document.getElementById('db-sel-'+id); return c&&c.checked; });
+  _dbAplicarA(ids, d, '', window._dbTgt.sh||'casa');
+  _dbSheetCerrar();
+  showToast('✓ Aplicado a '+ids.length+' seleccionados','success');
+}
+
+// Lee los valores actuales de una fila desde el DOM.
+function _dbLeerFila(nid){
+  var g=function(p){ var el=document.getElementById(p+nid); return el?String(el.value||'').trim():''; };
+  return { nombre:g('db-nombre-'), dCasa:g('db-casa-'), dHoy:g('db-hoy-'), indic:g('db-indic-'), destino:(g('db-dest-')||'casa') };
+}
+
 function _dbCerrar(force){
-  // [AUDITORÍA 2026-11-30 · riesgo #4 ChatGPT] no cerrar el dosificador perdiendo nombres/dosis/indicaciones
-  // tecleados o aplicados sin «💾 Guardar todos». Compara cada input contra su data-init; si hay cambios y no
-  // es cierre FORZADO (el que hace _dbGuardarTodos tras persistir), pide confirmación. Aceptar = descartar y
-  // cerrar · Cancelar = volver. Tras guardar, input.value === data-init-actualizado → no re-pregunta.
+  // No cerrar perdiendo nombres/dosis tecleados sin «Guardar todos».
   if(!force){
     var ov0=document.getElementById('dosis-bloque-overlay'); var sucio=false;
-    if(ov0){ var ins=ov0.querySelectorAll('input[id^="db-nombre-"],input[id^="db-dosis-"],input[id^="db-indic-"]');
+    if(ov0){ var ins=ov0.querySelectorAll('input[id^="db-nombre-"],input[id^="db-casa-"],input[id^="db-hoy-"],input[id^="db-indic-"]');
       for(var i=0;i<ins.length;i++){ if(String(ins[i].value)!==String(ins[i].getAttribute('data-init')||'')){ sucio=true; break; } } }
-    if(sucio && !confirm('Hay dosificación sin guardar.\n\n¿Cerrar y descartar los cambios?\n\n(Aceptar = cerrar sin guardar · Cancelar = volver y tocar «💾 Guardar todos»)')) return;
+    // En subida, si hay filas aún no guardadas (nunca materializadas), también avisar.
+    var pend=(window._dbMode==='subida') && (window._dbRows||[]).length>0;
+    if((sucio||pend) && !confirm('Hay dosificación sin guardar.\n\n¿Cerrar y descartar?\n\n(Aceptar = cerrar sin guardar · Cancelar = volver y tocar «💾 Guardar todos»)')) return;
   }
+  _dbSheetCerrar();
   var ov=document.getElementById('dosis-bloque-overlay'); if(ov) ov.remove();
-  // [DB-PREVIEW-LOCAL] revoca las URLs de blob de esta apertura (los File refs en _dbLocalBlobs se
-  // conservan por si reabre el MISMO lote sin guardar; se liberan al Guardar en _dbGuardarTodos).
   try{ if(window._dbBlobURLs){ Object.keys(window._dbBlobURLs).forEach(function(k){ try{ URL.revokeObjectURL(window._dbBlobURLs[k]); }catch(_){} }); window._dbBlobURLs={}; } }catch(_){}
+  // En subida, cerrar sin guardar descarta las filas (currentPatient.ejercicios nunca se tocó).
+  if(window._dbMode==='subida'){ try{ _dbLiberarBlobs((window._dbRows||[]).map(function(r){return r.nid;})); }catch(_){} window._dbRows=[]; window._dbMode='existente'; }
 }
-// Libera de memoria los blobs locales de ejercicios ya dosificados/guardados (8 videos ~160 MB).
 function _dbLiberarBlobs(ids){
   try{ if(window._dbLocalBlobs){ (ids||Object.keys(window._dbLocalBlobs)).forEach(function(id){ delete window._dbLocalBlobs[id]; }); } }catch(_){}
 }
+
 function _dbGuardarTodos(){
   if(!currentPatient){ _dbCerrar(true); return; }
+  if(window._dbMode==='subida'){ return _dbGuardarSubida(); }
+  // ── MODO EXISTENTE: actualizar los ejercicios ya guardados ──
   var ids=window._dbIds||[], n=0;
   ids.forEach(function(id){
     var e=(currentPatient.ejercicios||[]).find(function(x){return x.id===id;});
     if(!e) return;
-    var nmEl=document.getElementById('db-nombre-'+id); if(nmEl){ var nm=nmEl.value.trim(); if(nm){ e.nombre=nm; e.name=nm; } }
-    var dsEl=document.getElementById('db-dosis-'+id); if(dsEl){ e.dosis=dsEl.value.trim(); e.series='';e.repeticiones='';e.tiempo='';e.frecuencia='';e.duracion=''; }
-    var inEl=document.getElementById('db-indic-'+id); if(inEl){ var iv=inEl.value.trim(); if(iv) e.indicaciones=iv; }
+    var f=_dbLeerFila(id);
+    if(f.nombre){ e.nombre=f.nombre; e.name=f.nombre; }
+    e.dosis=f.dCasa; e.series='';e.repeticiones='';e.tiempo='';e.frecuencia='';e.duracion='';
+    e.dosisHoy=f.dHoy;
+    if(f.indic) e.indicaciones=f.indic;
+    e.paraCasa=(f.destino!=='clinica');
     n++;
   });
   var idxP=patientsDB.findIndex(function(x){return x.id===currentPatient.id;}); if(idxP>=0) patientsDB[idxP]=currentPatient;
@@ -27875,6 +27980,59 @@ function _dbGuardarTodos(){
     showToast((res&&res.ok?'✅ ':'⚠️ ')+n+' ejercicio'+(n!==1?'s':'')+(res&&res.ok?' dosificados':' guardados local'), res&&res.ok?'success':'warning');
     _dbCerrar(true); _dbLiberarBlobs(_idsG); try{ renderEjercicios(); }catch(_){}
   }).catch(function(){ showToast('⚠️ Guardado local — se subirá al reconectar','warning'); _dbCerrar(true); _dbLiberarBlobs(_idsG); try{ renderEjercicios(); }catch(_){} });
+}
+
+// Guarda las filas de SUBIDA que ya terminaron (estado ok). Las que siguen subiendo o fallaron se
+// quedan en el modal (aviso) — nunca se materializan a medias ni se pierde lo tecleado.
+function _dbGuardarSubida(){
+  var rows=(window._dbRows||[]);
+  var _pid=(rows[0]&&rows[0].pid)||null;
+  // Guardia de paciente: la subida es async; no adjuntar al paciente equivocado.
+  if(!currentPatient || (_pid && currentPatient.id!==_pid)){ showToast('Cambiaste de paciente — no se guardó aquí','warning'); return; }
+  var listos=rows.filter(function(r){ return r.estado==='ok' && r.media; });
+  var pendientes=rows.filter(function(r){ return r.estado!=='ok' || !r.media; });
+  if(!listos.length){ showToast('Aún no termina de subir ningún video — espera o reintenta','warning'); return; }
+  if(!currentPatient.ejercicios) currentPatient.ejercicios=[];
+  var materializados=[];
+  listos.forEach(function(r){
+    var f=_dbLeerFila(r.nid);
+    var nombre=f.nombre||r.nombre||('Ejercicio '+todayFmt());
+    currentPatient.ejercicios.push({
+      id:r.nid, nombre:nombre, name:nombre,
+      objetivo:'Ejercicio terapéutico indicado en plan de rehabilitación',
+      dosis:f.dCasa||'', dosisHoy:f.dHoy||'', series:'', repeticiones:'', tiempo:'', frecuencia:'', duracion:'',
+      indicaciones:f.indic||'', precauciones:'', observaciones:'',
+      fecha:todayFmt(), terapeuta:r.ter||'', estado:'activo', paraCasa:(f.destino!=='clinica'), media:r.media
+    });
+    materializados.push(r.nid);
+  });
+  var idxP=patientsDB.findIndex(function(x){return x.id===currentPatient.id;}); if(idxP>=0) patientsDB[idxP]=currentPatient;
+  try{ if(typeof window._FST_invalidarVistaPacientes==='function') window._FST_invalidarVistaPacientes(); }catch(_){}
+  var ok=materializados.length;
+  // Dejar en _dbRows SOLO las pendientes (para que el fisio las reintente/termine).
+  window._dbRows=pendientes;
+  saveDB('pts',[currentPatient],{camposHist:['ejercicios']}).then(function(res){
+    showToast((res&&res.ok?'✅ ':'⚠️ ')+ok+' ejercicio'+(ok!==1?'s':'')+(res&&res.ok?' subido'+(ok!==1?'s':''):' guardados local')+(pendientes.length?(' · '+pendientes.length+' pendiente'+(pendientes.length!==1?'s':'')):''), res&&res.ok?'success':'warning');
+    _dbLiberarBlobs(materializados);
+    _dbCerrarTrasGuardar(pendientes);
+  }).catch(function(){
+    showToast('⚠️ '+ok+' guardados local — se subirán al reconectar','warning');
+    _dbLiberarBlobs(materializados);
+    _dbCerrarTrasGuardar(pendientes);
+  });
+}
+// Tras guardar en modo subida: si quedan pendientes, reabrir el dosificador con ellas; si no, cerrar.
+function _dbCerrarTrasGuardar(pendientes){
+  if(pendientes && pendientes.length){
+    window._dbRows=pendientes;
+    _abrirDosisBloque(null, {modo:'subida'});
+    try{ renderEjercicios(); }catch(_){}
+  } else {
+    window._dbRows=[]; window._dbMode='existente';
+    _dbCerrar(true);
+    try{ goBack(); }catch(_){}
+    try{ renderEjercicios(); }catch(_){}
+  }
 }
 
 // ── BORRADOR ANTI-PÉRDIDA del formulario de EJERCICIO (mismo patrón que Nuevo/SOAP) ──────
