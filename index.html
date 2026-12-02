@@ -1495,7 +1495,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-02a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-02b';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -16771,7 +16771,7 @@ function _agregarLineaTratamiento(linea){
 // 1B: ejercicios del paciente (pestaña Ejercicios) como chips → línea en el tratamiento.
 // La dosis (series×reps) se escribe/ajusta en el propio campo: no se inventa un default.
 function _ejChipsHTML(p){
-  var ejs=((p&&Array.isArray(p.ejercicios))?p.ejercicios:[]).map(function(e){return e?String(e.label||e.name||'').trim():'';}).filter(Boolean);
+  var ejs=((p&&Array.isArray(p.ejercicios))?p.ejercicios:[]).filter(function(e){return e && !_ejEliminado(e);}).map(function(e){return String(e.label||e.name||'').trim();}).filter(Boolean);
   if(!ejs.length) return '';
   return '<div style="font-size:11px;font-weight:800;color:var(--navy);margin-top:8px">🏋️ Ejercicios del paciente <span style="font-weight:400;color:var(--gray-400)">(toca para agregar; anota series×reps)</span></div><div class="chip-row">'+
     ejs.map(function(n){ return '<button type="button" class="chip-quick" onclick="_ejAplicar('+JSON.stringify(n).replace(/"/g,'&quot;')+')">'+escapeHTML(n)+'</button>'; }).join('')+'</div>';
@@ -26007,7 +26007,8 @@ function showEjercicios(){
     });
   }
   document.getElementById('ej-topbar-name').textContent = currentPatient.name.split(' ').slice(0,2).join(' ');
-  document.getElementById('ej-topbar-meta').textContent = `${currentPatient.ejercicios.length} ejercicio${currentPatient.ejercicios.length!==1?'s':''}`;
+  var _nViv=((currentPatient&&Array.isArray(currentPatient.ejercicios))?currentPatient.ejercicios:[]).filter(function(e){return !_ejEliminado(e);}).length;
+  document.getElementById('ej-topbar-meta').textContent = `${_nViv} ejercicio${_nViv!==1?'s':''}`;
   screenStack.push('screen-ejercicios');
   showScreen('screen-ejercicios', false);
   renderEjercicios();
@@ -26130,7 +26131,7 @@ async function _protoAEjercicios(){
   if(!items.length){ showToast('Esta fase no tiene ejercicios para el paciente (solo agentes físicos).','warning'); return; }
   if(!Array.isArray(p.ejercicios)) p.ejercicios=[];
   function norm(x){ return _protoNorm(String(x||'')).replace(/[^a-z0-9]+/g,' ').trim(); }
-  var existentes={}; p.ejercicios.forEach(function(e){ if(e) existentes[norm(e.nombre||e.name)]=true; });
+  var existentes={}; p.ejercicios.forEach(function(e){ if(e && !_ejEliminado(e)) existentes[norm(e.nombre||e.name)]=true; });
   var nuevos=items.map(function(t){ return _protoEjDeTexto(t, fase.obj); }).filter(function(ej){ return ej.nombre && !existentes[norm(ej.nombre)]; });
   if(!nuevos.length){ showToast('Esos ejercicios ya están en la rutina del paciente.','success'); _protoIrEjercicios(); return; }
   var ok=window.confirm('Se agregarán '+nuevos.length+' ejercicio(s) de la fase '+fase.id+' («'+(pr.nombre||'')+'») a la RUTINA del paciente. Podrás editarlos y enviarlos por WhatsApp. ¿Continuar?');
@@ -26802,9 +26803,14 @@ function enviarEjerciciosWhatsAppClinica(url){
   window.open(wa, '_blank'); // URL externa de WhatsApp — window.open es correcto aquí
 }
 
+// TOMBSTONE de ejercicios (2026-12-02): el backend FUSIONA ejercicios por id (mergeArraysPorId_, anti-clobber)
+// → un splice NUNCA se quita (el item sigue en el Sheet y REAPARECE). Al borrar se MARCA eliminado (no se
+// quita del array): el merge lo conserva por updatedAt nuevo, y aquí/en el link del paciente se oculta.
+function _ejEliminado(e){ return !!(e && (e.eliminado===true || e.estado==='eliminado')); }
 function renderEjercicios(){
   const p = currentPatient;
   const ejs = p.ejercicios || [];
+  const _ejsVis = ejs.filter(function(e){ return !_ejEliminado(e); });
   const c = document.getElementById('content-ejercicios');
   const token = p.ejerciciosToken;
   const activo = p.ejerciciosLinkActivo !== false;
@@ -26831,16 +26837,16 @@ function renderEjercicios(){
   </div>`;
 
   // Instrucción
-  if(!ejs.length){
+  if(!_ejsVis.length){
     html += `<div class="empty-state"><div class="emoji">🏃</div>
       <p>Sin ejercicios asignados aún.<br>Toca <b>+ Agregar</b> para crear el primer ejercicio.</p></div>`;
   } else {
     // Update topbar count
-    document.getElementById('ej-topbar-meta').textContent = `${ejs.length} ejercicio${ejs.length!==1?'s':''}`;
+    document.getElementById('ej-topbar-meta').textContent = `${_ejsVis.length} ejercicio${_ejsVis.length!==1?'s':''}`;
 
     // Dosificación en bloque: dosificar/nombrar varios sin abrir uno por uno (resalta si faltan dosis).
-    if(ejs.length>=2){
-      var _pendB=ejs.filter(_ejDosisPendiente).length;
+    if(_ejsVis.length>=2){
+      var _pendB=_ejsVis.filter(_ejDosisPendiente).length;
       html += `<button type="button" onclick="_abrirDosisBloque()" style="width:100%;background:${_pendB?'#FEF3C7':'#EEF4FB'};color:${_pendB?'#B45309':'var(--navy)'};border:1.5px solid ${_pendB?'#F59E0B':'var(--navy)'};border-radius:12px;padding:11px;font-weight:800;font-size:13.5px;cursor:pointer;font-family:inherit;margin-bottom:12px">💊 Dosificar en bloque${_pendB?(' · '+_pendB+' sin dosis'):''}</button>`;
     }
 
@@ -26948,6 +26954,7 @@ function renderEjercicios(){
     // grupo "🗓️ Sin nota SOAP · <fecha>". Más reciente arriba.
     const _grupos={}; const _orden=[];
     ejs.forEach((ej,i)=>{
+      if(_ejEliminado(ej)) return;   // tombstone: oculto en la lista (sigue en el array para el merge)
       const s=_sesDe(ej);
       let key, sortDay;
       if(s){ key='ses:'+String(s.id); sortDay=((typeof _diaCanon==='function')?_diaCanon(s.fecha):'')||''; }
@@ -27647,7 +27654,7 @@ window._dbPlayVid=function(el){
 function _abrirDosisBloque(ids){
   if(!currentPatient){ showToast('No hay paciente activo','error'); return; }
   var todos=Array.isArray(currentPatient.ejercicios)?currentPatient.ejercicios:[];
-  var lista=(Array.isArray(ids)&&ids.length)?todos.filter(function(e){return ids.indexOf(e.id)>=0;}):todos.slice();
+  var lista=(Array.isArray(ids)&&ids.length)?todos.filter(function(e){return ids.indexOf(e.id)>=0;}):todos.filter(function(e){return !_ejEliminado(e);});
   if(!lista.length){ showToast('No hay ejercicios para dosificar','warning'); return; }
   window._dbIds=lista.map(function(e){return e.id;});
   var old=document.getElementById('dosis-bloque-overlay'); if(old) old.remove();
@@ -28010,7 +28017,11 @@ function guardarEjercicio(continuar=false){
 function eliminarEjercicio(idx){
   if(!confirm('¿Eliminar este ejercicio?\nEsta acción no se puede deshacer.')) return;
   if(!currentPatient?.ejercicios) return;
-  currentPatient.ejercicios.splice(idx,1);
+  // TOMBSTONE (2026-12-02): NO splice (el backend re-une por id y el ejercicio reaparece). Se MARCA
+  // eliminado + estado + privado/paraCasa + updatedAt nuevo → el merge lo conserva como lápida, la lista lo
+  // oculta y el endpoint del paciente (filtra estado==='activo' && privado!==true && paraCasa!==false) ya no lo manda.
+  var _ejDel=currentPatient.ejercicios[idx]; if(!_ejDel) return;
+  _ejDel.eliminado=true; _ejDel.estado='eliminado'; _ejDel.privado=true; _ejDel.paraCasa=false; _ejDel.updatedAt=Date.now();
   const idxP=patientsDB.findIndex(x=>x.id===currentPatient.id);
   if(idxP>=0) patientsDB[idxP]=currentPatient;
   saveDB('pts',[currentPatient],{camposHist:['ejercicios']}).then(res=>{
