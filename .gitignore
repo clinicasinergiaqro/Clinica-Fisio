@@ -1,3 +1,6 @@
 node_modules/
 package-lock.json
 package.json
+
+# Archivos efímeros de trabajo (nunca al repo; posible PHI)
+scratchpad/
