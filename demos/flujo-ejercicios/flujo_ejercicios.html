@@ -6,15 +6,14 @@
 <title>Flujo de ejercicios — réplica</title>
 <style>
 /* Réplica del flujo mejorado de ejercicios de Sinergia — mobile-first, navy/oro.
-   Una sola pantalla: ver el video, dosificar mientras sube (2 dosis independientes),
-   revisar la rutina y preparar el envío. Datos/videos ficticios, backend simulado, aislado. */
+   Una sola pantalla: ver el video -> dosificar mientras sube -> revisar la rutina -> preparar el envío.
+   Datos/videos ficticios, SUBIDA SIMULADA (no Storage real), aislado. Estado por PACIENTE. */
 :root{
   --navy:#1B3A6B; --oro:#C9A84C; --oro-ink:#8A6D1E;
   --bg:#F1F4F8; --surface:#FFFFFF; --surface-2:#F7F9FC;
   --ink:#1D2838; --muted:#5A6478; --faint:#8A93A6; --line:#E4E9F1;
   --chip:#EEF4FB; --chip-line:#C9D8EE;
   --green:#2E7D52; --green-bg:#E6F5EC; --amber:#B45309; --amber-bg:#FEF3C7; --red:#B91C1C; --red-bg:#FDEAEA;
-  --rosa:#8E3B6E; --rosa-bg:#FBF0F6;
   --shadow:0 1px 3px rgba(16,32,64,.08),0 6px 20px rgba(16,32,64,.06);
   color-scheme:light;
 }
@@ -24,7 +23,6 @@
   --ink:#E7ECF5; --muted:#9BA7BF; --faint:#6E7B95; --line:#273350;
   --chip:#1B2742; --chip-line:#2C3B5C;
   --green:#4FB07E; --green-bg:#14301F; --amber:#E0A23A; --amber-bg:#3A2C10; --red:#F0837F; --red-bg:#3A1414;
-  --rosa:#D08BB5; --rosa-bg:#2A1424;
   --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
   color-scheme:dark;
 }}
@@ -34,7 +32,6 @@
   --ink:#E7ECF5; --muted:#9BA7BF; --faint:#6E7B95; --line:#273350;
   --chip:#1B2742; --chip-line:#2C3B5C;
   --green:#4FB07E; --green-bg:#14301F; --amber:#E0A23A; --amber-bg:#3A2C10; --red:#F0837F; --red-bg:#3A1414;
-  --rosa:#D08BB5; --rosa-bg:#2A1424;
   --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
   color-scheme:dark;
 }
@@ -42,9 +39,10 @@
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;line-height:1.45}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--navy)}
-.wrap{max-width:560px;margin:0 auto;padding-left:max(13px,env(safe-area-inset-left,0px));padding-right:max(13px,env(safe-area-inset-right,0px));padding-bottom:40px}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(13px,env(safe-area-inset-left,0px));padding-right:max(13px,env(safe-area-inset-right,0px));padding-bottom:120px}
 button{font-family:inherit;cursor:pointer}
 input,select,textarea{font-family:inherit;font-size:15px}
+[disabled]{opacity:.55}
 
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:70;background:var(--navy);color:#fff}
 .hbar{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:11px max(13px,env(safe-area-inset-left,0px))}
@@ -56,7 +54,6 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:70;background:va
 .demo{display:flex;gap:8px;align-items:flex-start;background:var(--amber-bg);color:var(--amber);border:1px solid color-mix(in srgb,var(--amber) 35%,transparent);border-radius:12px;padding:9px 12px;margin:12px 0 10px;font-size:11.5px;font-weight:600;line-height:1.4}
 .demo b{font-weight:800}
 
-/* test strip */
 .tbar{background:var(--surface);border:1px dashed var(--chip-line);border-radius:12px;margin-bottom:11px;overflow:hidden}
 .tbar summary{list-style:none;cursor:pointer;padding:9px 12px;font-size:12px;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:7px}
 .tbar summary::-webkit-details-marker{display:none}
@@ -64,11 +61,13 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:70;background:va
 .tbar .tnote{font-size:11px;color:var(--muted);background:var(--surface-2);border-radius:8px;padding:7px 9px;line-height:1.4}
 .tbar .trow{display:flex;gap:7px;flex-wrap:wrap}
 .tbar button{background:var(--chip);border:1px solid var(--chip-line);color:var(--navy);border-radius:9px;padding:7px 10px;font-size:12px;font-weight:700}
+.modeseg{display:inline-flex;border:1px solid var(--chip-line);border-radius:9px;overflow:hidden}
+.modeseg button{border:none;border-radius:0;background:var(--surface);color:var(--muted)}
+.modeseg button.on{background:var(--navy);color:#fff}
 
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);margin-bottom:12px}
 .card-pad{padding:13px}
 .sect-t{font-size:12.5px;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:7px;margin-bottom:10px}
-
 .pt{display:flex;align-items:center;gap:11px}
 .pt .av{width:40px;height:40px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex-shrink:0}
 .pt .pn{font-size:15.5px;font-weight:800}
@@ -82,19 +81,55 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:70;background:va
 .acc .sb{font-size:10px;color:var(--faint);font-weight:600}
 .acc.primary{border-color:var(--navy);background:var(--chip)}
 .samp{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
-.samp button{flex:1;min-width:80px;background:var(--navy);color:#fff;border:none;border-radius:11px;padding:9px 6px;font-weight:800;font-size:12px}
+.samp button{flex:1;min-width:72px;background:var(--navy);color:#fff;border:none;border-radius:11px;padding:9px 6px;font-weight:800;font-size:12px}
 
 .addmore{width:100%;background:var(--surface);border:1.5px dashed var(--navy);color:var(--navy);border-radius:12px;padding:11px;font-weight:800;font-size:13px;margin-bottom:11px}
+.batchbar{background:var(--chip);border:1px solid var(--chip-line);border-radius:12px;padding:10px 12px;margin-bottom:11px;font-size:12.5px;font-weight:700;color:var(--navy);display:flex;align-items:center;gap:9px}
+.batchbar.wait{background:var(--amber-bg);color:var(--amber);border-color:color-mix(in srgb,var(--amber) 35%,transparent)}
+.spin{width:15px;height:15px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;flex-shrink:0}
+@keyframes sp{to{transform:rotate(360deg)}}
 
-/* aplicar box */
-.apply{background:var(--chip);border:1px solid var(--chip-line);border-radius:14px;padding:12px;margin-bottom:12px}
-.apply .tt{font-size:12px;font-weight:800;color:var(--navy);margin-bottom:8px}
+/* ROW compact card */
+.row{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:9px;background:var(--surface)}
+.row.other-note{border-color:var(--amber)}
+.rtop{display:flex;align-items:center;gap:8px}
+.rtop input[type=checkbox]{width:20px;height:20px;flex-shrink:0;accent-color:var(--navy)}
+.thumb{position:relative;width:74px;height:50px;border-radius:9px;overflow:hidden;background:#0c1322;flex-shrink:0}
+.thumb video,.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px}
+.thumb .st{position:absolute;left:0;right:0;bottom:0;font-size:8.5px;font-weight:800;text-align:center;padding:1px 0;color:#fff}
+.thumb .st.up{background:rgba(27,58,107,.9)} .thumb .st.ok{background:rgba(46,125,82,.92)} .thumb .st.err{background:rgba(185,28,28,.93)} .thumb .st.pend{background:rgba(180,83,9,.92)}
+.rmid{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.rname{font-weight:800;font-size:13.5px;padding:6px 8px;border:1.5px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);width:100%;box-sizing:border-box}
+.rdose{font-size:13px;padding:6px 8px;border:1.5px solid var(--chip-line);border-radius:9px;background:var(--surface);color:var(--ink);width:100%;box-sizing:border-box}
+.rdose::placeholder{color:var(--faint)}
+.rexp{background:none;border:none;color:var(--navy);font-size:11px;font-weight:800;align-self:flex-start;padding:2px 0}
+.exp{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px;display:flex;flex-direction:column;gap:8px}
+.exp .lbl{font-size:10px;font-weight:800;color:var(--faint);text-transform:uppercase;letter-spacing:.02em}
+.dose-hoy{display:flex;gap:6px;align-items:center}
+.dose-hoy input{flex:1;min-width:0;font-size:13px;padding:6px 8px;border:1.5px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink)}
+.copybtn{background:none;border:1px solid var(--chip-line);color:var(--navy);border-radius:16px;padding:5px 9px;font-size:10.5px;font-weight:800;white-space:nowrap}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:92px;border:1.5px solid var(--line);border-radius:10px;padding:7px 5px;font-size:10.5px;font-weight:800;background:var(--surface);color:var(--muted);line-height:1.15}
+.seg button.on-casa{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.seg button.on-bib{border-color:var(--navy);background:var(--chip);color:var(--navy)}
+.seg button.on-priv{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+.seg button.on-est{border-color:var(--navy);background:var(--navy);color:#fff}
+.retrybtn{background:var(--red);color:#fff;border:none;border-radius:16px;padding:5px 10px;font-size:11px;font-weight:800}
+.reelegir label{background:var(--amber);color:#fff;border-radius:9px;padding:6px 10px;font-weight:800;cursor:pointer;white-space:nowrap;font-size:11.5px}
+.exp input:disabled,.rname:disabled,.rdose:disabled{background:var(--surface-2)}
+.notechip{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:14px;background:var(--amber-bg);color:var(--amber);margin-top:6px}
+
+/* apply panel */
+.applywrap{border:1px solid var(--chip-line);border-radius:14px;background:var(--chip);margin-bottom:12px;overflow:hidden}
+.applywrap summary{list-style:none;cursor:pointer;padding:11px 13px;font-size:12.5px;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:8px}
+.applywrap summary::-webkit-details-marker{display:none}
+.applywrap .ab{padding:0 13px 12px}
 .dose4{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px}
 .fld{display:flex;flex-direction:column;gap:3px}
 .fld label{font-size:9.5px;font-weight:800;color:var(--faint);letter-spacing:.02em;text-transform:uppercase}
 .fld .row2{display:flex;gap:5px}
-input,select{width:100%;box-sizing:border-box;padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
-input::placeholder{color:var(--faint)}
+.applywrap input,.applywrap select{width:100%;box-sizing:border-box;padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
 .libre{width:100%;box-sizing:border-box;padding:10px 11px;border:1.5px solid var(--chip-line);border-radius:10px;background:var(--surface);color:var(--ink);font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
 .chip{background:var(--surface);border:1px solid var(--chip-line);color:var(--navy);border-radius:20px;padding:6px 10px;font-size:11.5px;font-weight:700;white-space:nowrap}
@@ -108,46 +143,12 @@ input::placeholder{color:var(--faint)}
 .mark button{background:none;border:none;color:var(--navy)}
 .tip{font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.4}
 
-/* row */
-.row{border:1px solid var(--line);border-radius:14px;padding:11px;margin-bottom:10px;background:var(--surface)}
-.row.other-note{border-color:var(--amber);background:var(--amber-bg)}
-.rtop{display:flex;align-items:center;gap:9px;margin-bottom:8px}
-.rtop input[type=checkbox]{width:20px;height:20px;flex-shrink:0;accent-color:var(--navy)}
-.rname{flex:1;min-width:0;font-weight:800;font-size:14px;padding:8px 9px}
-.media{position:relative;width:100%;border-radius:11px;overflow:hidden;background:#0c1322;margin-bottom:8px;aspect-ratio:16/10}
-.media video,.media img{width:100%;height:100%;object-fit:cover;display:block}
-.media .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:3px}
-.media .ph .pl{font-size:30px;line-height:1}
-.media .ph .pt2{font-size:11px;opacity:.85;text-align:center;padding:0 10px}
-.st{position:absolute;left:8px;top:8px;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;padding:4px 9px;border-radius:20px}
-.st.up{background:rgba(27,58,107,.86);color:#fff}
-.st.ok{background:rgba(46,125,82,.92);color:#fff}
-.st.err{background:rgba(185,28,28,.93);color:#fff}
-.prog{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.2)}
-.prog i{display:block;height:100%;background:var(--oro);width:0;transition:width .2s}
-.retry{position:absolute;right:8px;top:8px;background:#fff;color:var(--red);border:none;border-radius:20px;padding:5px 10px;font-size:11px;font-weight:800}
-.notechip{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:20px;background:var(--chip);color:var(--navy);margin-bottom:7px}
-.notechip.warn{background:var(--amber-bg);color:var(--amber)}
-.destino{display:flex;gap:6px;margin-bottom:9px;flex-wrap:wrap}
-.seg{flex:1;min-width:112px;border:1.5px solid var(--line);border-radius:11px;padding:8px 6px;font-size:11px;font-weight:800;background:var(--surface);color:var(--muted);display:flex;align-items:center;justify-content:center;gap:5px;text-align:center;line-height:1.2}
-.seg.on-casa{border-color:var(--green);background:var(--green-bg);color:var(--green)}
-.seg.on-bib{border-color:var(--navy);background:var(--chip);color:var(--navy)}
-.seg.on-priv{border-color:var(--red);background:var(--red-bg);color:var(--red)}
-.dose-block{border:1px solid var(--line);border-radius:11px;padding:8px 9px;margin-bottom:7px}
-.dose-block.casa{border-left:4px solid var(--green)}
-.dose-block.hoy{border-left:4px solid var(--navy)}
-.dose-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
-.dose-head .dl{font-size:11px;font-weight:800}
-.dose-head .dl.casa{color:var(--green)} .dose-head .dl.hoy{color:var(--navy)}
-.dose-head .copybtn{background:none;border:1px solid var(--chip-line);color:var(--navy);border-radius:16px;padding:4px 9px;font-size:10.5px;font-weight:800;white-space:nowrap}
-.reelegir{display:flex;align-items:center;gap:8px;background:var(--amber-bg);color:var(--amber);border:1px dashed color-mix(in srgb,var(--amber) 45%,transparent);border-radius:10px;padding:8px 9px;margin-bottom:8px;font-size:11.5px;font-weight:700}
-.reelegir label{background:var(--amber);color:#fff;border-radius:8px;padding:6px 10px;font-weight:800;cursor:pointer;white-space:nowrap}
-
-.savebar{position:sticky;bottom:0;z-index:40;background:linear-gradient(to top,var(--bg) 72%,transparent);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));margin-top:4px}
-.savebar .rev{width:100%;background:var(--navy);color:#fff;border:none;border-radius:14px;padding:13px;font-weight:800;font-size:14.5px;margin-bottom:8px}
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:linear-gradient(to top,var(--bg) 78%,transparent);padding:10px max(13px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px))}
+.savebar .in2{max-width:560px;margin:0 auto}
+.savebar .rev{width:100%;background:var(--navy);color:#fff;border:none;border-radius:14px;padding:12px;font-weight:800;font-size:14px;margin-bottom:8px}
 .savebar .in{display:flex;gap:8px}
-.savebar .save{flex:1;background:var(--green);color:#fff;border:none;border-radius:14px;padding:13px;font-weight:800;font-size:14.5px}
-.savebar .ghost{background:var(--surface);border:1.5px solid var(--line);color:var(--muted);border-radius:14px;padding:13px 16px;font-weight:800}
+.savebar .save{flex:1;background:var(--green);color:#fff;border:none;border-radius:14px;padding:12px;font-weight:800;font-size:14px}
+.savebar .ghost{background:var(--surface);border:1.5px solid var(--line);color:var(--muted);border-radius:14px;padding:12px 16px;font-weight:800}
 
 .draft{background:var(--navy);color:#fff;border-radius:13px;padding:12px;margin:12px 0;display:flex;flex-direction:column;gap:9px}
 .draft .dt{font-size:13px;font-weight:800}
@@ -172,7 +173,7 @@ input::placeholder{color:var(--faint)}
 .cfbtns{display:flex;gap:9px;padding:14px}
 .cfbtns button{flex:1;border-radius:12px;padding:12px;font-weight:800;border:none;font-size:14px}
 
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:120;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:24px;font-size:13px;font-weight:700;box-shadow:var(--shadow);max-width:90%;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:120;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:24px;font-size:13px;font-weight:700;box-shadow:var(--shadow);max-width:90%;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 .toast.good{background:var(--green);color:#fff} .toast.warn{background:var(--amber);color:#fff} .toast.bad{background:var(--red);color:#fff}
 </style>
@@ -192,13 +193,17 @@ input::placeholder{color:var(--faint)}
 <div class="wrap">
   <div class="demo">
     <span style="font-size:15px">&#129514;</span>
-    <div><b>Replica para revisar el flujo.</b> Datos y videos ficticios, nada sube a internet. Subida SIMULADA (no es Storage real). Prueba con 1, 4 u 8 videos: dosifica mientras suben, provoca un fallo, reintenta, recupera un borrador y revisa la vista del paciente.</div>
+    <div><b>Replica para revisar el flujo.</b> Datos y videos ficticios; subida SIMULADA (no es Storage real, no demuestra velocidad real). Prueba la tarea del dia: elige 10 videos de un jalon, velos, dosifica MIENTRAS suben y deja la rutina lista.</div>
   </div>
 
   <details class="tbar" id="tbar">
-    <summary>&#129514; Controles de prueba (para reproducir los escenarios)</summary>
+    <summary>&#129514; Controles de prueba / comparacion</summary>
     <div class="tbody">
-      <div class="tnote">Estos controles existen solo en la replica, para que el revisor reproduzca a mano lo que las pruebas automatizan.</div>
+      <div class="tnote">Solo en la replica, para reproducir escenarios. "Modo" compara el flujo ACTUAL (esperas, dosificador despues del lote) contra el MEJORADO.</div>
+      <div class="trow" style="align-items:center">
+        <span style="font-size:11.5px;font-weight:800;color:var(--muted)">Modo:</span>
+        <span class="modeseg"><button id="m-mej" class="on" onclick="setMode('mejorado')">Mejorado</button><button id="m-act" onclick="setMode('actual')">Actual</button></span>
+      </div>
       <div class="trow">
         <button onclick="T_newNote()">&#128451; Cerrar y abrir OTRA nota (mismo paciente)</button>
         <button onclick="T_newPatient()">&#128100; Cambiar de paciente</button>
@@ -206,7 +211,7 @@ input::placeholder{color:var(--faint)}
       <div class="trow">
         <button onclick="T_toggleFail()" id="t-fail">&#9888; Forzar fallo en la proxima subida: NO</button>
       </div>
-      <div class="tnote" id="t-ctx">Nota actual: #1 - Paciente: Maria Garcia</div>
+      <div class="tnote" id="t-ctx">Nota #1 - Paciente: Maria Garcia</div>
     </div>
   </details>
 
@@ -222,18 +227,20 @@ input::placeholder{color:var(--faint)}
     <div class="card card-pad">
       <div class="sect-t">&#127916; Agregar ejercicios</div>
       <div class="acc-grid">
-        <button class="acc" onclick="pickFile(true)"><span class="ic">&#127909;</span><span class="lb">Grabar video</span><span class="sb">con la camara</span></button>
-        <button class="acc" onclick="pickFile(true)"><span class="ic">&#128444;</span><span class="lb">Galeria</span><span class="sb">1 del telefono</span></button>
-        <button class="acc primary" onclick="pickFile(false)"><span class="ic">&#128229;</span><span class="lb">Seleccionar varios</span><span class="sb">de un jalon</span></button>
+        <button class="acc" onclick="grabar()"><span class="ic">&#127909;</span><span class="lb">Grabar video</span><span class="sb">abre la camara</span></button>
+        <button class="acc" onclick="galeria()"><span class="ic">&#128444;</span><span class="lb">Galeria</span><span class="sb">1 del telefono</span></button>
+        <button class="acc primary" onclick="varios()"><span class="ic">&#128229;</span><span class="lb">Seleccionar varios</span><span class="sb">de un jalon</span></button>
         <button class="acc" onclick="toggleBib()"><span class="ic">&#128218;</span><span class="lb">Biblioteca</span><span class="sb">reusar / plantilla</span></button>
       </div>
-      <input type="file" id="file-in" accept="video/*,image/*" multiple hidden>
+      <input type="file" id="file-cam" accept="video/*" capture="environment" hidden>
+      <input type="file" id="file-gal" accept="video/*,image/*" hidden>
+      <input type="file" id="file-multi" accept="video/*,image/*" multiple hidden>
       <div class="samp">
-        <button onclick="T_addSamples(1)">&#9654; 1 de muestra</button>
-        <button onclick="T_addSamples(4)">&#9654; 4 videos</button>
-        <button onclick="T_addSamples(8)">&#9654; 8 videos</button>
+        <button onclick="samples(1)">&#9654; 1 muestra</button>
+        <button onclick="samples(4)">&#9654; 4</button>
+        <button onclick="samples(10)">&#9654; 10 videos</button>
       </div>
-      <div class="tip" style="margin-top:9px">Los videos aparecen al instante y los dosificas mientras se suben - no esperas a que termine el lote.</div>
+      <div class="tip" style="margin-top:9px"><b>Grabar</b> abre la camara; <b>Galeria</b> y <b>Seleccionar varios</b> abren la galeria. Los videos aparecen al instante y los dosificas mientras suben.</div>
     </div>
     <div id="bib-panel" hidden class="card card-pad">
       <div class="sect-t">&#128218; Biblioteca - plantillas y ejercicios usados</div>
@@ -241,39 +248,43 @@ input::placeholder{color:var(--faint)}
     </div>
   </div>
 
-  <!-- DOSIFICADOR (una sola pantalla) -->
+  <!-- DOSIFICADOR (una pantalla): videos ARRIBA, luego "Aplicar a varios" -->
   <div id="scr-dosif" hidden>
     <button class="addmore" onclick="backToAccesos()">+ Agregar mas videos</button>
-
-    <div class="apply">
-      <div class="tt">&#9999;&#65039; Arma una dosis y aplicala a varios</div>
-      <div class="dose4">
-        <div class="fld"><label>Series</label><select id="a-series" onchange="composeApply()"><option value="">-</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
-        <div class="fld"><label id="a-replbl">Repeticiones</label><div class="row2"><input id="a-reps" placeholder="12" inputmode="numeric" oninput="composeApply()"><select id="a-unidad" onchange="toggleUnidad();composeApply()" style="flex:0 0 72px"><option value="reps">reps</option><option value="seg">seg</option></select></div></div>
-        <div class="fld"><label>Carga (opcional)</label><input id="a-carga" placeholder="5 kg / banda" oninput="composeApply()"></div>
-        <div class="fld"><label>Frecuencia</label><select id="a-frec" onchange="composeApply()"><option value="">-</option><option selected>diario</option><option>2 veces al dia</option><option>un dia si y otro no</option><option>3 veces por semana</option></select></div>
-      </div>
-      <input class="libre" id="a-libre" placeholder="Dosis (se arma sola; puedes editarla)" oninput="applyManual=true">
-      <div class="chips" id="a-chips"></div>
-      <div class="seg-target">
-        <button id="tg-casa" class="on" onclick="setApplyTarget('casa')">&#127968; A la dosis de CASA</button>
-        <button id="tg-hoy" onclick="setApplyTarget('hoy')">&#127973; A la de HOY (consulta)</button>
-      </div>
-      <div class="applybtns">
-        <button class="b-navy" onclick="aplicar(false)">&#128203; A todos</button>
-        <button class="b-green" id="btn-sel" disabled onclick="aplicar(true)">&#10003; A seleccionados (<span id="sel-n">0</span>)</button>
-      </div>
-      <div class="mark"><button onclick="marcarTodos(true)">Marcar todos</button><span style="color:var(--faint)">-</span><button onclick="marcarTodos(false)">Quitar</button></div>
-      <div class="tip">Elige si la dosis que armas va a CASA o a HOY, y aplicala a todos o a los seleccionados. Cada video se ajusta aparte abajo; las dos dosis son independientes.</div>
-    </div>
-
+    <div id="batch"></div>
     <div id="rows"></div>
 
+    <details class="applywrap" id="applywrap">
+      <summary>&#9999;&#65039; Aplicar una dosis a varios <span id="apply-sel" style="margin-left:auto;font-weight:700;color:var(--muted)"></span></summary>
+      <div class="ab">
+        <div class="dose4">
+          <div class="fld"><label>Series</label><select id="a-series" onchange="composeApply()"><option value="">-</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+          <div class="fld"><label id="a-replbl">Repeticiones</label><div class="row2"><input id="a-reps" placeholder="12" inputmode="numeric" oninput="composeApply()"><select id="a-unidad" onchange="toggleUnidad();composeApply()" style="flex:0 0 72px"><option value="reps">reps</option><option value="seg">seg</option></select></div></div>
+          <div class="fld"><label>Carga (opcional)</label><input id="a-carga" placeholder="5 kg / banda" oninput="composeApply()"></div>
+          <div class="fld"><label>Frecuencia</label><select id="a-frec" onchange="composeApply()"><option value="">-</option><option selected>diario</option><option>2 veces al dia</option><option>un dia si y otro no</option><option>3 veces por semana</option></select></div>
+        </div>
+        <input class="libre" id="a-libre" placeholder="Dosis (se arma con los campos; puedes editarla)" oninput="markApplyManual()">
+        <div class="chips" id="a-chips"></div>
+        <div class="seg-target">
+          <button id="tg-casa" class="on" onclick="setApplyTarget('casa')">&#127968; A la dosis de CASA</button>
+          <button id="tg-hoy" onclick="setApplyTarget('hoy')">&#127973; A la de HOY (consulta)</button>
+        </div>
+        <div class="applybtns">
+          <button class="b-navy" onclick="aplicar(false)">&#128203; A todos</button>
+          <button class="b-green" id="btn-sel" disabled onclick="aplicar(true)">&#10003; A seleccionados (<span id="sel-n">0</span>)</button>
+        </div>
+        <div class="mark"><button onclick="marcarTodos(true)">Marcar todos</button><span style="color:var(--faint)">-</span><button onclick="marcarTodos(false)">Quitar</button></div>
+        <div class="tip">Tip: al escribir en una dosis de una tarjeta ajustas SOLO esa (excepcion). Las dos dosis (casa / hoy) son independientes.</div>
+      </div>
+    </details>
+
     <div class="savebar">
-      <button class="rev" onclick="verPaciente()">&#128064; Revisar lo que recibira el paciente</button>
-      <div class="in">
-        <button class="save" id="btn-save" onclick="guardar()">&#128190; Guardar <span id="save-n"></span></button>
-        <button class="ghost" onclick="intentarCerrar()">Cerrar</button>
+      <div class="in2">
+        <button class="rev" onclick="verPaciente()">&#128064; Revisar lo que recibira el paciente</button>
+        <div class="in">
+          <button class="save" id="btn-save" onclick="guardar()">&#128190; Guardar <span id="save-n"></span></button>
+          <button class="ghost" onclick="intentarCerrar()">Cerrar</button>
+        </div>
       </div>
     </div>
   </div>
@@ -284,9 +295,12 @@ input::placeholder{color:var(--faint)}
 
 <script>
 "use strict";
-/* ============ estado ============ */
-var S = { videos: [], seq: 0, guardado: true, noteId: 1, patient: 'Maria Garcia', patientAv: 'MG', forceFail: false };
-var DRAFT_KEY = 'sinergia_demo_flujo_ej_v2';
+/* ============ estado por PACIENTE (bug #1: sin fuga entre pacientes) ============ */
+var S = { patientId:'p-maria', patientName:'Maria Garcia', patientAv:'MG', noteId:1, forceFail:false, mode:'mejorado', buckets:{} };
+var DRAFT_PREFIX = 'sinergia_demo_flujo_ej_v3_';
+function B(){ if(!S.buckets[S.patientId]) S.buckets[S.patientId]={videos:[],seq:0,guardado:true,batchUploading:false}; return S.buckets[S.patientId]; }
+function videos(){ return B().videos; }
+
 var BIB = [
   {n:'Sentadilla isometrica en pared', d:'3 series - 45 seg - diario', ic:'&#129462;'},
   {n:'Puente de gluteo', d:'3x12 - un dia si y otro no', ic:'&#127809;'},
@@ -296,16 +310,38 @@ var BIB = [
 var ATAJOS = ['3x15 - diario','3x12 - un dia si y otro no','45 seg x 3 - diario','3 - 30 seg - diario','HSR 3x8 (8RM) - tempo 3-3 - 3x/sem'];
 var applyTarget = 'casa', applyManual = false;
 
+/* ===== metricas (pulsaciones / pantallas / scroll) ===== */
+window.__METRICS = { taps:0, keys:0, screens:0, scroll:0, t0:0, firstDoseAt:null,
+  reset:function(){ this.taps=0;this.keys=0;this.screens=0;this.scroll=0;this.t0=Date.now();this.firstDoseAt=null; } };
+document.addEventListener('click', function(e){ if(e.target.closest('button,input,select,summary,label,[onclick]')) window.__METRICS.taps++; }, true);
+document.addEventListener('keydown', function(e){ var t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA')) window.__METRICS.keys++; }, true);
+window.addEventListener('scroll', function(){ window.__METRICS.scroll++; }, {passive:true});
+function markScreen(){ window.__METRICS.screens++; }
+function markFirstDose(){ if(window.__METRICS.firstDoseAt===null) window.__METRICS.firstDoseAt=Date.now(); }
+
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function toast(m,k){var t=$('toast');t.innerHTML=m;t.className='toast show'+(k?(' '+k):'');clearTimeout(t._t);t._t=setTimeout(function(){t.className='toast';},2000);}
-function find(id){return S.videos.find(function(x){return x.id===id;});}
+function find(id){ return videos().find(function(x){return x.id===id;}); }
+function dosingBlocked(){ return S.mode==='actual' && B().batchUploading; }   // flujo ACTUAL: dosificar solo tras el lote
 
-/* ============ entradas ============ */
-function pickFile(uno){
-  var inp=$('file-in'); inp.multiple=!uno;
+/* ============ entradas (Grabar != Galeria) ============ */
+function grabar(){
+  if(S.mode==='actual'){ return pedir('file-multi'); }   // en el flujo ACTUAL ambos abrian el mismo selector
+  var inp=$('file-cam');
   inp.onchange=function(e){ var fs=Array.prototype.slice.call(e.target.files||[]); e.target.value=''; if(fs.length) addFiles(fs); };
   inp.click();
+}
+function galeria(){ pedir(S.mode==='actual'?'file-multi':'file-gal'); }
+function varios(){ pedir('file-multi'); }
+function pedir(inpId){
+  var inp=$(inpId);
+  inp.onchange=function(e){ var fs=Array.prototype.slice.call(e.target.files||[]); e.target.value=''; if(fs.length) addFiles(fs); };
+  inp.click();
+}
+function samples(n){
+  var fs=[]; for(var i=0;i<n;i++) fs.push({_sample:true, name:'VID_'+(1000+i)+'.mp4', type:'video/mp4'});
+  addFiles(fs);
 }
 function toggleBib(){
   var p=$('bib-panel'); p.hidden=!p.hidden;
@@ -327,19 +363,19 @@ function addBib(i){
 
 /* ============ crea video + arranca subida simulada ============ */
 function nuevoVideo(opts){
-  opts=opts||{}; S.seq++;
+  opts=opts||{}; var b=B(); b.seq++;
   var v={
-    id:'v'+Date.now()+'_'+S.seq,
-    nombre: opts.nombre || ('Ejercicio '+S.seq),
-    sample: !!opts.sample, sinVideo: !!opts.sinVideo, blobUrl: opts.blobUrl||'', poster:'', _reelegir:false,
+    id:'v'+Date.now()+'_'+b.seq+'_'+Math.floor(Math.random()*1e5),
+    nombre: opts.nombre || ('Ejercicio '+b.seq),
+    sample: !!opts.sample, sinVideo: !!opts.sinVideo, blobUrl: opts.blobUrl||'', poster:'', _reelegir:false, _esImg:!!opts._esImg,
     estado: opts.sinVideo?'listo':'subiendo', progreso: opts.sinVideo?100:0,
-    dCasa:{libre:'',manual:false}, dHoy:{libre:'',manual:false}, indic:'',
-    destino:'casa',
-    noteId: S.noteId, patient: S.patient,   // apertura/nota + paciente a los que pertenece (demo guard #3)
-    sel:false
+    dCasa:{libre:''}, dHoy:{libre:''}, indic:'',
+    destino:'casa', estadoClin:'activo',
+    noteId: S.noteId, patient: S.patientId,
+    sel:false, expand:false
   };
-  if(v.sample && !v.sinVideo) v.poster=posterSample(S.seq);
-  S.videos.push(v); S.guardado=false;
+  if(v.sample && !v.sinVideo) v.poster=posterSample(b.seq);
+  b.videos.push(v); b.guardado=false;
   return v;
 }
 function addFiles(fs){
@@ -349,138 +385,151 @@ function addFiles(fs){
     var isMedia=f.type && (f.type.indexOf('video')===0||f.type.indexOf('image')===0);
     if(!isMedia){ toast('"'+(f.name||'archivo')+'" no es video/foto','warn'); return; }
     var url=''; try{ url=URL.createObjectURL(f); }catch(_){}
-    var v=nuevoVideo({nombre:nombreDesde(f.name), blobUrl:url}); v._esImg=f.type.indexOf('image')===0;
-    startUpload(v);
+    var v=nuevoVideo({nombre:nombreDesde(f.name), blobUrl:url, _esImg:f.type.indexOf('image')===0}); startUpload(v);
   });
+  if(S.mode==='actual') B().batchUploading = videos().some(function(v){return v.estado==='subiendo';});
   enterDosif(); renderRows(); persist();
 }
 function nombreDesde(fn){
   var base=String(fn||'').replace(/\.[^.]+$/,'');
-  if(/^(img|vid|dsc|pxl|mov|dji|gopr)[_\-]?\d/i.test(base)||/^\d{5,}$/.test(base)||base.length<3) return 'Ejercicio '+(S.seq+1);
+  if(/^(img|vid|dsc|pxl|mov|dji|gopr)[_\-]?\d/i.test(base)||/^\d{5,}$/.test(base)||base.length<3) return 'Ejercicio '+(B().seq+1);
   return base.replace(/[_\-]+/g,' ');
 }
-
-/* subida SIMULADA. En modo prueba (window.__TEST_MANUAL) NO avanza sola: las pruebas llaman
-   completeUpload/failUpload para controlarla de forma determinista. */
+function _simMs(){ return (typeof window.__SIM_UPLOAD_MS==='number') ? window.__SIM_UPLOAD_MS : 3200; }
 function startUpload(v){
   v.estado='subiendo'; v.progreso=0;
   v._willFail = !!S.forceFail; if(S.forceFail){ S.forceFail=false; _renderFailBtn(); }
   if(window.__TEST_MANUAL) return;
+  var pid=S.patientId, stepMs=Math.max(120, _simMs()/12);
   var step=function(){
-    var vv=find(v.id); if(!vv||vv.estado!=='subiendo') return;
-    vv.progreso += 8+Math.floor(Math.random()*16);
-    if(vv._willFail && vv.progreso>=55){ vv.estado='error'; updStatus(vv); return; }
-    if(vv.progreso>=100){ vv.progreso=100; vv.estado='listo'; updStatus(vv); persist(); return; }
-    updStatus(vv); setTimeout(step, 260+Math.random()*220);
+    var vv=(S.buckets[pid]&&S.buckets[pid].videos||[]).find(function(x){return x.id===v.id;});
+    if(!vv||vv.estado!=='subiendo') return;
+    vv.progreso += 8+Math.floor(Math.random()*12);
+    if(vv._willFail && vv.progreso>=55){ vv.estado='error'; updStatus(vv,pid); _batchCheck(pid); return; }
+    if(vv.progreso>=100){ vv.progreso=100; vv.estado='listo'; updStatus(vv,pid); _batchCheck(pid); persist(); return; }
+    updStatus(vv,pid); setTimeout(step, stepMs);
   };
-  setTimeout(step, 240);
+  setTimeout(step, stepMs);
+}
+function _batchCheck(pid){
+  var b=S.buckets[pid]; if(!b) return;
+  var hay=b.videos.some(function(v){return v.estado==='subiendo';});
+  if(b.batchUploading && !hay){ b.batchUploading=false; if(pid===S.patientId){ renderBatch(); renderRows(); } }
 }
 function reintentar(id){
   var v=find(id); if(!v) return;
+  // bug #2: sin archivo valido NO puede volver a "listo"; re-seleccionar es la unica via
+  if(v._reelegir){ toast('Este video necesita re-seleccionarse antes de reintentar','warn'); return; }
   v._willFail=false; v.estado='subiendo'; v.progreso=Math.max(v.progreso,20); updStatus(v);
   toast('Reintentando - tu dosis se conserva','');
   if(window.__TEST_MANUAL) return;
-  var step=function(){
-    var vv=find(id); if(!vv||vv.estado!=='subiendo') return;
-    vv.progreso += 9+Math.floor(Math.random()*16);
-    if(vv.progreso>=100){ vv.progreso=100; vv.estado='listo'; updStatus(vv); persist(); return; }
-    updStatus(vv); setTimeout(step, 230);
-  };
-  setTimeout(step, 230);
+  var pid=S.patientId, stepMs=Math.max(120,_simMs()/12);
+  var step=function(){ var vv=(S.buckets[pid]&&S.buckets[pid].videos||[]).find(function(x){return x.id===id;});
+    if(!vv||vv.estado!=='subiendo') return;
+    vv.progreso+=9+Math.floor(Math.random()*14);
+    if(vv.progreso>=100){ vv.progreso=100; vv.estado='listo'; updStatus(vv,pid); persist(); return; }
+    updStatus(vv,pid); setTimeout(step,stepMs); };
+  setTimeout(step,stepMs);
 }
-function updStatus(v){
+function updStatus(v,pid){
+  if(pid && pid!==S.patientId) return;
   var box=$('st-'+v.id); if(!box) return;
-  var html='';
-  if(v.estado==='subiendo') html='<span class="st up">&#9729;&#65039; Subiendo '+Math.min(100,v.progreso)+'%</span>';
-  else if(v.estado==='listo') html='<span class="st ok">&#9989; Listo</span>';
-  else if(v.estado==='error') html='<span class="st err">&#9888;&#65039; Error</span><button class="retry" onclick="reintentar(\''+v.id+'\')">&#128260; Reintentar</button>';
-  box.innerHTML=html+'<div class="prog"><i style="width:'+Math.min(100,v.progreso)+'%"></i></div>';
+  var c='up',t='Subiendo '+Math.min(100,v.progreso)+'%';
+  if(v.estado==='listo'){ c='ok'; t='Listo'; }
+  else if(v.estado==='error'){ c='err'; t='Error'; }
+  else if(v.estado==='pendiente'){ c='pend'; t='Re-elige'; }
+  box.className='st '+c; box.textContent=t;
+  var rb=$('rb-'+v.id); if(rb) rb.innerHTML=rowBtns(v);
+  if(!dosingBlocked()){ var nm=$('nm-'+v.id), dc=$('dc-'+v.id); if(nm) nm.disabled=false; if(dc) dc.disabled=false; }
 }
 
 /* ============ navegacion ============ */
-function enterDosif(){ $('scr-accesos').hidden=true; $('scr-dosif').hidden=false; }
-function backToAccesos(){ syncDOM(); $('scr-dosif').hidden=true; $('scr-accesos').hidden=false; $('bib-panel').hidden=true; }
+function enterDosif(){ if(!$('scr-dosif').hidden) { renderBatch(); return; } $('scr-accesos').hidden=true; $('scr-dosif').hidden=false; markScreen(); renderBatch(); autoOpenApply(); }
+function backToAccesos(){ syncDOM(); $('scr-dosif').hidden=true; $('scr-accesos').hidden=false; $('bib-panel').hidden=true; markScreen(); }
+function autoOpenApply(){ var w=$('applywrap'); if(w){ w.open = (S.mode==='actual'); } }   // ACTUAL: caja arriba y abierta; MEJORADO: cerrada hasta pedirla
+function renderBatch(){
+  var el=$('batch'); if(!el) return;
+  if(dosingBlocked()){
+    var tot=videos().length, done=videos().filter(function(v){return v.estado!=='subiendo';}).length;
+    el.innerHTML='<div class="batchbar wait"><span class="spin"></span>Subiendo '+done+' de '+tot+' videos... (flujo ACTUAL: espera a que terminen para dosificar)</div>';
+  } else el.innerHTML='';
+  // en MEJORADO la caja de aplicar va DEBAJO de los videos (orden natural); en ACTUAL arriba
+  var wrap=$('applywrap'), rows=$('rows');
+  if(wrap&&rows&&wrap.parentNode){ if(S.mode==='actual'){ rows.parentNode.insertBefore(wrap, rows); } else { rows.parentNode.insertBefore(wrap, rows.nextSibling); } }
+}
 
-/* ============ render de filas ============ */
-function mediaHTML(v){
-  var st='<div id="st-'+v.id+'">', inner='';
-  if(v._reelegir){
-    inner='<div class="ph"><div class="pl">&#128206;</div><div class="pt2">Vuelve a elegir el video (la dosis se conservo)</div></div>';
-  } else if(v.sinVideo){
-    inner='<div class="ph"><div class="pl">&#128218;</div><div class="pt2">De biblioteca (sin video)</div></div>';
-  } else if(v.blobUrl && v._esImg){
-    inner='<img src="'+esc(v.blobUrl)+'" alt="">';
-  } else if(v.blobUrl){
-    inner='<video src="'+esc(v.blobUrl)+'#t=0.1" playsinline preload="metadata" controls muted></video>';
-  } else if(v.poster){
-    inner='<img src="'+esc(v.poster)+'" alt=""><div class="ph" style="background:rgba(0,0,0,.1)"><div class="pl">&#9654;</div><div class="pt2">Video de muestra</div></div>';
-  } else {
-    inner='<div class="ph"><div class="pl">&#127909;</div></div>';
-  }
-  return '<div class="media">'+inner+st+'</div></div>';
+/* ============ render de filas (tarjeta compacta) ============ */
+function thumbHTML(v){
+  var inner='';
+  if(v._reelegir) inner='<div class="ph">&#128206;</div>';
+  else if(v.sinVideo) inner='<div class="ph">&#128218;</div>';
+  else if(v.blobUrl && v._esImg) inner='<img src="'+esc(v.blobUrl)+'" alt="">';
+  else if(v.blobUrl) inner='<video src="'+esc(v.blobUrl)+'#t=0.1" playsinline preload="metadata" muted></video>';
+  else if(v.poster) inner='<img src="'+esc(v.poster)+'" alt="">';
+  else inner='<div class="ph">&#127909;</div>';
+  return '<div class="thumb" onclick="verVideo(\''+v.id+'\')">'+inner+'<div class="st" id="st-'+v.id+'"></div></div>';
 }
-function reelegirHTML(v){
-  if(!v._reelegir) return '';
-  return '<div class="reelegir"><span style="flex:1">Este video hay que volver a elegirlo. Su dosis sigue guardada.</span>'+
-    '<label>&#128206; Elegir<input type="file" accept="video/*,image/*" style="display:none" onchange="reelegirFile(\''+v.id+'\',event)"></label></div>';
+function rowBtns(v){
+  if(v.estado==='error') return '<button class="retrybtn" onclick="reintentar(\''+v.id+'\')">&#128260; Reintentar</button>';
+  if(v._reelegir) return '<span class="reelegir"><label>&#128206; Elegir video<input type="file" accept="video/*,image/*" style="display:none" onchange="reelegirFile(\''+v.id+'\',event)"></label></span>';
+  return '';
 }
-function noteChipHTML(v){
-  if(v.noteId===S.noteId && v.patient===S.patient) return '';
-  return '<div class="notechip warn">&#128451; Quedo en otra nota/paciente: Nota #'+v.noteId+' - '+esc(v.patient)+' (no se marca en la actual)</div>';
-}
-function destinoHTML(v){
-  return '<div style="font-size:10.5px;font-weight:800;color:var(--faint);text-transform:uppercase;margin-bottom:4px">&#191;A donde va el ejercicio?</div>'+
-    '<div class="destino">'+
-    '<button class="seg '+(v.destino==='casa'?'on-casa':'')+'" onclick="setDestino(\''+v.id+'\',\'casa\')">&#128228; A casa (rutina)</button>'+
-    '<button class="seg '+(v.destino==='bib'?'on-bib':'')+'" onclick="setDestino(\''+v.id+'\',\'bib\')">&#128218; Biblioteca</button>'+
-    '<button class="seg '+(v.destino==='priv'?'on-priv':'')+'" onclick="setDestino(\''+v.id+'\',\'priv\')">&#128274; Solo clinica</button>'+
-    '</div>';
-}
-function doseBlockHTML(v){
-  var inpCss='width:100%;box-sizing:border-box;padding:8px 9px;border:1.5px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font-size:13.5px';
-  return ''+
-    '<div class="dose-block casa">'+
-      '<div class="dose-head"><span class="dl casa">&#127968; Para casa (va al paciente)</span>'+
-        '<button class="copybtn" onclick="copyDose(\''+v.id+'\',\'hoy2casa\')">&#8646; copiar de hoy</button></div>'+
-      '<input id="dc-'+v.id+'" value="'+esc(v.dCasa.libre)+'" placeholder="ej. 3x12 - diario" style="'+inpCss+'" oninput="onDose(\''+v.id+'\',\'casa\',this.value)">'+
-    '</div>'+
-    '<div class="dose-block hoy">'+
-      '<div class="dose-head"><span class="dl hoy">&#127973; Hoy en consulta (no se envia)</span>'+
-        '<button class="copybtn" onclick="copyDose(\''+v.id+'\',\'casa2hoy\')">&#8646; = igual a casa</button></div>'+
-      '<input id="dh-'+v.id+'" value="'+esc(v.dHoy.libre)+'" placeholder="lo que se hizo hoy (arranca vacio)" style="'+inpCss+'" oninput="onDose(\''+v.id+'\',\'hoy\',this.value)">'+
-    '</div>';
+function expHTML(v){
+  if(!v.expand) return '';
+  var dis=dosingBlocked()?' disabled':'';
+  return '<div class="exp">'+
+    '<div><div class="lbl">&#127973; Hoy en consulta (no se envia)</div>'+
+      '<div class="dose-hoy"><input id="dh-'+v.id+'" value="'+esc(v.dHoy.libre)+'" placeholder="lo que se hizo hoy (arranca vacio)"'+dis+' oninput="onDose(\''+v.id+'\',\'hoy\',this.value)">'+
+      '<button class="copybtn" onclick="copyDose(\''+v.id+'\',\'casa2hoy\')">&#8646; = casa</button></div></div>'+
+    '<div><div class="lbl">Indicaciones</div><input id="in-'+v.id+'" value="'+esc(v.indic)+'" placeholder="opcional"'+dis+' oninput="onField(\''+v.id+'\',\'indic\',this.value)"></div>'+
+    '<div><div class="lbl">&#191;A donde va?</div><div class="seg">'+
+      '<button class="'+(v.destino==='casa'?'on-casa':'')+'" onclick="setDestino(\''+v.id+'\',\'casa\')">&#128228; A casa</button>'+
+      '<button class="'+(v.destino==='bib'?'on-bib':'')+'" onclick="setDestino(\''+v.id+'\',\'bib\')">&#128218; Biblioteca</button>'+
+      '<button class="'+(v.destino==='priv'?'on-priv':'')+'" onclick="setDestino(\''+v.id+'\',\'priv\')">&#128274; Solo clinica</button>'+
+    '</div></div>'+
+    '<div><div class="lbl">Estado</div><div class="seg">'+
+      '<button class="'+(v.estadoClin==='activo'?'on-est':'')+'" onclick="setEstado(\''+v.id+'\',\'activo\')">&#9654; Activo</button>'+
+      '<button class="'+(v.estadoClin==='pausado'?'on-est':'')+'" onclick="setEstado(\''+v.id+'\',\'pausado\')">&#9208; Pausado</button>'+
+      '<button class="'+(v.estadoClin==='completado'?'on-est':'')+'" onclick="setEstado(\''+v.id+'\',\'completado\')">&#10003; Completado</button>'+
+    '</div></div>'+
+  '</div>';
 }
 function rowHTML(v){
-  var other=(v.noteId!==S.noteId || v.patient!==S.patient);
+  var other=(v.noteId!==S.noteId);
+  var dis=dosingBlocked()?' disabled':'';
   return '<div class="row'+(other?' other-note':'')+'" id="row-'+v.id+'">'+
     '<div class="rtop">'+
       '<input type="checkbox" id="sel-'+v.id+'" '+(v.sel?'checked':'')+' onchange="onSel(\''+v.id+'\',this.checked)">'+
-      '<input class="rname" id="nm-'+v.id+'" value="'+esc(v.nombre)+'" placeholder="Nombre del ejercicio" oninput="onName(\''+v.id+'\',this.value)">'+
+      thumbHTML(v)+
+      '<div class="rmid">'+
+        '<input class="rname" id="nm-'+v.id+'" value="'+esc(v.nombre)+'" placeholder="Nombre del ejercicio"'+dis+' oninput="onField(\''+v.id+'\',\'nombre\',this.value)">'+
+        '<input class="rdose" id="dc-'+v.id+'" value="'+esc(v.dCasa.libre)+'" placeholder="Dosis para casa (ej. 3x12 - diario)"'+dis+' oninput="onDose(\''+v.id+'\',\'casa\',this.value)">'+
+      '</div>'+
+      '<span id="rb-'+v.id+'">'+rowBtns(v)+'</span>'+
     '</div>'+
-    noteChipHTML(v)+
-    mediaHTML(v)+
-    reelegirHTML(v)+
-    destinoHTML(v)+
-    doseBlockHTML(v)+
-    '<input id="in-'+v.id+'" value="'+esc(v.indic)+'" placeholder="Indicaciones (opcional)" style="width:100%;box-sizing:border-box;padding:8px 9px;border:1.5px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font-size:13px" oninput="onIndic(\''+v.id+'\',this.value)">'+
+    (other?'<div class="notechip">&#128451; Quedo en la nota #'+v.noteId+' (no se marca en la actual)</div>':'')+
+    '<button class="rexp" onclick="toggleExp(\''+v.id+'\')">'+(v.expand?'&#9650; menos':'&#9660; hoy / destino / estado')+'</button>'+
+    expHTML(v)+
   '</div>';
 }
 function renderRows(){
-  $('rows').innerHTML=S.videos.map(rowHTML).join('');
-  S.videos.forEach(updStatus); updSel(); $('save-n').textContent='('+S.videos.length+')';
+  var ro=$('rows'); if(!ro) return;
+  ro.innerHTML=videos().map(rowHTML).join('');
+  videos().forEach(function(v){ updStatus(v); });
+  updSel(); var sn=$('save-n'); if(sn) sn.textContent='('+videos().length+')';
+  renderBatch();
 }
-function setDestino(id,d){ var v=find(id); if(!v) return; v.destino=d; S.guardado=false; renderRows(); persist(); }
+function toggleExp(id){ var v=find(id); if(!v) return; v.expand=!v.expand; renderRows(); }
+function setDestino(id,d){ var v=find(id); if(!v) return; v.destino=d; B().guardado=false; renderRows(); persist(); }
+function setEstado(id,e){ var v=find(id); if(!v) return; v.estadoClin=e; B().guardado=false; renderRows(); persist(); }
 function onSel(id,c){ var v=find(id); if(v) v.sel=c; updSel(); }
-function onName(id,val){ var v=find(id); if(v){ v.nombre=val; S.guardado=false; dirtyPersist(); } }
-function onIndic(id,val){ var v=find(id); if(v){ v.indic=val; S.guardado=false; dirtyPersist(); } }
-/* Cada dosis es independiente: escribir en una NUNCA toca la otra. */
-function onDose(id,which,val){ var v=find(id); if(!v) return; (which==='casa'?v.dCasa:v.dHoy).libre=val; (which==='casa'?v.dCasa:v.dHoy).manual=true; S.guardado=false; dirtyPersist(); }
-/* Copia EXPRESA entre dosis (un toque). Nunca automatica. */
+function onField(id,k,val){ markFirstDose(); var v=find(id); if(v){ v[k]=val; B().guardado=false; dirtyPersist(); } }
+function onDose(id,which,val){ markFirstDose(); var v=find(id); if(!v) return; (which==='casa'?v.dCasa:v.dHoy).libre=val; B().guardado=false; dirtyPersist(); }
 function copyDose(id,dir){
   var v=find(id); if(!v) return;
   if(dir==='casa2hoy'){ v.dHoy.libre=v.dCasa.libre; var h=$('dh-'+id); if(h) h.value=v.dHoy.libre; }
   else { v.dCasa.libre=v.dHoy.libre; var c=$('dc-'+id); if(c) c.value=v.dCasa.libre; }
-  S.guardado=false; persist(); toast('Dosis copiada (expreso)','good');
+  B().guardado=false; persist(); toast('Dosis copiada (expreso)','good');
 }
 function reelegirFile(id,ev){
   var v=find(id); var f=ev&&ev.target&&ev.target.files&&ev.target.files[0]; if(ev&&ev.target) ev.target.value='';
@@ -489,10 +538,12 @@ function reelegirFile(id,ev){
   v._esImg=f.type.indexOf('image')===0; v._reelegir=false; v.estado='subiendo'; v.progreso=0;
   renderRows(); startUpload(v); toast('Video re-seleccionado - la dosis sigue igual','good');
 }
-function updSel(){ var n=S.videos.filter(function(v){return v.sel;}).length; $('sel-n').textContent=n; $('btn-sel').disabled=(n===0); }
-function marcarTodos(on){ S.videos.forEach(function(v){ v.sel=on; var c=$('sel-'+v.id); if(c) c.checked=on; }); updSel(); }
+function updSel(){ var n=videos().filter(function(v){return v.sel;}).length; var a=$('sel-n'); if(a) a.textContent=n; var b=$('btn-sel'); if(b) b.disabled=(n===0);
+  var ap=$('apply-sel'); if(ap) ap.textContent=n?(n+' sel.'):''; if(n>0){ autoShowApplyOnSel(); } }
+function marcarTodos(on){ videos().forEach(function(v){ v.sel=on; var c=$('sel-'+v.id); if(c) c.checked=on; }); updSel(); }
+function autoShowApplyOnSel(){ var w=$('applywrap'); if(w && !w.open) w.open=true; }   // se abre cuando hay seleccion
 
-/* ============ dosis estructurada -> texto ============ */
+/* ============ dosis estructurada -> texto (bug #3) ============ */
 function compose(){
   var s=$('a-series').value, r=$('a-reps').value, u=$('a-unidad').value, c=$('a-carga').value, f=$('a-frec').value;
   var p=[];
@@ -503,23 +554,26 @@ function compose(){
   return p.join(' - ');
 }
 function toggleUnidad(){ var u=$('a-unidad').value; $('a-replbl').textContent=(u==='seg'?'Segundos':'Repeticiones'); }
-function composeApply(){ if(applyManual) return; $('a-libre').value=compose(); }
+/* bug #3: tocar un campo estructurado SIEMPRE recompone (reactiva applyManual=false) -> los campos
+   visibles y el texto aplicado nunca se contradicen; una personalizacion dura hasta tocar un campo. */
+function composeApply(){ applyManual=false; $('a-libre').value=compose(); }
+function markApplyManual(){ applyManual=true; }
 function setApplyTarget(t){ applyTarget=t; $('tg-casa').className=(t==='casa'?'on':''); $('tg-hoy').className=(t==='hoy'?'on':''); }
 function aplicar(soloSel){
-  syncDOM();
+  if(dosingBlocked()){ toast('Espera a que terminen las subidas para dosificar (flujo actual)','warn'); return; }
+  markFirstDose(); syncDOM();
   var d=$('a-libre').value.trim();
   if(!d){ toast('Escribe o arma una dosis arriba','warn'); return; }
-  var targets=S.videos.filter(function(v){ return soloSel?v.sel:true; });
+  var targets=videos().filter(function(v){ return soloSel?v.sel:true; });
   if(soloSel && !targets.length){ toast('Marca al menos un video','warn'); return; }
-  targets.forEach(function(v){ var dd=(applyTarget==='casa'?v.dCasa:v.dHoy); dd.libre=d; dd.manual=true; });
-  S.guardado=false; renderRows(); persist();
+  targets.forEach(function(v){ (applyTarget==='casa'?v.dCasa:v.dHoy).libre=d; });
+  B().guardado=false; renderRows(); persist();
   toast('Aplicado a '+targets.length+' - dosis de '+(applyTarget==='casa'?'CASA':'HOY'),'good');
   if(soloSel) marcarTodos(false);
 }
 
-/* lee el DOM al estado antes de guardar/persistir */
 function syncDOM(){
-  S.videos.forEach(function(v){
+  videos().forEach(function(v){
     var nm=$('nm-'+v.id); if(nm) v.nombre=nm.value;
     var dc=$('dc-'+v.id); if(dc) v.dCasa.libre=dc.value;
     var dh=$('dh-'+v.id); if(dh) v.dHoy.libre=dh.value;
@@ -527,65 +581,83 @@ function syncDOM(){
   });
 }
 
-/* ============ guardar / borrador ============ */
+/* ============ guardar / borrador (bug #4) ============ */
 var _dt=null;
 function dirtyPersist(){ clearTimeout(_dt); _dt=setTimeout(function(){ syncDOM(); persist(); },600); }
 function persist(){
   try{
-    var slim=S.videos.map(function(v){ var o=Object.assign({},v); o.blobUrl=''; return o; }); // blobs no persisten (igual que iOS)
-    localStorage.setItem(DRAFT_KEY, JSON.stringify({ts:Date.now(), guardado:S.guardado, seq:S.seq, noteId:S.noteId, patient:S.patient, videos:slim}));
-  }catch(_){}
+    var b=B();
+    var slim=b.videos.map(function(v){ var o=Object.assign({},v); o.blobUrl=''; o.sel=false; o.expand=false; return o; });
+    localStorage.setItem(DRAFT_PREFIX+S.patientId, JSON.stringify({ts:Date.now(), guardado:b.guardado, seq:b.seq, patientName:S.patientName, patientAv:S.patientAv, noteId:S.noteId, videos:slim}));
+    window._persistFail=false; return true;
+  }catch(e){ window._persistFail=true; toast('&#9888; No se pudo guardar el borrador en este equipo','bad'); return false; }  // honesto, sin confirmacion falsa
 }
+/* bug #4: proteger la ULTIMA edicion al cerrar / pasar a 2o plano, sin depender del debounce de 600ms */
+function flushNow(){ try{ clearTimeout(_dt); if(!$('scr-dosif').hidden){ syncDOM(); persist(); } }catch(_){} }
+document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='hidden') flushNow(); });
+window.addEventListener('pagehide', flushNow);
+window.addEventListener('beforeunload', flushNow);
+
 function guardar(){
   syncDOM();
-  var subiendo=S.videos.filter(function(v){return v.estado==='subiendo';}).length;
-  var errores=S.videos.filter(function(v){return v.estado==='error';}).length;
-  S.guardado=true; persist();
-  var msg='&#9989; '+S.videos.length+' ejercicio(s) dosificado(s) y guardado(s)';
-  if(subiendo) msg+=' - '+subiendo+' sigue(n) subiendo (la dosis ya quedo)';
-  if(errores) msg+=' - '+errores+' con error (reintenta)';
+  var ok=persist();
+  if(!ok){ toast('&#9888; NO guardado: el equipo no pudo almacenar. Reintenta.','bad'); return; }   // nunca confirma en falso
+  B().guardado=true; persist();
+  var subiendo=videos().filter(function(v){return v.estado==='subiendo';}).length;
+  var pend=videos().filter(function(v){return v.estado==='pendiente'||v.estado==='error';}).length;
+  var sinDosis=videos().filter(function(v){return v.destino==='casa'&&v.estadoClin==='activo'&&v.estado==='listo'&&!v.dCasa.libre.trim();}).length;
+  var msg='&#9989; '+videos().length+' ejercicio(s) guardado(s)';
+  if(subiendo) msg+=' - '+subiendo+' sigue(n) subiendo';
+  if(pend) msg+=' - '+pend+' por re-subir';
+  if(sinDosis) msg+=' - '+sinDosis+' sin dosis de casa (pendientes de completar)';
   toast(msg,'good');
 }
 function intentarCerrar(){
   syncDOM();
-  if(S.guardado){ closeOverlay(); backToAccesos(); toast('Guardado - listo','good'); return; }
+  if(B().guardado){ backToAccesos(); toast('Guardado - listo','good'); return; }
   confirmar('Hay dosificacion sin guardar','Si cierras ahora se guarda como borrador y lo recuperas luego. &#191;Guardar y cerrar o descartar?',
-    'Guardar y cerrar', function(){ guardar(); closeOverlay(); backToAccesos(); },
-    'Descartar', function(){ try{localStorage.removeItem(DRAFT_KEY);}catch(_){} S.videos=[]; S.guardado=true; closeOverlay(); backToAccesos(); renderRows(); toast('Borrador descartado','warn'); });
+    'Guardar y cerrar', function(){ guardar(); backToAccesos(); },
+    'Descartar', function(){ B().videos=[]; B().guardado=true; try{localStorage.removeItem(DRAFT_PREFIX+S.patientId);}catch(_){} backToAccesos(); renderRows(); toast('Borrador descartado','warn'); });
 }
 
-/* ============ vista del paciente (solo casa + activo + no privado + SUBIDO) ============ */
+/* ============ vista del paciente (bug #1, #2, #5) ============ */
 function patientView(){
   syncDOM();
-  var casa=S.videos.filter(function(v){return v.destino==='casa';});
-  return {
-    disponibles: casa.filter(function(v){return v.estado==='listo';}),
-    pendientes:  casa.filter(function(v){return v.estado==='subiendo';}),
-    fallidos:    casa.filter(function(v){return v.estado==='error';}),
-    fuera:       S.videos.filter(function(v){return v.destino!=='casa';})
-  };
+  var vs=videos();   // solo del paciente actual (buckets)
+  var casaAct=vs.filter(function(v){return v.destino==='casa'&&v.estadoClin==='activo';});
+  var disp=casaAct.filter(function(v){return v.estado==='listo'&&!v._reelegir&&v.dCasa.libre.trim();});
+  var subiendo=casaAct.filter(function(v){return v.estado==='subiendo';});
+  var fall=casaAct.filter(function(v){return v.estado==='error'||v.estado==='pendiente'||v._reelegir;});
+  var sinDosis=casaAct.filter(function(v){return v.estado==='listo'&&!v._reelegir&&!v.dCasa.libre.trim();});
+  var fuera=vs.filter(function(v){return v.destino!=='casa'||v.estadoClin!=='activo';});
+  return {disponibles:disp, subiendo:subiendo, fallidos:fall, sinDosis:sinDosis, fuera:fuera};
 }
 function verPaciente(){
+  markScreen();
   var pv=patientView();
   var rows=pv.disponibles.map(function(v,i){
     return '<div class="pacrow"><div class="num">'+(i+1)+'</div><div style="min-width:0">'+
       '<div class="pn">'+esc(v.nombre||('Ejercicio '+(i+1)))+'</div>'+
-      '<div class="pd">'+esc(v.dCasa.libre||'(sin dosis de casa aun)')+'</div>'+
+      '<div class="pd">'+esc(v.dCasa.libre)+'</div>'+
       (v.indic?'<div class="pi">'+esc(v.indic)+'</div>':'')+'</div></div>';
   }).join('');
   if(!pv.disponibles.length) rows='<div class="pacrow"><div style="color:var(--muted)">Ningun ejercicio listo para enviar todavia.</div></div>';
   var pend='';
-  if(pv.pendientes.length) pend+='<div class="sub-h">Aun NO se envian (subiendo)</div>'+pv.pendientes.map(function(v){return '<div class="pend">&#9729;&#65039; '+esc(v.nombre)+' - subiendo, aun no esta disponible</div>';}).join('');
-  if(pv.fallidos.length) pend+=pv.fallidos.map(function(v){return '<div class="pend err">&#9888;&#65039; '+esc(v.nombre)+' - fallo la subida, reintenta antes de enviar</div>';}).join('');
-  var fuera=pv.fuera.length?'<div class="excl">&#128274; <b>'+pv.fuera.length+'</b> video(s) de biblioteca / solo-clinica NO se envian (quedan en el expediente). Los videos clinicos no entran solos a la rutina. Solo se envia la dosis de CASA; la de HOY (consulta) nunca se le manda al paciente.</div>':'';
+  if(pv.subiendo.length||pv.sinDosis.length||pv.fallidos.length) pend+='<div class="sub-h">Pendientes (no se envian aun)</div>';
+  pv.subiendo.forEach(function(v){ pend+='<div class="pend">&#9729;&#65039; '+esc(v.nombre)+' - subiendo, aun no disponible</div>'; });
+  pv.sinDosis.forEach(function(v){ pend+='<div class="pend">&#9888;&#65039; '+esc(v.nombre)+' - FALTA la dosis de casa</div>'; });
+  pv.fallidos.forEach(function(v){ pend+='<div class="pend err">&#9888;&#65039; '+esc(v.nombre)+' - '+(v._reelegir?'falta re-seleccionar el video':'fallo la subida')+'</div>'; });
+  var fuera=pv.fuera.length?'<div class="excl">&#128274; <b>'+pv.fuera.length+'</b> de biblioteca / solo-clinica / pausado-completado NO se envian. La dosis de HOY (consulta) nunca se le manda al paciente.</div>':'';
+  var bloqueado=(pv.subiendo.length||pv.sinDosis.length||pv.fallidos.length);
   openOverlay(
-    '<div class="ovh">&#128064; <div><div style="font-weight:800">Lo que recibira '+esc(S.patient)+'</div><div style="font-size:11px;opacity:.85">Rutina en casa - '+pv.disponibles.length+' listo(s)</div></div><button class="x" onclick="closeOverlay()">&times;</button></div>'+
+    '<div class="ovh">&#128064; <div><div style="font-weight:800">Lo que recibira '+esc(S.patientName)+'</div><div style="font-size:11px;opacity:.85">Rutina en casa - '+pv.disponibles.length+' listo(s)</div></div><button class="x" onclick="closeOverlay()">&times;</button></div>'+
     rows + pend + fuera +
     '<div class="cfbtns"><button style="background:var(--surface);border:1.5px solid var(--line);color:var(--muted)" onclick="closeOverlay()">Seguir editando</button>'+
-    '<button style="background:var(--green);color:#fff'+(pv.disponibles.length?'':';opacity:.5')+'" '+(pv.disponibles.length?'':'disabled ')+'onclick="closeOverlay();enviar()">&#128242; Enviar al paciente ('+pv.disponibles.length+')</button></div>'
+    '<button style="background:var(--green);color:#fff'+(pv.disponibles.length?'':';opacity:.5')+'" '+(pv.disponibles.length?'':'disabled ')+'onclick="closeOverlay();enviar()">&#128242; Enviar ('+pv.disponibles.length+')'+(bloqueado?' - faltan '+(pv.subiendo.length+pv.sinDosis.length+pv.fallidos.length):'')+'</button></div>'
   );
 }
-function enviar(){ guardar(); toast('&#128242; Link enviado (simulado) con '+patientView().disponibles.length+' ejercicio(s)','good'); }
+function enviar(){ guardar(); var pv=patientView(); toast('&#128242; Link enviado (simulado) con '+pv.disponibles.length+' ejercicio(s)','good'); }
+function verVideo(id){ var v=find(id); if(!v) return; if(v._reelegir){ toast('Falta re-seleccionar este video','warn'); return; } toast('&#9654; Reproduciendo (demo)',''); }
 
 /* ============ overlay + confirm ============ */
 function openOverlay(h){ $('overlay').innerHTML='<div class="ov"><div class="sheet">'+h+'</div></div>'; }
@@ -598,36 +670,37 @@ function confirmar(tit,txt,okT,okFn,noT,noFn){
     '<button style="background:var(--green);color:#fff" onclick="closeOverlay();(window._cf_ok||function(){})()">'+esc(okT)+'</button></div>');
 }
 
-/* ============ borrador: recuperar ============ */
+/* ============ borrador: recuperar (per paciente) ============ */
 function draftBanner(){
-  var raw=null; try{ raw=localStorage.getItem(DRAFT_KEY); }catch(_){}
+  var raw=null; try{ raw=localStorage.getItem(DRAFT_PREFIX+S.patientId); }catch(_){}
   if(!raw){ $('draft-banner').innerHTML=''; return; }
   var d=null; try{ d=JSON.parse(raw); }catch(_){ return; }
-  if(!d||!d.videos||!d.videos.length){ $('draft-banner').innerHTML=''; return; }
+  if(!d||!d.videos||!d.videos.length||d.guardado){ $('draft-banner').innerHTML=''; return; }
   var cuando=new Date(d.ts||Date.now()).toLocaleString('es-MX',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'});
   $('draft-banner').innerHTML='<div class="draft"><div><div class="dt">&#128221; Borrador sin terminar - '+d.videos.length+' ejercicio(s)</div><div class="ds">Ultima edicion: '+esc(cuando)+'. Conserva nombres y las dos dosis de cada uno.</div></div>'+
     '<div class="db"><button class="rec" onclick="recoverDraft()">Recuperar</button><button class="desc" onclick="discardDraft()">Descartar</button></div></div>';
 }
 function recoverDraft(){
-  var raw=null; try{ raw=localStorage.getItem(DRAFT_KEY); }catch(_){}
+  var raw=null; try{ raw=localStorage.getItem(DRAFT_PREFIX+S.patientId); }catch(_){}
   if(!raw) return; var d=null; try{ d=JSON.parse(raw); }catch(_){ return; }
   if(!d||!d.videos) return;
-  S.videos=d.videos.map(function(v){
-    v.dCasa=v.dCasa||{libre:'',manual:false}; v.dHoy=v.dHoy||{libre:'',manual:false};
+  var b=B();
+  b.videos=d.videos.map(function(v){
+    v.dCasa=v.dCasa||{libre:''}; v.dHoy=v.dHoy||{libre:''}; v.sel=false; v.expand=false; v.estadoClin=v.estadoClin||'activo';
     if(!v.sinVideo){
-      if(v.sample){ v.poster=v.poster||posterSample(Math.random()); v.estado=(v.estado==='subiendo'?'listo':v.estado); if(v.estado==='listo') v.progreso=100; }
-      else { v.blobUrl=''; v.poster=''; v._reelegir=true; }   // el video real no sobrevive; la DOSIS si
+      if(v.sample){ v.poster=v.poster||posterSample(Math.random()); if(v.estado==='subiendo'){v.estado='listo';v.progreso=100;} }
+      // bug #2: el video real no sobrevive -> queda PENDIENTE (no "listo"); la dosis SI se conserva
+      else { v.blobUrl=''; v.poster=''; v._reelegir=true; v.estado='pendiente'; }
     }
     return v;
   });
-  S.seq=d.seq||S.videos.length; S.guardado=!!d.guardado; S.noteId=d.noteId||S.noteId; S.patient=d.patient||S.patient;
+  b.seq=d.seq||b.videos.length; b.guardado=!!d.guardado; S.noteId=d.noteId||S.noteId;
   $('draft-banner').innerHTML=''; enterDosif(); renderRows();
-  var reel=S.videos.filter(function(v){return v._reelegir;}).length;
-  toast('Borrador recuperado - tus dosis siguen aqui'+(reel?' ('+reel+' video(s) a re-elegir)':''),'good');
+  var reel=b.videos.filter(function(v){return v._reelegir;}).length;
+  toast('Borrador recuperado - tus dosis siguen aqui'+(reel?' ('+reel+' video(s) por re-seleccionar, quedan PENDIENTES)':''),'good');
 }
-function discardDraft(){ try{localStorage.removeItem(DRAFT_KEY);}catch(_){} $('draft-banner').innerHTML=''; toast('Borrador descartado','warn'); }
+function discardDraft(){ try{localStorage.removeItem(DRAFT_PREFIX+S.patientId);}catch(_){} $('draft-banner').innerHTML=''; toast('Borrador descartado','warn'); }
 
-/* ============ poster de muestra ============ */
 function posterSample(seed){
   try{
     var c=document.createElement('canvas'); c.width=320; c.height=200; var x=c.getContext('2d');
@@ -635,56 +708,75 @@ function posterSample(seed){
     var h=hues[Math.floor(Math.abs(seed*37))%hues.length]||hues[0];
     var g=x.createLinearGradient(0,0,320,200); g.addColorStop(0,h[0]); g.addColorStop(1,h[1]); x.fillStyle=g; x.fillRect(0,0,320,200);
     x.fillStyle='rgba(255,255,255,.9)'; x.beginPath(); x.moveTo(140,78); x.lineTo(140,122); x.lineTo(182,100); x.closePath(); x.fill();
-    x.font='bold 13px sans-serif'; x.fillStyle='rgba(255,255,255,.85)'; x.textAlign='center'; x.fillText('Video de muestra',160,165);
     return c.toDataURL('image/jpeg',0.7);
   }catch(_){ return ''; }
 }
 
-/* ============ controles de prueba (visibles) ============ */
-function T_addSamples(n){
-  var fs=[]; for(var i=0;i<n;i++) fs.push({_sample:true, name:'VID_'+(1000+Math.floor(Math.random()*9000))+'.mp4', type:'video/mp4'});
-  addFiles(fs);
-}
+/* ============ controles de prueba ============ */
+function setMode(m){ S.mode=m; $('m-mej').className=(m==='mejorado'?'on':''); $('m-act').className=(m==='actual'?'on':''); autoOpenApply(); renderBatch(); renderRows(); toast('Modo: '+(m==='mejorado'?'MEJORADO':'ACTUAL'),''); }
 function T_newNote(){ S.noteId++; _renderCtx(); renderRows(); toast('Abriste la nota #'+S.noteId+' (mismo paciente)','warn'); }
 function T_newPatient(){
-  var nombres=[['Juan Perez','JP'],['Ana Lopez','AL'],['Luis Diaz','LD'],['Sofia Ruiz','SR']];
-  var nx=nombres[S.noteId%nombres.length]; S.patient=nx[0]; S.patientAv=nx[1]; S.noteId++;
-  $('h-pt').textContent=S.patient; $('pt-name').textContent=S.patient; $('pt-av').textContent=nx[1];
-  _renderCtx(); renderRows(); toast('Cambiaste de paciente: '+S.patient,'warn');
+  var lista=[['p-juan','Juan Perez','JP'],['p-ana','Ana Lopez','AL'],['p-luis','Luis Diaz','LD'],['p-sofia','Sofia Ruiz','SR']];
+  var cur=lista.findIndex(function(x){return x[0]===S.patientId;});
+  var nx=lista[(cur+1)%lista.length]; if(S.patientId==='p-maria') nx=lista[0];
+  flushNow();                            // guarda el borrador del paciente actual
+  S.patientId=nx[0]; S.patientName=nx[1]; S.patientAv=nx[2]; S.noteId=1;
+  $('h-pt').textContent=S.patientName; $('pt-name').textContent=S.patientName; $('pt-av').textContent=nx[2];
+  _renderCtx();
+  // bucket del nuevo paciente (vacio o su propio borrador): NO arrastra lo del anterior (bug #1)
+  $('scr-dosif').hidden=true; $('scr-accesos').hidden=false; $('bib-panel').hidden=true;
+  if(videos().length){ enterDosif(); renderRows(); } else { draftBanner(); }
+  toast('Cambiaste de paciente: '+S.patientName,'warn');
 }
 function T_toggleFail(){ S.forceFail=!S.forceFail; _renderFailBtn(); }
 function _renderFailBtn(){ var b=$('t-fail'); if(b) b.innerHTML='&#9888; Forzar fallo en la proxima subida: '+(S.forceFail?'SI':'NO'); }
-function _renderCtx(){ var e=$('t-ctx'); if(e) e.textContent='Nota actual: #'+S.noteId+' - Paciente: '+S.patient; }
+function _renderCtx(){ var e=$('t-ctx'); if(e) e.textContent='Nota #'+S.noteId+' - Paciente: '+S.patientName; }
 
 /* ============ hooks de prueba (Playwright) ============ */
+function _slim(v){ return {id:v.id,nombre:v.nombre,estado:v.estado,destino:v.destino,estadoClin:v.estadoClin,casa:v.dCasa.libre,hoy:v.dHoy.libre,noteId:v.noteId,patient:v.patient,reelegir:!!v._reelegir}; }
 window.__TEST = {
-  state: function(){ syncDOM(); return JSON.parse(JSON.stringify({videos:S.videos, noteId:S.noteId, patient:S.patient, guardado:S.guardado})); },
-  patientView: function(){ var pv=patientView(); return { disponibles:pv.disponibles.map(_slim), pendientes:pv.pendientes.map(_slim), fallidos:pv.fallidos.map(_slim), fuera:pv.fuera.map(_slim) }; },
-  addSamples: function(n){ T_addSamples(n); },
-  ids: function(){ return S.videos.map(function(v){return v.id;}); },
-  completeUpload: function(id){ var v=find(id); if(v){ v.estado='listo'; v.progreso=100; updStatus(v); persist(); } },
-  failUpload: function(id){ var v=find(id); if(v){ v.estado='error'; v.progreso=60; updStatus(v); } },
-  retry: function(id){ reintentar(id); },
-  setDose: function(id,which,val){ var v=find(id); if(!v) return; var el=$((which==='casa'?'dc-':'dh-')+id); if(el){ el.value=val; } onDose(id,which,val); },
-  getDose: function(id,which){ var v=find(id); return v?(which==='casa'?v.dCasa.libre:v.dHoy.libre):null; },
-  copyDose: function(id,dir){ copyDose(id,dir); },
-  setDestino: function(id,d){ setDestino(id,d); },
-  newNote: function(){ T_newNote(); },
-  newPatient: function(){ T_newPatient(); },
-  forceFail: function(on){ S.forceFail=!!on; _renderFailBtn(); },
-  noteOf: function(id){ var v=find(id); return v?{noteId:v.noteId,patient:v.patient}:null; },
-  curNote: function(){ return {noteId:S.noteId, patient:S.patient}; },
-  saveDraft: function(){ syncDOM(); persist(); },
-  recoverDraft: function(){ recoverDraft(); },
-  hasDraft: function(){ try{ return !!localStorage.getItem(DRAFT_KEY); }catch(_){ return false; } },
-  clearDraft: function(){ discardDraft(); },
-  reset: function(){ S.videos=[]; S.seq=0; S.guardado=true; S.noteId=1; S.patient='Maria Garcia'; S.forceFail=false; try{localStorage.removeItem(DRAFT_KEY);}catch(_){} $('scr-dosif').hidden=true; $('scr-accesos').hidden=false; $('draft-banner').innerHTML=''; renderRows(); }
+  state:function(){ syncDOM(); return JSON.parse(JSON.stringify({videos:videos().map(_slim), noteId:S.noteId, patient:S.patientId, patientName:S.patientName, guardado:B().guardado, mode:S.mode, batchUploading:B().batchUploading})); },
+  patientView:function(){ var pv=patientView(); return {disponibles:pv.disponibles.map(_slim), subiendo:pv.subiendo.map(_slim), fallidos:pv.fallidos.map(_slim), sinDosis:pv.sinDosis.map(_slim), fuera:pv.fuera.map(_slim)}; },
+  ids:function(){ return videos().map(function(v){return v.id;}); },
+  addSamples:function(n){ samples(n); },
+  completeUpload:function(id){ var v=find(id); if(v&&!v._reelegir){ v.estado='listo'; v.progreso=100; updStatus(v); _batchCheck(S.patientId); persist(); } },
+  failUpload:function(id){ var v=find(id); if(v){ v.estado='error'; v.progreso=60; updStatus(v); _batchCheck(S.patientId); } },
+  retry:function(id){ reintentar(id); },
+  setDose:function(id,which,val){ var el=$((which==='casa'?'dc-':'dh-')+id); if(el) el.value=val; onDose(id,which,val); },
+  getDose:function(id,which){ var v=find(id); return v?(which==='casa'?v.dCasa.libre:v.dHoy.libre):null; },
+  copyDose:function(id,dir){ copyDose(id,dir); },
+  setDestino:function(id,d){ setDestino(id,d); },
+  setEstado:function(id,e){ setEstado(id,e); },
+  reelegirMissing:function(id){ var v=find(id); if(v){ v._reelegir=true; v.blobUrl=''; v.poster=''; v.estado='pendiente'; renderRows(); } },
+  newNote:function(){ T_newNote(); },
+  newPatient:function(){ T_newPatient(); },
+  setPatient:function(pid,name,av){ flushNow(); S.patientId=pid; S.patientName=name||pid; S.patientAv=av||'PX'; S.noteId=1; $('h-pt').textContent=S.patientName; _renderCtx(); if(videos().length){enterDosif();renderRows();} },
+  forceFail:function(on){ S.forceFail=!!on; _renderFailBtn(); },
+  noteOf:function(id){ var v=find(id); return v?{noteId:v.noteId,patient:v.patient}:null; },
+  curNote:function(){ return {noteId:S.noteId, patient:S.patientId}; },
+  setMode:function(m){ setMode(m); },
+  applyStructured:function(series,reps,carga,frec){ if(series!=null){$('a-series').value=series;} if(reps!=null){$('a-reps').value=reps;} if(carga!=null){$('a-carga').value=carga;} if(frec!=null){$('a-frec').value=frec;} composeApply(); },
+  typeApplyLibre:function(val){ $('a-libre').value=val; markApplyManual(); },
+  applyLibre:function(){ return $('a-libre').value; },
+  applyTo:function(soloSel){ aplicar(!!soloSel); },
+  applyTarget:function(t){ setApplyTarget(t); },
+  select:function(id,on){ var c=$('sel-'+id); if(c){ c.checked=!!on; } onSel(id,!!on); },
+  dosingBlocked:function(){ return dosingBlocked(); },
+  saveDraft:function(){ syncDOM(); return persist(); },
+  recoverDraft:function(){ recoverDraft(); },
+  hasDraft:function(){ try{ var r=localStorage.getItem(DRAFT_PREFIX+S.patientId); if(!r) return false; var d=JSON.parse(r); return !!(d&&d.videos&&d.videos.length&&!d.guardado); }catch(_){ return false; } },
+  flush:function(){ flushNow(); },
+  save:function(){ guardar(); },
+  metrics:function(){ var m=window.__METRICS; return {taps:m.taps,keys:m.keys,screens:m.screens,scroll:m.scroll, firstDoseMs:(m.firstDoseAt?m.firstDoseAt-m.t0:null)}; },
+  metricsReset:function(){ window.__METRICS.reset(); },
+  reset:function(){ S.buckets={}; S.patientId='p-maria'; S.patientName='Maria Garcia'; S.patientAv='MG'; S.noteId=1; S.forceFail=false;
+    try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(DRAFT_PREFIX)===0) localStorage.removeItem(k); }); }catch(_){}
+    $('scr-dosif').hidden=true; $('scr-accesos').hidden=false; $('draft-banner').innerHTML=''; renderRows(); _renderCtx(); }
 };
-function _slim(v){ return { id:v.id, nombre:v.nombre, estado:v.estado, destino:v.destino, casa:v.dCasa.libre, hoy:v.dHoy.libre, noteId:v.noteId, patient:v.patient }; }
 
 /* ============ init ============ */
 (function init(){
-  $('a-chips').innerHTML=ATAJOS.map(function(v){ return '<button type="button" class="chip" onclick="var a=document.getElementById(\'a-libre\');a.value=\''+v.replace(/'/g,"\\'")+'\';applyManual=true;a.focus();">'+esc(v)+'</button>'; }).join('');
+  $('a-chips').innerHTML=ATAJOS.map(function(v){ return '<button type="button" class="chip" onclick="var a=document.getElementById(\'a-libre\');a.value=\''+v.replace(/'/g,"\\'")+'\';markApplyManual();a.focus();">'+esc(v)+'</button>'; }).join('');
   toggleUnidad(); _renderCtx(); _renderFailBtn();
   if(!window.__TEST_MANUAL) draftBanner();
 })();
