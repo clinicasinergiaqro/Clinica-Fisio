@@ -15257,7 +15257,7 @@ function showNuevoSOAP(){
   if(!currentPatient) return;
   // reset dictado 2.2
   _dictado.activo=false; _dictado.textoFinal=''; _dictado.textoInterino=''; _dictado.palabras=0; _dictadoSoapPreview=null; _dictadoMetadata=null; _dictadoManual=false;
-  tempMods=[]; tempModDetalles={}; tempEvaI=null; tempEvaF=undefined; tempEvolMedia=[]; tempEjerciciosSesion=[]; tempMediaObjetivo=[]; _soapMediaTocada=false; editingSoapId=null; editingSoapPid=null; editingSoapEsHistorico=false; _editingSoapHistoricoNota=null; modoNotaActual=''; _dictadoBanderas=[]; _dictadoActivo=false; _dictadoTransPrecargada=false; _soapV2Resultado=null; _modoDescarga=false; limpiarDirty();
+  tempMods=[]; tempModDetalles={}; tempEvaI=null; tempEvaF=undefined; tempEvolMedia=[]; tempEjerciciosSesion=[]; tempMediaObjetivo=[]; _soapMediaTocada=false; editingSoapId=null; editingSoapPid=null; editingSoapEsHistorico=false; _editingSoapHistoricoNota=null; modoNotaActual=''; _dictadoBanderas=[]; _dictadoActivo=false; _dictadoTransPrecargada=false; _soapV2Resultado=null; _modoDescarga=false; limpiarDirty(); window._soapOpenSeq=(window._soapOpenSeq||0)+1;
   tempEvolucionChips=[];
   const sesNum=(typeof currentPatient.sesiones==='number'?currentPatient.sesiones:0)+1; // FIX SESIÓN-NaN: guard defensivo
   const totalSes=parseInt(currentPatient.planTto?.sesiones);
@@ -17493,6 +17493,12 @@ async function _grabarEjSesion(ev){
   if(file.size>80*1024*1024){ showToast('Archivo muy pesado. Graba uno más corto.','error'); return; }
   if(String(file.type).indexOf('video/')===0 && !navigator.onLine){ showToast('Sin conexión — conéctate para subir videos','error'); return; }
   if(String(file.type).indexOf('image/')!==0 && String(file.type).indexOf('video/')!==0){ showToast('Solo foto o video','error'); return; }
+  // [AUDITORÍA 2026-12-02 · riesgo #3 REFORZADO ChatGPT] Atar la subida a la APERTURA del editor (no solo al
+  // paciente): cerrar la nota y abrir OTRA del MISMO paciente sube `_soapOpenSeq` → la subida en vuelo NO se
+  // marca en la nota nueva (el video igual queda a salvo en la biblioteca de p). `_apAlIniciar` = apertura al
+  // iniciar; `_editAlIniciar` = id de la nota que se editaba (o '' si era nota nueva).
+  var _apAlIniciar = window._soapOpenSeq;
+  var _editAlIniciar = editingSoapId;
   showToast('☁️ Subiendo…','');
   try{
     var res=await subirMediaEjercicioAStorage(file);   // {url, fbPath}
@@ -17517,7 +17523,7 @@ async function _grabarEjSesion(ev){
     // el fisio pudo cambiar de paciente o cerrar la nota. Solo marcamos el ejercicio en la SESIÓN ACTUAL si el
     // contexto sigue siendo el MISMO paciente Y el editor SOAP sigue abierto (evita contaminar la nota de otro
     // paciente con tempEjerciciosSesion/_renderEjSesion/marcarDirty). El video ya quedó a salvo en p.ejercicios.
-    var _mismoCtx = (currentPatient && currentPatient.id===p.id && document.getElementById('ej-ses-capture'));
+    var _mismoCtx = (currentPatient && currentPatient.id===p.id && window._soapOpenSeq===_apAlIniciar && editingSoapId===_editAlIniciar && document.getElementById('ej-ses-capture'));
     if(_mismoCtx){
       if(!Array.isArray(tempEjerciciosSesion)) tempEjerciciosSesion=[];
       tempEjerciciosSesion.push({ id:ejId, nombre:ej.nombre, dosisSesion:'', dosisCasaRef:'', media:{ type:media.type, url:media.url, fbPath:media.fbPath, label:'' } });
@@ -18347,7 +18353,7 @@ function editarSOAP(soapId){
   const nota=p.soap.find(s=>s.id===soapId);
   if(!nota){showToast('Nota no encontrada','error');return;}
 
-  editingSoapId=soapId;
+  editingSoapId=soapId; window._soapOpenSeq=(window._soapOpenSeq||0)+1;
   editingSoapPid=p.id||''; editingSoapEsHistorico=false; _editingSoapHistoricoNota=null;
   // Cargar datos en variables globales
   tempMods=_migrarMods(nota.modalidades);
@@ -18428,7 +18434,7 @@ async function editarSoapHistorico(sid, pid){
   let nota=null;
   if(_fstSesionesCache[pid]) nota=_fstSesionesCache[pid].find(function(s){return s.id===sid;});
   if(!nota){ showToast('Nota no encontrada en caché. Recarga el historial.','error'); return; }
-  editingSoapId=sid;
+  editingSoapId=sid; window._soapOpenSeq=(window._soapOpenSeq||0)+1;
   editingSoapPid=pid;
   editingSoapEsHistorico=true;
   _editingSoapHistoricoNota=nota;
