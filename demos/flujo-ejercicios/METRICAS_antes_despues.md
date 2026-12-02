@@ -8,19 +8,24 @@
 > es el efecto de **dosificar mientras sube** vs **esperar el lote**. La medición en la **app real con**
 > **Storage de pruebas** queda **PENDIENTE** (ver el apartado final con lo exacto que falta).
 
+> **🤖 TODAS las cifras de interacción de abajo son AUTOMÁTICAS** — las produce Playwright manejando la
+> réplica de forma **determinista** (listeners reales de `click`/`keydown`), con la **misma secuencia de
+> tarea** en ambos modos. **NO son tiempo humano.** La **medición por una persona** (cronómetro, en un
+> dispositivo real) es una entrega **aparte y pendiente** — ver "Medición por persona (pendiente)".
+
 **Tarea idéntica en ambos modos:** seleccionar 10 videos de un jalón, verlos, dosificar (6 comparten
 una dosis aplicada a seleccionados, 4 con ajuste individual) y dejar la rutina lista para enviar.
 
 | Métrica | Réplica demo · modo ACTUAL (simulado) | Réplica demo · modo MEJORADO (simulado) |
 |---|---|---|
 | ¿Se puede dosificar mientras sube? | **No** (el dosificador se abre al terminar el lote) | **Sí** (las tarjetas entran al instante) |
-| Tiempo hasta poder empezar a dosificar | 2.1 s (tras el lote) | 97 ms (inmediato) |
+| Tiempo hasta poder empezar a dosificar | 2.1 s (tras el lote) | 77 ms (inmediato) |
 | Espera BLOQUEADA sin poder avanzar | **1.9 s** | **0 ms** |
 | Pulsaciones (clicks en controles) | 17 | 18 |
 | Teclas escritas (dosis/nombres) | 67 | 67 |
 | Cambios de pantalla | 2 | 2 |
 | Desplazamientos (scroll) | 8 | 9 |
-| Tiempo total (simulado) | 3.4 s | 2.0 s |
+| Tiempo total (simulado) | 3.4 s | 2.1 s |
 | Ejercicios disponibles para el paciente al final | 10 / 10 | 10 / 10 |
 
 **Lectura honesta de los números**
@@ -37,23 +42,31 @@ esfuerzo de **aplicar la dosis a los seleccionados** (se reinicia el contador tr
 
 | Vía | Pulsaciones | Teclas | Desplazamientos (scroll) |
 |---|---|---|---|
-| Panel de abajo (hay que bajar por los 10 y volver) | 3 | 2 | **4** |
+| Panel de abajo (hay que bajar por los 10 y volver) | 3 | 13 | **3** |
 | Barra fija "Dosificar seleccionados" (desde arriba) | 3 | 13 | **0** |
 
-→ La barra fija aplica la dosis **sin desplazarse** por la lista (scroll 0 vs 4); las pulsaciones son parecidas, el ahorro es **no tener que bajar y regresar**.
+→ Ambas vías escriben **EXACTAMENTE la misma dosis** (`3x12 - diario`, mismas teclas: panel 13 = barra 13). Las **pulsaciones y teclas son idénticas**; la única diferencia es el **scroll** (barra fija 0 vs panel 3): el ahorro real es **no tener que bajar por los 10 y regresar**.
+
+## Medición por persona (pendiente)
+Las cifras de arriba son **automáticas** (Playwright). Lo que **una persona** siente —tiempo de reloj,
+fluidez, equivocaciones, teclado del celular— **no** está medido aquí y es una entrega **aparte**: se hace
+con un **cronómetro en un dispositivo físico** (iPhone y Android, Wi-Fi y datos) sobre la **app real** con
+el **Storage de pruebas** del apartado siguiente. No se simula: lo corre Carlos o un fisio en su equipo.
 
 ## 🔴 PENDIENTE — medición en una réplica de la APP REAL con Storage de pruebas
 Esta tabla **no** representa aún el flujo de producción ni tiempo humano. Para medir de verdad hace falta,
 y queda PENDIENTE porque **no está disponible en este entorno (sandbox)**:
-- Un **proyecto/bucket de Firebase de PRUEBAS** (credenciales de un entorno autorizado, NO el bucket de
-  producción) para medir subida/procesamiento reales; o un **dispositivo físico** (iPhone/Android) que
-  suba contra ese Storage de pruebas.
-- **Videos ficticios REPRODUCIBLES** documentados: tamaño total (MB), duración de cada uno, resolución.
+- Hacen falta **LAS DOS cosas, no una** (un celular **no** sustituye al backend de pruebas):
+  1. Un **proyecto/bucket de Firebase de PRUEBAS** con **acceso RESTRINGIDO** (un usuario/token de prueba
+     autorizado) — **NO** el bucket de producción y **NO** reglas abiertas. Mide subida/procesamiento reales.
+  2. Un **dispositivo físico** (iPhone **y** Android) que suba contra ese Storage de pruebas, para
+     comprobar **Wi-Fi** y **datos móviles** de verdad (teclado, cámara, memoria, reanudación).
+- **Videos ficticios REPRODUCIBLES** documentados: ver `videos_ficticios/` (tamaño MB, duración, resolución
+  de cada uno; generador `gen.sh` para re-crearlos idénticos).
 - Entonces medir, con la misma tarea (6 comunes + 4 individuales): **subida/procesamiento**, **dosificación**,
   **espera bloqueada** y **tiempo total hasta tener los 10 ejercicios disponibles con la dosis correcta**,
   en **Wi-Fi** y en **datos móviles**, anotando **dispositivo** y **conexión**.
-- Qué hace falta de parte de Carlos: (a) un proyecto Firebase de pruebas con su `storageBucket` + reglas
-  abiertas de prueba, o (b) correrlo en un iPhone/Android físico. Con eso se arma la réplica aislada de la
-  app real + un set de videos ficticios reproducibles y se publica la tabla real.
+- El detalle de este entorno (qué entrega Carlos, con acceso restringido) está en
+  `ENTORNO_MEDICION_REAL.md`.
 
 _Generado por `demos/flujo-ejercicios/pruebas/metricas.cjs` — subida simulada, no Storage real._
