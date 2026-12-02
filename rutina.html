@@ -73,7 +73,11 @@
   .media.vidph:hover .playbtn{transform:scale(1.06)}
   .media.vidph .playtxt{font-size:12px;font-weight:650;color:#F6F7FC}
   /* [FOTOGRAMA 2026-12-02] primer cuadro del video como fondo de la tarjeta (si se pudo capturar; si no, navy) */
-  .media.vidph .vid-poster-img{position:absolute;inset:0;background-size:cover;background-position:center;z-index:0}
+  .media.vidph .vid-poster-vid,.media.vidph .vid-poster-cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+  .media.vidph .vid-poster-vid{pointer-events:none}
+  .media.vidph .vid-dim{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(6,16,36,.10),rgba(6,16,36,.50));pointer-events:none}
+  .media.vidph.has-poster{background:#0A1E3E}
+  .media.vidph.has-poster:before,.media.vidph.has-poster:after{display:none}
   .media.vidph .media-kicker,.media.vidph .playwrap{z-index:2}
   .nomedia{color:#DFE6EF;padding:20px;font-size:12px;text-align:center}
   .dosis{margin:0 0 15px;background:#F5F7FB;border-radius:12px;padding:14px 13px 12px}
@@ -160,42 +164,63 @@
     }catch(_){}
   };
 
-  // [FOTOGRAMA 2026-12-02] Pone el PRIMER CUADRO del video como fondo de la tarjeta (da idea del ejercicio).
-  // Es best-effort y ACOTADO: carga SOLO metadata, captura 1 frame a canvas y SUELTA el video (no descarga el
-  // archivo completo; tope 9 s). Si falla (CORS del Storage, lento, error) → se queda el fondo navy = cero regresión.
+  // [FOTOGRAMA 2026-12-02b] Pone el PRIMER CUADRO del video como fondo de la tarjeta (da idea del ejercicio
+  // sin abrirlo). CLAVE: NO se usa crossOrigin (el bucket de Storage no manda cabeceras CORS → con crossOrigin
+  // el video ni cargaría) y NO se usa toDataURL/getImageData (es lo único que lanza sobre un canvas "tainted").
+  // En su lugar: se dibuja el cuadro a un <canvas> y se MUESTRA ese canvas tal cual (un canvas tainted SÍ se
+  // pinta; solo no se puede LEER de vuelta). El <video> se mete al DOM un instante para que iOS lo decodifique
+  // y se QUITA tras capturar (libera memoria). Acotado a 2 videos a la vez; tope 9 s c/u. Si falla → navy.
   window._cargarPosters=function(){
     try{
-      var cards=document.querySelectorAll('.media.vidph[data-src]:not([data-poster])');
-      Array.prototype.forEach.call(cards,function(card){
-        card.setAttribute('data-poster','1');
-        var src=card.getAttribute('data-src'); if(!src) return;
+      var cards=Array.prototype.slice.call(document.querySelectorAll('.media.vidph[data-src]:not([data-poster])'));
+      var MAX=2, activos=0, idx=0;
+      function bombear(){ while(activos<MAX && idx<cards.length){ arrancar(cards[idx++]); } }
+      function arrancar(card){
+        activos++; card.setAttribute('data-poster','1');
+        var src=card.getAttribute('data-src'); if(!src){ activos--; bombear(); return; }
         var v=document.createElement('video');
-        v.muted=true; v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
-        v.preload='metadata'; try{ v.crossOrigin='anonymous'; }catch(_){}
+        v.muted=true; v.defaultMuted=true;
+        v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline',''); v.setAttribute('preload','metadata');
+        v.className='vid-poster-vid';
         var done=false;
-        function soltar(){ try{ v.removeAttribute('src'); v.load(); }catch(_){} }
-        var to=setTimeout(function(){ if(!done){ done=true; soltar(); } }, 9000);
-        function capturar(){
+        function librar(){ try{ v.pause(); }catch(_){} try{ v.removeAttribute('src'); v.load(); }catch(_){} try{ if(v.parentNode) v.parentNode.removeChild(v); }catch(_){} }
+        function terminar(){ if(activos>0) activos--; bombear(); }
+        var to=setTimeout(function(){ if(!done){ done=true; librar(); terminar(); } }, 9000);
+        function dibujar(){
           if(done) return; done=true; clearTimeout(to);
           try{
             var w=v.videoWidth, hh=v.videoHeight;
             if(w&&hh){
               var cv=document.createElement('canvas'); cv.width=w; cv.height=hh;
-              cv.getContext('2d').drawImage(v,0,0,w,hh);
-              var data=cv.toDataURL('image/jpeg',0.72);   // lanza si el canvas quedó "tainted" por CORS
-              var im=document.createElement('div'); im.className='vid-poster-img';
-              im.style.backgroundImage='linear-gradient(180deg,rgba(6,16,36,.1),rgba(6,16,36,.5)),url('+data+')';
-              card.insertBefore(im, card.firstChild);
+              cv.getContext('2d').drawImage(v,0,0,w,hh);   // canvas queda "tainted" pero se MUESTRA (no se lee)
+              cv.className='vid-poster-cv';
+              card.insertBefore(cv, card.firstChild);
+              var dim=document.createElement('div'); dim.className='vid-dim';
+              card.insertBefore(dim, cv.nextSibling);
               card.classList.add('has-poster');
             }
           }catch(_){ /* navy fallback */ }
-          soltar();
+          librar(); terminar();
         }
-        v.addEventListener('loadeddata',function(){ try{ if(v.currentTime<0.05){ v.currentTime=0.08; } else { capturar(); } }catch(_){ capturar(); } });
-        v.addEventListener('seeked',capturar);
-        v.addEventListener('error',function(){ if(!done){ done=true; clearTimeout(to); soltar(); } });
-        try{ v.src=src; }catch(_){ clearTimeout(to); }
-      });
+        // Capturar SOLO cuando hay un cuadro realmente presentado (rVFC) → nunca sale negro. Sin rVFC: 2 rAF
+        // para dejar pintar. Se reproduce MUDO un instante (permitido en iOS) para forzar el decode del 1er cuadro.
+        function cuandoHayaCuadro(){
+          if(done) return;
+          if(v.requestVideoFrameCallback){ try{ v.requestVideoFrameCallback(function(){ dibujar(); }); return; }catch(_){} }
+          requestAnimationFrame(function(){ requestAnimationFrame(dibujar); });
+        }
+        v.addEventListener('timeupdate',function(){ if(!done && v.currentTime>0) cuandoHayaCuadro(); });
+        v.addEventListener('seeked',function(){ if(!done) cuandoHayaCuadro(); });
+        v.addEventListener('loadeddata',function(){
+          if(done) return;
+          try{ var p=v.play(); if(p&&p.catch) p.catch(function(){ try{ var d=v.duration; v.currentTime=(d&&d>0.12)?0.08:0; }catch(_){} }); }
+          catch(_){ try{ v.currentTime=0.08; }catch(_e){} }
+        });
+        v.addEventListener('error',function(){ if(!done){ done=true; clearTimeout(to); librar(); terminar(); } });
+        card.insertBefore(v, card.firstChild);   // al DOM para que iOS decodifique
+        try{ v.src=src; v.load(); }catch(_){ if(!done){ done=true; clearTimeout(to); librar(); terminar(); } }
+      }
+      bombear();
     }catch(_){}
   };
   // Estado claro si una imagen no carga (sin romper la tarjeta).
