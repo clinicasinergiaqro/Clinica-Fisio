@@ -234,10 +234,23 @@ function ok(cond, msg){ if(cond){ PASS++; console.log('  ✓ ' + msg); } else { 
     el.value='3×15 todos los días, descansa domingo'; window._dbPonerFrec('diario','t8'); o.cancel=el.value;
     window.confirm=function(){ return true; };    // aceptar → reemplaza SOLO la frecuencia embebida
     el.value='3×15 todos los días, descansa domingo'; window._dbPonerFrec('diario','t8'); o.ok=el.value;
+    // abreviatura (2/día) ACOMPAÑADA de indicación → NO es frecuencia completa → confirma, no borra la indicación
+    o.abbrSola=window._dbEsFrec('2/día');            // abreviatura SOLA sí es frecuencia completa
+    o.abbrConInd=window._dbEsFrec('2/día, descansa domingo'); // con indicación NO
+    window.confirm=function(){ return false; };
+    el.value='3×12 · 2/día, descansa domingo'; window._dbPonerFrec('diario','t8'); o.abbrCancel=el.value;
+    window.confirm=function(){ return true; };
+    el.value='3×12 · 2/día, descansa domingo'; window._dbPonerFrec('diario','t8'); o.abbrOk=el.value;
+    el.value='3×12 · 2/día'; window._dbPonerFrec('diario','t8'); o.bare=el.value; // abreviatura sola → reemplazo directo
     document.body.removeChild(el); return o;
   });
   ok(ambF.cancel==='3×15 todos los días, descansa domingo', 'Cancelar: deja la frecuencia manual INTACTA');
   ok(ambF.ok==='3×15 diario, descansa domingo', 'Aceptar: reemplaza "todos los días" por "diario", conserva el resto: '+ambF.ok);
+  ok(ambF.abbrSola===true, '"2/día" sola (todo el segmento) SÍ es frecuencia completa');
+  ok(ambF.abbrConInd===false, '"2/día, descansa domingo" NO es frecuencia completa (lleva indicación)');
+  ok(ambF.abbrCancel==='3×12 · 2/día, descansa domingo', 'abreviatura + indicación · Cancelar: conserva TODO (no borra "descansa domingo")');
+  ok(ambF.abbrOk==='3×12 · diario, descansa domingo', 'abreviatura + indicación · Aceptar: cambia SOLO la frecuencia, conserva la indicación: '+ambF.abbrOk);
+  ok(ambF.bare==='3×12 · diario', 'abreviatura SOLA se reemplaza directo (sin confirmar): '+ambF.bare);
 
   ok(perr.length===0, 'sin errores de página (pageerrors='+perr.length+(perr.length?': '+perr.join(' | '):'')+')');
   console.log('\n==================================================');

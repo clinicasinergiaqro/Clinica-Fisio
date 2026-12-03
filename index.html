@@ -27727,7 +27727,7 @@ var _DB_VOLFULL=/^\d+\s*[×x]\s*\d+(\s*[–-]\s*\d+)?$/;           // segmento q
 function _dbEsVolSeg(s){ var n=_dbNormDosis(s); return _DB_VOL_ALL.indexOf(n)>=0 || _DB_VOLFULL.test(n); }
 // Abreviatura de frecuencia que usan los atajos/HSR y las dosis existentes: "3×/sem", "2/día", "3 x / semana".
 // (Se distingue del volumen "3×15" porque lleva "/" + unidad de tiempo, nunca un dígito tras el "×".)
-var _DB_FREC_ABBR=/^\d+\s*[×x]?\s*\/\s*(sem(ana)?|dias?|dia|mes|wk|d)\b/;
+var _DB_FREC_ABBR=/^\d+\s*[×x]?\s*\/\s*(sem(ana)?|dias?|dia|mes|wk|d)\s*$/;
 // Frecuencia EMBEBIDA en texto libre (sobre el texto ORIGINAL, tolerante a acentos) → para la confirmación
 // del caso ambiguo (una frecuencia escrita a mano dentro de otro segmento).
 var _DB_FREC_EMBED=/\d+\s*[×x]?\s*\/\s*(?:sem(?:ana)?|d[ií]as?|mes)\b|diari[oa]|todos\s+los\s+d[ií]as|(?:un|cada)\s+d[ií]a\s+s[ií][^·]*?no|d[ií]as?\s+alternos?|cada\s+tercer\s+d[ií]a|\d+\s+(?:veces?|vez)\s+(?:al\s+d[ií]a|por\s+semana|a\s+la\s+semana|por\s+d[ií]a)|\d+\s+d[ií]as?\s+(?:por|a\s+la)\s+semana|interdiari[oa]/i;
