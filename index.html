@@ -1502,7 +1502,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-03a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-03b';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -27852,7 +27852,7 @@ function _dbRowHTML(r, inpCss){
     +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'
       +'<input type="checkbox" id="db-sel-'+r.nid+'" onchange="_dbActualizarContadorSel()" style="width:20px;height:20px;flex-shrink:0;accent-color:var(--navy)">'
       +'<span style="font-size:18px">'+ic+'</span>'
-      +'<input id="db-nombre-'+r.nid+'" value="'+escapeAttr_(r.nombre||'')+'" data-init="'+escapeAttr_(r.nombre||'')+'" placeholder="Nombre del ejercicio" style="flex:1;min-width:0;font-weight:700;'+ds+'">'
+      +'<input id="db-nombre-'+r.nid+'" value="'+escapeAttr_(r.nombre||'')+'" data-init="'+escapeAttr_(r.nombre||'')+'" placeholder="Nombre del ejercicio" onfocus="try{this.select()}catch(_){}" style="flex:1;min-width:0;font-weight:700;'+ds+'">'
     +'</div>'
     +_dbPreviewHTML(r)
     +estadoHTML
