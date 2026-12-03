@@ -1502,7 +1502,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-03b';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-03c';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -27705,7 +27705,6 @@ function _dbPintarEstadoFila(nid){
 }
 
 // ── DOSIFICACIÓN EN BLOQUE ──────────────────────────────────────────────────────────────────
-var _DB_DOSIS_PRESETS=['3×15 · diario','3×10 · 2 veces al día','3×12 · un día sí y un día no','45 seg × 3 · diario','10 reps · 3 veces al día','Estiramiento 30 seg × 3 · diario','Movilidad dinámica 10–15 reps · diario','3×12 y mantén la última · diario'];
 // HSR (Heavy Slow Resistance / carga pesada-lenta) para tendinopatías — dosificación de docs/biblioteca_protocolos.md.
 var _DB_DOSIS_HSR=['HSR 3×15 (15RM) · tempo 3-3 · 3×/sem','HSR 3×12 (12RM) · tempo 3-3 · 3×/sem','HSR 3×10 (10RM) · tempo 3-3 · 3×/sem','HSR 3×8 (8RM) · lento · 3×/sem','HSR 4×6 (6RM) · lento · 3×/sem','Isométrico 5×45s ~70% CVM · analgésico'];
 // Atajos SEPARADOS (pedido de Carlos: no siempre es "3×15 diario"). Series/reps aparte de la
@@ -28242,14 +28241,6 @@ function agregarChipPrecaucion(txt){
   const actual=String(el.value||'').trim();
   if(actual.includes(txt)) return;
   el.value = actual ? actual+'. '+txt : txt;
-}
-// [UNIFICADO 2026-10-30] Mismos atajos que el dosificador rápido (_abrirDosisBloque): un toque llena el
-// campo de dosis y deja el cursor al final para editarlo (ej. agregar "y al finalizar mantén la postura").
-function _ejDosisChip(v){
-  var e=document.getElementById('ej-dosis'); if(!e) return;
-  e.value=v;
-  try{ e.focus(); e.setSelectionRange(e.value.length,e.value.length); }catch(_){}
-  try{ _dirty=true; }catch(_){}
 }
 function plantillaDosis(tipo){
   const dosis=document.getElementById('ej-dosis');
