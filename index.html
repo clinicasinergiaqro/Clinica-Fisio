@@ -1502,7 +1502,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-03d';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-03e';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -15044,10 +15044,15 @@ function _contraNorm(s){ try{ return String(s||'').toLowerCase().normalize('NFD'
 // "mamita", "mami" — nunca "de mama"/"mama derecha/izquierda" (eso es el pecho, del paciente). "famili" cubre
 // familia/familiar/familiares.
 var _CONTRA_FAM=/(pap[ao]|abuel|herman|\bt[ií]os?\b|\bt[ií]as?\b|prim[oa]|famili|hereditar|heredofamil|espos[oa]|\bhij[oa]s?\b|\bpadres?\b|\bmadre\b|abuelit|niet[oa]|sobrin|bisabuel|por parte|parte de|\b(?:de\s+)?(?:su|mi|tu)\s+mama\b(?!\s+(?:derech|izquierd|izq\b|der\b))|mamit|\bmami\b|mam[aá] (?:tiene|tuvo|padece|padecio|le detect|fue diagnos|murio de|fallecio))/;
+// "placa" también significa RADIOGRAFÍA (le mandó/tomó/pidió placas; placa simple/AP/de control) → NO es implante.
+// _METAL_RADIO = sentido radiográfico; _METAL_SI = confirma placa de metal (pusieron/placa en cadera/osteosíntesis).
+// Un paciente con tornillo/prótesis/clavo igual marca (ese token es otro hit propio).
+var _METAL_RADIO=/(?:\b(?:se\s+)?(?:le\s+)?(?:se\s+)?(?:mando|mandaron|mande|tomo|tomaron|saco|sacaron|sacar|pidio|pidieron|ordeno|ordenaron|solicito|solicitaron|indico|indicaron|dieron|hizo|hicieron|realizo|realizaron|tomar|tomarse|mandar) (?:una |unas |un |otra |)placas?\b)|(?:\bplacas? (?:simples?|ap\b|lateral|comparativ|de control|de pie|de rayos|en linea|radiograf))/;
+var _METAL_SI=/(?:pusieron|puso|colocaron|coloco|fijacion|fijar|retiraron|retiro|retirar|material de ost|anatomica|de titanio) (?:una |unas |)?placa|placa (?:en (?:cadera|femur|tibia|peron|radio|cubito|humero|tobillo|mu[nñ]eca|rodilla|hombro|columna|clavicula|pelvis)|y tornillo|anatomica|de titanio|como material)/;
 var _CONTRA_DEFS=[
   {cat:'MARCAPASO', rx:/marcapas|desfibrilador|\bdai\b|cardiodesfibril|resincronizador/, tipo:'impl', val:'Implante electrónico', ancla:/marcapas|desfibrilador|\bdai\b|implante electr/, nota:'Marcapaso/DAI: NO electroterapia/tecar/diatermia/US/ondas cerca del dispositivo.'},
   {cat:'ANTICOAG', rx:/anticoagul|warfarin|acenocumar|sintrom|xarelto|rivaroxaban|apixaban|eliquis|dabigatran|pradaxa|clopidogrel|heparin/, tipo:'cond', val:'Anticoagulantes', ancla:/anticoagul|sintrom|xarelto|warfarin|eliquis|heparin|clopidogrel|acenocumar/, nota:'Anticoagulación: precaución con punción seca/MEP y masaje profundo (riesgo de hematoma).'},
-  {cat:'METAL', rx:/osteosintesis|\bplacas?\b|tornillo|\bclavos?\b|protesis|artrodesis|fijador|material de osteo|endoprotesis/, tipo:'impl', valFn:function(b){ return /protesis|endoprotesis|artrodesis/.test(b)?'Prótesis metálica':'Material de osteosíntesis'; }, ancla:/osteosintesis|protesis|\bplaca|tornillo|\bclavo|\bmetal|implante|artrodesis/, nota:'Osteosíntesis/implante metálico: NO radiofrecuencia/diatermia/tecar térmica/US térmico sobre el material.'},
+  {cat:'METAL', rx:/osteosintesis|\bplacas?\b|tornillo|\bclavos?\b|protesis|artrodesis|fijador|material de osteo|endoprotesis/, tipo:'impl', valFn:function(b){ return /protesis|endoprotesis|artrodesis/.test(b)?'Prótesis metálica':'Material de osteosíntesis'; }, ancla:/osteosintesis|protesis|\bplaca|tornillo|\bclavo|\bmetal|implante|artrodesis/, nota:'Osteosíntesis/implante metálico: NO radiofrecuencia/diatermia/tecar térmica/US térmico sobre el material.', falso:function(cl){ return _METAL_RADIO.test(cl) && !_METAL_SI.test(cl); }},
   {cat:'CANCER', rx:/\bcancer|oncolog|carcinoma|linfoma|leucemia|metastas|mastectom|melanoma|\btumor|quimioterap|radioterap|tamoxifen|letrozol/, tipo:'cond', val:'Antecedente de cáncer', ancla:/cancer|oncolog|tumor|melanoma|linfoma|leucemia|metastas|mastectom/, nota:'Antecedente oncológico: NO termoterapia/tecar/US/ondas sobre la zona sin aval; confirmar estado.'},
   {cat:'EMBARAZO', rx:/\bembaraz|gestant|semanas de gestac/, tipo:'cond', val:'Embarazo', ancla:/embaraz|gestant/, nota:'Embarazo: NO tecar/diatermia/US/electro/ondas sobre tronco/abdomen/zona lumbopélvica.'},
   {cat:'TROMBO', rx:/trombos|\btvp\b|\btep\b|tromboembol|embolia pulmon/, tipo:'cond', val:'Alteración vascular', ancla:/trombos|\btvp\b|\btep\b|vascular|tromboembol/, nota:'Antecedente trombótico (TVP/TEP): NO masaje/compresión/termo en la zona; valorar.'},
@@ -15105,7 +15110,7 @@ function _contraDetect(p, _lite){
     var re=new RegExp(d.rx.source,'g'), mm, hits=[], algunoPropio=false;
     // Para cada coincidencia, "¿es de un familiar?" se evalúa sobre la ORACIÓN que la envuelve (no una ventana
     // fija de ±45): así "su mamá está pasando por cáncer" se reconoce como familiar aunque la palabra quede lejos.
-    while((mm=re.exec(blob))){ var i=mm.index; var fam=_CONTRA_FAM.test(_contraClausula(blob,i)); hits.push({disp:blob.slice(Math.max(0,i-45), i+45), fam:fam}); if(!fam) algunoPropio=true; }
+    while((mm=re.exec(blob))){ var i=mm.index; var cl=_contraClausula(blob,i); var noPropio=_CONTRA_FAM.test(cl) || (d.falso && d.falso(cl)); hits.push({disp:blob.slice(Math.max(0,i-45), i+45), fam:noPropio}); if(!noPropio) algunoPropio=true; }
     if(!hits.length) return;
     if(!algunoPropio) return;                              // todos los hits son de familiar → no aplica
     var val=d.val||(d.valFn?d.valFn(blob):'');
