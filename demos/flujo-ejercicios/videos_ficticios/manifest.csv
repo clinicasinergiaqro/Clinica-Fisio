@@ -1,0 +1,11 @@
+nombre,duracion_s,ancho,alto,crf,bytes
+ej01_sentadilla,20,1080,1920,26,10241578
+ej02_zancada,18,1080,1920,26,9117794
+ej03_puente_gluteo,16,1080,1920,27,6898959
+ej04_plancha,12,720,1280,27,2716156
+ej05_abduccion_cadera,12,720,1280,27,2743361
+ej06_isometrico_cuadri,10,720,1280,28,2001614
+ej07_movilidad_tobillo,8,720,1280,28,1597501
+ej08_estiramiento_isq,8,720,1280,28,1587317
+ej09_propio_monopodal,6,720,1280,28,1189679
+ej10_marcha_talon,6,720,1280,28,1191777
