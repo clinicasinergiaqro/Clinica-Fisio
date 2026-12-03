@@ -27725,7 +27725,14 @@ var _DB_FREC_ALL=_DB_DOSIS_FREC.map(_dbNormDosis).concat(['dias alternos','un di
 var _DB_VOLTOK=/\d+\s*[×x]\s*\d+(\s*[–-]\s*\d+)?/;              // token de volumen embebido ("3×12" / "3×12–15")
 var _DB_VOLFULL=/^\d+\s*[×x]\s*\d+(\s*[–-]\s*\d+)?$/;           // segmento que ES solo un volumen
 function _dbEsVolSeg(s){ var n=_dbNormDosis(s); return _DB_VOL_ALL.indexOf(n)>=0 || _DB_VOLFULL.test(n); }
-window._dbEsFrec=function(s){ return _DB_FREC_ALL.indexOf(_dbNormDosis(s))>=0; };
+// Abreviatura de frecuencia que usan los atajos/HSR y las dosis existentes: "3×/sem", "2/día", "3 x / semana".
+// (Se distingue del volumen "3×15" porque lleva "/" + unidad de tiempo, nunca un dígito tras el "×".)
+var _DB_FREC_ABBR=/^\d+\s*[×x]?\s*\/\s*(sem(ana)?|dias?|dia|mes|wk|d)\b/;
+// Frecuencia EMBEBIDA en texto libre (sobre el texto ORIGINAL, tolerante a acentos) → para la confirmación
+// del caso ambiguo (una frecuencia escrita a mano dentro de otro segmento).
+var _DB_FREC_EMBED=/\d+\s*[×x]?\s*\/\s*(?:sem(?:ana)?|d[ií]as?|mes)\b|diari[oa]|todos\s+los\s+d[ií]as|(?:un|cada)\s+d[ií]a\s+s[ií][^·]*?no|d[ií]as?\s+alternos?|cada\s+tercer\s+d[ií]a|\d+\s+(?:veces?|vez)\s+(?:al\s+d[ií]a|por\s+semana|a\s+la\s+semana|por\s+d[ií]a)|\d+\s+d[ií]as?\s+(?:por|a\s+la)\s+semana|interdiari[oa]/i;
+function _dbEsFrecSeg(s){ var n=_dbNormDosis(s); return _DB_FREC_ALL.indexOf(n)>=0 || _DB_FREC_ABBR.test(n); }
+window._dbEsFrec=_dbEsFrecSeg;
 function _dbFocoFin(a){ try{ a.focus(); a.setSelectionRange(a.value.length,a.value.length); }catch(_){} }
 // Componer: reemplaza SOLO el segmento del mismo tipo (series o frecuencia) y CONSERVA el resto del
 // texto libre (tempo, indicaciones…). Si no hay segmento limpio de ese tipo: frecuencia se AÑADE;
@@ -27739,7 +27746,16 @@ function _dbComponerDosis(tid, v, kind){
   for(var i=0;i<segs.length;i++){                               // 1) hay segmento limpio del mismo tipo → reemplaza ese
     if((kind==='vol'&&_dbEsVolSeg(segs[i])) || (kind==='frec'&&window._dbEsFrec(segs[i]))){ segs[i]=v; a.value=segs.join(' · '); _dbFocoFin(a); return; }
   }
-  if(kind==='frec'){ segs.push(v); a.value=segs.join(' · '); _dbFocoFin(a); return; }   // 2) frecuencia: añade (no destructivo)
+  if(kind==='frec'){                                           // 2) frecuencia
+    for(var k=0;k<segs.length;k++){                            //    embebida en texto libre (ambigua) → confirmar antes de reemplazar
+      if(_DB_FREC_EMBED.test(segs[k])){
+        var okf=window.confirm('La dosis dice:\n\n«'+cur+'»\n\n¿Reemplazar la frecuencia por «'+v+'» y conservar el resto del texto?\n\n(Aceptar reemplaza solo la frecuencia · Cancelar deja la dosis igual)');
+        if(!okf){ _dbFocoFin(a); return; }
+        segs[k]=segs[k].replace(_DB_FREC_EMBED, v).replace(/\s{2,}/g,' ').trim(); a.value=segs.join(' · '); _dbFocoFin(a); return;
+      }
+    }
+    segs.push(v); a.value=segs.join(' · '); _dbFocoFin(a); return;   //    sin frecuencia previa → añade (no destructivo)
+  }
   for(var j=0;j<segs.length;j++){                               // 3) series embebidas en texto libre → confirmar
     if(_DB_VOLTOK.test(segs[j])){
       var ok=window.confirm('La dosis dice:\n\n«'+cur+'»\n\n¿Cambiar las series a «'+v+'» y conservar el resto del texto?\n\n(Aceptar reemplaza solo las series · Cancelar deja la dosis igual)');

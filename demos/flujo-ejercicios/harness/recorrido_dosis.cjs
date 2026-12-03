@@ -207,6 +207,38 @@ function ok(cond, msg){ if(cond){ PASS++; console.log('  ✓ ' + msg); } else { 
   ok(fin.rutinaN===9 && !fin.rutinaTieneF, 'la rutina del paciente son 9 (excluye el de Solo clínica)');
   ok(!fin.fugaHoy, 'la dosis de HOY nunca se envía al paciente (solo e.dosis = casa)');
 
+  // ===================================================== 7) PLANTILLA HSR REAL: cambiar frecuencia reemplaza 3×/sem
+  console.log('\n[7] Plantilla HSR real: cambiar la frecuencia REEMPLAZA 3×/sem (una sola frecuencia, resto intacto)');
+  const hsr = await page.evaluate(()=>{
+    var el=document.createElement('input'); el.id='t7'; document.body.appendChild(el); var o={};
+    o.tpl=_DB_DOSIS_HSR[0];                       // "HSR 3×15 (15RM) · tempo 3-3 · 3×/sem"
+    o.abbr=window._dbEsFrec('3×/sem');            // la abreviatura debe reconocerse como frecuencia
+    window.confirm=function(){ return true; };
+    el.value=''; window._dbPonerFull(o.tpl,'t7'); // aplica la plantilla HSR completa
+    window._dbPonerFrec('un día sí, un día no','t7'); o.cambiada=el.value;
+    window._dbPonerFrec('diario','t7');                o.otraVez=el.value;
+    document.body.removeChild(el); return o;
+  });
+  ok(hsr.tpl==='HSR 3×15 (15RM) · tempo 3-3 · 3×/sem', 'plantilla HSR trae "3×/sem" como frecuencia: '+hsr.tpl);
+  ok(hsr.abbr===true, 'reconoce "3×/sem" como frecuencia (abreviatura de los atajos/dosis existentes)');
+  ok(hsr.cambiada==='HSR 3×15 (15RM) · tempo 3-3 · un día sí, un día no', 'HSR: cambiar frecuencia REEMPLAZA 3×/sem conservando serie+RM+tempo: '+hsr.cambiada);
+  ok(hsr.cambiada.split(' · ').length===3, 'queda UNA sola frecuencia (3 segmentos, no se apiló una 2ª): '+hsr.cambiada.split(' · ').length);
+  ok(hsr.cambiada.indexOf('/sem')<0, 'el "3×/sem" viejo ya NO está');
+  ok(hsr.otraVez==='HSR 3×15 (15RM) · tempo 3-3 · diario' && hsr.otraVez.split(' · ').length===3, 'cambiarla otra vez sigue dejando UNA frecuencia: '+hsr.otraVez);
+
+  // ===================================================== 8) FRECUENCIA MANUAL AMBIGUA → conservar + confirmar
+  console.log('\n[8] Frecuencia escrita a mano (ambigua): conservar el texto y pedir confirmación');
+  const ambF = await page.evaluate(()=>{
+    var el=document.createElement('input'); el.id='t8'; document.body.appendChild(el); var o={};
+    window.confirm=function(){ return false; };  // cancelar → intacto
+    el.value='3×15 todos los días, descansa domingo'; window._dbPonerFrec('diario','t8'); o.cancel=el.value;
+    window.confirm=function(){ return true; };    // aceptar → reemplaza SOLO la frecuencia embebida
+    el.value='3×15 todos los días, descansa domingo'; window._dbPonerFrec('diario','t8'); o.ok=el.value;
+    document.body.removeChild(el); return o;
+  });
+  ok(ambF.cancel==='3×15 todos los días, descansa domingo', 'Cancelar: deja la frecuencia manual INTACTA');
+  ok(ambF.ok==='3×15 diario, descansa domingo', 'Aceptar: reemplaza "todos los días" por "diario", conserva el resto: '+ambF.ok);
+
   ok(perr.length===0, 'sin errores de página (pageerrors='+perr.length+(perr.length?': '+perr.join(' | '):'')+')');
   console.log('\n==================================================');
   console.log('RESULTADO: ' + PASS + ' ✓  ·  ' + FAIL + ' ✗   (pageerrors: ' + perr.length + ')');
