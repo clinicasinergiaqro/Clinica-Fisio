@@ -1502,7 +1502,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-03c';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-03d';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -15039,8 +15039,11 @@ function _soapSeguridadHTML(p){
 // seguridadClinica (de donde _soapSeguridadHTML ya saca la alerta). NUNCA auto-escribe.
 // Corre al abrir el expediente (todos los días, en el acto) y en un banner del supervisor.
 function _contraNorm(s){ try{ return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }catch(_){ return String(s||'').toLowerCase(); } }
-// Términos de antecedente FAMILIAR (sin 'mama' a propósito: "cáncer de mama" es del paciente).
-var _CONTRA_FAM=/(pap[ao]|abuel|herman|\bt[ií]os?\b|\bt[ií]as?\b|prim[oa]|familiar|hereditar|heredofamil|espos[oa]|\bhij[oa]s?\b|\bpadres?\b|\bmadre\b|abuelit|niet[oa]|sobrin|bisabuel|por parte|parte de)/;
+// Términos de antecedente FAMILIAR. OJO: "mama" a secas queda FUERA a propósito ("cáncer de mama" es del
+// paciente), pero SÍ se reconoce a la MADRE cuando es persona: "su/mi/tu mamá", "de su mamá", "mamá tiene…",
+// "mamita", "mami" — nunca "de mama"/"mama derecha/izquierda" (eso es el pecho, del paciente). "famili" cubre
+// familia/familiar/familiares.
+var _CONTRA_FAM=/(pap[ao]|abuel|herman|\bt[ií]os?\b|\bt[ií]as?\b|prim[oa]|famili|hereditar|heredofamil|espos[oa]|\bhij[oa]s?\b|\bpadres?\b|\bmadre\b|abuelit|niet[oa]|sobrin|bisabuel|por parte|parte de|\b(?:de\s+)?(?:su|mi|tu)\s+mama\b(?!\s+(?:derech|izquierd|izq\b|der\b))|mamit|\bmami\b|mam[aá] (?:tiene|tuvo|padece|padecio|le detect|fue diagnos|murio de|fallecio))/;
 var _CONTRA_DEFS=[
   {cat:'MARCAPASO', rx:/marcapas|desfibrilador|\bdai\b|cardiodesfibril|resincronizador/, tipo:'impl', val:'Implante electrónico', ancla:/marcapas|desfibrilador|\bdai\b|implante electr/, nota:'Marcapaso/DAI: NO electroterapia/tecar/diatermia/US/ondas cerca del dispositivo.'},
   {cat:'ANTICOAG', rx:/anticoagul|warfarin|acenocumar|sintrom|xarelto|rivaroxaban|apixaban|eliquis|dabigatran|pradaxa|clopidogrel|heparin/, tipo:'cond', val:'Anticoagulantes', ancla:/anticoagul|sintrom|xarelto|warfarin|eliquis|heparin|clopidogrel|acenocumar/, nota:'Anticoagulación: precaución con punción seca/MEP y masaje profundo (riesgo de hematoma).'},
@@ -15087,6 +15090,9 @@ function _contraSegText(p){
 }
 function _contraDescSet(){ try{ return JSON.parse(localStorage.getItem('sinergia_contra_desc')||'{}')||{}; }catch(_){ return {}; } }
 function _contraDescartado(pid,cat){ var m=_contraDescSet(); return !!(m[pid]&&m[pid][cat]); }
+// Oración que envuelve el índice i del blob (corta en . ; ! ? salto de línea y el separador || de campos).
+// Se usa para evaluar "¿es de un familiar?" sobre la ORACIÓN completa, no una ventana fija de caracteres.
+function _contraClausula(blob,i){ var start=0,end=blob.length,D=['.',';','!','?','\n','|']; D.forEach(function(d){var a=blob.lastIndexOf(d,i-1); if(a>=0&&a+1>start) start=a+1;}); D.forEach(function(d){var b=blob.indexOf(d,i); if(b>=0&&b<end) end=b;}); return blob.slice(start,end); }
 // Propuestas para un paciente: riesgo del PROPIO paciente, sin reflejar en seguridadClinica y sin descartar.
 function _contraDetect(p, _lite){
   if(!p||p._activoEliminado||p.eliminado) return [];
@@ -15097,14 +15103,16 @@ function _contraDetect(p, _lite){
     if(_contraDescartado(p.id,d.cat)) return;
     if(d.ancla.test(seg)) return;                         // ya está en Seguridad clínica
     var re=new RegExp(d.rx.source,'g'), mm, hits=[], algunoPropio=false;
-    while((mm=re.exec(blob))){ var i=mm.index; var frag=blob.slice(Math.max(0,i-45), i+45); var fam=_CONTRA_FAM.test(frag); hits.push(frag); if(!fam) algunoPropio=true; }
+    // Para cada coincidencia, "¿es de un familiar?" se evalúa sobre la ORACIÓN que la envuelve (no una ventana
+    // fija de ±45): así "su mamá está pasando por cáncer" se reconoce como familiar aunque la palabra quede lejos.
+    while((mm=re.exec(blob))){ var i=mm.index; var fam=_CONTRA_FAM.test(_contraClausula(blob,i)); hits.push({disp:blob.slice(Math.max(0,i-45), i+45), fam:fam}); if(!fam) algunoPropio=true; }
     if(!hits.length) return;
     if(!algunoPropio) return;                              // todos los hits son de familiar → no aplica
     var val=d.val||(d.valFn?d.valFn(blob):'');
     // Campos del expediente (COMPLETOS, legibles) donde cae la coincidencia → se muestran enteros en la tarjeta.
     var fsel=[];
     if(fuentesLeg){ var mrx=new RegExp(d.rx.source); fsel=fuentesLeg.filter(function(f){ return mrx.test(f.tn); }); }
-    out.push({cat:d.cat, tipo:d.tipo, val:val, nota:d.nota, frag:(hits.find(function(f){return !_CONTRA_FAM.test(f);})||hits[0]).trim(), fuentes:fsel});
+    out.push({cat:d.cat, tipo:d.tipo, val:val, nota:d.nota, frag:(hits.find(function(h){return !h.fam;})||hits[0]).disp.trim(), fuentes:fsel});
   });
   return out;
 }
