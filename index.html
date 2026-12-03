@@ -27320,11 +27320,8 @@ function renderNuevoEjercicioForm(){
       </div>
     </div>
     <div style="padding:0 14px 10px">
-      <div style="font-size:11px;color:var(--gray-400);font-weight:700;margin:8px 0 5px">✍️ Escribe arriba, o toca un atajo y edítalo <span style="font-weight:600;color:var(--gray-300)">(los mismos que en Dosificación rápida)</span></div>
-      <div style="font-size:10.5px;font-weight:800;color:var(--gray-600);margin:4px 0 3px">Atajos</div>
-      <div class="chip-row">${_DB_DOSIS_PRESETS.map(v=>`<button type="button" class="chip-quick" data-v="${escapeAttr_(v)}" onclick="_ejDosisChip(this.dataset.v)">${escapeHTML(v)}</button>`).join('')}</div>
-      <div style="font-size:10.5px;font-weight:800;color:var(--gray-600);margin:6px 0 3px">Tendón · HSR (carga pesada-lenta)</div>
-      <div class="chip-row">${_DB_DOSIS_HSR.map(v=>`<button type="button" class="chip-quick" data-v="${escapeAttr_(v)}" onclick="_ejDosisChip(this.dataset.v)">${escapeHTML(v)}</button>`).join('')}</div>
+      <div style="font-size:11px;color:var(--gray-400);font-weight:700;margin:8px 0 5px">✍️ Escribe arriba, o toca las <b>series</b> y la <b>frecuencia</b> (se combinan y conservan lo que escribas) <span style="font-weight:600;color:var(--gray-300)">— los mismos atajos que en Dosificación rápida</span></div>
+      ${_dbPickerDosisHTML('ej-dosis')}
       <details style="margin-top:9px">
         <summary style="font-size:11.5px;font-weight:800;color:var(--navy);cursor:pointer;padding:4px 0">➕ Armar por partes / plantillas clínicas de dosis</summary>
         <div style="font-size:11px;color:var(--gray-400);font-weight:700;margin:8px 0 5px">⚡ Plantillas (dosis + indicaciones)</div>
@@ -27712,31 +27709,76 @@ var _DB_DOSIS_PRESETS=['3×15 · diario','3×10 · 2 veces al día','3×12 · un
 // HSR (Heavy Slow Resistance / carga pesada-lenta) para tendinopatías — dosificación de docs/biblioteca_protocolos.md.
 var _DB_DOSIS_HSR=['HSR 3×15 (15RM) · tempo 3-3 · 3×/sem','HSR 3×12 (12RM) · tempo 3-3 · 3×/sem','HSR 3×10 (10RM) · tempo 3-3 · 3×/sem','HSR 3×8 (8RM) · lento · 3×/sem','HSR 4×6 (6RM) · lento · 3×/sem','Isométrico 5×45s ~70% CVM · analgésico'];
 // Atajos SEPARADOS (pedido de Carlos: no siempre es "3×15 diario"). Series/reps aparte de la
-// frecuencia → se combinan solos: tocas "3×15" y luego "un día sí, un día no" = "3×15 · un día sí, un día no".
-var _DB_DOSIS_VOL=['3×15','3×12','3×10','3×8','4×12','2×20','45 seg × 3','30 seg × 3','10 reps','Estiramiento 30 seg × 3','Movilidad dinámica 10–15 reps','3×12 y mantén la última'];
-var _DB_DOSIS_FREC=['diario','2 veces al día','un día sí, un día no','3 veces por semana','días alternos','5 días por semana'];
-// Componen en el campo <tid> (default db-all-dosis): la dosis es "<series> · <frecuencia>". VOL reemplaza
-// la parte de series (antes del 1er " · "); FREC reemplaza/añade la parte de frecuencia (tras el 1er " · ").
-window._dbEsFrec=function(s){ return _DB_DOSIS_FREC.indexOf(String(s||'').trim())>=0; };
-window._dbPonerVol=function(v,tid){
+// frecuencia → se combinan solos. UNA sola lógica para las 4 superficies (subida, dosificación
+// múltiple, barra fija, edición individual) vía el id del campo destino <tid>.
+// 6 favoritos visibles (orden de Carlos); el resto plegado en "➕ Más series y tiempo".
+var _DB_DOSIS_VOL=['3×12','3×12–15','3×10','3×15','4×12','4×10'];
+var _DB_DOSIS_VOL2=['3×8','4×15','2×20','3×12 y mantén la última'];                      // más series (plegado)
+var _DB_DOSIS_TIEMPO=['45 seg × 3','30 seg × 3','10 reps','Estiramiento 30 seg × 3','Movilidad dinámica 10–15 reps']; // tiempo (plegado)
+// "días alternos" ≡ "un día sí, un día no" → una sola opción (unificado, pedido de Carlos).
+var _DB_DOSIS_FREC=['diario','2 veces al día','un día sí, un día no','3 veces por semana','5 días por semana'];
+// Conjuntos normalizados para CLASIFICAR segmentos de una dosis "a · b · c" (componer sin borrar
+// tempo/indicaciones). Incluye variantes legadas de frecuencia para reconocerlas en dosis viejas.
+function _dbNormDosis(s){ return String(s==null?'':s).trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
+var _DB_VOL_ALL=_DB_DOSIS_VOL.concat(_DB_DOSIS_VOL2,_DB_DOSIS_TIEMPO).map(_dbNormDosis);
+var _DB_FREC_ALL=_DB_DOSIS_FREC.map(_dbNormDosis).concat(['dias alternos','un dia si y un dia no','un dia si un dia no','cada tercer dia','interdiario']);
+var _DB_VOLTOK=/\d+\s*[×x]\s*\d+(\s*[–-]\s*\d+)?/;              // token de volumen embebido ("3×12" / "3×12–15")
+var _DB_VOLFULL=/^\d+\s*[×x]\s*\d+(\s*[–-]\s*\d+)?$/;           // segmento que ES solo un volumen
+function _dbEsVolSeg(s){ var n=_dbNormDosis(s); return _DB_VOL_ALL.indexOf(n)>=0 || _DB_VOLFULL.test(n); }
+window._dbEsFrec=function(s){ return _DB_FREC_ALL.indexOf(_dbNormDosis(s))>=0; };
+function _dbFocoFin(a){ try{ a.focus(); a.setSelectionRange(a.value.length,a.value.length); }catch(_){} }
+// Componer: reemplaza SOLO el segmento del mismo tipo (series o frecuencia) y CONSERVA el resto del
+// texto libre (tempo, indicaciones…). Si no hay segmento limpio de ese tipo: frecuencia se AÑADE;
+// series, si detecta un volumen embebido en texto libre, PIDE CONFIRMACIÓN antes de reemplazarlo
+// (nunca borra en silencio); si no hay volumen que tocar, antepone las series.
+function _dbComponerDosis(tid, v, kind){
   var a=document.getElementById(tid||'db-all-dosis'); if(!a) return;
   var cur=String(a.value||'').trim();
-  if(cur===''){ a.value=v; }
-  else { var p=cur.split(' · ');
-    if(p.length===1 && window._dbEsFrec(p[0])){ a.value=v+' · '+p[0]; }  // solo había frecuencia → antepone series
-    else { p[0]=v; a.value=p.join(' · '); } }
-  try{ a.focus(); a.setSelectionRange(a.value.length,a.value.length); }catch(_){}
-};
-window._dbPonerFrec=function(f,tid){
+  if(cur===''){ a.value=v; _dbFocoFin(a); return; }
+  var segs=cur.split('·').map(function(s){return s.trim();}).filter(Boolean);
+  for(var i=0;i<segs.length;i++){                               // 1) hay segmento limpio del mismo tipo → reemplaza ese
+    if((kind==='vol'&&_dbEsVolSeg(segs[i])) || (kind==='frec'&&window._dbEsFrec(segs[i]))){ segs[i]=v; a.value=segs.join(' · '); _dbFocoFin(a); return; }
+  }
+  if(kind==='frec'){ segs.push(v); a.value=segs.join(' · '); _dbFocoFin(a); return; }   // 2) frecuencia: añade (no destructivo)
+  for(var j=0;j<segs.length;j++){                               // 3) series embebidas en texto libre → confirmar
+    if(_DB_VOLTOK.test(segs[j])){
+      var ok=window.confirm('La dosis dice:\n\n«'+cur+'»\n\n¿Cambiar las series a «'+v+'» y conservar el resto del texto?\n\n(Aceptar reemplaza solo las series · Cancelar deja la dosis igual)');
+      if(!ok){ _dbFocoFin(a); return; }
+      segs[j]=segs[j].replace(_DB_VOLTOK, v); a.value=segs.join(' · '); _dbFocoFin(a); return;
+    }
+  }
+  segs.unshift(v); a.value=segs.join(' · '); _dbFocoFin(a);      // 4) sin volumen que tocar → antepone las series
+}
+window._dbPonerVol=function(v,tid){ _dbComponerDosis(tid,v,'vol'); };
+window._dbPonerFrec=function(v,tid){ _dbComponerDosis(tid,v,'frec'); };
+// HSR = prescripción COMPLETA → reemplaza el campo entero; si ya hay texto distinto, confirma (no borra en silencio).
+window._dbPonerFull=function(v,tid){
   var a=document.getElementById(tid||'db-all-dosis'); if(!a) return;
   var cur=String(a.value||'').trim();
-  if(cur===''){ a.value=f; }
-  else { var i=cur.indexOf(' · ');
-    if(i>=0){ a.value=cur.slice(0,i)+' · '+f; }        // reemplaza la frecuencia existente
-    else if(window._dbEsFrec(cur)){ a.value=f; }        // ya era solo frecuencia → reemplaza
-    else { a.value=cur+' · '+f; } }                     // era series → añade la frecuencia
-  try{ a.focus(); a.setSelectionRange(a.value.length,a.value.length); }catch(_){}
+  if(cur!=='' && cur!==v && !window.confirm('La dosis actual:\n\n«'+cur+'»\n\nse reemplazará por:\n\n«'+v+'»\n\n¿Continuar?')){ _dbFocoFin(a); return; }
+  a.value=v; _dbFocoFin(a);
 };
+// Picker de dosis COMPARTIDO (misma lógica en subida, dosificación múltiple, barra fija y edición individual).
+// tid = id del <input> destino. Compacto: 6 favoritos + frecuencia visibles; más/tiempo/HSR plegados.
+function _dbChipFila(arr, fn, tid){
+  return arr.map(function(v){ return '<button type="button" class="chip-quick" data-v="'+escapeAttr_(v)+'" onclick="'+fn+'(this.dataset.v,\''+tid+'\')">'+escapeHTML(v)+'</button>'; }).join('');
+}
+function _dbPickerDosisHTML(tid){
+  return ''
+    +'<div style="font-size:10.5px;font-weight:800;color:var(--gray-600);margin:4px 0 3px">Series × reps</div>'
+    +'<div class="chip-row" style="margin-bottom:5px">'+_dbChipFila(_DB_DOSIS_VOL,'_dbPonerVol',tid)+'</div>'
+    +'<div style="font-size:10.5px;font-weight:800;color:var(--gray-600);margin:6px 0 3px">Frecuencia</div>'
+    +'<div class="chip-row" style="margin-bottom:5px">'+_dbChipFila(_DB_DOSIS_FREC,'_dbPonerFrec',tid)+'</div>'
+    +'<details style="margin:4px 0"><summary style="font-size:11px;font-weight:800;color:var(--navy);cursor:pointer;padding:3px 0">➕ Más series y tiempo</summary>'
+      +'<div style="font-size:10px;font-weight:700;color:var(--gray-500);margin:6px 0 3px">Más series</div>'
+      +'<div class="chip-row" style="margin-bottom:4px">'+_dbChipFila(_DB_DOSIS_VOL2,'_dbPonerVol',tid)+'</div>'
+      +'<div style="font-size:10px;font-weight:700;color:var(--gray-500);margin:6px 0 3px">Tiempo</div>'
+      +'<div class="chip-row">'+_dbChipFila(_DB_DOSIS_TIEMPO,'_dbPonerVol',tid)+'</div>'
+    +'</details>'
+    +'<details style="margin:2px 0"><summary style="font-size:11px;font-weight:800;color:var(--navy);cursor:pointer;padding:3px 0">🦴 Tendón · HSR (carga pesada-lenta)</summary>'
+      +'<div class="chip-row" style="margin-top:5px">'+_dbChipFila(_DB_DOSIS_HSR,'_dbPonerFull',tid)+'</div>'
+    +'</details>';
+}
 
 function _dbActualizarContadorSel(){
   var ids=window._dbIds||[]; var n=0;
@@ -27869,10 +27911,6 @@ function _abrirDosisBloque(ids, opts){
   ov.style.cssText='position:fixed;inset:0;z-index:10000;background:rgba(10,20,40,.94);overflow-y:auto;padding:12px';
   var inpCss='width:100%;box-sizing:border-box;font-size:14px;padding:8px 10px;border:1.5px solid var(--gray-200);border-radius:10px;font-family:inherit';
   var rowsHTML=rows.map(function(r){ return _dbRowHTML(r, inpCss); }).join('');
-  var _mkChips=function(arr){ return arr.map(function(v){ return '<button type="button" class="chip-quick" data-v="'+escapeAttr_(v)+'" onclick="var a=document.getElementById(\'db-all-dosis\');if(a){a.value=this.dataset.v;try{a.focus();a.setSelectionRange(a.value.length,a.value.length);}catch(_){}}">'+escapeHTML(v)+'</button>'; }).join(''); };
-  // Chips que COMPONEN: series (reemplaza la 1ª parte) y frecuencia (reemplaza/añade tras el " · ").
-  var _mkChipsVol=function(arr){ return arr.map(function(v){ return '<button type="button" class="chip-quick" data-v="'+escapeAttr_(v)+'" onclick="_dbPonerVol(this.dataset.v)">'+escapeHTML(v)+'</button>'; }).join(''); };
-  var _mkChipsFrec=function(arr){ return arr.map(function(v){ return '<button type="button" class="chip-quick" data-v="'+escapeAttr_(v)+'" onclick="_dbPonerFrec(this.dataset.v)">'+escapeHTML(v)+'</button>'; }).join(''); };
   var titulo=(modo==='subida')?('📥 Subiendo y dosificando · '+rows.length):('💊 Dosificación rápida · '+rows.length);
   var sub=(modo==='subida')?'<div style="font-size:12px;color:var(--gray-400);margin:-4px 0 10px">Dosifica MIENTRAS suben. Cada fila avisa cuando terminó ✅ (o 🔄 reintenta).</div>':'';
   ov.innerHTML='<div style="max-width:620px;margin:0 auto;background:white;border-radius:14px;padding:14px;padding-bottom:84px">'
@@ -27882,14 +27920,9 @@ function _abrirDosisBloque(ids, opts){
       +'<div style="font-size:12px;font-weight:800;color:var(--navy);margin-bottom:6px">✍️ Aplicar una dosis a varios</div>'
       +_dbTgtBtns('all')
       +'<input id="db-all-dosis" placeholder="Escribe aquí: ej. 3×12 y al finalizar mantén la postura" style="'+inpCss+';margin-bottom:6px">'
-      +'<div style="font-size:10px;color:var(--gray-400);margin:2px 0 5px;line-height:1.35">Toca las <b>series</b> y luego la <b>frecuencia</b> — se combinan solas (ej. 3×15 · un día sí, un día no).</div>'
-      +'<div style="font-size:10.5px;font-weight:800;color:var(--gray-600);margin:4px 0 3px">Series × reps</div>'
-      +'<div class="chip-row" style="margin-bottom:6px">'+_mkChipsVol(_DB_DOSIS_VOL)+'</div>'
-      +'<div style="font-size:10.5px;font-weight:800;color:var(--gray-600);margin:6px 0 3px">Frecuencia</div>'
-      +'<div class="chip-row" style="margin-bottom:6px">'+_mkChipsFrec(_DB_DOSIS_FREC)+'</div>'
-      +'<div style="font-size:10.5px;font-weight:800;color:var(--gray-600);margin:6px 0 3px">Tendón · HSR (carga pesada-lenta)</div>'
-      +'<div class="chip-row" style="margin-bottom:6px">'+_mkChips(_DB_DOSIS_HSR)+'</div>'
-      +'<input id="db-all-indic" placeholder="Indicaciones (opcional) — ej. mantén la última repetición 10 s" style="'+inpCss+';margin-bottom:8px">'
+      +'<div style="font-size:10px;color:var(--gray-400);margin:2px 0 5px;line-height:1.35">Toca las <b>series</b> y luego la <b>frecuencia</b> — se combinan solas (ej. 3×15 · un día sí, un día no). Conserva lo que escribas.</div>'
+      +_dbPickerDosisHTML('db-all-dosis')
+      +'<input id="db-all-indic" placeholder="Indicaciones (opcional) — ej. mantén la última repetición 10 s" style="'+inpCss+';margin:6px 0 8px">'
       +'<div style="display:flex;gap:8px">'
         +'<button type="button" onclick="_dbAplicar(false)" style="flex:1;background:var(--navy);color:white;border:none;border-radius:12px;padding:10px;font-weight:800;cursor:pointer;font-family:inherit">📋 A TODOS</button>'
         +'<button type="button" id="db-btn-sel" onclick="_dbAplicar(true)" disabled style="flex:1;background:#2E7D52;color:white;border:none;border-radius:12px;padding:10px;font-weight:800;cursor:pointer;font-family:inherit">✓ A seleccionados (<span id="db-sel-count">0</span>)</button>'
@@ -27944,7 +27977,9 @@ function _dbSheetSel(){
   sh.innerHTML='<div style="background:#fff;width:100%;max-width:620px;margin:0 auto;border-radius:16px 16px 0 0;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))">'
     +'<div style="font-size:15px;font-weight:800;color:var(--navy);margin-bottom:8px">Dosificar '+ids.length+' seleccionados</div>'
     +_dbTgtBtns('sh')
-    +'<input id="db-sh-dose" placeholder="Dosis (ej: 3×12 · diario)" style="'+inpCss+';margin-bottom:8px">'
+    +'<input id="db-sh-dose" placeholder="Dosis (ej: 3×12 · diario)" style="'+inpCss+';margin-bottom:6px">'
+    +_dbPickerDosisHTML('db-sh-dose')
+    +'<div style="height:8px"></div>'
     +'<div style="display:flex;gap:8px">'
       +'<button type="button" onclick="_dbSheetCerrar()" style="flex:1;background:#fff;border:1.5px solid var(--gray-200);color:var(--gray-600);border-radius:12px;padding:11px;font-weight:700;cursor:pointer;font-family:inherit">Cancelar</button>'
       +'<button type="button" onclick="_dbSheetAplicar()" style="flex:2;background:var(--navy);color:#fff;border:none;border-radius:12px;padding:11px;font-weight:800;cursor:pointer;font-family:inherit">Aplicar a '+ids.length+'</button>'
@@ -28021,20 +28056,27 @@ function _dbGuardarSubida(){
   var _pid=(rows[0]&&rows[0].pid)||null;
   // Guardia de paciente: la subida es async; no adjuntar al paciente equivocado.
   if(!currentPatient || (_pid && currentPatient.id!==_pid)){ showToast('Cambiaste de paciente — no se guardó aquí','warning'); return; }
+  // Sincroniza DOM→objeto de CADA fila (incluidas las PENDIENTES) ANTES de separar/reconstruir: así lo
+  // tecleado (nombre/casa/hoy/indicaciones/destino) en una fila que aún sube o falló NO se pierde al
+  // reabrir el dosificador con las pendientes (guardado parcial) ni al reintentar.
+  rows.forEach(function(r){
+    if(!document.getElementById('db-nombre-'+r.nid)) return;
+    var f=_dbLeerFila(r.nid);
+    r.nombre=f.nombre||r.nombre; r.dCasa=f.dCasa; r.dHoy=f.dHoy; r.indic=f.indic; r.destino=f.destino;
+  });
   var listos=rows.filter(function(r){ return r.estado==='ok' && r.media; });
   var pendientes=rows.filter(function(r){ return r.estado!=='ok' || !r.media; });
   if(!listos.length){ showToast('Aún no termina de subir ningún video — espera o reintenta','warning'); return; }
   if(!currentPatient.ejercicios) currentPatient.ejercicios=[];
   var materializados=[];
   listos.forEach(function(r){
-    var f=_dbLeerFila(r.nid);
-    var nombre=f.nombre||r.nombre||('Ejercicio '+todayFmt());
+    var nombre=r.nombre||('Ejercicio '+todayFmt());
     currentPatient.ejercicios.push({
       id:r.nid, nombre:nombre, name:nombre,
       objetivo:'Ejercicio terapéutico indicado en plan de rehabilitación',
-      dosis:f.dCasa||'', dosisHoy:f.dHoy||'', series:'', repeticiones:'', tiempo:'', frecuencia:'', duracion:'',
-      indicaciones:f.indic||'', precauciones:'', observaciones:'',
-      fecha:todayFmt(), terapeuta:r.ter||'', estado:'activo', paraCasa:(f.destino!=='clinica'), media:r.media
+      dosis:r.dCasa||'', dosisHoy:r.dHoy||'', series:'', repeticiones:'', tiempo:'', frecuencia:'', duracion:'',
+      indicaciones:r.indic||'', precauciones:'', observaciones:'',
+      fecha:todayFmt(), terapeuta:r.ter||'', estado:'activo', paraCasa:(r.destino!=='clinica'), media:r.media
     });
     materializados.push(r.nid);
   });
