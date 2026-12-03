@@ -325,7 +325,28 @@ document.addEventListener('click', function(e){ if(e.target.closest('button,inpu
 document.addEventListener('keydown', function(e){ var t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA')) window.__METRICS.keys++; }, true);
 window.addEventListener('scroll', function(){ window.__METRICS.scroll++; }, {passive:true});
 function markScreen(){ window.__METRICS.screens++; }
-function markFirstDose(){ if(window.__METRICS.firstDoseAt===null) window.__METRICS.firstDoseAt=Date.now(); }
+function markFirstDose(){ if(window.__METRICS.firstDoseAt===null) window.__METRICS.firstDoseAt=Date.now();
+  var T=window.__T; if(T&&T.selectAt){ T.firstDoseAt=T.firstDoseAt||Date.now(); T.lastDoseAt=Date.now(); } }
+/* ===== Cronómetro del recorrido: separa DOSIFICACIÓN de ESPERA de subida (la subida es SIMULADA) ===== */
+window.__T={selectAt:null,firstDoseAt:null,lastDoseAt:null,allUpAt:null,linkAt:null,
+  reset:function(){this.selectAt=null;this.firstDoseAt=null;this.lastDoseAt=null;this.allUpAt=null;this.linkAt=null;} };
+function _tFmt(ms){ if(ms==null) return '—'; var s=Math.round(ms/1000); return s<60?(s+'s'):(Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)); }
+function _tSelect(){ if(!window.__T.selectAt) window.__T.selectAt=Date.now(); }
+function _tAllUp(){ try{ var vs=(typeof videos==='function')?videos():[]; if(vs.length&&vs.every(function(v){return v.estado==='listo';})) window.__T.allUpAt=Date.now(); }catch(_){} }
+function _tHUD(){
+  var el=document.getElementById('t-hud'); if(!el) return; var T=window.__T;
+  if(!T.selectAt){ el.style.display='none'; document.body.style.paddingTop=''; return; }
+  el.style.display='block';
+  var blk=(T.allUpAt&&T.lastDoseAt&&T.allUpAt>T.lastDoseAt)?(T.allUpAt-T.lastDoseAt):0;
+  el.innerHTML='⏱ <b>'+_tFmt(Date.now()-T.selectAt)+'</b> desde seleccionar'
+    +' · ✍️ 1ª dosis '+(T.firstDoseAt?('+'+_tFmt(T.firstDoseAt-T.selectAt)):'—')
+    +' · ☁️ subida* '+(T.allUpAt?('+'+_tFmt(T.allUpAt-T.selectAt)):'subiendo…')
+    +' · 🔗 link '+(T.linkAt?('+'+_tFmt(T.linkAt-T.selectAt)):'—')
+    +' · ⏳ espera bloqueada* <b>'+_tFmt(blk)+'</b>'
+    +' <span style="opacity:.75">(*SIMULADA)</span>'
+    +' <button onclick="window.__T.reset()" style="margin-left:4px;background:none;border:none;color:#fff;text-decoration:underline;font-size:11px;cursor:pointer">reiniciar</button>';
+  document.body.style.paddingTop=el.offsetHeight+'px';
+}
 
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -388,6 +409,7 @@ function nuevoVideo(opts){
 }
 function addFiles(fs){
   if(!fs.length) return;
+  _tSelect();
   fs.forEach(function(f){
     if(f._sample){ var v=nuevoVideo({nombre:nombreDesde(f.name), sample:true}); startUpload(v); return; }
     var isMedia=f.type && (f.type.indexOf('video')===0||f.type.indexOf('image')===0);
@@ -449,6 +471,7 @@ function updStatus(v,pid){
   box.className='st '+c; box.textContent=t;
   var rb=$('rb-'+v.id); if(rb) rb.innerHTML=rowBtns(v);
   if(!dosingBlocked()){ var nm=$('nm-'+v.id), dc=$('dc-'+v.id); if(nm) nm.disabled=false; if(dc) dc.disabled=false; }
+  _tAllUp();
 }
 
 /* ============ navegacion ============ */
@@ -704,7 +727,7 @@ function verPaciente(){
     '<button style="background:var(--green);color:#fff'+(pv.disponibles.length?'':';opacity:.5')+'" '+(pv.disponibles.length?'':'disabled ')+'onclick="closeOverlay();enviar()">&#128242; Enviar ('+pv.disponibles.length+')'+(bloqueado?' - faltan '+(pv.subiendo.length+pv.sinDosis.length+pv.fallidos.length):'')+'</button></div>'
   );
 }
-function enviar(){ window._lastSent=false; if(!guardar()){ toast('&#9888;&#65039; No se pudo guardar — NO se envió la rutina','bad'); return; } window._lastSent=true; var pv=patientView(); toast('&#128242; Link enviado (simulado) con '+pv.disponibles.length+' ejercicio(s)','good'); }
+function enviar(){ window._lastSent=false; if(!guardar()){ toast('&#9888;&#65039; No se pudo guardar — NO se envió la rutina','bad'); return; } window._lastSent=true; window.__T.linkAt=Date.now(); var pv=patientView(); toast('&#128242; Link enviado (simulado) con '+pv.disponibles.length+' ejercicio(s)','good'); }
 function verVideo(id){
   var v=find(id); if(!v) return;
   if(v._reelegir || v.estado==='pendiente'){ toast('Falta re-seleccionar el video de este ejercicio','warn'); return; }
@@ -852,10 +875,30 @@ window.__TEST = {
     $('scr-dosif').hidden=true; $('scr-accesos').hidden=false; $('draft-banner').innerHTML=''; var sb=$('selbar'); if(sb) sb.style.display='none'; renderRows(); _renderCtx(); }
 };
 
+/* ============ chips de dosis: 6 favoritos (incl. 3×12–15) + frecuencia aparte ============ */
+var _CHIP_VOL=[['3','12','3×12'],['3','12-15','3×12–15'],['3','10','3×10'],['3','15','3×15'],['4','12','4×12'],['4','10','4×10']];
+var _CHIP_FRE=['diario','2 veces al dia','un dia si y otro no','3 veces por semana'];
+function _doseSerie(s,r){ var a=$('a-series'),b=$('a-reps'),u=$('a-unidad'); if(a)a.value=s; if(b)b.value=r; if(u)u.value='reps'; toggleUnidad(); composeApply(); }
+function _doseFrec(f){ var a=$('a-frec'); if(a)a.value=f; composeApply(); }
+function renderDoseChips(){
+  var box=$('a-chips'); if(!box) return;
+  box.innerHTML=
+    '<div style="font-size:11px;font-weight:800;color:var(--muted);margin:2px 0 3px">Series × reps</div>'+
+    '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:5px">'+_CHIP_VOL.map(function(x){return '<button type="button" class="chip" onclick="_doseSerie(\''+x[0]+'\',\''+x[1]+'\')">'+esc(x[2])+'</button>';}).join('')+'</div>'+
+    '<div style="font-size:11px;font-weight:800;color:var(--muted);margin:4px 0 3px">Frecuencia (aparte)</div>'+
+    '<div style="display:flex;flex-wrap:wrap;gap:6px">'+_CHIP_FRE.map(function(f){return '<button type="button" class="chip" onclick="_doseFrec(\''+f+'\')">'+esc(f)+'</button>';}).join('')+'</div>';
+}
+
 /* ============ init ============ */
 (function init(){
-  $('a-chips').innerHTML=ATAJOS.map(function(v){ return '<button type="button" class="chip" onclick="var a=document.getElementById(\'a-libre\');a.value=\''+v.replace(/'/g,"\\'")+'\';markApplyManual();a.focus();">'+esc(v)+'</button>'; }).join('');
+  renderDoseChips();
   toggleUnidad(); _renderCtx(); _renderFailBtn();
+  if(!window.__TEST_MANUAL){
+    try{ var hud=document.createElement('div'); hud.id='t-hud';
+      hud.style.cssText='position:fixed;left:0;right:0;top:0;z-index:9000;display:none;background:#0d2a5b;color:#fff;font-size:10.5px;line-height:1.35;padding:calc(env(safe-area-inset-top,0px) + 6px) 10px 6px;box-shadow:0 2px 8px rgba(0,0,0,.25);text-align:center';
+      document.body.appendChild(hud); setInterval(_tHUD,600);
+    }catch(_){}
+  }
   if(!window.__TEST_MANUAL) draftBanner();
 })();
 </script>
