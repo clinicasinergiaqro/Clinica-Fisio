@@ -1502,7 +1502,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-03e';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-04a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -2371,15 +2371,48 @@ async function callAppsScriptPrivado(action, payload={}, opts={}){
   }
 }
 
-// Aviso de sesión expirada (no bloqueante; datos quedan guardados localmente)
+// Aviso de sesión caída (NO bloqueante; los datos quedan guardados EN EL EQUIPO). Mensaje tranquilizador
+// (verde, "guardadas en este equipo") en vez del rojo "Sesión expirada" que hacía re-escribir por miedo.
+// Botón "Reconectar" de 1 toque (_reconectarSesion): renueva la sesión en silencio si solo estaba
+// adormecida; si iOS la desalojó (típico en iPad por ITP), manda al login SIN perder nada. Persiste hasta
+// que todo suba (actualizarIndicadorSync lo limpia al llegar a 0); guard de 90s para no quedar colgado.
 function mostrarAvisoSesionExpirada(){
   if(document.getElementById('aviso-sesion-exp')) return;
   const div = document.createElement('div');
   div.id = 'aviso-sesion-exp';
-  div.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#991B1B;color:white;padding:12px 20px;border-radius:12px;z-index:9999;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center';
-  div.innerHTML = '⚠️ Sesión expirada. Datos guardados localmente.<button onclick="doLogout()" style="background:white;color:#991B1B;border:none;border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer">Re-login</button>';
+  div.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);max-width:92%;background:#1F8A4C;color:white;padding:12px 18px;border-radius:12px;z-index:9999;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center;line-height:1.35';
+  div.innerHTML = '✅ Tus notas están <b>guardadas en este equipo</b>. Toca <b>Reconectar</b> para subirlas a la nube.'
+    +'<button onclick="_reconectarSesion()" style="background:white;color:#166534;border:none;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer;white-space:nowrap">Reconectar</button>';
   document.body.appendChild(div);
-  setTimeout(()=>div.remove(), 10000);
+  clearTimeout(window._avisoSesionTimer);
+  window._avisoSesionTimer = setTimeout(()=>{ var d=document.getElementById('aviso-sesion-exp'); if(d) d.remove(); }, 90000);
+}
+// Reconexión de 1 toque. Intenta RENOVAR la sesión en silencio (token fresco). Si la sesión solo estaba
+// adormecida (no desalojada) → NO cierra sesión, drena la cola y listo (sin re-escribir). Si Firebase
+// confirma MUERTA (iOS/ITP desalojó la sesión del iPad) → al login, con los datos a salvo en el equipo.
+// Transitorio (red) → reintenta sin cerrar sesión.
+async function _reconectarSesion(){
+  var btn = document.querySelector('#aviso-sesion-exp button');
+  if(btn){ btn.disabled=true; btn.textContent='Reconectando…'; }
+  var _d={red:false, sesion:undefined};
+  var tok=null;
+  try{ tok = (typeof getFirebaseIdToken==='function') ? await getFirebaseIdToken(true, _d) : null; }catch(_e){}
+  if(tok){
+    try{ if(typeof showToast==='function') showToast('✅ Reconectado — subiendo tus notas…','success'); }catch(_){}
+    var d=document.getElementById('aviso-sesion-exp'); if(d) d.remove();
+    try{ if(typeof sincronizarPendientes==='function') await sincronizarPendientes(); }catch(_){}
+    try{ actualizarIndicadorSync(); }catch(_){}
+    return;
+  }
+  if(_d.sesion==='MUERTA'){
+    try{ if(typeof showToast==='function') showToast('Inicia sesión otra vez — tus notas están guardadas en el equipo','warning'); }catch(_){}
+    try{ doLogout(); }catch(_){ try{ showScreen('screen-login',false); }catch(__){} }
+    return;
+  }
+  // transitorio (red/rehidratando): reintentar sin cerrar sesión
+  try{ if(typeof showToast==='function') showToast('Reintentando… deja la app abierta con internet','warning'); }catch(_){}
+  try{ if(typeof sincronizarPendientes==='function') await sincronizarPendientes(); }catch(_){}
+  if(btn){ btn.disabled=false; btn.textContent='Reconectar'; }
 }
 
 // ── QA TEST_QA_ (solo supervisor): helper para que el panel de pruebas use
@@ -4224,6 +4257,8 @@ function actualizarIndicadorSync(){
     el.className = 'sync-indicator ok';
     el.textContent = '✅ Todo sincronizado';
     el.style.display = 'block';
+    try{ var _av=document.getElementById('aviso-sesion-exp'); if(_av) _av.remove(); }catch(_){}   // sesión recuperada + cola vacía → quitar el aviso de reconexión
+    try{ clearTimeout(window._avisoSesionTimer); }catch(_){}
     clearTimeout(window._syncHideTimer);
     window._syncHideTimer = setTimeout(()=>{ if(_totalPendientesSync()===0 && _totalFallidosSync()===0 && navigator.onLine) el.style.display='none'; }, 4000);
     return;
