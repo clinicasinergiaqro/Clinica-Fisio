@@ -1502,7 +1502,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-04a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-05a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -2979,29 +2979,100 @@ function _reconciliarMsgAlta(est, nuevo){
 // cada 30 min). Corre dentro de sincronizarPendientes (online/focus/intervalo).
 function _altaPendienteAdd(id, name){
   try{ var m=JSON.parse(localStorage.getItem('ALTAS_SIN_SUBIR')||'{}')||{};
-    m[id]={n:String(name||'').slice(0,60), ts:Date.now()};
-    localStorage.setItem('ALTAS_SIN_SUBIR', JSON.stringify(m)); }catch(_){}
+    if(!m[id]) m[id]={n:String(name||'').slice(0,80), ts:Date.now(), lastChk:0, reint:0};  // no reinicia ts si ya existía
+    localStorage.setItem('ALTAS_SIN_SUBIR', JSON.stringify(m));
+    try{ if(typeof idbSet==='function') idbSet('__altas_sin_subir__', m); }catch(_){}        // espejo durable: sobrevive el desalojo de localStorage en iOS
+  }catch(_){}
 }
 function _altaPendienteDel(id){
   try{ var m=JSON.parse(localStorage.getItem('ALTAS_SIN_SUBIR')||'{}')||{};
-    if(m[id]){ delete m[id]; localStorage.setItem('ALTAS_SIN_SUBIR', JSON.stringify(m)); } }catch(_){}
+    if(m[id]){ delete m[id]; localStorage.setItem('ALTAS_SIN_SUBIR', JSON.stringify(m));
+      try{ if(typeof idbSet==='function') idbSet('__altas_sin_subir__', m); }catch(_){} } }catch(_){}
+}
+// Quitar las altas marcadas PERDIDA (verificado: ni en nube ni en este equipo) cuando el fisio ya las rehizo.
+function _altaPerdidaResolver(){
+  try{
+    var m=JSON.parse(localStorage.getItem('ALTAS_SIN_SUBIR')||'{}')||{};
+    Object.keys(m).forEach(function(id){ if(m[id]&&m[id].perdida) delete m[id]; });
+    localStorage.setItem('ALTAS_SIN_SUBIR', JSON.stringify(m));
+    try{ if(typeof idbSet==='function') idbSet('__altas_sin_subir__', m); }catch(_){}
+    try{ if(typeof renderAgenda==='function') renderAgenda(); }catch(_){}
+  }catch(_){}
 }
 function _vigilarAltasSinSubir(){
   try{
     var m=JSON.parse(localStorage.getItem('ALTAS_SIN_SUBIR')||'{}')||{};
     var ids=Object.keys(m); if(!ids.length) return;
-    var cola=getColaSync(), ahora=Date.now(), vivos=[], cambio=false;
+    // AUTORIDAD = la NUBE, no la cola local. ANTES se borraba la entrada si el id salía de COLA_SYNC
+    // ("ya subió"), pero iOS puede VACIAR la cola al desalojar el almacenamiento → falso "todo bien"
+    // (caso Ena: "0 pendientes" y el expediente NUNCA llegó a la nube). Ahora NO se limpia por ausencia
+    // de cola; la verificación asíncrona relee la nube y decide: confirmada→quita · local-sin-nube→RE-SUBE
+    // · ni nube ni local→PERDIDA (se conserva el aviso rojo). Nunca se da por subida sin confirmarlo.
+    try{ _verificarAltasEnNube(); }catch(_){}
+    var ahora=Date.now(), vivos=[];
     ids.forEach(function(id){
-      if(cola.indexOf(id)===-1){ delete m[id]; cambio=true; return; }  // ya subió (la cola la soltó)
       if(ahora-(m[id].ts||0) > 30*60*1000) vivos.push(m[id].n||id);
     });
-    if(cambio) localStorage.setItem('ALTAS_SIN_SUBIR', JSON.stringify(m));
     if(!vivos.length) return;
     var last=+(localStorage.getItem('ALTAS_SIN_SUBIR_AVISO')||0);
     if(ahora-last < 30*60*1000) return;
     localStorage.setItem('ALTAS_SIN_SUBIR_AVISO', String(ahora));
     if(typeof showToastCritico_==='function') showToastCritico_('🚨 EXPEDIENTE NUEVO SIN SUBIR desde este equipo: '+vivos.join(', ')+'. Deja la app abierta con internet hasta ver "✅ Todo sincronizado". NO limpies datos ni reinstales la app.');
   }catch(_){}
+}
+// ── RED DE VERIFICACIÓN DE ALTAS (anti "me dijo guardado y no está") ──────────────────────────────
+// Un alta se da por SUBIDA solo cuando se CONFIRMA releyendo la nube — NO por haber salido de la cola
+// local (que iOS puede vaciar). Para cada alta registrada en ALTAS_SIN_SUBIR (espejada a IndexedDB para
+// sobrevivir el desalojo de localStorage), relee Firestore pacientes/{id}:
+//   • está en la nube                          → la QUITA del registro (subió de verdad).
+//   • NO en nube pero SÍ local (patientsDB / __pts_backup__) → la RE-SUBE (saveDB + espejo FS).
+//   • NO en nube NI local                      → PERDIDA real → se CONSERVA (banner rojo sigue) y marca `perdida`.
+// Corre tras loadFromCloud y dentro de sincronizarPendientes (online/focus/intervalo). Sin red NO
+// confirma nada (conserva y reintenta luego): JAMÁS da por perdida un alta por no poder verificar.
+async function _altaEstaEnNube(id){
+  try{
+    if(!id || String(id).indexOf('mig_pac_')===0) return true;
+    var ok=(typeof FST_init==='function')?await FST_init():false;
+    if(!ok || !window._fstDb) return null;                 // sin FS → no se pudo verificar
+    var snap=await window._fstDb.collection('pacientes').doc(id).get();
+    return (snap && snap.exists) ? true : false;
+  }catch(_){ return null; }                                 // error de red → no se pudo verificar
+}
+var _verifAltasEnVuelo=false;
+async function _verificarAltasEnNube(){
+  if(_verifAltasEnVuelo) return; _verifAltasEnVuelo=true;
+  try{
+    var m={}; try{ m=JSON.parse(localStorage.getItem('ALTAS_SIN_SUBIR')||'{}')||{}; }catch(_){ m={}; }
+    // unir con el espejo durable de IndexedDB (localStorage pudo haber sido desalojado)
+    try{ if(typeof idbGet==='function'){ var im=await idbGet('__altas_sin_subir__'); if(im&&typeof im==='object'&&!Array.isArray(im)){ Object.keys(im).forEach(function(id){ if(!m[id]) m[id]=im[id]; }); } } }catch(_){}
+    var ids=Object.keys(m); if(!ids.length) return;
+    var ahora=Date.now(), cambio=false, _idb=null;
+    for(var i=0;i<ids.length;i++){
+      var id=ids[i], e=m[id]||{};
+      if(ahora-(e.ts||0) < 60000) continue;                 // 60s de gracia para la subida normal
+      if(ahora-(e.lastChk||0) < 45000) continue;             // no re-verificar <45s
+      var est=await _altaEstaEnNube(id);
+      e.lastChk=ahora; m[id]=e; cambio=true;
+      if(est===null) continue;                               // no se pudo verificar → conservar, reintentar luego
+      if(est===true){ delete m[id]; try{ if(typeof _sinRespaldoDel==='function') _sinRespaldoDel(id); }catch(_){} continue; }   // CONFIRMADA en la nube → fuera
+      // est===false → NO está en la nube: ¿sigue viva en ESTE equipo?
+      var pLocal=(Array.isArray(patientsDB)?patientsDB.find(function(x){return x&&x.id===id;}):null);
+      if(!pLocal){ try{ if(_idb===null && typeof idbGet==='function') _idb=await idbGet('__pts_backup__'); if(Array.isArray(_idb)) pLocal=_idb.find(function(x){return x&&x.id===id;}); }catch(_){} }
+      if(pLocal){
+        e.reint=(e.reint||0)+1; e.perdida=false; m[id]=e;    // local-sin-nube → RE-SUBIR (idempotente por id)
+        try{ await saveDB('pts',[pLocal]); }catch(_){}
+        try{ if(typeof _altaNubeInmediata==='function') _altaNubeInmediata(pLocal); }catch(_){}
+      } else {
+        e.perdida=true; m[id]=e;                             // ni nube ni local → PERDIDA real (se conserva el aviso)
+      }
+    }
+    if(cambio){
+      try{ localStorage.setItem('ALTAS_SIN_SUBIR', JSON.stringify(m)); }catch(_){}
+      try{ if(typeof idbSet==='function') idbSet('__altas_sin_subir__', m); }catch(_){}
+      try{ if(((document.querySelector('.screen.active')||{}).id)==='screen-agenda' && typeof renderAgenda==='function') renderAgenda(); }catch(_){}
+    }
+  }catch(_){}
+  finally{ _verifAltasEnVuelo=false; }
 }
 // FUGA-HISTÓRICOS: Firestore RECHAZA cualquier set() que contenga un valor `undefined` a
 // CUALQUIER profundidad y explota el write ENTERO (permission NO tiene nada que ver). Si el
@@ -6176,6 +6247,9 @@ function entrarComo(perfil, email, silencioso){
   loadFromCloud().then(d=>{
     if(d&&d.length>0){ patientsDB=d; if(typeof window._FST_invalidarVistaPacientes==='function') window._FST_invalidarVistaPacientes(); } // Fase 5: refresco Sheets → invalidar vista fusionada
     try{ renderAgenda(); }catch(e){ console.error('renderAgenda error:',e); }
+    // RED DE VERIFICACIÓN: con el Sheet ya fresco (patientsDB), confirmar que las altas registradas
+    // SÍ estén en la nube; si no, re-subir o alarmar. En idle para no competir con el primer pintado.
+    try{ if('requestIdleCallback' in window) requestIdleCallback(function(){ try{ _verificarAltasEnNube(); }catch(_){} },{timeout:6000}); else setTimeout(function(){ try{ _verificarAltasEnNube(); }catch(_){} }, 2500); }catch(_){}
     // RENDIMIENTO: al arrancar el usuario está en AGENDA; Pacientes se re-pinta solo al navegar
     // (showPacientes). Construirlo aquí (shell + 40 tarjetas) compite con el primer pintado. Se
     // difiere a tiempo idle como pre-calentamiento, sin frenar la agenda.
@@ -6930,16 +7004,31 @@ function renderAgenda(){
   try{
     var _ass=JSON.parse(localStorage.getItem('ALTAS_SIN_SUBIR')||'{}')||{};
     var _assAhora=Date.now();
-    var _assN=Object.keys(_ass).map(function(id){ return _ass[id]; }).filter(function(e){ return e && (_assAhora-(e.ts||0) > 30000); });
+    var _assTodas=Object.keys(_ass).map(function(id){ return _ass[id]; }).filter(function(e){ return e && (_assAhora-(e.ts||0) > 30000); });
+    // RECUPERABLES (aún en este equipo, falta subir) vs PERDIDAS (ni en nube ni en este equipo → rehacer)
+    var _assN=_assTodas.filter(function(e){ return !e.perdida; });
+    var _assPerd=_assTodas.filter(function(e){ return e.perdida; });
     if(_assN.length){
       var _assNom=_assN.map(function(e){ return String((e&&e.n)||'').replace(/[<>]/g,''); }).filter(Boolean).join(', ');
-      html+=`<div onclick="try{sincronizarPendientes();}catch(_){} try{showToast('Reintentando subir… deja la app abierta con internet','warning');}catch(_){}" style="margin-bottom:12px;padding:15px 16px;border-radius:16px;background:linear-gradient(135deg,#FDECEC,#FBD9D9);border:1.5px solid #E99;cursor:pointer;display:flex;align-items:center;gap:13px;box-shadow:0 2px 10px rgba(180,30,30,.14)">
+      html+=`<div onclick="try{sincronizarPendientes();}catch(_){} try{_verificarAltasEnNube();}catch(_){} try{showToast('Reintentando subir… deja la app abierta con internet','warning');}catch(_){}" style="margin-bottom:12px;padding:15px 16px;border-radius:16px;background:linear-gradient(135deg,#FDECEC,#FBD9D9);border:1.5px solid #E99;cursor:pointer;display:flex;align-items:center;gap:13px;box-shadow:0 2px 10px rgba(180,30,30,.14)">
         <div style="font-size:30px;line-height:1">🚨</div>
         <div style="flex:1;min-width:0">
           <div style="font-size:16px;font-weight:800;color:#B02020;letter-spacing:-.01em">${_assN.length} expediente${_assN.length!==1?'s':''} nuevo${_assN.length!==1?'s':''} SIN subir a la nube</div>
           <div style="font-size:12.5px;color:#C0392B;margin-top:1px;font-weight:600">${_assNom?('«'+_assNom+'» · '):''}Deja la app abierta con internet. NO limpies datos ni reinstales. Toca para reintentar →</div>
         </div>
         <svg width="18" height="18" fill="none" stroke="#C0392B" stroke-width="2.5" viewBox="0 0 24 24" style="flex-shrink:0"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>`;
+    }
+    if(_assPerd.length){
+      // VERIFICADO QUE NO ESTÁ NI EN LA NUBE NI EN ESTE EQUIPO → no hay de dónde recuperarla. Honesto: hay que rehacerla.
+      var _perdNom=_assPerd.map(function(e){ return String((e&&e.n)||'').replace(/[<>]/g,''); }).filter(Boolean).join(', ');
+      html+=`<div style="margin-bottom:12px;padding:15px 16px;border-radius:16px;background:linear-gradient(135deg,#FBE3E3,#F6C9C9);border:2px solid #D6604D;display:flex;align-items:center;gap:13px;box-shadow:0 2px 12px rgba(160,30,30,.18)">
+        <div style="font-size:30px;line-height:1">⛔</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:16px;font-weight:800;color:#9B1B1B;letter-spacing:-.01em">${_assPerd.length} expediente${_assPerd.length!==1?'s':''} que no llegó a la nube</div>
+          <div style="font-size:12.5px;color:#B02020;margin-top:1px;font-weight:600">${_perdNom?('«'+_perdNom+'» · '):''}Se perdió de este equipo antes de subir. Hay que REHACERLO.</div>
+          <div style="margin-top:8px;display:flex;gap:8px"><button onclick="event.stopPropagation();showNuevoPaciente();" style="background:#9B1B1B;color:#fff;border:none;border-radius:9px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer">Rehacer expediente</button><button onclick="event.stopPropagation();try{_altaPerdidaResolver();}catch(_){}" style="background:#fff;color:#9B1B1B;border:1.5px solid #D6604D;border-radius:9px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer">Ya lo rehice</button></div>
+        </div>
       </div>`;
     }
   }catch(_){}
