@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Propuesta v2 · Captura por región — lógica común</title>
+<title>Propuesta v3 · Captura por región — lógica común</title>
 <style>
-  :root{--navy:#1B3A6B;--navy2:#26457d;--gold:#C9A84C;--gray-50:#f7f8fa;--gray-100:#eef1f5;--gray-200:#dfe4ea;--gray-300:#cdd4de;--gray-400:#8a93a3;--gray-600:#55617a;--ink:#1a2233}
+  :root{--navy:#1B3A6B;--gold:#C9A84C;--gray-50:#f7f8fa;--gray-100:#eef1f5;--gray-200:#dfe4ea;--gray-300:#cdd4de;--gray-400:#8a93a3;--gray-600:#55617a;--ink:#1a2233;--warn:#B8541A;--warnbg:#fdf0e6}
   *{box-sizing:border-box}
   body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;margin:0;background:#eef1f5;color:var(--ink);-webkit-text-size-adjust:100%}
   .wrap{max-width:430px;margin:0 auto;padding:14px 12px 70px}
@@ -16,33 +16,32 @@
   .zonabar select{width:100%;font-size:15px;font-family:inherit;padding:9px 10px;border:1.5px solid var(--gray-200);border-radius:9px;background:#fff;color:var(--navy);font-weight:700}
   .section-title{font-size:15px;font-weight:800;color:var(--navy);margin:0 0 4px;display:flex;align-items:center;gap:6px}
   .card{background:#fff;border-radius:14px;padding:14px 13px;margin-bottom:12px;box-shadow:0 1px 3px rgba(20,40,80,.06)}
-  .field{margin-bottom:4px}
-  .flabel{font-size:14.5px;font-weight:800;color:#22314f;margin-bottom:3px;display:flex;align-items:center;gap:6px}
+  .flabel{font-size:14.5px;font-weight:800;color:#22314f;margin-bottom:3px}
   .fnote{font-size:11.5px;color:var(--gray-600);line-height:1.4;margin:2px 0 9px;background:var(--gray-50);border-left:3px solid var(--gold);padding:6px 9px;border-radius:0 8px 8px 0}
   .estado-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
   .est{font-size:12px;font-weight:700;border:1.5px solid var(--gray-200);background:#fff;color:var(--gray-600);border-radius:8px;padding:7px 10px;cursor:pointer;font-family:inherit;line-height:1.1}
   .est.pend{border-style:dashed;color:var(--gray-400)}
   .est.on{background:var(--navy);color:#fff;border-color:var(--navy)}
   .est.on.pend{background:var(--gray-300);color:#3a4256;border-color:var(--gray-300);border-style:solid}
+  .warn{background:var(--warnbg);border:1px solid #f0cdb0;color:var(--warn);border-radius:9px;padding:8px 10px;font-size:11.5px;font-weight:600;line-height:1.4;margin:9px 0 0}
   .grp-lbl{font-size:10.5px;font-weight:800;letter-spacing:.4px;color:var(--gray-400);text-transform:uppercase;margin:11px 0 5px}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
   .chip{font-size:12.5px;font-weight:700;border:1.5px solid var(--gray-200);background:#fff;color:var(--navy);border-radius:16px;padding:6px 11px;cursor:pointer;font-family:inherit;line-height:1.1;transition:transform .1s}
   .chip:active{transform:scale(.95)}
-  .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
   .chip.add{border-style:dashed;color:var(--gray-600)}
   .builder{border:1.5px solid var(--navy);background:#f3f7fd;border-radius:11px;padding:11px 11px 12px;margin-top:9px}
-  .builder .bname{font-size:13.5px;font-weight:800;color:var(--navy);margin-bottom:7px;display:flex;align-items:center;gap:6px}
+  .builder .bname{font-size:13.5px;font-weight:800;color:var(--navy);margin-bottom:2px;display:flex;align-items:center;gap:6px}
+  .builder .breg{font-size:10.5px;font-weight:700;color:var(--gray-600);background:#e7eef8;border-radius:10px;padding:2px 8px;margin-left:auto}
   .builder .sub-lbl{font-size:10px;font-weight:800;letter-spacing:.3px;color:var(--gray-400);text-transform:uppercase;margin:9px 0 4px}
   .b-chip{font-size:12px;font-weight:700;border:1.5px solid var(--gray-300);background:#fff;color:var(--navy);border-radius:14px;padding:5px 10px;cursor:pointer;font-family:inherit;margin:0 5px 5px 0}
   .b-chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
   .b-chip.tog.on{background:#E67E22;border-color:#E67E22}
   .b-input{width:100%;border:1.5px solid var(--gray-300);border-radius:8px;padding:8px 9px;font-size:13px;font-family:inherit;margin-top:4px}
-  .b-actions{display:flex;gap:8px;margin-top:11px}
+  .b-actions{display:flex;gap:8px;margin-top:11px;align-items:center}
   .b-add{flex:1;background:var(--navy);color:#fff;border:none;border-radius:9px;padding:10px;font-size:13.5px;font-weight:800;font-family:inherit;cursor:pointer}
+  .b-add:disabled{background:var(--gray-300);color:#7a8396;cursor:not-allowed}
   .b-cancel{background:#fff;color:var(--gray-600);border:1.5px solid var(--gray-200);border-radius:9px;padding:10px 14px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer}
-  .lines{margin:10px 0 2px;display:flex;flex-direction:column;gap:5px}
-  .line{display:flex;align-items:flex-start;gap:8px;background:var(--gray-50);border:1px solid var(--gray-200);border-radius:9px;padding:7px 9px;font-size:12.5px;line-height:1.35}
-  .line .x{margin-left:auto;color:var(--gray-400);font-weight:800;cursor:pointer;font-size:15px;line-height:1;padding:0 2px}
+  .b-falta{font-size:11px;color:var(--warn);font-weight:700;margin-top:6px}
   .out{width:100%;border:1.5px solid var(--gray-200);border-radius:10px;padding:10px 11px;font-size:13.5px;font-family:inherit;color:var(--ink);min-height:46px;resize:vertical;line-height:1.45;margin-top:9px;background:#fff}
   .out:focus{outline:none;border-color:var(--navy)}
   .out-lbl{font-size:10.5px;font-weight:800;letter-spacing:.3px;color:var(--gray-400);text-transform:uppercase;margin:11px 0 3px;display:flex;align-items:center}
@@ -53,7 +52,7 @@
 <body>
 <div class="wrap">
   <div class="topnote">
-    <b>Propuesta v2 — lógica común.</b> Cada apartado empieza en <b>Pendiente</b> (nada preseleccionado). Los atajos <b>no afirman nada solos</b>: eliges el hallazgo, el lado y el resultado antes de agregarlo. Todo queda editable. <b>Prototipo para revisar la lógica, no es la app aún.</b>
+    <b>Propuesta v3 — lógica común.</b> Cada apartado empieza en <b>Pendiente</b> (vacío). Los atajos <b>no afirman nada solos</b>: exigen hallazgo/lado/resultado antes de agregar. El texto no se borra en un repintado y <b>avisa antes de reemplazar</b>. <b>Prototipo para revisar la lógica, no es la app aún.</b>
   </div>
 
   <div class="zonabar">
@@ -61,7 +60,6 @@
     <select id="zonaSel" onchange="render()"></select>
   </div>
 
-  <!-- ===================== EDEMA Y OTROS SIGNOS ===================== -->
   <div class="card">
     <div class="section-title">🔴 Edema y otros signos</div>
     <div class="fnote">Describe el <b>signo observado</b>, dónde y de qué lado. Elegir una zona <b>no</b> es un diagnóstico. Ej.: “Edema leve en región lateral del tobillo derecho, con equimosis”.</div>
@@ -69,7 +67,6 @@
     <div id="sig-body"></div>
   </div>
 
-  <!-- ===================== PALPACIÓN ===================== -->
   <div class="card">
     <div class="section-title">📍 Palpación</div>
     <div class="fnote">Aquí va <b>lo que encontraste al palpar</b> (sitio/estructura o músculo + lado + hallazgo). El dolor que el <b>paciente refiere</b> (“me duele aquí”) va en el <b>Motivo de consulta</b>, no aquí.</div>
@@ -77,10 +74,9 @@
     <div id="pal-body"></div>
   </div>
 
-  <!-- ===================== PRUEBAS ESPECIALES ===================== -->
   <div class="card">
     <div class="section-title">🧪 Pruebas especiales</div>
-    <div class="fnote">Toca la prueba y elige el <b>resultado</b> (positivo / negativo / no concluyente / no realizada) + lado + respuesta observada. Un positivo no es “bueno” ni un negativo un “error”.</div>
+    <div class="fnote">Registra <b>cada prueba realizada</b> con su resultado (positiva <b>o negativa</b>) + lado + respuesta. No necesitas “Con hallazgos” para anotar una prueba negativa; una frase genérica no sustituye los nombres y resultados.</div>
     <div class="estado-row" id="prb-estado"></div>
     <div id="prb-body"></div>
   </div>
@@ -89,7 +85,7 @@
 </div>
 
 <script>
-/* ================= Catálogo (provisional — hombro para revisar) ================= */
+/* ===================== Catálogo (provisional — HOMBRO revisado) ===================== */
 var MAPA = {
   'Hombro':{ sitio:['Supraespinoso','Infraespinoso','Subescapular','Troquíter','Corredera bicipital','Acromioclavicular','Deltoides'],
     musc:['Trapecio superior','Elevador de la escápula','Pectoral menor','Redondo mayor','Deltoides'],
@@ -107,11 +103,9 @@ var MAPA = {
     musc:['Trapecio superior','Elevador de la escápula','Esternocleidomastoideo','Escalenos'],
     prueba:['Spurling','Distracción','Compresión axial','Valsalva'] },
   'Codo':{ sitio:['Epicóndilo lateral','Epicóndilo medial','Olécranon','Tendón bíceps distal'],
-    musc:['Extensores de muñeca','Flexores de muñeca'],
-    prueba:['Cozen','Mill','Maudsley','Moving valgus'] },
+    musc:['Extensores de muñeca','Flexores de muñeca'], prueba:['Cozen','Mill','Maudsley','Moving valgus'] },
   'Muñeca / mano':{ sitio:['Estiloides radial','Túnel del carpo','TFCC (cubital)','Escafoides','1.er compartimento'],
-    musc:['Flexores de muñeca','Extensores de muñeca'],
-    prueba:['Phalen','Tinel','Finkelstein','Watson'] },
+    musc:['Flexores de muñeca','Extensores de muñeca'], prueba:['Phalen','Tinel','Finkelstein','Watson'] },
   'Cadera':{ sitio:['Trocánter mayor','Pliegue inguinal','Isquion','Sínfisis del pubis'],
     musc:['Psoas','Recto femoral','Aductores','Tensor de la fascia lata','Piramidal','Glúteo medio'],
     prueba:['FADIR','FABER','Thomas','Trendelenburg','Ober','Log roll'] },
@@ -123,206 +117,200 @@ var MAPA = {
     prueba:['Resistencia isométrica','Estiramiento provocativo'] }
 };
 var ZN = {'Hombro':'del hombro','Rodilla':'de la rodilla','Tobillo / pie':'del tobillo','Columna lumbar':'de la zona lumbar','Cuello / cervical':'del cuello','Codo':'del codo','Muñeca / mano':'de la muñeca / mano','Cadera':'de la cadera','Dorsal / espalda media':'de la zona dorsal','Otra / general':''};
+var ZS = {'Hombro':'hombro','Rodilla':'rodilla','Tobillo / pie':'tobillo/pie','Columna lumbar':'lumbar','Cuello / cervical':'cervical','Codo':'codo','Muñeca / mano':'muñeca/mano','Cadera':'cadera','Dorsal / espalda media':'dorsal','Otra / general':'general'};
 
-var SIGNOS = ['Edema','Equimosis','Calor','Enrojecimiento','Derrame local','Otro'];
-var INTENS = ['Leve','Moderada','Marcada'];
-var REGIONES = ['Región anterior','Región posterior','Región medial','Región lateral','Difuso'];
-var LADOS = ['Derecho','Izquierdo','Bilateral'];
-var HALL_SITIO = ['Dolor a la palpación','Engrosamiento','Crepitación','Aumento de temperatura','Otro'];
-var HALL_MUSC = ['Dolor','Aumento de tensión','Banda tensa','Espasmo','Otro'];
-var RESULT = ['Positivo','Negativo','No concluyente','No realizada'];
+var SIGNOS=['Edema','Equimosis','Calor','Enrojecimiento','Derrame local','Otro'];
+var INTENS=['Leve','Moderada','Marcada'];
+var REGIONES=['Región anterior','Región posterior','Región medial','Región lateral','Difuso'];
+var LADOS=['Derecho','Izquierdo','Bilateral'];
+var LADOS_PRB=['Derecho','Izquierdo','Bilateral','No aplica'];
+var HALL_SITIO=['Dolor a la palpación','Engrosamiento','Crepitación','Aumento de temperatura','Otro'];
+var HALL_MUSC=['Dolor','Aumento de tensión','Banda tensa','Espasmo','Otro'];
+var RESULT=['Positivo','Negativo','No concluyente','No realizada'];
 
-/* ================= Estado ================= */
-var EST = ['pendiente','sin','con','noeval'];
-var EST_LBL = {pendiente:'Pendiente', sin:'Evaluado, sin hallazgos', con:'Con hallazgos', noeval:'No evaluado'};
-var ST = {
-  sig:{estado:'pendiente',motivo:'',build:null},
-  pal:{estado:'pendiente',motivo:'',build:null},
-  prb:{estado:'pendiente',motivo:''}
-};
+/* ===================== Estado ===================== */
+var EST4=[['pendiente','Pendiente'],['sin','Evaluado, sin hallazgos'],['con','Con hallazgos'],['noeval','No evaluado']];
+var EST_PRB=[['pendiente','Pendiente'],['real','Pruebas realizadas'],['noeval','No evaluado']];
+var ST={ sig:{estado:'pendiente',motivo:'',build:null,texto:''},
+         pal:{estado:'pendiente',motivo:'',build:null,texto:''},
+         prb:{estado:'pendiente',motivo:'',build:null,texto:''} };
 function val(id){return document.getElementById(id);}
 function zona(){return val('zonaSel').value;}
 function esc(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");}
-function h(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function h(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function sinFrase(sec){return sec==='sig'?'Sin edema ni otros signos':sec==='pal'?'Sin hallazgos a la palpación':'';}
+function noevalFrase(sec){var m=(ST[sec].motivo||'').trim();return 'No evaluado'+(m?' — '+m:'');}
 
-/* ================= Estado-selector (común a los 3) ================= */
+/* ===================== Estado-selector ===================== */
+function estList(sec){return sec==='prb'?EST_PRB:EST4;}
 function estadoHTML(sec){
   var cur=ST[sec].estado;
-  return EST.map(function(e){
-    var cls='est'+(e==='pendiente'?' pend':'')+(cur===e?' on':'');
-    return '<button type="button" class="'+cls+'" onclick="setEstado(\''+sec+'\',\''+e+'\')">'+EST_LBL[e]+'</button>';
+  return estList(sec).map(function(e){
+    var cls='est'+(e[0]==='pendiente'?' pend':'')+(cur===e[0]?' on':'');
+    return '<button type="button" class="'+cls+'" onclick="setEstado(\''+sec+'\',\''+e[0]+'\')">'+e[1]+'</button>';
   }).join('');
 }
+function activaBuilder(sec){return (sec==='prb')?'real':'con';}
 function setEstado(sec,e){
-  ST[sec].estado=e; ST[sec].build=null;
-  var out=val(sec+'-out');
-  if(out){
-    if(e==='sin'){ out.value = sinFrase(sec); }
-    else if(e==='noeval'){ out.value = noevalFrase(sec); }
-    else if(e==='pendiente'){ out.value=''; }
-    else if(e==='con'){ if(out.value===sinFrase(sec)||out.value.indexOf('No evaluado')===0) out.value=''; }
-  }
+  var S=ST[sec], contenido=(S.texto||'').trim();
+  if(e==='con'||e==='real'||e==='pendiente'){ S.estado=e; S.build=null; render(); return; } // no tocan el texto
+  // 'sin' o 'noeval' → pueden reemplazar: avisar si hay contenido distinto
+  var frase = e==='sin'?sinFrase(sec):noevalFrase(sec);
+  if(contenido && contenido!==frase.trim()){
+    if(confirm('Hay texto escrito en este apartado:\n\n"'+S.texto+'"\n\n¿Reemplazarlo por "'+frase+'"?')){
+      S.texto=frase; S.estado=e;
+    } else { S.estado=e; /* conserva ambos → aviso de inconsistencia */ }
+  } else { S.texto=frase; S.estado=e; }
+  S.build=null; render();
+}
+function setMotivo(sec,v){ ST[sec].motivo=v;
+  if(ST[sec].estado==='noeval' && /^No evaluado/.test((ST[sec].texto||'').trim())) ST[sec].texto=noevalFrase(sec);
   render();
 }
-function sinFrase(sec){ return sec==='sig'?'Sin edema ni otros signos': sec==='pal'?'Sin hallazgos a la palpación':'Pruebas sin hallazgos'; }
-function noevalFrase(sec){ var m=(ST[sec].motivo||'').trim(); return 'No evaluado'+(m?' — '+m:''); }
+function onEdit(sec){ ST[sec].texto = val(sec+'-out').value; actualizarAviso(sec); }
 
-/* ================= Outbox (editable, append-only → conserva ediciones) ================= */
+/* ===================== Inconsistencia estado↔texto ===================== */
+function inconsistencia(sec){
+  var S=ST[sec], t=(S.texto||'').trim();
+  if(S.estado==='pendiente' && t!=='') return 'Está en “Pendiente” pero hay texto escrito. Revisa: elige un estado o borra el texto.';
+  if(S.estado==='sin' && t!==sinFrase(sec).trim()) return 'Marcado “sin hallazgos” pero el texto dice otra cosa. Revisa.';
+  if(S.estado==='noeval'){ if(!(S.motivo||'').trim()) return 'Falta el MOTIVO de “No evaluado”.'; if(!/^No evaluado/.test(t)) return 'Marcado “No evaluado” pero el texto dice otra cosa. Revisa.'; }
+  return '';
+}
+function actualizarAviso(sec){ var w=val(sec+'-warn'); if(!w)return; var m=inconsistencia(sec); w.style.display=m?'block':'none'; w.textContent='⚠️ '+m; }
+
+/* ===================== Outbox (fuente de verdad = ST[sec].texto) ===================== */
 function outHTML(sec){
   return '<div class="out-lbl">Lo que se guarda <span class="pill">editable</span></div>'+
-    '<textarea class="out" id="'+sec+'-out" rows="2" oninput="onEdit(\''+sec+'\')" placeholder="Toca los atajos o escribe aquí…"></textarea>';
+    '<textarea class="out" id="'+sec+'-out" rows="2" oninput="onEdit(\''+sec+'\')" placeholder="Toca los atajos o escribe aquí…">'+h(ST[sec].texto||'')+'</textarea>'+
+    '<div class="warn" id="'+sec+'-warn" style="display:none"></div>';
 }
-function onEdit(sec){ ST[sec].motivo=ST[sec].motivo; }
 function appendLine(sec,line){
-  var out=val(sec+'-out'); if(!out)return;
-  var cur=out.value.trim();
-  if(cur===''||cur===sinFrase(sec)||cur.indexOf('No evaluado')===0) out.value=line;
-  else out.value=cur+'; '+line;
+  var S=ST[sec], cur=(S.texto||'').trim();
+  if(cur===''||cur===sinFrase(sec)||/^No evaluado/.test(cur)) S.texto=line; else S.texto=cur+'; '+line;
 }
 
-/* ================= SECCIÓN: Edema y otros signos ================= */
+/* ===================== Validación de los builders ===================== */
+function faltanSig(b){ var f=[]; if(b.signo==='Otro'&&!(b.otro||'').trim())f.push('cuál signo'); if(!b.lado)f.push('lado'); return f; }
+function faltanPal(b){ var f=[]; if(b.name==='Otro'&&!(b.custom||'').trim())f.push('nombre'); if(!b.hall)f.push('hallazgo'); else if(b.hall==='Otro'&&!(b.hallOtro||'').trim())f.push('cuál hallazgo'); if(!b.lado)f.push('lado'); return f; }
+function faltanPrb(b){ var f=[]; if(b.name==='Otra'&&!(b.custom||'').trim())f.push('nombre'); if(!b.res)f.push('resultado'); if(!b.lado)f.push('lado'); if(b.res==='No realizada'&&!(b.resp||'').trim())f.push('motivo'); return f; }
+function addBtn(faltan,onclick){
+  var dis=faltan.length>0;
+  return '<div class="b-actions"><button class="b-add" '+(dis?'disabled':'')+' onclick="'+onclick+'">➕ Agregar hallazgo</button>'+
+    '<button class="b-cancel" onclick="cancelB()">Cancelar</button></div>'+
+    (dis?'<div class="b-falta">Falta: '+faltan.join(', ')+'</div>':'');
+}
+function cancelB(){ ['sig','pal','prb'].forEach(function(s){ST[s].build=null;}); render(); }
+
+/* ===================== SIGNOS ===================== */
 function renderSig(){
   val('sig-estado').innerHTML=estadoHTML('sig');
-  var body=val('sig-body');
-  if(ST.sig.estado==='con'){
-    var b=ST.sig.build;
-    var h1='<div class="grp-lbl">Elige un signo</div><div class="chips">'+
-      SIGNOS.map(function(s){return '<button type="button" class="chip" onclick="sigOpen(\''+esc(s)+'\')">'+h(s)+'</button>';}).join('')+'</div>';
-    var bl='';
+  var S=ST.sig, body='';
+  if(S.estado==='con'){
+    body+='<div class="grp-lbl">Elige un signo</div><div class="chips">'+SIGNOS.map(function(s){return '<button type="button" class="chip" onclick="sigOpen(\''+esc(s)+'\')">'+h(s)+'</button>';}).join('')+'</div>';
+    var b=S.build;
     if(b){
-      bl='<div class="builder"><div class="bname">🔴 '+h(b.signo)+'</div>'+
-        subChips('Intensidad (opcional)', INTENS, b.inten, 'sigB(\'inten\',',true)+
-        subChips('¿Dónde? (región — no es diagnóstico)', REGIONES, b.region, 'sigB(\'region\',',true)+
-        subChips('Lado', LADOS, b.lado, 'sigB(\'lado\',',false)+
-        subTog('Otros signos (opcional)', SIGNOS.filter(function(x){return x!==b.signo&&x!=='Otro';}), b.extra, 'sigExtra(')+
-        (b.signo==='Otro'?'<div class="sub-lbl">¿Cuál signo?</div><input class="b-input" id="sig-otro" value="'+h(b.otro||'')+'" oninput="ST.sig.build.otro=this.value" placeholder="Describe el signo">':'')+
-        '<div class="b-actions"><button class="b-add" onclick="sigAdd()">➕ Agregar hallazgo</button><button class="b-cancel" onclick="ST.sig.build=null;render()">Cancelar</button></div></div>';
+      body+='<div class="builder"><div class="bname">🔴 '+h(b.signo)+'<span class="breg">'+h(ZS[b.zona]||'')+'</span></div>'+
+        (b.signo==='Otro'?'<div class="sub-lbl">¿Cuál signo?</div><input class="b-input" value="'+h(b.otro||'')+'" oninput="ST.sig.build.otro=this.value;renderSig()" placeholder="Describe el signo">':'')+
+        subChips('Intensidad (opcional)',INTENS,b.inten,'sigB(\'inten\',')+
+        subChips('¿Dónde? (región — no es diagnóstico)',REGIONES,b.region,'sigB(\'region\',')+
+        subChips('Lado',LADOS,b.lado,'sigB(\'lado\',')+
+        subTog('Otros signos (opcional)',SIGNOS.filter(function(x){return x!==b.signo&&x!=='Otro';}),b.extra,'sigExtra(')+
+        addBtn(faltanSig(b),'sigAdd()')+'</div>';
     }
-    body.innerHTML=h1+bl+outHTML('sig');
-    restoreOut('sig');
-  } else if(ST.sig.estado==='noeval'){
-    body.innerHTML=motivoHTML('sig')+outHTML('sig'); restoreOut('sig');
-  } else { body.innerHTML=outHTML('sig'); restoreOut('sig'); if(ST.sig.estado==='pendiente'){val('sig-out').value='';} else {val('sig-out').value=sinFrase('sig');} }
+  } else if(S.estado==='noeval'){ body+=motivoHTML('sig'); }
+  val('sig-body').innerHTML=body+outHTML('sig'); actualizarAviso('sig');
 }
-function sigOpen(s){ ST.sig.build={signo:s,inten:'',region:'',lado:'',extra:[],otro:''}; render(); }
-function sigB(k,v){ var b=ST.sig.build; b[k]=(b[k]===v?'':v); render(); }
-function sigExtra(v){ var b=ST.sig.build; var i=b.extra.indexOf(v); if(i<0)b.extra.push(v); else b.extra.splice(i,1); render(); }
-function sigAdd(){
-  var b=ST.sig.build; var sig=b.signo==='Otro'?(b.otro||'signo'):b.signo;
-  var p=[sig]; if(b.inten)p.push(b.inten.toLowerCase());
-  var loc=''; if(b.region)loc=b.region.toLowerCase(); var zn=ZN[zona()]; if(zn)loc=(loc?loc+' ':'')+zn;
-  if(loc)p.push('en '+loc);
-  if(b.lado)p.push(b.lado.toLowerCase());
-  var line=p.join(' ');
-  if(b.extra.length)line+=', con '+b.extra.map(function(x){return x.toLowerCase();}).join(', ');
-  appendLine('sig',cap(line)); ST.sig.build=null; render();
+function sigOpen(s){ ST.sig.build={signo:s,inten:'',region:'',lado:'',extra:[],otro:'',zona:zona()}; renderSig(); }
+function sigB(k,v){ var b=ST.sig.build; b[k]=(b[k]===v?'':v); renderSig(); }
+function sigExtra(v){ var b=ST.sig.build, i=b.extra.indexOf(v); if(i<0)b.extra.push(v); else b.extra.splice(i,1); renderSig(); }
+function sigAdd(){ var b=ST.sig.build; if(faltanSig(b).length)return;
+  var sig=b.signo==='Otro'?b.otro.trim():b.signo, p=[sig]; if(b.inten)p.push(b.inten.toLowerCase());
+  var loc=''; if(b.region)loc=b.region.toLowerCase(); var zn=ZN[b.zona]; if(zn)loc=(loc?loc+' ':'')+zn; if(loc)p.push('en '+loc);
+  p.push(b.lado.toLowerCase());
+  var line=p.join(' '); if(b.extra.length)line+=', con '+b.extra.map(function(x){return x.toLowerCase();}).join(', ');
+  appendLine('sig',cap(line)); ST.sig.estado='con'; ST.sig.build=null; render();
 }
 
-/* ================= SECCIÓN: Palpación (sitio + músculo) ================= */
+/* ===================== PALPACIÓN ===================== */
 function renderPal(){
   val('pal-estado').innerHTML=estadoHTML('pal');
-  var body=val('pal-body');
-  if(ST.pal.estado==='con'){
-    var m=MAPA[zona()]||MAPA['Otra / general']; var b=ST.pal.build;
-    var html='<div class="grp-lbl">Sitio / estructura</div><div class="chips">'+
-      m.sitio.map(function(s){return '<button type="button" class="chip" onclick="palOpen(\'sitio\',\''+esc(s)+'\')">'+h(s)+'</button>';}).join('')+
-      '<button type="button" class="chip add" onclick="palOpen(\'sitio\',\'Otro\')">Otro…</button></div>';
-    html+='<div class="grp-lbl">Músculo</div><div class="chips">'+
-      m.musc.map(function(s){return '<button type="button" class="chip" onclick="palOpen(\'musc\',\''+esc(s)+'\')">'+h(s)+'</button>';}).join('')+
-      '<button type="button" class="chip add" onclick="palOpen(\'musc\',\'Otro\')">Otro…</button></div>';
-    if(b){
-      var opts = b.kind==='sitio'?HALL_SITIO:HALL_MUSC;
-      html+='<div class="builder"><div class="bname">'+(b.kind==='sitio'?'📍 ':'💪 ')+(b.name==='Otro'?'Otro':h(b.name))+'</div>'+
-        (b.name==='Otro'?'<div class="sub-lbl">Nombre</div><input class="b-input" value="'+h(b.custom||'')+'" oninput="ST.pal.build.custom=this.value" placeholder="'+(b.kind==='sitio'?'sitio / estructura':'músculo')+'">':'')+
-        subChips('Hallazgo', opts, b.hall, 'palB(\'hall\',',false)+
-        (b.hall==='Otro'?'<input class="b-input" value="'+h(b.hallOtro||'')+'" oninput="ST.pal.build.hallOtro=this.value" placeholder="¿Cuál hallazgo?">':'')+
-        (b.kind==='sitio'?subChips('Intensidad (opcional)', INTENS, b.inten,'palB(\'inten\',',true):'')+
-        subChips('Lado', LADOS, b.lado,'palB(\'lado\',',false)+
-        (b.kind==='sitio'?togReprod(b.reprod):'')+
-        '<div class="b-actions"><button class="b-add" onclick="palAdd()">➕ Agregar hallazgo</button><button class="b-cancel" onclick="ST.pal.build=null;render()">Cancelar</button></div></div>';
+  var S=ST.pal, body='';
+  if(S.estado==='con'){
+    var m=MAPA[zona()]||MAPA['Otra / general'];
+    body+='<div class="grp-lbl">Sitio / estructura</div><div class="chips">'+m.sitio.map(function(s){return '<button type="button" class="chip" onclick="palOpen(\'sitio\',\''+esc(s)+'\')">'+h(s)+'</button>';}).join('')+'<button type="button" class="chip add" onclick="palOpen(\'sitio\',\'Otro\')">Otro…</button></div>';
+    body+='<div class="grp-lbl">Músculo</div><div class="chips">'+m.musc.map(function(s){return '<button type="button" class="chip" onclick="palOpen(\'musc\',\''+esc(s)+'\')">'+h(s)+'</button>';}).join('')+'<button type="button" class="chip add" onclick="palOpen(\'musc\',\'Otro\')">Otro…</button></div>';
+    var b=S.build;
+    if(b){ var opts=b.kind==='sitio'?HALL_SITIO:HALL_MUSC;
+      body+='<div class="builder"><div class="bname">'+(b.kind==='sitio'?'📍 ':'💪 ')+(b.name==='Otro'?'Otro':h(b.name))+'<span class="breg">'+h(ZS[b.zona]||'')+'</span></div>'+
+        (b.name==='Otro'?'<div class="sub-lbl">Nombre</div><input class="b-input" value="'+h(b.custom||'')+'" oninput="ST.pal.build.custom=this.value;renderPal()" placeholder="'+(b.kind==='sitio'?'sitio / estructura':'músculo')+'">':'')+
+        subChips('Hallazgo',opts,b.hall,'palB(\'hall\',')+
+        (b.hall==='Otro'?'<input class="b-input" value="'+h(b.hallOtro||'')+'" oninput="ST.pal.build.hallOtro=this.value;renderPal()" placeholder="¿Cuál hallazgo?">':'')+
+        (b.kind==='sitio'?subChips('Intensidad (opcional)',INTENS,b.inten,'palB(\'inten\','):'')+
+        subChips('Lado',LADOS,b.lado,'palB(\'lado\',')+
+        (b.kind==='sitio'?'<div class="sub-lbl">Reproducción</div><button type="button" class="b-chip tog'+(b.reprod?' on':'')+'" onclick="ST.pal.build.reprod=!ST.pal.build.reprod;renderPal()">Reproduce su dolor habitual</button>':'')+
+        addBtn(faltanPal(b),'palAdd()')+'</div>';
     }
-    body.innerHTML=html+outHTML('pal'); restoreOut('pal');
-  } else if(ST.pal.estado==='noeval'){ body.innerHTML=motivoHTML('pal')+outHTML('pal'); restoreOut('pal'); }
-  else { body.innerHTML=outHTML('pal'); restoreOut('pal'); if(ST.pal.estado==='pendiente')val('pal-out').value=''; else val('pal-out').value=sinFrase('pal'); }
+  } else if(S.estado==='noeval'){ body+=motivoHTML('pal'); }
+  val('pal-body').innerHTML=body+outHTML('pal'); actualizarAviso('pal');
 }
-function palOpen(kind,name){ ST.pal.build={kind:kind,name:name,custom:'',hall:'',hallOtro:'',inten:'',lado:'',reprod:false}; render(); }
-function palB(k,v){ var b=ST.pal.build; b[k]=(b[k]===v?'':v); render(); }
-function togReprod(on){ return '<div class="sub-lbl">Reproducción</div><button type="button" class="b-chip tog'+(on?' on':'')+'" onclick="ST.pal.build.reprod=!ST.pal.build.reprod;render()">Reproduce su dolor habitual</button>'; }
-function palAdd(){
-  var b=ST.pal.build; var name=b.name==='Otro'?(b.custom||(b.kind==='sitio'?'sitio':'músculo')):b.name;
-  var hall=b.hall==='Otro'?(b.hallOtro||'hallazgo'):(b.hall||(b.kind==='sitio'?'Dolor a la palpación':'Dolor'));
-  var line;
-  if(b.kind==='sitio'){
-    line=hall+' en '+name.toLowerCase();
-    if(b.lado)line+=', '+b.lado.toLowerCase();
-    if(b.reprod)line+=', reproduce su dolor habitual';
-    if(b.inten)line+=' ('+b.inten.toLowerCase()+')';
-  } else {
-    line=name+': '+hall.toLowerCase(); if(b.lado)line+=', '+b.lado.toLowerCase();
-  }
-  appendLine('pal',cap(line)); ST.pal.build=null; render();
+function palOpen(kind,name){ ST.pal.build={kind:kind,name:name,custom:'',hall:'',hallOtro:'',inten:'',lado:'',reprod:false,zona:zona()}; renderPal(); }
+function palB(k,v){ var b=ST.pal.build; b[k]=(b[k]===v?'':v); renderPal(); }
+function palAdd(){ var b=ST.pal.build; if(faltanPal(b).length)return;
+  var name=b.name==='Otro'?b.custom.trim():b.name, hall=b.hall==='Otro'?b.hallOtro.trim():b.hall, zs=ZS[b.zona]||'', line;
+  if(b.kind==='sitio'){ line=name+(zs?' ('+zs+')':'')+' · '+hall.toLowerCase()+', '+b.lado.toLowerCase(); if(b.reprod)line+=', reproduce su dolor habitual'; if(b.inten)line+=' ('+b.inten.toLowerCase()+')'; }
+  else { line=name+(zs?' ('+zs+')':'')+' · '+hall.toLowerCase()+', '+b.lado.toLowerCase(); }
+  appendLine('pal',cap(line)); ST.pal.estado='con'; ST.pal.build=null; render();
 }
 
-/* ================= SECCIÓN: Pruebas especiales ================= */
+/* ===================== PRUEBAS ===================== */
 function renderPrb(){
   val('prb-estado').innerHTML=estadoHTML('prb');
-  var body=val('prb-body');
-  if(ST.prb.estado==='con'){
-    var m=MAPA[zona()]||MAPA['Otra / general']; var b=ST.prb.build;
-    var html='<div class="grp-lbl">Prueba de esta zona</div><div class="chips">'+
-      m.prueba.map(function(s){return '<button type="button" class="chip" onclick="prbOpen(\''+esc(s)+'\')">'+h(s)+'</button>';}).join('')+
-      '<button type="button" class="chip add" onclick="prbOpen(\'Otra\')">Otra…</button></div>';
-    if(b){
-      html+='<div class="builder"><div class="bname">🧪 '+(b.name==='Otra'?'Otra prueba':h(b.name))+'</div>'+
-        (b.name==='Otra'?'<div class="sub-lbl">Nombre</div><input class="b-input" value="'+h(b.custom||'')+'" oninput="ST.prb.build.custom=this.value" placeholder="Nombre de la prueba">':'')+
-        subChips('Resultado', RESULT, b.res, 'prbB(\'res\',',false)+
-        subChips('Lado', LADOS, b.lado, 'prbB(\'lado\',',false)+
-        '<div class="sub-lbl">Respuesta observada (opcional)</div><input class="b-input" value="'+h(b.resp||'')+'" oninput="ST.prb.build.resp=this.value" placeholder="Ej: dolor en arco, aprensión, clic…">'+
-        '<div class="b-actions"><button class="b-add" onclick="prbAdd()">➕ Agregar prueba</button><button class="b-cancel" onclick="ST.prb.build=null;render()">Cancelar</button></div></div>';
+  var S=ST.prb, body='';
+  if(S.estado==='real'){
+    var m=MAPA[zona()]||MAPA['Otra / general'];
+    body+='<div class="grp-lbl">Prueba de esta zona</div><div class="chips">'+m.prueba.map(function(s){return '<button type="button" class="chip" onclick="prbOpen(\''+esc(s)+'\')">'+h(s)+'</button>';}).join('')+'<button type="button" class="chip add" onclick="prbOpen(\'Otra\')">Otra…</button></div>';
+    var b=S.build;
+    if(b){ var motLbl=b.res==='No realizada'?'Motivo (por qué no se realizó)':'Respuesta observada (opcional)';
+      body+='<div class="builder"><div class="bname">🧪 '+(b.name==='Otra'?'Otra prueba':h(b.name))+'<span class="breg">'+h(ZS[b.zona]||'')+'</span></div>'+
+        (b.name==='Otra'?'<div class="sub-lbl">Nombre</div><input class="b-input" value="'+h(b.custom||'')+'" oninput="ST.prb.build.custom=this.value;renderPrb()" placeholder="Nombre de la prueba">':'')+
+        subChips('Resultado',RESULT,b.res,'prbB(\'res\',')+
+        subChips('Lado',LADOS_PRB,b.lado,'prbB(\'lado\',')+
+        '<div class="sub-lbl">'+motLbl+'</div><input class="b-input" value="'+h(b.resp||'')+'" oninput="ST.prb.build.resp=this.value;renderPrb()" placeholder="'+(b.res==='No realizada'?'¿Por qué no se hizo?':'Ej: dolor en arco, aprensión, clic…')+'">'+
+        addBtnPrb(faltanPrb(b))+'</div>';
     }
-    body.innerHTML=html+outHTML('prb'); restoreOut('prb');
-  } else if(ST.prb.estado==='noeval'){ body.innerHTML=motivoHTML('prb')+outHTML('prb'); restoreOut('prb'); }
-  else { body.innerHTML=outHTML('prb'); restoreOut('prb'); if(ST.prb.estado==='pendiente')val('prb-out').value=''; else val('prb-out').value=sinFrase('prb'); }
+  } else if(S.estado==='noeval'){ body+=motivoHTML('prb'); }
+  val('prb-body').innerHTML=body+outHTML('prb'); actualizarAviso('prb');
 }
-function prbOpen(name){ ST.prb.build={name:name,custom:'',res:'',lado:'',resp:''}; render(); }
-function prbB(k,v){ var b=ST.prb.build; b[k]=(b[k]===v?'':v); render(); }
-function prbAdd(){
-  var b=ST.prb.build; var name=b.name==='Otra'?(b.custom||'prueba'):b.name;
-  var line=name; if(b.lado)line+=' '+b.lado.toLowerCase();
-  line+=': '+((b.res||'sin resultado').toLowerCase());
-  if(b.resp)line+=' — '+b.resp;
-  appendLine('prb',line); ST.prb.build=null; render();
+function addBtnPrb(faltan){ var dis=faltan.length>0;
+  return '<div class="b-actions"><button class="b-add" '+(dis?'disabled':'')+' onclick="prbAdd()">➕ Agregar prueba</button><button class="b-cancel" onclick="cancelB()">Cancelar</button></div>'+(dis?'<div class="b-falta">Falta: '+faltan.join(', ')+'</div>':'');
+}
+function prbOpen(name){ ST.prb.build={name:name,custom:'',res:'',lado:'',resp:'',zona:zona()}; renderPrb(); }
+function prbB(k,v){ var b=ST.prb.build; b[k]=(b[k]===v?'':v); renderPrb(); }
+function prbAdd(){ var b=ST.prb.build; if(faltanPrb(b).length)return;
+  var name=b.name==='Otra'?b.custom.trim():b.name, zs=ZS[b.zona]||'';
+  var line=name+(zs?' ('+zs+')':'')+' '+b.lado.toLowerCase()+': '+b.res.toLowerCase();
+  if(b.resp)line+=(b.res==='No realizada'?' — '+b.resp:' — '+b.resp);
+  appendLine('prb',line); ST.prb.estado='real'; ST.prb.build=null; render();
 }
 
-/* ================= Helpers de UI ================= */
-function subChips(lbl,arr,cur,fnPrefix,gold){
-  return '<div class="sub-lbl">'+lbl+'</div>'+arr.map(function(v){
-    return '<button type="button" class="b-chip'+(cur===v?' on':'')+'" onclick="'+fnPrefix+'\''+esc(v)+'\')">'+h(v)+'</button>';
-  }).join('');
+/* ===================== Helpers UI ===================== */
+function subChips(lbl,arr,cur,fnPrefix){
+  return '<div class="sub-lbl">'+lbl+'</div>'+arr.map(function(v){return '<button type="button" class="b-chip'+(cur===v?' on':'')+'" onclick="'+fnPrefix+'\''+esc(v)+'\')">'+h(v)+'</button>';}).join('');
 }
 function subTog(lbl,arr,curArr,fnPrefix){
-  return '<div class="sub-lbl">'+lbl+'</div>'+arr.map(function(v){
-    return '<button type="button" class="b-chip tog'+(curArr.indexOf(v)>=0?' on':'')+'" onclick="'+fnPrefix+'\''+esc(v)+'\')">'+h(v)+'</button>';
-  }).join('');
+  return '<div class="sub-lbl">'+lbl+'</div>'+arr.map(function(v){return '<button type="button" class="b-chip tog'+(curArr.indexOf(v)>=0?' on':'')+'" onclick="'+fnPrefix+'\''+esc(v)+'\')">'+h(v)+'</button>';}).join('');
 }
 function motivoHTML(sec){
-  return '<div class="grp-lbl">Motivo (por qué no se evaluó)</div><input class="b-input" value="'+h(ST[sec].motivo||'')+'" oninput="setMotivo(\''+sec+'\',this.value)" placeholder="Ej: dolor agudo lo impide, no colabora, falta de tiempo…">';
+  return '<div class="grp-lbl">Motivo (por qué no se evaluó) · requerido</div><input class="b-input" value="'+h(ST[sec].motivo||'')+'" oninput="setMotivo(\''+sec+'\',this.value)" placeholder="Ej: dolor agudo lo impide, no colabora, falta de tiempo…">';
 }
-function setMotivo(sec,v){ ST[sec].motivo=v; var out=val(sec+'-out'); if(out)out.value=noevalFrase(sec); }
-function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
-var _keep={};
-function restoreOut(sec){ var out=val(sec+'-out'); if(out&&_keep[sec]!=null)out.value=_keep[sec]; }
-function stash(){ ['sig','pal','prb'].forEach(function(s){var o=val(s+'-out'); if(o)_keep[s]=o.value;}); }
+function render(){ renderSig(); renderPal(); renderPrb(); }
 
-function render(){ stash(); renderSig(); renderPal(); renderPrb(); }
+/* expone para pruebas automatizadas */
+window.ST=ST; window.faltanSig=faltanSig; window.faltanPal=faltanPal; window.faltanPrb=faltanPrb; window.inconsistencia=inconsistencia;
 
-/* init */
-(function(){
-  var sel=val('zonaSel');
-  sel.innerHTML=Object.keys(MAPA).map(function(z){return '<option>'+z+'</option>';}).join('');
-  sel.value='Hombro';
-  render();
-})();
+(function(){ var sel=val('zonaSel'); sel.innerHTML=Object.keys(MAPA).map(function(z){return '<option>'+z+'</option>';}).join(''); sel.value='Hombro'; render(); })();
 </script>
 </body>
 </html>
