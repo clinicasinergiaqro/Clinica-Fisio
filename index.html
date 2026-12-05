@@ -1502,7 +1502,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-05b';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-05c';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -2543,6 +2543,16 @@ async function idbGet(key){
     const tx=db.transaction('media','readonly');
     const r=tx.objectStore('media').get(key);
     r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null);
+  });
+}
+async function idbGetAllKeys(){   // [RECUPERAR] enumerar llaves durables (para la pantalla de borradores sin guardar)
+  const db=await initIDB();if(!db)return [];
+  return new Promise((res)=>{
+    try{
+      const tx=db.transaction('media','readonly');
+      const r=tx.objectStore('media').getAllKeys();
+      r.onsuccess=()=>res(Array.isArray(r.result)?r.result:[]);r.onerror=()=>res([]);
+    }catch(_){ res([]); }
   });
 }
 
@@ -7016,6 +7026,26 @@ function renderAgenda(){
           <div style="font-size:12.5px;color:#9A6400;margin-top:1px;font-weight:600">${_bnom?('«'+_bnom+'» · '):''}Toca para continuar y guardarlo →</div>
         </div>
         <svg width="18" height="18" fill="none" stroke="#B4781E" stroke-width="2.5" viewBox="0 0 24 24" style="flex-shrink:0"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>`;
+    }
+  }catch(_){}
+  // TRABAJO SIN GUARDAR: surfacear SIEMPRE en la agenda los borradores automáticos de nota SOAP / valoración
+  // que quedaron a medio escribir, leídos de localStorage Y del espejo durable IndexedDB (sobrevive el
+  // desalojo de iOS y la cuota llena de Android). "Aquí quedó esa información" en vez de perderse invisibles.
+  // Toca → lista para abrir el expediente y recuperar. Solo lectura (nunca es "subido a la nube").
+  try{
+    if(typeof _refrescarBorradoresCache==='function') _refrescarBorradoresCache();   // async, throttled; repinta si cambia
+    var _borrs=Array.isArray(window._borradoresCache)?window._borradoresCache:[];
+    if(_borrs.length){
+      var _bn=_borrs.slice(0,2).map(function(e){return e.patientName||'(sin nombre)';}).join(', ');
+      var _bmas=_borrs.length>2?(' +'+(_borrs.length-2)):'';
+      html+=`<div onclick="_abrirBorradoresTrabajo()" style="margin-bottom:12px;padding:15px 16px;border-radius:16px;background:linear-gradient(135deg,#EAF0FB,#DCE8F8);border:1.5px solid #9DBDE8;cursor:pointer;display:flex;align-items:center;gap:13px;box-shadow:0 2px 10px rgba(30,80,180,.12)">
+        <div style="font-size:30px;line-height:1">🗂️</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:16px;font-weight:800;color:#1B4D8A;letter-spacing:-.01em">${_borrs.length} borrador${_borrs.length!==1?'es':''} de trabajo sin guardar</div>
+          <div style="font-size:12.5px;color:#2A5EA0;margin-top:1px;font-weight:600">«${_bn}»${_bmas} · Nota o valoración a medio escribir. Toca para recuperarlos →</div>
+        </div>
+        <svg width="18" height="18" fill="none" stroke="#2A5EA0" stroke-width="2.5" viewBox="0 0 24 24" style="flex-shrink:0"><polyline points="9 18 15 12 9 6"/></svg>
       </div>`;
     }
   }catch(_){}
@@ -16559,6 +16589,9 @@ function guardarBorradorSoap(){
       fzPend:(window._fzPend&&typeof window._fzPend==='object')?Object.assign({},window._fzPend):{} };
     _purgarBorradoresSoapViejos();   // req #5: liberar espacio ANTES de escribir (purga >14 días)
     var payload=JSON.stringify(data);
+    // [DURABLE] espejo en IndexedDB (cuota grande): sobrevive el desalojo de iOS (ITP) y la cuota llena de
+    // localStorage en Android → el borrador automático de la nota NO se pierde en NINGÚN teléfono. Fire-and-forget.
+    try{ if(typeof idbSet==='function') idbSet('__draft__'+key, payload); }catch(_){}
     try{ localStorage.setItem(key, payload); }
     catch(e1){
       // Cuota llena: purgar agresivo (todo borrador SOAP salvo el actual) y reintentar UNA vez; si aún falla, avisar (no callar).
@@ -16619,11 +16652,16 @@ function aplicarBorradorSoap(d){
     marcarDirty();
   }catch(e){ console.warn('[borrador-soap] aplicar:', e&&e.message); }
 }
-function cargarBorradorSoapSiExiste(){
+async function cargarBorradorSoapSiExiste(){
   try{
     var key=_soapDraftKey(); if(!key) return;
-    var raw=localStorage.getItem(key); if(!raw) return;
-    var draft=null; try{ draft=JSON.parse(raw); }catch(e){ return; }
+    var raw=null; try{ raw=localStorage.getItem(key); }catch(_){}
+    // [DURABLE] si localStorage fue desalojado (iOS) o quedó sin espacio (Android), recuperar del espejo IndexedDB.
+    var rawI=null; try{ if(typeof idbGet==='function') rawI=await idbGet('__draft__'+key); }catch(_){}
+    var dLS=null, dI=null;
+    try{ if(raw) dLS=JSON.parse(raw); }catch(_){}
+    try{ if(rawI) dI=JSON.parse(rawI); }catch(_){}
+    var draft=(dI && (!dLS || (dI.updatedAt||0)>=(dLS.updatedAt||0)))?dI:dLS;   // el más reciente gana
     if(!draft||!draft.campos) return;
     var firma=key+'@'+(draft.updatedAt||0);              // no re-ofrecer el mismo borrador en la misma apertura
     if(window._ultimoBorradorSoapOfrecido===firma) return;
@@ -16631,10 +16669,10 @@ function cargarBorradorSoapSiExiste(){
     var fecha=new Date(draft.updatedAt||Date.now()).toLocaleString('es-MX');
     var ok=confirm('Hay un borrador SIN GUARDAR de esta nota'+(draft.patientName?(' ('+draft.patientName+')'):'')+'.\n\nÚltima edición: '+fecha+'\n\n¿Recuperarlo?');   // req #2: ofrecer, no sobrescribir a ciegas
     if(ok){ aplicarBorradorSoap(draft); showToast('⚠️ Borrador recuperado. Revísalo y toca Guardar nota SOAP.','success'); }
-    else if(confirm('¿Descartar este borrador?')){ localStorage.removeItem(key); showToast('Borrador descartado','warning'); }
+    else if(confirm('¿Descartar este borrador?')){ _borrarBorradorSoapPorKey(key); showToast('Borrador descartado','warning'); }
   }catch(e){ console.warn('[borrador-soap] cargar:', e&&e.message); }
 }
-function _borrarBorradorSoapPorKey(key){ try{ if(key) localStorage.removeItem(key); }catch(e){} }
+function _borrarBorradorSoapPorKey(key){ try{ if(key) localStorage.removeItem(key); }catch(e){} try{ if(key && typeof idbSet==='function') idbSet('__draft__'+key, ''); }catch(_){} }
 function _purgarBorradoresSoapViejos(){   // req #5: purga borradores SOAP de >14 días para respetar la cuota
   try{
     var LIMITE=14*24*60*60*1000, ahora=Date.now();
@@ -16644,6 +16682,121 @@ function _purgarBorradoresSoapViejos(){   // req #5: purga borradores SOAP de >1
       catch(e){ localStorage.removeItem(k); }
     }
   }catch(e){}
+}
+
+// ── RECUPERAR TRABAJO SIN GUARDAR ─────────────────────────────────────────────
+// Surfacea los borradores AUTOMÁTICOS de nota SOAP / valoración que quedaron sin guardar, leídos de
+// localStorage Y del espejo durable IndexedDB (que sobrevive el desalojo de iOS y la cuota llena de
+// Android). Así "aquí quedó esa información" en la agenda, en vez de perderse invisibles en NINGÚN
+// teléfono. SOLO LECTURA: no toca saveDB; un borrador es material de recuperación, nunca "subido a la nube".
+function _borrParseKey(k){
+  if(k.indexOf('sinergia_borrador_soap_')===0){
+    var rest=k.slice('sinergia_borrador_soap_'.length);
+    var i=rest.lastIndexOf('__');
+    return {tipo:'soap', pid:(i>=0?rest.slice(0,i):rest), key:k};
+  }
+  if(k.indexOf('sinergia_borrador_valoracion_')===0){
+    return {tipo:'valoracion', pid:k.slice('sinergia_borrador_valoracion_'.length), key:k};
+  }
+  return null;
+}
+async function _escanearBorradoresTrabajo(){
+  var out={};
+  var MAX=21*24*60*60*1000, ahora=Date.now();
+  function _add(k, payload){
+    if(!payload) return;
+    var meta=_borrParseKey(k); if(!meta) return;
+    var d=null; try{ d=JSON.parse(payload); }catch(_){ return; }
+    if(!d) return;
+    if((ahora-(d.updatedAt||0))>MAX) return;   // no mostrar borradores abandonados viejos
+    var tiene = (meta.tipo==='soap')
+      ? !!((d.campos && Object.keys(d.campos).some(function(id){return String(d.campos[id]||'').trim();}))
+           || (Array.isArray(d.ejSesion)&&d.ejSesion.length) || (Array.isArray(d.mediaObj)&&d.mediaObj.length)
+           || (Array.isArray(d.evolMedia)&&d.evolMedia.length) || d.evaI!=null || d.evaF!=null
+           || (Array.isArray(d.mods)&&d.mods.length))
+      : !!(d.data && Object.keys(d.data).some(function(id){var v=d.data[id]; return (typeof v==='string')?v.trim():(Array.isArray(v)&&v.length);}));
+    if(!tiene) return;
+    var prev=out[k];
+    if(!prev || (d.updatedAt||0)>=(prev.updatedAt||0)){
+      out[k]={tipo:meta.tipo, pid:meta.pid, patientName:String(d.patientName||'').replace(/[<>]/g,''), updatedAt:d.updatedAt||0, key:k};
+    }
+  }
+  try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && (k.indexOf('sinergia_borrador_soap_')===0 || k.indexOf('sinergia_borrador_valoracion_')===0)) _add(k, localStorage.getItem(k)); } }catch(_){}
+  try{
+    if(typeof idbGetAllKeys==='function'){
+      var keys=await idbGetAllKeys();
+      for(var j=0;j<keys.length;j++){
+        var kk=keys[j]; if(typeof kk!=='string') continue;
+        if(kk.indexOf('__draft__sinergia_borrador_soap_')===0 || kk.indexOf('__draft__sinergia_borrador_valoracion_')===0){
+          var realKey=kk.slice('__draft__'.length);
+          var pay=await idbGet(kk); _add(realKey, pay);
+        }
+      }
+    }
+  }catch(_){}
+  var arr=Object.keys(out).map(function(k){return out[k];});
+  arr.sort(function(a,b){return (b.updatedAt||0)-(a.updatedAt||0);});
+  return arr;
+}
+var _borrCacheTs=0;
+async function _refrescarBorradoresCache(){
+  try{
+    var now=Date.now();
+    if(now-_borrCacheTs < 8000) return;   // throttle (evita re-escaneo en cada render)
+    _borrCacheTs=now;
+    var arr=await _escanearBorradoresTrabajo();
+    var antes=(window._borradoresCache||[]).length;
+    window._borradoresCache=arr;
+    if(arr.length!==antes && typeof renderAgenda==='function'){ try{ renderAgenda(); }catch(_){} }
+  }catch(_){}
+}
+async function _abrirBorradoresTrabajo(){
+  try{
+    _borrCacheTs=0;
+    var arr=await _escanearBorradoresTrabajo();
+    window._borradoresCache=arr;
+    var ov=document.getElementById('borr-overlay'); if(ov) ov.remove();
+    var wrap=document.createElement('div'); wrap.id='borr-overlay';
+    wrap.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(15,25,45,.55);display:flex;align-items:flex-end;justify-content:center';
+    wrap.onclick=function(e){ if(e.target===wrap) wrap.remove(); };
+    var filas=arr.map(function(e){
+      var icono=(e.tipo==='soap')?'📝':'🩺', etq=(e.tipo==='soap')?'Nota SOAP':'Valoración';
+      var fecha=new Date(e.updatedAt||Date.now()).toLocaleString('es-MX');
+      var nom=(e.patientName||'(sin nombre)').replace(/[<>]/g,'').replace(/'/g,'&#39;');
+      var pidJs=String(e.pid).replace(/'/g,"\\'"), keyJs=String(e.key).replace(/'/g,"\\'");
+      return '<div style="display:flex;align-items:center;gap:11px;padding:12px 2px;border-bottom:1px solid #EEF1F6">'
+        +'<div style="font-size:22px">'+icono+'</div>'
+        +'<div style="flex:1;min-width:0"><div style="font-weight:800;color:#172A44;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+nom+'</div>'
+        +'<div style="font-size:11.5px;color:#6B7A90;margin-top:1px">'+etq+' · '+fecha+'</div></div>'
+        +'<button onclick="_recuperarBorradorTrabajo(\''+pidJs+'\')" style="background:#1B4D8A;color:#fff;border:none;border-radius:9px;padding:8px 13px;font-size:12.5px;font-weight:700;cursor:pointer;flex-shrink:0">Abrir</button>'
+        +'<button onclick="_descartarBorradorTrabajo(\''+keyJs+'\')" style="background:#fff;color:#B02020;border:1.5px solid #E5B4B4;border-radius:9px;padding:8px 10px;font-size:12.5px;font-weight:700;cursor:pointer;flex-shrink:0">Descartar</button>'
+        +'</div>';
+    }).join('');
+    if(!arr.length) filas='<div style="padding:28px 4px;text-align:center;color:#6B7A90;font-size:14px">No hay borradores de trabajo sin guardar. 🎉</div>';
+    wrap.innerHTML='<div style="background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 18px 28px;max-height:82vh;overflow:auto;box-shadow:0 -8px 30px rgba(0,0,0,.2)">'
+      +'<div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:10px"><div style="font-size:24px">🗂️</div><div style="flex:1"><div style="font-size:17px;font-weight:800;color:#172A44">Trabajo sin guardar</div><div style="font-size:12px;color:#6B7A90;margin-top:2px">Notas y valoraciones a medio escribir, guardadas solas en este equipo. Toca «Abrir», ve a la Nota SOAP o Editar valoración, y confirma «Recuperar» para seguir donde te quedaste.</div></div><button onclick="document.getElementById(\'borr-overlay\').remove()" style="background:#F0F2F6;border:none;border-radius:9px;width:34px;height:34px;font-size:18px;cursor:pointer;color:#555;flex-shrink:0">✕</button></div>'
+      +filas+'</div>';
+    document.body.appendChild(wrap);
+  }catch(e){ console.warn('[borradores] abrir:', e&&e.message); }
+}
+function _recuperarBorradorTrabajo(pid){
+  try{
+    var ov=document.getElementById('borr-overlay'); if(ov) ov.remove();
+    if(typeof FST_abrirPacienteDesdeLista==='function'){ FST_abrirPacienteDesdeLista(pid); }
+    else if(typeof openExpediente==='function'){ openExpediente(pid); }
+    try{ showToast('Abre la Nota SOAP o «Editar valoración» y confirma «Recuperar» para seguir donde te quedaste.','success'); }catch(_){}
+  }catch(e){ console.warn('[borradores] recuperar:', e&&e.message); }
+}
+function _descartarBorradorTrabajo(key){
+  try{
+    if(!confirm('¿Descartar este borrador sin guardar? No se puede deshacer.')) return;
+    try{ localStorage.removeItem(key); }catch(_){}
+    try{ if(typeof idbSet==='function') idbSet('__draft__'+key, ''); }catch(_){}
+    window._borradoresCache=(window._borradoresCache||[]).filter(function(e){return e.key!==key;});
+    _borrCacheTs=0;
+    _abrirBorradoresTrabajo();
+    try{ if(typeof renderAgenda==='function') renderAgenda(); }catch(_){}
+  }catch(e){ console.warn('[borradores] descartar:', e&&e.message); }
 }
 
 function updateEvaVal(id,v){const el=document.getElementById(id);if(el)el.className=`eva-val ${getEvaClass(v)}`}
@@ -24923,26 +25076,33 @@ function guardarBorradorValoracion(){
   try{
     if(!currentPatient||!currentPatient.id) return;
     const data=leerCamposValoracionCompletaComoObjeto();
-    localStorage.setItem(draftKeyValoracion(currentPatient.id),
-      JSON.stringify({patientId:currentPatient.id,patientName:currentPatient.name||'',updatedAt:Date.now(),data}));
+    const _k=draftKeyValoracion(currentPatient.id);
+    const _payload=JSON.stringify({patientId:currentPatient.id,patientName:currentPatient.name||'',updatedAt:Date.now(),data});
+    // [DURABLE] espejo en IndexedDB (sobrevive el desalojo de iOS y la cuota llena de localStorage en Android).
+    try{ if(typeof idbSet==='function') idbSet('__draft__'+_k, _payload); }catch(_){}
+    try{ localStorage.setItem(_k, _payload); }catch(_){}
   }catch(e){ console.warn('borrador valoración:',e); }
 }
 
-function cargarBorradorValoracionSiExiste(){
+async function cargarBorradorValoracionSiExiste(){
   try{
     if(!currentPatient||!currentPatient.id) return;
-    const raw=localStorage.getItem(draftKeyValoracion(currentPatient.id));
-    if(!raw) return;
-    let draft=null; try{ draft=JSON.parse(raw); }catch(e){ return; }
+    const _k=draftKeyValoracion(currentPatient.id);
+    let raw=null; try{ raw=localStorage.getItem(_k); }catch(_){}
+    let rawI=null; try{ if(typeof idbGet==='function') rawI=await idbGet('__draft__'+_k); }catch(_){}   // [DURABLE] fallback IDB
+    let dLS=null, dI=null;
+    try{ if(raw) dLS=JSON.parse(raw); }catch(_){}
+    try{ if(rawI) dI=JSON.parse(rawI); }catch(_){}
+    let draft=(dI && (!dLS || (dI.updatedAt||0)>=(dLS.updatedAt||0)))?dI:dLS;   // el más reciente gana
     if(!draft||!draft.data) return;
     const fecha=new Date(draft.updatedAt||Date.now()).toLocaleString('es-MX');
     const ok=confirm(`Hay un borrador de valoración sin guardar para ${draft.patientName||'este paciente'}.\n\nÚltima edición: ${fecha}\n\n¿Deseas recuperarlo?`);
     if(ok){ aplicarBorradorValoracion(draft.data); showToast('⚠️ Borrador recuperado. Toca Guardar valoración para subirlo a Google Sheets.','success'); }
-    else { if(confirm('¿Deseas descartar este borrador?')){ localStorage.removeItem(draftKeyValoracion(currentPatient.id)); showToast('Borrador descartado','warning'); } }
+    else { if(confirm('¿Deseas descartar este borrador?')){ borrarBorradorValoracion(currentPatient.id); showToast('Borrador descartado','warning'); } }
   }catch(e){ console.warn('cargar borrador:',e); }
 }
 
-function borrarBorradorValoracion(patientId){ try{ if(patientId) localStorage.removeItem(draftKeyValoracion(patientId)); }catch(e){} }
+function borrarBorradorValoracion(patientId){ try{ if(patientId) localStorage.removeItem(draftKeyValoracion(patientId)); }catch(e){} try{ if(patientId && typeof idbSet==='function') idbSet('__draft__'+draftKeyValoracion(patientId), ''); }catch(_){} }
 
 let timerBorradorValoracion=null;
 function programarBorradorValoracion(){
