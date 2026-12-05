@@ -22080,7 +22080,7 @@ function _hcTap(el){
   st[g] = apaga ? null : v;
   var cont=el.parentNode; if(cont){ Array.prototype.forEach.call(cont.querySelectorAll('.hc-chip'), function(b){ b.classList.remove('on'); }); }
   if(!apaga) el.classList.add('on');
-  if(g==='zona'){ st.irrad=null; _hcRenderIrrad(); _hcRenderSecundarias(); var ow=document.getElementById('hc-zona-otra-wrap'); if(ow) ow.style.display=(v==='otra')?'block':'none'; var iow=document.getElementById('hc-irrad-otra-wrap'); if(iow) iow.style.display='none'; }
+  if(g==='zona'){ st.irrad=null; _hcRenderIrrad(); _hcRenderSecundarias(); var ow=document.getElementById('hc-zona-otra-wrap'); if(ow) ow.style.display=(v==='otra')?'block':'none'; var iow=document.getElementById('hc-irrad-otra-wrap'); if(iow) iow.style.display='none'; if(typeof _vcapOnZonaChange==='function') _vcapOnZonaChange(); }
   // Campo que se revela al elegir la opción "especifica": irradiación "Otra…".
   if(g==='irrad'){ var iw=document.getElementById('hc-irrad-otra-wrap'); if(iw) iw.style.display=(st.irrad==='Otra…')?'block':'none'; }
   if(typeof marcarDirty==='function') marcarDirty();
@@ -22113,6 +22113,140 @@ function _hcRenderIrrad(){
   wrap.innerHTML=ops.map(function(o){ return _hcChip('irrad',o,o,false); }).join('');
 }
 function _hcInit(){ try{ _hcRenderZonas(); _hcRenderSecundarias(); _hcRenderIrrad(); }catch(_e){ console.warn('[HC] init',_e&&_e.message); } }
+/* ====================== CAPTURA POR REGIÓN — valoración del alta (MSK) ======================
+   Atajos por región para "Edema y otros signos" / "Palpación" / "Pruebas especiales".
+   Escriben en los MISMOS campos (n-inflamacion / n-palpacion / n-pruebas) =
+   valoracion.{inflamacion,palpacion,pruebasEspeciales} -> CERO backend.
+   Pendiente = vacío; nada se afirma solo; edición manual conservada.
+   >>> CATÁLOGO PROVISIONAL: sólo HOMBRO revisado por Carlos. Se afina APARTE en _VCAP_MAPA. <<< */
+var _VCAP_MAPA={
+  hombro:{sitio:['Supraespinoso','Infraespinoso','Subescapular','Troquíter','Corredera bicipital','Acromioclavicular','Deltoides'],musc:['Trapecio superior','Elevador de la escápula','Pectoral menor','Redondo mayor','Deltoides'],prueba:['Neer','Hawkins-Kennedy','Jobe (lata vacía)','Patte (rot. externa)','Gerber (lift-off)','Yergason','O’Brien','Aprensión']},
+  rodilla:{sitio:['Interlínea medial','Interlínea lateral','Tendón rotuliano','Polo inferior de rótula','Pata de ganso','Cintilla iliotibial'],musc:['Cuádriceps','Isquiotibiales','Gemelos','Tensor de la fascia lata'],prueba:['Lachman','Cajón anterior','Cajón posterior','McMurray','Thessaly','Valgo forzado','Varo forzado']},
+  tobillo_pie:{sitio:['Lig. peroneo-astragalino ant.','Peroneos','Tendón de Aquiles','Maléolo externo','Maléolo interno','Fascia plantar'],musc:['Gemelos','Sóleo','Tibial posterior','Peroneos'],prueba:['Cajón anterior','Inversión forzada (talar tilt)','Thompson','Squeeze (sindesmal)','Windlass']},
+  lumbar:{sitio:['Paravertebrales lumbares','Apófisis espinosa','Articulación sacroilíaca','Cresta ilíaca'],musc:['Paravertebrales lumbares','Cuadrado lumbar','Isquiotibiales','Psoas','Piramidal'],prueba:['SLR / Lasègue','Slump','Bragard','FABER (Patrick)','Thomas','Compresión sacroilíaca']},
+  cuello:{sitio:['Paravertebrales cervicales','Suboccipitales','Apófisis espinosa','Articulaciones facetarias'],musc:['Trapecio superior','Elevador de la escápula','Esternocleidomastoideo','Escalenos'],prueba:['Spurling','Distracción','Compresión axial','Valsalva']},
+  codo:{sitio:['Epicóndilo lateral','Epicóndilo medial','Olécranon','Tendón bíceps distal'],musc:['Extensores de muñeca','Flexores de muñeca'],prueba:['Cozen','Mill','Maudsley','Moving valgus']},
+  muneca_mano:{sitio:['Estiloides radial','Túnel del carpo','TFCC (cubital)','Escafoides','1.er compartimento'],musc:['Flexores de muñeca','Extensores de muñeca'],prueba:['Phalen','Tinel','Finkelstein','Watson']},
+  cadera:{sitio:['Trocánter mayor','Pliegue inguinal','Isquion','Sínfisis del pubis'],musc:['Psoas','Recto femoral','Aductores','Tensor de la fascia lata','Piramidal','Glúteo medio'],prueba:['FADIR','FABER','Thomas','Trendelenburg','Ober','Log roll']},
+  dorsal:{sitio:['Paravertebrales dorsales','Interescapular','Articulaciones costovertebrales'],musc:['Romboides','Trapecio medio','Paravertebrales dorsales','Angular de la escápula'],prueba:['Adams (escoliosis)','Compresión costal']},
+  _general:{sitio:['Punto doloroso','Inserción tendinosa','Articulación'],musc:['Músculo afectado','Grupo agonista','Grupo antagonista'],prueba:['Resistencia isométrica','Estiramiento provocativo']}
+};
+var _VCAP_ZN={hombro:'del hombro',rodilla:'de la rodilla',tobillo_pie:'del tobillo',lumbar:'de la zona lumbar',cuello:'del cuello',codo:'del codo',muneca_mano:'de la muñeca / mano',cadera:'de la cadera',dorsal:'de la zona dorsal'};
+var _VCAP_ZS={hombro:'hombro',rodilla:'rodilla',tobillo_pie:'tobillo/pie',lumbar:'lumbar',cuello:'cervical',codo:'codo',muneca_mano:'muñeca/mano',cadera:'cadera',dorsal:'dorsal'};
+var _VCAP_IN={sig:'n-inflamacion',pal:'n-palpacion',prb:'n-pruebas'};
+var _VCAP_SIGNOS=['Edema','Equimosis','Calor','Enrojecimiento','Derrame local','Otro'];
+var _VCAP_INTENS=['Leve','Moderada','Marcada'];
+var _VCAP_REG=['Región anterior','Región posterior','Región medial','Región lateral','Difuso'];
+var _VCAP_LADOS=['Derecho','Izquierdo','Bilateral'];
+var _VCAP_LADOSP=['Derecho','Izquierdo','Bilateral','No aplica'];
+var _VCAP_HSIT=['Dolor a la palpación','Engrosamiento','Crepitación','Aumento de temperatura','Otro'];
+var _VCAP_HMUS=['Dolor','Aumento de tensión','Banda tensa','Espasmo','Otro'];
+var _VCAP_RES=['Positivo','Negativo','No concluyente','No realizada'];
+var _VCAP_EST4=[['pendiente','Pendiente'],['sin','Evaluado, sin hallazgos'],['con','Con hallazgos'],['noeval','No evaluado']];
+var _VCAP_ESTP=[['pendiente','Pendiente'],['real','Pruebas realizadas'],['noeval','No evaluado']];
+var _VCAP={sig:{estado:'pendiente',motivo:'',build:null},pal:{estado:'pendiente',motivo:'',build:null},prb:{estado:'pendiente',motivo:'',build:null}};
+var _VCAP_CSS='.vcap-mount{margin:2px 0 7px}.vcap-est-row{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}.vcap-est{font-size:12px;font-weight:700;border:1.5px solid var(--gray-200,#dfe4ea);background:#fff;color:var(--gray-600,#55617a);border-radius:8px;padding:6px 10px;cursor:pointer;font-family:inherit;line-height:1.1}.vcap-est.pend{border-style:dashed;color:var(--gray-400,#8a93a3)}.vcap-est.on{background:var(--navy,#1B3A6B);color:#fff;border-color:var(--navy,#1B3A6B)}.vcap-est.on.pend{background:#cdd4de;color:#3a4256;border-color:#cdd4de;border-style:solid}.vcap-warn{background:#fdf0e6;border:1px solid #f0cdb0;color:#B8541A;border-radius:9px;padding:7px 10px;font-size:11.5px;font-weight:600;line-height:1.4;margin:6px 0 0}.vcap-gl{font-size:10.5px;font-weight:800;letter-spacing:.3px;color:var(--gray-400,#8a93a3);text-transform:uppercase;margin:9px 0 5px}.vcap-chips{display:flex;flex-wrap:wrap;gap:6px}.vcap-chip{font-size:12.5px;font-weight:700;border:1.5px solid var(--gray-200,#dfe4ea);background:#fff;color:var(--navy,#1B3A6B);border-radius:16px;padding:6px 11px;cursor:pointer;font-family:inherit;line-height:1.1}.vcap-chip.add{border-style:dashed;color:var(--gray-600,#55617a)}.vcap-builder{border:1.5px solid var(--navy,#1B3A6B);background:#f3f7fd;border-radius:11px;padding:10px 11px 11px;margin-top:9px}.vcap-bn{font-size:13.5px;font-weight:800;color:var(--navy,#1B3A6B);margin-bottom:2px;display:flex;align-items:center;gap:6px}.vcap-breg{font-size:10.5px;font-weight:700;color:var(--gray-600,#55617a);background:#e7eef8;border-radius:10px;padding:2px 8px;margin-left:auto}.vcap-sl{font-size:10px;font-weight:800;letter-spacing:.3px;color:var(--gray-400,#8a93a3);text-transform:uppercase;margin:9px 0 4px}.vcap-bc{font-size:12px;font-weight:700;border:1.5px solid var(--gray-300,#cdd4de);background:#fff;color:var(--navy,#1B3A6B);border-radius:14px;padding:5px 10px;cursor:pointer;font-family:inherit;margin:0 5px 5px 0}.vcap-bc.on{background:var(--navy,#1B3A6B);color:#fff;border-color:var(--navy,#1B3A6B)}.vcap-bc.tog.on{background:#E67E22;border-color:#E67E22}.vcap-in{width:100%;box-sizing:border-box;border:1.5px solid var(--gray-300,#cdd4de);border-radius:8px;padding:8px 9px;font-size:13px;font-family:inherit;margin-top:4px}.vcap-bact{display:flex;gap:8px;margin-top:10px;align-items:center}.vcap-add{flex:1;background:var(--navy,#1B3A6B);color:#fff;border:none;border-radius:9px;padding:9px;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer}.vcap-add:disabled{background:#cdd4de;color:#7a8396;cursor:not-allowed}.vcap-cancel{background:#fff;color:var(--gray-600,#55617a);border:1.5px solid var(--gray-200,#dfe4ea);border-radius:9px;padding:9px 13px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer}.vcap-falta{font-size:11px;color:#B8541A;font-weight:700;margin-top:6px}';
+function _vcapZona(){return (window._HC&&window._HC.zona)||null;}
+function _vcapCat(z){return _VCAP_MAPA[z||_vcapZona()]||_VCAP_MAPA._general;}
+function _vcapZS(z){return _VCAP_ZS[z]||(typeof _hcLabelZona==='function'&&z?String(_hcLabelZona(z)).toLowerCase():'');}
+function _vcapZN(z){return _VCAP_ZN[z]||'';}
+function _vcapEl(sec){return document.getElementById(_VCAP_IN[sec]);}
+function _vcapGet(sec){var e=_vcapEl(sec);return e?e.value:'';}
+function _vcapGrow(e){if(!e)return;e.style.height='auto';e.style.height=Math.max(46,e.scrollHeight)+'px';}
+function _vcapSet(sec,v){var e=_vcapEl(sec);if(e){e.value=v;_vcapGrow(e);}}
+function _vcapEsc(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");}
+function _vcapHt(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function _vcapCap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function _vcapSinFrase(sec){return sec==='sig'?'Sin edema ni otros signos':sec==='pal'?'Sin hallazgos a la palpación':'';}
+function _vcapNoeval(sec){var m=(_VCAP[sec].motivo||'').trim();return 'No evaluado'+(m?' — '+m:'');}
+function _vcapEstList(sec){return sec==='prb'?_VCAP_ESTP:_VCAP_EST4;}
+function _vcapEstadoHTML(sec){var cur=_VCAP[sec].estado;return _vcapEstList(sec).map(function(e){var cls='vcap-est'+(e[0]==='pendiente'?' pend':'')+(cur===e[0]?' on':'');return '<button type="button" class="'+cls+'" onclick="_vcapSetEstado(\''+sec+'\',\''+e[0]+'\')">'+e[1]+'</button>';}).join('');}
+function _vcapSetEstado(sec,e){var S=_VCAP[sec],cont=(_vcapGet(sec)||'').trim();
+  if(e==='con'||e==='real'||e==='pendiente'){S.estado=e;S.build=null;_vcapRenderSec(sec);return;}
+  var frase=e==='sin'?_vcapSinFrase(sec):_vcapNoeval(sec);
+  if(cont&&cont!==frase.trim()){ if(window.confirm('Hay texto escrito en este apartado:\n\n"'+_vcapGet(sec)+'"\n\n¿Reemplazarlo por "'+frase+'"?')){_vcapSet(sec,frase);S.estado=e;} else {S.estado=e;} }
+  else {_vcapSet(sec,frase);S.estado=e;}
+  S.build=null;_vcapRenderSec(sec);
+}
+function _vcapSetMotivo(sec,v){_VCAP[sec].motivo=v; if(_VCAP[sec].estado==='noeval'&&/^No evaluado/.test((_vcapGet(sec)||'').trim()))_vcapSet(sec,_vcapNoeval(sec)); _vcapRenderSec(sec);}
+function _vcapOnEdit(sec){_vcapGrow(_vcapEl(sec));_vcapAviso(sec);}
+function _vcapIncon(sec){var S=_VCAP[sec],t=(_vcapGet(sec)||'').trim();
+  if(S.estado==='pendiente'&&t!=='')return 'Está en “Pendiente” pero hay texto. Revisa: elige un estado o borra el texto.';
+  if(S.estado==='sin'&&t!==_vcapSinFrase(sec).trim())return 'Marcado “sin hallazgos” pero el texto dice otra cosa. Revisa.';
+  if(S.estado==='noeval'){if(!(S.motivo||'').trim())return 'Falta el MOTIVO de “No evaluado”.'; if(!/^No evaluado/.test(t))return 'Marcado “No evaluado” pero el texto dice otra cosa. Revisa.';}
+  return '';}
+function _vcapAviso(sec){var w=document.getElementById('vcap-'+sec+'-warn');if(!w)return;var m=_vcapIncon(sec);w.style.display=m?'block':'none';w.textContent='⚠️ '+m;}
+function _vcapAppend(sec,line){var cur=(_vcapGet(sec)||'').trim();if(cur===''||cur===_vcapSinFrase(sec)||/^No evaluado/.test(cur))_vcapSet(sec,line);else _vcapSet(sec,cur+'; '+line);}
+function _vcapFaltanSig(b){var f=[];if(b.signo==='Otro'&&!(b.otro||'').trim())f.push('cuál signo');if(!b.lado)f.push('lado');return f;}
+function _vcapFaltanPal(b){var f=[];if(b.name==='Otro'&&!(b.custom||'').trim())f.push('nombre');if(!b.hall)f.push('hallazgo');else if(b.hall==='Otro'&&!(b.hallOtro||'').trim())f.push('cuál hallazgo');if(!b.lado)f.push('lado');return f;}
+function _vcapFaltanPrb(b){var f=[];if(b.name==='Otra'&&!(b.custom||'').trim())f.push('nombre');if(!b.res)f.push('resultado');if(!b.lado)f.push('lado');if(b.res==='No realizada'&&!(b.resp||'').trim())f.push('motivo');return f;}
+function _vcapAddBtn(faltan,onclick,lab){var dis=faltan.length>0;return '<div class="vcap-bact"><button class="vcap-add" '+(dis?'disabled':'')+' onclick="'+onclick+'">➕ '+(lab||'Agregar hallazgo')+'</button><button class="vcap-cancel" onclick="_vcapCancel()">Cancelar</button></div>'+(dis?'<div class="vcap-falta">Falta: '+faltan.join(', ')+'</div>':'');}
+function _vcapCancel(){['sig','pal','prb'].forEach(function(s){_VCAP[s].build=null;});_vcapRender();}
+function _vcapSub(lbl,arr,cur,fnp){return '<div class="vcap-sl">'+lbl+'</div>'+arr.map(function(v){return '<button type="button" class="vcap-bc'+(cur===v?' on':'')+'" onclick="'+fnp+'\''+_vcapEsc(v)+'\')">'+_vcapHt(v)+'</button>';}).join('');}
+function _vcapTog(lbl,arr,curArr,fnp){return '<div class="vcap-sl">'+lbl+'</div>'+arr.map(function(v){return '<button type="button" class="vcap-bc tog'+(curArr.indexOf(v)>=0?' on':'')+'" onclick="'+fnp+'\''+_vcapEsc(v)+'\')">'+_vcapHt(v)+'</button>';}).join('');}
+function _vcapMotivoHTML(sec){return '<div class="vcap-gl">Motivo (por qué no se evaluó) · requerido</div><input class="vcap-in" value="'+_vcapHt(_VCAP[sec].motivo||'')+'" oninput="_vcapSetMotivo(\''+sec+'\',this.value)" placeholder="Ej: dolor agudo lo impide, no colabora, falta de tiempo…">';}
+/* ---- SIGNOS ---- */
+function _vcapBodySig(S){ if(S.estado!=='con'){ return S.estado==='noeval'?_vcapMotivoHTML('sig'):''; }
+  var html='<div class="vcap-gl">Elige un signo</div><div class="vcap-chips">'+_VCAP_SIGNOS.map(function(s){return '<button type="button" class="vcap-chip" onclick="_vcapSigOpen(\''+_vcapEsc(s)+'\')">'+_vcapHt(s)+'</button>';}).join('')+'</div>';
+  var b=S.build; if(b){ html+='<div class="vcap-builder"><div class="vcap-bn">🔴 '+_vcapHt(b.signo)+'<span class="vcap-breg">'+_vcapHt(_vcapZS(b.zona))+'</span></div>'+
+    (b.signo==='Otro'?'<div class="vcap-sl">¿Cuál signo?</div><input class="vcap-in" value="'+_vcapHt(b.otro||'')+'" oninput="_VCAP.sig.build.otro=this.value;_vcapRenderSec(\'sig\')" placeholder="Describe el signo">':'')+
+    _vcapSub('Intensidad (opcional)',_VCAP_INTENS,b.inten,'_vcapSigB(\'inten\',')+
+    _vcapSub('¿Dónde? (región — no es diagnóstico)',_VCAP_REG,b.region,'_vcapSigB(\'region\',')+
+    _vcapSub('Lado',_VCAP_LADOS,b.lado,'_vcapSigB(\'lado\',')+
+    _vcapTog('Otros signos (opcional)',_VCAP_SIGNOS.filter(function(x){return x!==b.signo&&x!=='Otro';}),b.extra,'_vcapSigExtra(')+
+    _vcapAddBtn(_vcapFaltanSig(b),'_vcapSigAdd()')+'</div>'; }
+  return html;
+}
+function _vcapSigOpen(s){_VCAP.sig.build={signo:s,inten:'',region:'',lado:'',extra:[],otro:'',zona:_vcapZona()};_vcapRenderSec('sig');}
+function _vcapSigB(k,v){var b=_VCAP.sig.build;b[k]=(b[k]===v?'':v);_vcapRenderSec('sig');}
+function _vcapSigExtra(v){var b=_VCAP.sig.build,i=b.extra.indexOf(v);if(i<0)b.extra.push(v);else b.extra.splice(i,1);_vcapRenderSec('sig');}
+function _vcapSigAdd(){var b=_VCAP.sig.build;if(_vcapFaltanSig(b).length)return;var sig=b.signo==='Otro'?b.otro.trim():b.signo,p=[sig];if(b.inten)p.push(b.inten.toLowerCase());var loc='';if(b.region)loc=b.region.toLowerCase();var zn=_vcapZN(b.zona);if(zn)loc=(loc?loc+' ':'')+zn;if(loc)p.push('en '+loc);p.push(b.lado.toLowerCase());var line=p.join(' ');if(b.extra.length)line+=', con '+b.extra.map(function(x){return x.toLowerCase();}).join(', ');_vcapAppend('sig',_vcapCap(line));_VCAP.sig.estado='con';_VCAP.sig.build=null;_vcapRenderSec('sig');}
+/* ---- PALPACIÓN ---- */
+function _vcapBodyPal(S){ if(S.estado!=='con'){ return S.estado==='noeval'?_vcapMotivoHTML('pal'):''; }
+  var m=_vcapCat(), html='<div class="vcap-gl">Sitio / estructura</div><div class="vcap-chips">'+m.sitio.map(function(s){return '<button type="button" class="vcap-chip" onclick="_vcapPalOpen(\'sitio\',\''+_vcapEsc(s)+'\')">'+_vcapHt(s)+'</button>';}).join('')+'<button type="button" class="vcap-chip add" onclick="_vcapPalOpen(\'sitio\',\'Otro\')">Otro…</button></div>';
+  html+='<div class="vcap-gl">Músculo</div><div class="vcap-chips">'+m.musc.map(function(s){return '<button type="button" class="vcap-chip" onclick="_vcapPalOpen(\'musc\',\''+_vcapEsc(s)+'\')">'+_vcapHt(s)+'</button>';}).join('')+'<button type="button" class="vcap-chip add" onclick="_vcapPalOpen(\'musc\',\'Otro\')">Otro…</button></div>';
+  var b=S.build; if(b){ var opts=b.kind==='sitio'?_VCAP_HSIT:_VCAP_HMUS;
+    html+='<div class="vcap-builder"><div class="vcap-bn">'+(b.kind==='sitio'?'📍 ':'💪 ')+(b.name==='Otro'?'Otro':_vcapHt(b.name))+'<span class="vcap-breg">'+_vcapHt(_vcapZS(b.zona))+'</span></div>'+
+      (b.name==='Otro'?'<div class="vcap-sl">Nombre</div><input class="vcap-in" value="'+_vcapHt(b.custom||'')+'" oninput="_VCAP.pal.build.custom=this.value;_vcapRenderSec(\'pal\')" placeholder="'+(b.kind==='sitio'?'sitio / estructura':'músculo')+'">':'')+
+      _vcapSub('Hallazgo',opts,b.hall,'_vcapPalB(\'hall\',')+
+      (b.hall==='Otro'?'<input class="vcap-in" value="'+_vcapHt(b.hallOtro||'')+'" oninput="_VCAP.pal.build.hallOtro=this.value;_vcapRenderSec(\'pal\')" placeholder="¿Cuál hallazgo?">':'')+
+      (b.kind==='sitio'?_vcapSub('Intensidad (opcional)',_VCAP_INTENS,b.inten,'_vcapPalB(\'inten\','):'')+
+      _vcapSub('Lado',_VCAP_LADOS,b.lado,'_vcapPalB(\'lado\',')+
+      (b.kind==='sitio'?'<div class="vcap-sl">Reproducción</div><button type="button" class="vcap-bc tog'+(b.reprod?' on':'')+'" onclick="_VCAP.pal.build.reprod=!_VCAP.pal.build.reprod;_vcapRenderSec(\'pal\')">Reproduce su dolor habitual</button>':'')+
+      _vcapAddBtn(_vcapFaltanPal(b),'_vcapPalAdd()')+'</div>'; }
+  return html;
+}
+function _vcapPalOpen(kind,name){_VCAP.pal.build={kind:kind,name:name,custom:'',hall:'',hallOtro:'',inten:'',lado:'',reprod:false,zona:_vcapZona()};_vcapRenderSec('pal');}
+function _vcapPalB(k,v){var b=_VCAP.pal.build;b[k]=(b[k]===v?'':v);_vcapRenderSec('pal');}
+function _vcapPalAdd(){var b=_VCAP.pal.build;if(_vcapFaltanPal(b).length)return;var name=b.name==='Otro'?b.custom.trim():b.name,hall=b.hall==='Otro'?b.hallOtro.trim():b.hall,zs=_vcapZS(b.zona),line;
+  if(b.kind==='sitio'){line=name+(zs?' ('+zs+')':'')+' · '+hall.toLowerCase()+', '+b.lado.toLowerCase();if(b.reprod)line+=', reproduce su dolor habitual';if(b.inten)line+=' ('+b.inten.toLowerCase()+')';}
+  else{line=name+(zs?' ('+zs+')':'')+' · '+hall.toLowerCase()+', '+b.lado.toLowerCase();}
+  _vcapAppend('pal',_vcapCap(line));_VCAP.pal.estado='con';_VCAP.pal.build=null;_vcapRenderSec('pal');}
+/* ---- PRUEBAS ---- */
+function _vcapBodyPrb(S){ if(S.estado!=='real'){ return S.estado==='noeval'?_vcapMotivoHTML('prb'):''; }
+  var m=_vcapCat(), html='<div class="vcap-gl">Prueba de esta zona</div><div class="vcap-chips">'+m.prueba.map(function(s){return '<button type="button" class="vcap-chip" onclick="_vcapPrbOpen(\''+_vcapEsc(s)+'\')">'+_vcapHt(s)+'</button>';}).join('')+'<button type="button" class="vcap-chip add" onclick="_vcapPrbOpen(\'Otra\')">Otra…</button></div>';
+  var b=S.build; if(b){ var motLbl=b.res==='No realizada'?'Motivo (por qué no se realizó)':'Respuesta observada (opcional)';
+    html+='<div class="vcap-builder"><div class="vcap-bn">🧪 '+(b.name==='Otra'?'Otra prueba':_vcapHt(b.name))+'<span class="vcap-breg">'+_vcapHt(_vcapZS(b.zona))+'</span></div>'+
+      (b.name==='Otra'?'<div class="vcap-sl">Nombre</div><input class="vcap-in" value="'+_vcapHt(b.custom||'')+'" oninput="_VCAP.prb.build.custom=this.value;_vcapRenderSec(\'prb\')" placeholder="Nombre de la prueba">':'')+
+      _vcapSub('Resultado',_VCAP_RES,b.res,'_vcapPrbB(\'res\',')+
+      _vcapSub('Lado',_VCAP_LADOSP,b.lado,'_vcapPrbB(\'lado\',')+
+      '<div class="vcap-sl">'+motLbl+'</div><input class="vcap-in" value="'+_vcapHt(b.resp||'')+'" oninput="_VCAP.prb.build.resp=this.value;_vcapRenderSec(\'prb\')" placeholder="'+(b.res==='No realizada'?'¿Por qué no se hizo?':'Ej: dolor en arco, aprensión, clic…')+'">'+
+      _vcapAddBtn(_vcapFaltanPrb(b),'_vcapPrbAdd()','Agregar prueba')+'</div>'; }
+  return html;
+}
+function _vcapPrbOpen(name){_VCAP.prb.build={name:name,custom:'',res:'',lado:'',resp:'',zona:_vcapZona()};_vcapRenderSec('prb');}
+function _vcapPrbB(k,v){var b=_VCAP.prb.build;b[k]=(b[k]===v?'':v);_vcapRenderSec('prb');}
+function _vcapPrbAdd(){var b=_VCAP.prb.build;if(_vcapFaltanPrb(b).length)return;var name=b.name==='Otra'?b.custom.trim():b.name,zs=_vcapZS(b.zona);var line=name+(zs?' ('+zs+')':'')+' '+b.lado.toLowerCase()+': '+b.res.toLowerCase();if(b.resp)line+=' — '+b.resp;_vcapAppend('prb',line);_VCAP.prb.estado='real';_VCAP.prb.build=null;_vcapRenderSec('prb');}
+/* ---- render / init ---- */
+function _vcapRenderSec(sec){var cont=document.getElementById('vcap-'+sec);if(!cont)return;var html='<div class="vcap-est-row">'+_vcapEstadoHTML(sec)+'</div>';html+=(sec==='sig'?_vcapBodySig(_VCAP[sec]):sec==='pal'?_vcapBodyPal(_VCAP[sec]):_vcapBodyPrb(_VCAP[sec]));html+='<div class="vcap-warn" id="vcap-'+sec+'-warn" style="display:none"></div>';cont.innerHTML=html;_vcapAviso(sec);}
+function _vcapRender(){['sig','pal','prb'].forEach(_vcapRenderSec);}
+function _vcapInit(){ if(!document.getElementById('vcap-sig'))return;
+  if(!document.getElementById('vcap-style')){var st=document.createElement('style');st.id='vcap-style';st.textContent=_VCAP_CSS;document.head.appendChild(st);}
+  ['sig','pal','prb'].forEach(function(sec){var S=_VCAP[sec];S.build=null;S.motivo='';var t=(_vcapGet(sec)||'').trim();S.estado=t?(sec==='prb'?'real':'con'):'pendiente';_vcapGrow(_vcapEl(sec));});
+  _vcapRender();
+}
+function _vcapOnZonaChange(){['sig','pal','prb'].forEach(function(s){_VCAP[s].build=null;});_vcapRender();}
+
 function showNuevoPaciente(){
   limpiarDirty();
   window._nuevoModoDerma=false;   // alta MSK normal
@@ -22375,13 +22509,13 @@ function renderNuevoPaciente(){
         <input type="hidden" id="n-derma-dolortipo" value="">
       </div>
       <div id="n-msk-exam">
-      <div class="form-field"><div class="form-label">Inflamación</div><input class="form-input" id="n-inflamacion" type="text" placeholder="Ej: Inflamación en cara anterior y lateral del tobillo con edema y equimosis"><div style="margin-top:4px;font-size:12px;color:var(--gray-400);line-height:1.4">Anota intensidad + zona + signos (edema, equimosis, calor, enrojecimiento). Ej: "Moderada en cara anterior y lateral del tobillo con edema y equimosis"</div></div>
+      <div class="form-field"><div class="form-label">Edema y otros signos</div><div class="vcap-mount" id="vcap-sig"></div><textarea class="form-input" id="n-inflamacion" rows="2" placeholder="Toca los atajos o escribe (signo + región + lado). Ej: Edema leve en región lateral del tobillo derecho, con equimosis" oninput="_vcapOnEdit('sig')" style="min-height:46px;resize:vertical;white-space:pre-wrap"></textarea></div>
       <div class="form-field"><div class="form-label">Marcha / postura</div><input class="form-input" id="n-marcha" type="text" placeholder="Ej: Pronación bilateral"></div>
       <div class="form-field"><div class="form-label">ROM</div><input class="form-input" id="n-rom" type="text" placeholder="Ej: Limitado en flexión lumbar"></div>
       <div class="form-field"><div class="form-label">Fuerza muscular <span style="font-weight:400;color:var(--gray-400);font-size:11px">· 10 = lado sano/control; califica el afectado (simetría)</span></div><input class="form-input" id="n-fuerza" type="text" placeholder="Ej: sano 10/10, afectado 7/10"></div>
       <div class="form-field"><div class="form-label">Flexibilidad</div><input class="form-input" id="n-flex" type="text" placeholder="Ej: Reducida isquiotibiales"></div>
-      <div class="form-field"><div class="form-label">Pruebas especiales</div><input class="form-input" id="n-pruebas" type="text" placeholder="Ej: Thomas(+), Ober(+)"></div>
-      <div class="form-field"><div class="form-label">Palpación</div><input class="form-input" id="n-palpacion" type="text" placeholder="Ej: Dolor inserción tibial 7/10"></div>
+      <div class="form-field"><div class="form-label">Pruebas especiales</div><div class="vcap-mount" id="vcap-prb"></div><textarea class="form-input" id="n-pruebas" rows="2" placeholder="Registra cada prueba realizada con su resultado (positiva o negativa) + lado" oninput="_vcapOnEdit('prb')" style="min-height:46px;resize:vertical;white-space:pre-wrap"></textarea></div>
+      <div class="form-field"><div class="form-label">Palpación</div><div class="vcap-mount" id="vcap-pal"></div><textarea class="form-input" id="n-palpacion" rows="2" placeholder="Lo que encontraste al palpar (sitio/músculo + lado + hallazgo). El dolor que refiere el paciente va en el Motivo" oninput="_vcapOnEdit('pal')" style="min-height:46px;resize:vertical;white-space:pre-wrap"></textarea></div>
       <!-- REACOMODO fase 2 (2026-08): el campo texto "🚩 Banderas rojas" (n-banderas) se eliminó del
            alta — duplicaba los checkboxes sc-bandera de Seguridad. valoracion.banderasRojas se sigue
            escribiendo SIEMPRE (derivado de los checkboxes en guardarNuevoPaciente). -->
@@ -22802,6 +22936,7 @@ function renderNuevoPaciente(){
       }
     }
     _hcInit();   // pinta los chips dinámicos del Motivo (zonas, irradiación según zona, otras zonas)
+    if(typeof _vcapInit==='function'){ try{ _vcapInit(); }catch(_e){ console.warn('[VCAP] init',_e&&_e.message); } }   // captura por región de la valoración (corre tras el prefill)
     // EDICIÓN: re-marcar zona/lado/irradiación ya con _HC precargado (los de lado son inline).
     if(_edP2 && typeof _hcRemarcarChips==='function') _hcRemarcarChips();
     // AUDITORÍA C1: tras el prefill, ofrecer recuperar una edición a medio hacer (bloqueo/cierre previo).
@@ -23374,9 +23509,9 @@ async function guardarNuevoPaciente(){
     // la vista del expediente (🚩 en historia), el PDF de valoración (v.neurologico||v.banderasRojas)
     // y el editor ed-banderas de valoración. NO eliminar del modelo; expedientes viejos con texto
     // libre se siguen mostrando y editando igual.
-    valoracion:{eva:evaVal,inflamacion:v('n-inflamacion','No evaluada'),marcha:v('n-marcha','No evaluada'),
+    valoracion:{eva:evaVal,inflamacion:v('n-inflamacion',''),marcha:v('n-marcha','No evaluada'),
       rom:v('n-rom','No evaluado'),fuerza:v('n-fuerza','No evaluada'),flexibilidad:v('n-flex','No evaluada'),
-      pruebasEspeciales:v('n-pruebas','No realizadas'),palpacion:v('n-palpacion','No evaluada'),
+      pruebasEspeciales:v('n-pruebas',''),palpacion:v('n-palpacion',''),
       mediaBaseline:(Array.isArray(window._altaMediaAntes)?window._altaMediaAntes.map(function(x){return Object.assign({},x);}):[]),
       // DERMATO FUNCIONAL: null si el toggle está OFF (paciente MSK normal, sin campo nuevo efectivo)
       dermato:(typeof _dermaCollectAlta==='function'?_dermaCollectAlta():null),
