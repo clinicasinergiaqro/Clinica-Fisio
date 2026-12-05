@@ -22168,7 +22168,7 @@ function _vcapSetEstado(sec,e){var S=_VCAP[sec],cont=(_vcapGet(sec)||'').trim();
   else {_vcapSet(sec,frase);S.estado=e;}
   S.build=null;_vcapRenderSec(sec);
 }
-function _vcapSetMotivo(sec,v){_VCAP[sec].motivo=v; if(_VCAP[sec].estado==='noeval'&&/^No evaluado/.test((_vcapGet(sec)||'').trim()))_vcapSet(sec,_vcapNoeval(sec)); _vcapRenderSec(sec);}
+function _vcapSetMotivo(sec,v){_VCAP[sec].motivo=v; if(_VCAP[sec].estado==='noeval'&&/^No evaluado/.test((_vcapGet(sec)||'').trim()))_vcapSet(sec,_vcapNoeval(sec)); _vcapAviso(sec);}
 function _vcapOnEdit(sec){_vcapGrow(_vcapEl(sec));_vcapAviso(sec);}
 function _vcapIncon(sec){var S=_VCAP[sec],t=(_vcapGet(sec)||'').trim();
   if(S.estado==='pendiente'&&t!=='')return 'Está en “Pendiente” pero hay texto. Revisa: elige un estado o borra el texto.';
@@ -22180,7 +22180,11 @@ function _vcapAppend(sec,line){var cur=(_vcapGet(sec)||'').trim();if(cur===''||c
 function _vcapFaltanSig(b){var f=[];if(b.signo==='Otro'&&!(b.otro||'').trim())f.push('cuál signo');if(!b.lado)f.push('lado');return f;}
 function _vcapFaltanPal(b){var f=[];if(b.name==='Otro'&&!(b.custom||'').trim())f.push('nombre');if(!b.hall)f.push('hallazgo');else if(b.hall==='Otro'&&!(b.hallOtro||'').trim())f.push('cuál hallazgo');if(!b.lado)f.push('lado');return f;}
 function _vcapFaltanPrb(b){var f=[];if(b.name==='Otra'&&!(b.custom||'').trim())f.push('nombre');if(!b.res)f.push('resultado');if(!b.lado)f.push('lado');if(b.res==='No realizada'&&!(b.resp||'').trim())f.push('motivo');return f;}
-function _vcapAddBtn(faltan,onclick,lab){var dis=faltan.length>0;return '<div class="vcap-bact"><button class="vcap-add" '+(dis?'disabled':'')+' onclick="'+onclick+'">➕ '+(lab||'Agregar hallazgo')+'</button><button class="vcap-cancel" onclick="_vcapCancel()">Cancelar</button></div>'+(dis?'<div class="vcap-falta">Falta: '+faltan.join(', ')+'</div>':'');}
+function _vcapAddBtn(sec,faltan,onclick,lab){var dis=faltan.length>0;return '<div class="vcap-bact"><button id="vcap-'+sec+'-add" class="vcap-add" '+(dis?'disabled':'')+' onclick="'+onclick+'">➕ '+(lab||'Agregar hallazgo')+'</button><button class="vcap-cancel" onclick="_vcapCancel()">Cancelar</button></div><div class="vcap-falta" id="vcap-'+sec+'-falta">'+(dis?'Falta: '+faltan.join(', '):'')+'</div>';}
+/* Actualiza SÓLO el botón Agregar + el aviso "Falta:" sin recrear los inputs del
+   constructor -> permite escribir frases completas en Otro/motivo/respuesta sin perder foco/cursor. */
+function _vcapRefreshValid(sec){var b=_VCAP[sec].build;if(!b)return;var faltan=sec==='sig'?_vcapFaltanSig(b):sec==='pal'?_vcapFaltanPal(b):_vcapFaltanPrb(b);var btn=document.getElementById('vcap-'+sec+'-add');if(btn)btn.disabled=faltan.length>0;var fh=document.getElementById('vcap-'+sec+'-falta');if(fh)fh.textContent=faltan.length?('Falta: '+faltan.join(', ')):'';}
+function _vcapField(sec,key,v){if(_VCAP[sec].build){_VCAP[sec].build[key]=v;}_vcapRefreshValid(sec);}
 function _vcapCancel(){['sig','pal','prb'].forEach(function(s){_VCAP[s].build=null;});_vcapRender();}
 function _vcapSub(lbl,arr,cur,fnp){return '<div class="vcap-sl">'+lbl+'</div>'+arr.map(function(v){return '<button type="button" class="vcap-bc'+(cur===v?' on':'')+'" onclick="'+fnp+'\''+_vcapEsc(v)+'\')">'+_vcapHt(v)+'</button>';}).join('');}
 function _vcapTog(lbl,arr,curArr,fnp){return '<div class="vcap-sl">'+lbl+'</div>'+arr.map(function(v){return '<button type="button" class="vcap-bc tog'+(curArr.indexOf(v)>=0?' on':'')+'" onclick="'+fnp+'\''+_vcapEsc(v)+'\')">'+_vcapHt(v)+'</button>';}).join('');}
@@ -22189,12 +22193,12 @@ function _vcapMotivoHTML(sec){return '<div class="vcap-gl">Motivo (por qué no s
 function _vcapBodySig(S){ if(S.estado!=='con'){ return S.estado==='noeval'?_vcapMotivoHTML('sig'):''; }
   var html='<div class="vcap-gl">Elige un signo</div><div class="vcap-chips">'+_VCAP_SIGNOS.map(function(s){return '<button type="button" class="vcap-chip" onclick="_vcapSigOpen(\''+_vcapEsc(s)+'\')">'+_vcapHt(s)+'</button>';}).join('')+'</div>';
   var b=S.build; if(b){ html+='<div class="vcap-builder"><div class="vcap-bn">🔴 '+_vcapHt(b.signo)+'<span class="vcap-breg">'+_vcapHt(_vcapZS(b.zona))+'</span></div>'+
-    (b.signo==='Otro'?'<div class="vcap-sl">¿Cuál signo?</div><input class="vcap-in" value="'+_vcapHt(b.otro||'')+'" oninput="_VCAP.sig.build.otro=this.value;_vcapRenderSec(\'sig\')" placeholder="Describe el signo">':'')+
+    (b.signo==='Otro'?'<div class="vcap-sl">¿Cuál signo?</div><input class="vcap-in" value="'+_vcapHt(b.otro||'')+'" oninput="_vcapField(\'sig\',\'otro\',this.value)" placeholder="Describe el signo">':'')+
     _vcapSub('Intensidad (opcional)',_VCAP_INTENS,b.inten,'_vcapSigB(\'inten\',')+
     _vcapSub('¿Dónde? (región — no es diagnóstico)',_VCAP_REG,b.region,'_vcapSigB(\'region\',')+
     _vcapSub('Lado',_VCAP_LADOS,b.lado,'_vcapSigB(\'lado\',')+
     _vcapTog('Otros signos (opcional)',_VCAP_SIGNOS.filter(function(x){return x!==b.signo&&x!=='Otro';}),b.extra,'_vcapSigExtra(')+
-    _vcapAddBtn(_vcapFaltanSig(b),'_vcapSigAdd()')+'</div>'; }
+    _vcapAddBtn('sig',_vcapFaltanSig(b),'_vcapSigAdd()')+'</div>'; }
   return html;
 }
 function _vcapSigOpen(s){_VCAP.sig.build={signo:s,inten:'',region:'',lado:'',extra:[],otro:'',zona:_vcapZona()};_vcapRenderSec('sig');}
@@ -22207,13 +22211,13 @@ function _vcapBodyPal(S){ if(S.estado!=='con'){ return S.estado==='noeval'?_vcap
   html+='<div class="vcap-gl">Músculo</div><div class="vcap-chips">'+m.musc.map(function(s){return '<button type="button" class="vcap-chip" onclick="_vcapPalOpen(\'musc\',\''+_vcapEsc(s)+'\')">'+_vcapHt(s)+'</button>';}).join('')+'<button type="button" class="vcap-chip add" onclick="_vcapPalOpen(\'musc\',\'Otro\')">Otro…</button></div>';
   var b=S.build; if(b){ var opts=b.kind==='sitio'?_VCAP_HSIT:_VCAP_HMUS;
     html+='<div class="vcap-builder"><div class="vcap-bn">'+(b.kind==='sitio'?'📍 ':'💪 ')+(b.name==='Otro'?'Otro':_vcapHt(b.name))+'<span class="vcap-breg">'+_vcapHt(_vcapZS(b.zona))+'</span></div>'+
-      (b.name==='Otro'?'<div class="vcap-sl">Nombre</div><input class="vcap-in" value="'+_vcapHt(b.custom||'')+'" oninput="_VCAP.pal.build.custom=this.value;_vcapRenderSec(\'pal\')" placeholder="'+(b.kind==='sitio'?'sitio / estructura':'músculo')+'">':'')+
+      (b.name==='Otro'?'<div class="vcap-sl">Nombre</div><input class="vcap-in" value="'+_vcapHt(b.custom||'')+'" oninput="_vcapField(\'pal\',\'custom\',this.value)" placeholder="'+(b.kind==='sitio'?'sitio / estructura':'músculo')+'">':'')+
       _vcapSub('Hallazgo',opts,b.hall,'_vcapPalB(\'hall\',')+
-      (b.hall==='Otro'?'<input class="vcap-in" value="'+_vcapHt(b.hallOtro||'')+'" oninput="_VCAP.pal.build.hallOtro=this.value;_vcapRenderSec(\'pal\')" placeholder="¿Cuál hallazgo?">':'')+
+      (b.hall==='Otro'?'<input class="vcap-in" value="'+_vcapHt(b.hallOtro||'')+'" oninput="_vcapField(\'pal\',\'hallOtro\',this.value)" placeholder="¿Cuál hallazgo?">':'')+
       (b.kind==='sitio'?_vcapSub('Intensidad (opcional)',_VCAP_INTENS,b.inten,'_vcapPalB(\'inten\','):'')+
       _vcapSub('Lado',_VCAP_LADOS,b.lado,'_vcapPalB(\'lado\',')+
       (b.kind==='sitio'?'<div class="vcap-sl">Reproducción</div><button type="button" class="vcap-bc tog'+(b.reprod?' on':'')+'" onclick="_VCAP.pal.build.reprod=!_VCAP.pal.build.reprod;_vcapRenderSec(\'pal\')">Reproduce su dolor habitual</button>':'')+
-      _vcapAddBtn(_vcapFaltanPal(b),'_vcapPalAdd()')+'</div>'; }
+      _vcapAddBtn('pal',_vcapFaltanPal(b),'_vcapPalAdd()')+'</div>'; }
   return html;
 }
 function _vcapPalOpen(kind,name){_VCAP.pal.build={kind:kind,name:name,custom:'',hall:'',hallOtro:'',inten:'',lado:'',reprod:false,zona:_vcapZona()};_vcapRenderSec('pal');}
@@ -22227,11 +22231,11 @@ function _vcapBodyPrb(S){ if(S.estado!=='real'){ return S.estado==='noeval'?_vca
   var m=_vcapCat(), html='<div class="vcap-gl">Prueba de esta zona</div><div class="vcap-chips">'+m.prueba.map(function(s){return '<button type="button" class="vcap-chip" onclick="_vcapPrbOpen(\''+_vcapEsc(s)+'\')">'+_vcapHt(s)+'</button>';}).join('')+'<button type="button" class="vcap-chip add" onclick="_vcapPrbOpen(\'Otra\')">Otra…</button></div>';
   var b=S.build; if(b){ var motLbl=b.res==='No realizada'?'Motivo (por qué no se realizó)':'Respuesta observada (opcional)';
     html+='<div class="vcap-builder"><div class="vcap-bn">🧪 '+(b.name==='Otra'?'Otra prueba':_vcapHt(b.name))+'<span class="vcap-breg">'+_vcapHt(_vcapZS(b.zona))+'</span></div>'+
-      (b.name==='Otra'?'<div class="vcap-sl">Nombre</div><input class="vcap-in" value="'+_vcapHt(b.custom||'')+'" oninput="_VCAP.prb.build.custom=this.value;_vcapRenderSec(\'prb\')" placeholder="Nombre de la prueba">':'')+
+      (b.name==='Otra'?'<div class="vcap-sl">Nombre</div><input class="vcap-in" value="'+_vcapHt(b.custom||'')+'" oninput="_vcapField(\'prb\',\'custom\',this.value)" placeholder="Nombre de la prueba">':'')+
       _vcapSub('Resultado',_VCAP_RES,b.res,'_vcapPrbB(\'res\',')+
       _vcapSub('Lado',_VCAP_LADOSP,b.lado,'_vcapPrbB(\'lado\',')+
-      '<div class="vcap-sl">'+motLbl+'</div><input class="vcap-in" value="'+_vcapHt(b.resp||'')+'" oninput="_VCAP.prb.build.resp=this.value;_vcapRenderSec(\'prb\')" placeholder="'+(b.res==='No realizada'?'¿Por qué no se hizo?':'Ej: dolor en arco, aprensión, clic…')+'">'+
-      _vcapAddBtn(_vcapFaltanPrb(b),'_vcapPrbAdd()','Agregar prueba')+'</div>'; }
+      '<div class="vcap-sl">'+motLbl+'</div><input class="vcap-in" value="'+_vcapHt(b.resp||'')+'" oninput="_vcapField(\'prb\',\'resp\',this.value)" placeholder="'+(b.res==='No realizada'?'¿Por qué no se hizo?':'Ej: dolor en arco, aprensión, clic…')+'">'+
+      _vcapAddBtn('prb',_vcapFaltanPrb(b),'_vcapPrbAdd()','Agregar prueba')+'</div>'; }
   return html;
 }
 function _vcapPrbOpen(name){_VCAP.prb.build={name:name,custom:'',res:'',lado:'',resp:'',zona:_vcapZona()};_vcapRenderSec('prb');}
@@ -22245,7 +22249,21 @@ function _vcapInit(){ if(!document.getElementById('vcap-sig'))return;
   ['sig','pal','prb'].forEach(function(sec){var S=_VCAP[sec];S.build=null;S.motivo='';var t=(_vcapGet(sec)||'').trim();S.estado=t?(sec==='prb'?'real':'con'):'pendiente';_vcapGrow(_vcapEl(sec));});
   _vcapRender();
 }
-function _vcapOnZonaChange(){['sig','pal','prb'].forEach(function(s){_VCAP[s].build=null;});_vcapRender();}
+/* Cambio de zona del Motivo: CONSERVA el constructor pendiente y su región de origen
+   (cada hallazgo ya fija su zona al abrirse); sólo se actualizan los chips del catálogo. */
+function _vcapOnZonaChange(){_vcapRender();}
+/* Validación previa a "Crear expediente" (sólo alta MSK): un "No evaluado" sin motivo
+   o una inconsistencia estado/texto NO pasan en silencio; conserva lo escrito y señala qué resolver. */
+function _vcapValidarAlta(){
+  if(window._nuevoModoDerma) return {ok:true};
+  if(!document.getElementById('vcap-sig')) return {ok:true};
+  var secs=[['sig','Edema y otros signos'],['pal','Palpación'],['prb','Pruebas especiales']];
+  for(var i=0;i<secs.length;i++){ var sec=secs[i][0], lbl=secs[i][1], S=_VCAP[sec];
+    if(S.estado==='noeval' && !(S.motivo||'').trim()) return {ok:false, sec:sec, problema:'Indica el MOTIVO de “No evaluado” en “'+lbl+'” (o elige otro estado).'};
+    var inc=_vcapIncon(sec); if(inc && S.estado!=='pendiente') return {ok:false, sec:sec, problema:'Revisa “'+lbl+'”: '+inc};
+  }
+  return {ok:true};
+}
 
 function showNuevoPaciente(){
   limpiarDirty();
@@ -23440,6 +23458,10 @@ async function guardarNuevoPaciente(){
     if(!_hc.lado){ showToast('Falta: toca el LADO','error');return; }
     if(!_hcDesdeTexto){ showToast('Falta: escribe ¿DESDE CUÁNDO? (tiempo de evolución)','error');return; }
     if(!(document.getElementById('n-limitaciones')?.value||'').trim()){ showToast('Falta: LIMITACIONES funcionales / movimientos que generan dolor','error');return; }
+    // Valoración por región: no dejar pasar un "No evaluado" sin motivo ni una inconsistencia
+    // estado/texto. El formulario (y su borrador) se conservan: sólo avisamos y señalamos qué resolver.
+    var _vc=(typeof _vcapValidarAlta==='function')?_vcapValidarAlta():{ok:true};
+    if(!_vc.ok){ try{ var _vm=document.getElementById('vcap-'+_vc.sec); if(_vm){ _vm.scrollIntoView({block:'center'}); } }catch(_){} showToast(_vc.problema,'error'); return; }
   }
   // LOOP2.1: bloqueo real — sin consentimiento de datos NO se crea el expediente
   /* RIESGO RESIDUAL — Token de Apps Script expuesto en frontend.
