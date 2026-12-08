@@ -321,6 +321,32 @@ def _link_xrefs(html):
         return m.group(0)
     return re.sub(r'§\s?(\d+(?:\.\d+)?)', rep, html)
 
+# --- DELIMITADO Y DOCUMENTADO (laboratorio clínico TKA, 2026-12-08) ----------------
+# Resalta la DOSIS (series×reps, tiempo, frecuencia, RPE, grados, cm) SOLO dentro de los
+# <li> de las tarjetas verde (bib-yapuede) y roja (bib-todavia), para distinguirla del
+# NOMBRE del ejercicio (en negrita) y de la APLICACIÓN (texto normal). NO cambia palabras
+# ni números: únicamente envuelve el token en <span class="bib-dose">. Ámbito: SOLO esas
+# tarjetas → aplica a todos los protocolos semana-a-semana (mejora consistente del lector);
+# el contenido (texto) NO cambia (se verifica en regresión). Para revertir, basta quitar la
+# llamada a _dosis_resalta del pipeline de md2html.
+_DOSE_RE=re.compile(
+    r'(?<![\w>])('
+    r'\d+(?:[–-]\d+)?\s*[×x]\s*\d+(?:[–-]\d+)?(?:\s*[×x]\s*\d+(?:[–-]\d+)?)?(?:\s*(?:s|seg|min|rep|repeticiones?)\b)?'  # 2–3 × 30 s
+    r'|RPE\s*\d+(?:[–-]\d+)?(?:/10)?'                                           # RPE 5–7/10
+    r'|\d+(?:[–-]\d+)?\s*(?:s|seg|min|cm)\b'                                    # 20 s · 3–5 min · 10 cm
+    r'|\d+(?:[–-]\d+)?\s*(?:repeticiones?|rep)\b'                               # 20–30 repeticiones
+    r'|\d+(?:[–-]\d+)?\s*veces?/(?:d[ií]a|semana)'                              # 3–5 veces/día
+    r'|\d+(?:[–-]\d+)?\s*d[ií]as?/semana'                                       # 2–3 días/semana
+    r'|\d+(?:[–-]\d+)?°'                                                        # 0–45°
+    r')', re.I)
+def _dosis_resalta(html):
+    def wrap_li(m):
+        return '<li>'+_DOSE_RE.sub(r'<span class="bib-dose">\1</span>', m.group(1))+'</li>'
+    def per_card(m):
+        return m.group(1)+re.sub(r'<li>(.*?)</li>', wrap_li, m.group(2), flags=re.S)+m.group(3)
+    return re.sub(r'(<blockquote class="bib-(?:yapuede|todavia)">)(.*?)(</blockquote>)',
+                  per_card, html, flags=re.S)
+
 def md2html(body):
     _MD.reset()
     html=_fold_mech(_declutter(_mark_urgente(_danger_zone(_tarjetas_molde(enrich(_MD.convert(_sep_lists(body))))))))
@@ -328,6 +354,7 @@ def md2html(body):
     html=_add_table_labels(html)
     html=_color_semaforo(html)
     html=_link_xrefs(html)
+    html=_dosis_resalta(html)
     toc=[{'id':t['id'],'name':t['name']} for t in _MD.toc_tokens]
     return html, toc
 

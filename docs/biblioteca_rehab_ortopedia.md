@@ -2681,16 +2681,33 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 
 > **✅ YA PUEDE — ejercicios y dosificación**
 >
+> **Movilidad**
+>
 > - **Extensión pasiva** — talón sobre rodillo, rodilla libre; 3–5 min, 3–5 veces/día; progresar el tiempo sin dolor agudo. Prono con la pierna colgando solo si tolera y está autorizado.
 > - **Flexión asistida** — deslizamiento de talón en supino o sentado con ayuda de la pierna contraria; 2–3 × 10, varias veces/día.
+>
+> **Fuerza de rodilla**
+>
 > - **Cuádriceps / extensión activa** — quad sets 2–3 × 10, sostener 5–10 s; extensión corta sobre rodillo y extensión sentada sin carga si tolera, 2 × 8–12.
 > - **Elevación de pierna recta (SLR)** — en supino, 2 × 8–12, solo sin lag de extensión relevante; si hay lag, asistir y priorizar la activación.
+>
+> **Cadera**
+>
 > - **Cadera sin liga** — abducción y aducción deslizando el talón; flexión de cadera con la rodilla cómoda; extensión de cadera en bipedestación con apoyo; 2 × 10.
 > - **Glúteo / tobillo** — isométricos de glúteo 2 × 10; bombeo de tobillo 20–30 repeticiones frecuentes; puente corto bilateral si tolera.
-> - **Función** — transferencia desde silla alta, cambios de peso con apoyo, marcha talón-punta; 3–5 min por bloque según tolerancia.
+>
+> **Tobillo y pie**
+>
 > - **Movilidad distal** — bombas de tobillo, círculos suaves, inversión/eversión activa y flexión/extensión de dedos; 2 × 15–20, varias veces al día.
-> - **Estiramiento de gastrocnemio** — en supino, rodilla extendida y toalla en el antepié, dorsiflexión suave; 2–3 × 20 s, sin dolor de pantorrilla ni tensión sobre la herida.
 > - **Sóleo y pie** — elevación de talones sentado, sin carga adicional y con flexión cómoda, 2 × 12–15; trípode plantar sentado 2 × 10, 5 s.
+>
+> **Estiramientos**
+>
+> - **Estiramiento de gastrocnemio** — en supino, rodilla extendida y toalla en el antepié, dorsiflexión suave; 2–3 × 20 s, sin dolor de pantorrilla ni tensión sobre la herida.
+>
+> **Función**
+>
+> - **Función** — transferencia desde silla alta, cambios de peso con apoyo, marcha talón-punta; 3–5 min por bloque según tolerancia.
 >
 > **🚫 TODAVÍA NO**
 >
@@ -2705,17 +2722,34 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 
 > **✅ YA PUEDE — ejercicios y dosificación**
 >
+> **Fuerza de rodilla**
+>
 > - **Extensión de rodilla (OKC, cadena abierta)** — sentado, extensión activa de 90° hacia 0° según tolerancia, 2–3 × 10–15; añadir resistencia ligera si hay control y buena respuesta.
 > - **Extensión terminal (TKE)** — liga anclada delante a la altura de la rodilla, por detrás de la rodilla operada; extender desde ligera flexión sin hiperextender; 2–3 × 12.
+>
+> **Cadera**
+>
 > - **Cadera con liga proximal** — minibanda por encima de las rodillas: abducción sentada, clamshell, puente con abducción suave; 2–3 × 10–15.
 > - **Cadera en cuatro direcciones** — de pie con apoyo, liga anclada proximal al muslo: flexión, extensión, abducción y aducción hacia neutro; 2 × 10 por dirección, sin rotar la pelvis.
-> - **Cadena cerrada** — sentadilla parcial 0–45°, sit-to-stand de silla alta, prensa bilateral ligera si tolera; 2–3 × 8–12.
-> - **Marcha y equilibrio** — step-up de 5–10 cm con barandal; transferencia lateral y anteroposterior; tándem asistido; 2 × 8 o 3 × 20 s.
-> - **Bicicleta** — sillín alto, balanceos parciales y luego vuelta completa sin forzar; 5–10 min.
+>
+> **Tobillo y pie**
+>
 > - **Tibiales y peroneos** — sentado, liga ligera anclada: dorsiflexión (tibial anterior), inversión con ligera flexión plantar (tibial posterior), eversión (peroneos); 2 × 12–15 por dirección, estabilizando la rodilla.
 > - **Tríceps sural** — elevación bilateral de talones con apoyo de manos y rodillas extendidas; sóleo sentado con rodillas flexionadas a tolerancia; 2–3 × 12–15.
-> - **Movilidad y estiramientos** — gastrocnemio con rodilla recta y sóleo con rodilla flexionada, apoyo en pared, 2–3 × 20–30 s; isquiotibiales y flexores de cadera suaves; dorsiflexión rodilla-a-pared 2 × 10.
 > - **Pie y aductores** — short foot sentado o de pie asistido, separación de dedos, presión suave de una pelota entre los muslos; 2 × 10, 5 s.
+>
+> **Estiramientos y movilidad**
+>
+> - **Movilidad y estiramientos** — gastrocnemio con rodilla recta y sóleo con rodilla flexionada, apoyo en pared, 2–3 × 20–30 s; isquiotibiales y flexores de cadera suaves; dorsiflexión rodilla-a-pared 2 × 10.
+>
+> **Equilibrio y marcha**
+>
+> - **Marcha y equilibrio** — step-up de 5–10 cm con barandal; transferencia lateral y anteroposterior; tándem asistido; 2 × 8 o 3 × 20 s.
+>
+> **Función y cadena cerrada**
+>
+> - **Cadena cerrada** — sentadilla parcial 0–45°, sit-to-stand de silla alta, prensa bilateral ligera si tolera; 2–3 × 8–12.
+> - **Bicicleta** — sillín alto, balanceos parciales y luego vuelta completa sin forzar; 5–10 min.
 >
 > **🚫 TODAVÍA NO**
 >
@@ -2730,17 +2764,37 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 
 > **✅ YA PUEDE — ejercicios y dosificación**
 >
+> **Fuerza de rodilla**
+>
 > - **Cuádriceps / isquiotibiales** — extensión sentada con liga o tobillera ligera; curl de rodilla de pie o sentado; 2–3 × 10–15, descenso controlado 2–3 s.
+>
+> **Cadera**
+>
 > - **Liga distal en cadera** — anclaje bajo y banda al tobillo: flexión, extensión, abducción y aducción controladas; 2–3 × 10–12 por dirección, iniciando con apoyo bilateral de manos.
 > - **Movimientos compuestos** — abducción + extensión diagonal; flexión + abducción diagonal; retorno lento a neutro; 2 × 10, evitando la torsión de rodilla y la compensación lumbar.
 > - **Desplazamientos con liga** — pasos laterales con banda sobre las rodillas (progresar a tobillos si hay control); caminata diagonal corta con banda proximal; 2 × 6–10 pasos.
-> - **Fuerza funcional** — sentadilla 0–60°, prensa bilateral, puente progresivo, bisagra de cadera, sit-to-stand de silla estándar; 2–3 × 8–12.
-> - **Escalones / equilibrio** — step-up 10–15 cm, step-down bajo asistido, balance monopodal con apoyo, alcance corto en tres direcciones; 2–3 series.
-> - **Cardiovascular** — bicicleta 10–20 min a resistencia baja; marcha por intervalos.
+>
+> **Tobillo y pie**
+>
 > - **Tobillo con resistencia** — dorsiflexión, inversión y eversión con liga moderada, 3 × 12–15; elevación de puntas con apoyo, manteniendo la alineación sin rotar la rodilla.
 > - **Sóleo y gastrocnemios** — talones de pie bilateral con descenso de 3 s; sóleo sentado con carga ligera sobre los muslos, lejos de la herida; 3 × 12–15.
-> - **Flexibilidad global** — tríceps sural, isquiotibiales, aductores y flexores de cadera, 2–3 × 30 s; cuádriceps suave solo con herida cicatrizada y flexión tolerada.
 > - **Control del pie y tronco** — trípode plantar en mini-sentadilla, transferencias laterales, Pallof press con apoyo estable; 2–3 × 10–12.
+>
+> **Estiramientos y movilidad**
+>
+> - **Flexibilidad global** — tríceps sural, isquiotibiales, aductores y flexores de cadera, 2–3 × 30 s; cuádriceps suave solo con herida cicatrizada y flexión tolerada.
+>
+> **Equilibrio y marcha**
+>
+> - **Escalones / equilibrio** — step-up 10–15 cm, step-down bajo asistido, balance monopodal con apoyo, alcance corto en tres direcciones; 2–3 series.
+>
+> **Función y cadena cerrada**
+>
+> - **Fuerza funcional** — sentadilla 0–60°, prensa bilateral, puente progresivo, bisagra de cadera, sit-to-stand de silla estándar; 2–3 × 8–12.
+>
+> **Cardiovascular**
+>
+> - **Cardiovascular** — bicicleta 10–20 min a resistencia baja; marcha por intervalos.
 >
 > **🚫 TODAVÍA NO**
 >
@@ -2755,15 +2809,35 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 
 > **✅ YA PUEDE — ejercicios y dosificación**
 >
+> **Fuerza de rodilla**
+>
 > - **Extensión de rodilla** — máquina, polea o liga con resistencia progresiva; 3 × 8–12, RPE 5–7/10, manteniendo la extensión terminal activa.
 > - **Prensa y sentadilla** — prensa bilateral a unilateral asistida; sentadilla a caja y split squat corto con apoyo; 3 × 8–12.
+>
+> **Cadera**
+>
 > - **Cadera con liga distal** — cuatro direcciones y diagonales con banda al tobillo; progresar la tensión sin perder la alineación; 3 × 10–15.
 > - **Cadera en apoyo** — con la pierna operada de apoyo, mover la contralateral con liga ligera en cuatro direcciones; 2 × 8–10, con control de pelvis y rodilla.
+>
+> **Cadena posterior**
+>
 > - **Cadena posterior** — puente unilateral asistido, peso muerto rumano bilateral, curl femoral, elevación de talones; 3 × 10–12.
+>
+> **Control excéntrico**
+>
 > - **Control excéntrico** — step-down 10–15 cm con 3 s de descenso; step-up lateral; 2–3 × 8–10.
+>
+> **Equilibrio y marcha**
+>
 > - **Equilibrio / resistencia** — balance monopodal, alcances, marcha lateral y hacia atrás supervisada; bicicleta o elíptica si hay acceso seguro, 15–25 min.
+>
+> **Tobillo y pie**
+>
 > - **Fuerza distal unilateral** — elevaciones de talón de bilateral a unilateral asistida, rodilla recta; sóleo sentado con carga progresiva o de pie con ligera flexión; 3 × 10–15.
 > - **Tibiales y peroneos** — liga más resistente o polea ligera, 3 × 10–15; elevación de puntas apoyado en pared; balance monopodal con alcance anterior/lateral y trípode plantar.
+>
+> **Estiramientos y movilidad**
+>
 > - **Movilidad y marcha** — rodilla-a-pared 2 × 10, estiramientos de gastrocnemio/sóleo 3 × 30 s; practicar contacto de talón, avance tibial y despegue sin compensación.
 >
 > **🚫 TODAVÍA NO**
@@ -2779,15 +2853,35 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 
 > **✅ YA PUEDE — ejercicios y dosificación**
 >
+> **Fuerza de rodilla**
+>
 > - **Cuádriceps** — extensión de rodilla y prensa unilateral; 3–4 × 8–12, RPE 6–8/10 según tolerancia.
+>
+> **Cadera**
+>
 > - **Cadera multiplanar** — liga en los tobillos: pasos laterales, diagonales adelante/atrás, abducción-extensión y flexión-abducción; 2–3 × 10–15.
+>
+> **Fuerza integrada y potencia**
+>
 > - **Fuerza integrada** — sentadilla a caja con carga, split squat asistido, peso muerto rumano, hip thrust, step-up con carga ligera; 3 × 8–12.
 > - **Excéntrico y potencia funcional** — step-down 15–20 cm según control; levantarse de la silla con subida intencionalmente rápida y bajada lenta, sin impacto; 2–3 × 8.
-> - **Propiocepción** — apoyo monopodal con alcances, perturbaciones suaves, cambios de dirección mediante pasos (sin pivote); 3 × 20–40 s.
-> - **Resistencia** — bici o elíptica 20–30 min; caminata en terreno variable, progresando la duración antes que la velocidad.
+>
+> **Tobillo y pie**
+>
 > - **Potencia distal sin impacto** — elevaciones de talón con carga y subida ágil controlada, descenso lento; sóleo sentado 3 × 8–12; progresar a unilateral según control.
 > - **Estabilidad dinámica** — eversión/inversión resistida, marcha lateral, alcance multidireccional y transporte de carga ligera; 3 × 10–15 o 3 × 30 s, sin pivotes sobre el pie fijo.
+>
+> **Estiramientos y movilidad**
+>
 > - **Movilidad específica** — mantener dorsiflexión y extensión de cadera; estirar tríceps sural, isquiotibiales, flexores y aductores según déficit; 2–3 × 30 s.
+>
+> **Equilibrio y propiocepción**
+>
+> - **Propiocepción** — apoyo monopodal con alcances, perturbaciones suaves, cambios de dirección mediante pasos (sin pivote); 3 × 20–40 s.
+>
+> **Resistencia**
+>
+> - **Resistencia** — bici o elíptica 20–30 min; caminata en terreno variable, progresando la duración antes que la velocidad.
 >
 > **🚫 TODAVÍA NO**
 >
@@ -2802,11 +2896,25 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 
 > **✅ YA PUEDE — ejercicios y dosificación**
 >
+> **Fuerza de rodilla**
+>
 > - **Fuerza progresiva** — prensa, extensión de rodilla, sentadilla, bisagra de cadera, curl femoral y elevación de talón; 3–4 × 6–12, 2–3 días/semana.
+>
+> **Cadera**
+>
 > - **Cadera y control** — trabajo con liga proximal o distal, diagonales, pasos laterales, apoyo unilateral y resistencia progresiva; 2–3 × 10–15.
-> - **Función avanzada** — escaleras, levantarse de distintas alturas, transporte de cargas moderadas, marcha en pendientes suaves.
-> - **Actividad de bajo impacto** — caminata, bicicleta, natación con herida cerrada y autorización, golf progresivo; aumentar el tiempo según la respuesta.
+>
+> **Tobillo y pie**
+>
 > - **Fuerza de tobillo y pie** — gastrocnemio y sóleo con carga progresiva, tibiales y peroneos con liga/polea; 3–4 × 8–15, 2–3 días/semana, manteniendo el control del arco y la propulsión.
+>
+> **Función avanzada**
+>
+> - **Función avanzada** — escaleras, levantarse de distintas alturas, transporte de cargas moderadas, marcha en pendientes suaves.
+>
+> **Resistencia y movilidad**
+>
+> - **Actividad de bajo impacto** — caminata, bicicleta, natación con herida cerrada y autorización, golf progresivo; aumentar el tiempo según la respuesta.
 > - **Resistencia y movilidad** — caminata en pendientes suaves, bicicleta y escalones según tolerancia; movilidad de tobillo y cadera según déficit.
 >
 > **🚫 TODAVÍA NO**
