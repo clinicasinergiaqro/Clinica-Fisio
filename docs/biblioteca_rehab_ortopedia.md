@@ -2646,103 +2646,271 @@ Ubica dónde y cómo duele:
 
 ## 🦵 RODILLA — prótesis / artroplastia (TKA · nota de UKA)
 
-### Prótesis de rodilla — guía post-operatoria semana a semana
+Protocolo de consulta para fisioterapeutas (TKA/UKA · guía postoperatoria integral · revisión de seguridad 2026). La artroplastia sustituye las superficies articulares dañadas; la prioridad es recuperar **extensión, flexión, fuerza y marcha**. Aplicar según la técnica quirúrgica, el estado de la herida, las comorbilidades y la **orden del cirujano**. No es una prescripción universal: las ventanas y las dosis son orientativas, no umbrales validados.
 
-Te pusieron una **prótesis (reemplazo) de rodilla**: el metal y plástico sustituyen la articulación gastada. A diferencia de otras cirugías, aquí no hay que proteger una costura de tejido blando — el reto es **recuperar el movimiento pronto** (sobre todo la extensión completa y la flexión) antes de que se endurezca, y reconstruir la fuerza para caminar bien. Se avanza por logros, y la orden del cirujano manda. La prótesis es para **actividad de bajo impacto**: nada de correr ni saltar de por vida.
+### Primero — lo que hay que entender
+- **TKA (reemplazo total):** se reemplaza toda la articulación. Lo más común. En casos no complicados suele permitirse **apoyo según tolerancia** desde el inicio.
+- **UKA (reemplazo unicompartimental):** se reemplaza un solo compartimento; puede recuperar antes, **pero no se acelera por calendario**.
+- Antes de progresar, **confirmar la carga permitida, las restricciones y los procedimientos asociados** (revisión, reparación, fractura, fijación y estabilidad). No deducir la carga solo por la cementación. La semana es una referencia, no una autorización automática.
 
-#### ⛔ PRIMERO: lo que hay que entender
-- **Total (TKA):** se reemplazó toda la articulación. Lo más común. Apoyo según tolere casi desde el día 1.
-- **Parcial (unicompartimental, UKA):** se reemplazó solo un lado de la rodilla. Suele recuperar más rápido, pero mismas reglas.
+### Semáforo del dolor y respuesta a 24 h
+_Umbral específico de esta patología (TKA). Las banderas rojas prevalecen siempre sobre el semáforo._
 
-> **La prioridad #1 es el movimiento:** extensión completa (que estire del todo) y ganar flexión. Si el rango se estanca las primeras semanas, cuesta mucho recuperarlo después.
-
-**Agentes físicos por fase:** la **crioterapia (hielo) + compresión** es protagonista las primeras semanas (hay mucho edema); TECAR atérmica y láser para analgesia y flujo.
-
-> **⚠️ Seguridad — MUY importante con prótesis:** nada de radiofrecuencia, diatermia, TECAR térmica ni ultrasonido térmico **sobre la prótesis** (el metal se calienta y daña el hueso alrededor). Precaución con anticoagulación (es común tras esta cirugía), cáncer activo, embarazo y trombosis.
-
-| Semáforo del dolor | Qué hacer |
+| Nivel | Qué hacer |
 |---|---|
-| **VERDE ≤3/10** | que se va, edema que baja → progresa el rango y la fuerza. |
-| **AMARILLO 4–5/10** | o rodilla más caliente/hinchada al día siguiente → mantén, no fuerces. |
-| **ROJO >5/10** | edema marcado, calor con fiebre, o pantorrilla hinchada → para y avísame. |
+| VERDE ≤3/10 | Dolor tolerable que cede, sin aumento de derrame ni pérdida de ROM al día siguiente: progresar. |
+| AMARILLO 4–5/10 | Mantener o reducir carga, rango o volumen; reevaluar si aumenta el calor o el edema. |
+| ROJO >5/10 | Suspender el ejercicio provocador y valorar. Fiebre, herida con secreción o pantorrilla hinchada requieren atención urgente, **independientemente del dolor**. |
 
-#### Línea de tiempo — hitos clave
+### Línea de tiempo — hitos orientativos
+_Alineada a las 6 ventanas. Las semanas son orientación; el avance es por criterios._
 
-| Hito (lo que la persona logra) | ¿Cuándo, aprox.? |
+| Ventana | Hito orientativo |
 |---|---|
-| Estira la rodilla completa; dobla ~90° | **Semana 1–2** |
-| Deja el andador / las muletas | **Semana 2–4** |
-| Dobla ~110°+; camina sin cojear | **Semana 6** |
-| Sube y baja escaleras alternando | **Semana 8–12** |
-| Actividad de bajo impacto (bici, caminar, natación) | **Mes 3+** |
+| Sem 0–2 | Extensión hacia 0°; flexión cercana a 90° según tolerancia. |
+| Sem 2–4 | Reducir ayudas si la marcha es segura y sin fallo de rodilla. |
+| Sem 4–6 | Flexión alrededor de 110°; marcha progresivamente simétrica. |
+| Sem 6–8 | Marcha sin compensaciones relevantes; escalón bajo controlado. |
+| Sem 8–12 | Escaleras alternadas si hay control y fuerza suficientes. |
+| Mes 3+ | Actividad de bajo impacto y fuerza progresiva; alta individualizada. |
 
-##### SEM 0–2 — Movimiento y bajar el edema
-**Apoyo / muletas:** Apoyo según tolere con andador o muletas (la prótesis aguanta carga desde el inicio).
+### SEM 0–2 — Movimiento y edema
+**Apoyo / muletas:** Andador o muletas; apoyo según autorización y tolerancia. Practicar transferencias y marcha corta frecuente.
 
-> **✅ YA PUEDE (ideas de ejercicio)**
+**⚠️ UKA (0–2):** puede recuperar movilidad/activación antes; confirmar carga autorizada, herida y control muscular. _(orientación clínica extrapolada, no hito validado específico de UKA)_
+
+> **✅ YA PUEDE — ejercicios y dosificación**
 >
-> - **Extensión completa:** talón en alto dejando caer la rodilla, o boca abajo con la pierna colgando
-> - **Flexión asistida hasta ~90°:** talón deslizando, con ayuda de la otra pierna
-> - Isométricos de cuádriceps + electroestimulación; elevación de pierna estirada
-> - Crioterapia y compresión para el edema; movilización de la rótula
-
+> - **Extensión pasiva** — talón sobre rodillo, rodilla libre; 3–5 min, 3–5 veces/día; progresar el tiempo sin dolor agudo. Prono con la pierna colgando solo si tolera y está autorizado.
+> - **Flexión asistida** — deslizamiento de talón en supino o sentado con ayuda de la pierna contraria; 2–3 × 10, varias veces/día.
+> - **Cuádriceps / extensión activa** — quad sets 2–3 × 10, sostener 5–10 s; extensión corta sobre rodillo y extensión sentada sin carga si tolera, 2 × 8–12.
+> - **Elevación de pierna recta (SLR)** — en supino, 2 × 8–12, solo sin lag de extensión relevante; si hay lag, asistir y priorizar la activación.
+> - **Cadera sin liga** — abducción y aducción deslizando el talón; flexión de cadera con la rodilla cómoda; extensión de cadera en bipedestación con apoyo; 2 × 10.
+> - **Glúteo / tobillo** — isométricos de glúteo 2 × 10; bombeo de tobillo 20–30 repeticiones frecuentes; puente corto bilateral si tolera.
+> - **Función** — transferencia desde silla alta, cambios de peso con apoyo, marcha talón-punta; 3–5 min por bloque según tolerancia.
+> - **Movilidad distal** — bombas de tobillo, círculos suaves, inversión/eversión activa y flexión/extensión de dedos; 2 × 15–20, varias veces al día.
+> - **Estiramiento de gastrocnemio** — en supino, rodilla extendida y toalla en el antepié, dorsiflexión suave; 2–3 × 20 s, sin dolor de pantorrilla ni tensión sobre la herida.
+> - **Sóleo y pie** — elevación de talones sentado, sin carga adicional y con flexión cómoda, 2 × 12–15; trípode plantar sentado 2 × 10, 5 s.
+>
 > **🚫 TODAVÍA NO**
 >
-> - Descuidar la extensión por perseguir la flexión
-> - Forzar con dolor agudo
-> - Estar mucho tiempo con la rodilla doblada (almohada bajo la rodilla) — se pega en flexión
+> No forzar rangos, movilización patelar agresiva ni presión sobre la herida. No SLR con déficit de extensión activo sin asistencia; no pesos distales altos, sentadilla profunda, prensa pesada, zancadas, pivotes, impacto ni equilibrio sin apoyo. Evitar el reposo prolongado en flexión (la elevación temporal en flexión para el edema puede indicarse sin descuidar la extensión). No inmersión con herida abierta.
 
-##### SEM 2–6 — Dejar el andador y fuerza
-**Apoyo / muletas:** Progresar el apoyo; dejar el andador/muletas cuando camines seguro.
+- **Criterios para avanzar** — herida estable, edema controlable, extensión en progreso, activación de cuádriceps y transferencias seguras. No exigir 90° como condición rígida.
 
-> **✅ YA PUEDE (ideas de ejercicio)**
+### SEM 2–4 — Activación y fuerza inicial
+**Apoyo / muletas:** Reducir ayudas solo si no hay claudicación marcada, fallo de rodilla ni inseguridad.
+
+**⚠️ UKA (2–4):** retirar ayudas antes solo si la marcha es segura, sin fallo y con respuesta estable. _(orientación clínica extrapolada)_
+
+> **✅ YA PUEDE — ejercicios y dosificación**
 >
-> - Flexión progresando a 110°+
-> - Bici fija (primero medios giros adelante/atrás, luego vuelta completa)
-> - Cadena cerrada: sentadilla parcial, prensa, step-ups bajos; fuerza de cuádriceps y glúteo
-
+> - **Extensión de rodilla (OKC, cadena abierta)** — sentado, extensión activa de 90° hacia 0° según tolerancia, 2–3 × 10–15; añadir resistencia ligera si hay control y buena respuesta.
+> - **Extensión terminal (TKE)** — liga anclada delante a la altura de la rodilla, por detrás de la rodilla operada; extender desde ligera flexión sin hiperextender; 2–3 × 12.
+> - **Cadera con liga proximal** — minibanda por encima de las rodillas: abducción sentada, clamshell, puente con abducción suave; 2–3 × 10–15.
+> - **Cadera en cuatro direcciones** — de pie con apoyo, liga anclada proximal al muslo: flexión, extensión, abducción y aducción hacia neutro; 2 × 10 por dirección, sin rotar la pelvis.
+> - **Cadena cerrada** — sentadilla parcial 0–45°, sit-to-stand de silla alta, prensa bilateral ligera si tolera; 2–3 × 8–12.
+> - **Marcha y equilibrio** — step-up de 5–10 cm con barandal; transferencia lateral y anteroposterior; tándem asistido; 2 × 8 o 3 × 20 s.
+> - **Bicicleta** — sillín alto, balanceos parciales y luego vuelta completa sin forzar; 5–10 min.
+> - **Tibiales y peroneos** — sentado, liga ligera anclada: dorsiflexión (tibial anterior), inversión con ligera flexión plantar (tibial posterior), eversión (peroneos); 2 × 12–15 por dirección, estabilizando la rodilla.
+> - **Tríceps sural** — elevación bilateral de talones con apoyo de manos y rodillas extendidas; sóleo sentado con rodillas flexionadas a tolerancia; 2–3 × 12–15.
+> - **Movilidad y estiramientos** — gastrocnemio con rodilla recta y sóleo con rodilla flexionada, apoyo en pared, 2–3 × 20–30 s; isquiotibiales y flexores de cadera suaves; dorsiflexión rodilla-a-pared 2 × 10.
+> - **Pie y aductores** — short foot sentado o de pie asistido, separación de dedos, presión suave de una pelota entre los muslos; 2 × 10, 5 s.
+>
 > **🚫 TODAVÍA NO**
 >
-> - Impacto, correr, saltar
-> - Giros bruscos con el pie fijo
+> No retirar ayudas por fecha. No prensa pesada, sentadilla profunda, zancada larga, step-down alto, resistencia distal intensa ni bicicleta con resistencia alta si no hay control. No pivotes, impacto, estiramientos forzados ni masaje profundo sobre la herida o la pantorrilla dolorosa. No piscina hasta el cierre de la herida y la autorización.
 
-##### SEM 6–12 — Movimiento completo y marcha normal
-**Apoyo / muletas:** Marcha normal.
+- **Criterios para avanzar** — extensión cercana a 0°, flexión progresiva, marcha segura, sentarse y levantarse con control; respuesta estable a 24 h.
 
-> **✅ YA PUEDE (ideas de ejercicio)**
+### SEM 4–6 — Fuerza y control multiplanar
+**Apoyo / muletas:** Marcha con la menor ayuda que permita un patrón seguro; entrenar terreno llano y escalones.
+
+**⚠️ UKA (4–6):** individualizar la resistencia y el rango por fuerza, control, edema y tolerancia. _(orientación clínica extrapolada)_
+
+> **✅ YA PUEDE — ejercicios y dosificación**
 >
-> - Recuperar la flexión completa y afinar la extensión
-> - Fuerza progresiva; escaleras alternando los pies
-> - Elíptica, bici con resistencia
-
+> - **Cuádriceps / isquiotibiales** — extensión sentada con liga o tobillera ligera; curl de rodilla de pie o sentado; 2–3 × 10–15, descenso controlado 2–3 s.
+> - **Liga distal en cadera** — anclaje bajo y banda al tobillo: flexión, extensión, abducción y aducción controladas; 2–3 × 10–12 por dirección, iniciando con apoyo bilateral de manos.
+> - **Movimientos compuestos** — abducción + extensión diagonal; flexión + abducción diagonal; retorno lento a neutro; 2 × 10, evitando la torsión de rodilla y la compensación lumbar.
+> - **Desplazamientos con liga** — pasos laterales con banda sobre las rodillas (progresar a tobillos si hay control); caminata diagonal corta con banda proximal; 2 × 6–10 pasos.
+> - **Fuerza funcional** — sentadilla 0–60°, prensa bilateral, puente progresivo, bisagra de cadera, sit-to-stand de silla estándar; 2–3 × 8–12.
+> - **Escalones / equilibrio** — step-up 10–15 cm, step-down bajo asistido, balance monopodal con apoyo, alcance corto en tres direcciones; 2–3 series.
+> - **Cardiovascular** — bicicleta 10–20 min a resistencia baja; marcha por intervalos.
+> - **Tobillo con resistencia** — dorsiflexión, inversión y eversión con liga moderada, 3 × 12–15; elevación de puntas con apoyo, manteniendo la alineación sin rotar la rodilla.
+> - **Sóleo y gastrocnemios** — talones de pie bilateral con descenso de 3 s; sóleo sentado con carga ligera sobre los muslos, lejos de la herida; 3 × 12–15.
+> - **Flexibilidad global** — tríceps sural, isquiotibiales, aductores y flexores de cadera, 2–3 × 30 s; cuádriceps suave solo con herida cicatrizada y flexión tolerada.
+> - **Control del pie y tronco** — trípode plantar en mini-sentadilla, transferencias laterales, Pallof press con apoyo estable; 2–3 × 10–12.
+>
 > **🚫 TODAVÍA NO**
 >
-> - Correr, saltar, deportes de impacto
+> No impacto, pivotes, sentadilla profunda con carga alta, prensa máxima, descenso de escalón sin control, zancadas profundas ni apoyo unipodal inestable sin asistencia. No aumentar carga y rango a la vez; evitar la resistencia distal si provoca dolor, fallo o compensación.
 
-##### MES 3+ — Resistencia y vida normal
-**Apoyo / muletas:** Normal.
+- **Criterios para avanzar** — ROM funcional en progreso (flexión alrededor de 100–110°), control de escalón bajo, ausencia de fallo y derrame estable.
 
-> **✅ YA PUEDE (ideas de ejercicio)**
+### SEM 6–8 — Fuerza unilateral y marcha
+**Apoyo / muletas:** Marcha independiente cuando sea segura; practicar escaleras con barandal.
+
+**⚠️ UKA (6–8):** progresar el trabajo unilateral y la función **por criterios, no por ser UKA**. _(orientación clínica extrapolada)_
+
+> **✅ YA PUEDE — ejercicios y dosificación**
 >
-> - Progresar fuerza y resistencia
-> - Actividad de bajo impacto: caminar, bici, natación, golf
-
+> - **Extensión de rodilla** — máquina, polea o liga con resistencia progresiva; 3 × 8–12, RPE 5–7/10, manteniendo la extensión terminal activa.
+> - **Prensa y sentadilla** — prensa bilateral a unilateral asistida; sentadilla a caja y split squat corto con apoyo; 3 × 8–12.
+> - **Cadera con liga distal** — cuatro direcciones y diagonales con banda al tobillo; progresar la tensión sin perder la alineación; 3 × 10–15.
+> - **Cadera en apoyo** — con la pierna operada de apoyo, mover la contralateral con liga ligera en cuatro direcciones; 2 × 8–10, con control de pelvis y rodilla.
+> - **Cadena posterior** — puente unilateral asistido, peso muerto rumano bilateral, curl femoral, elevación de talones; 3 × 10–12.
+> - **Control excéntrico** — step-down 10–15 cm con 3 s de descenso; step-up lateral; 2–3 × 8–10.
+> - **Equilibrio / resistencia** — balance monopodal, alcances, marcha lateral y hacia atrás supervisada; bicicleta o elíptica si hay acceso seguro, 15–25 min.
+> - **Fuerza distal unilateral** — elevaciones de talón de bilateral a unilateral asistida, rodilla recta; sóleo sentado con carga progresiva o de pie con ligera flexión; 3 × 10–15.
+> - **Tibiales y peroneos** — liga más resistente o polea ligera, 3 × 10–15; elevación de puntas apoyado en pared; balance monopodal con alcance anterior/lateral y trípode plantar.
+> - **Movilidad y marcha** — rodilla-a-pared 2 × 10, estiramientos de gastrocnemio/sóleo 3 × 30 s; practicar contacto de talón, avance tibial y despegue sin compensación.
+>
 > **🚫 TODAVÍA NO**
 >
-> - Impacto alto de por vida: correr, saltar, deportes de contacto — desgastan la prótesis
+> No carrera, saltos, cambios bruscos de dirección, prensa o sentadilla a carga máxima, zancadas profundas con control insuficiente ni superficies inestables sin protección. No forzar la flexión profunda ni progresar si reaparece derrame o déficit de extensión.
 
-#### Criterios de alta funcional
-- **Movimiento:** extensión completa (0°) y flexión ≥110–120°.
-- **Marcha:** camina sin cojear y sin ayuda; sube y baja escaleras alternando.
-- **Fuerza:** cuádriceps y glúteo que permitan levantarse de una silla sin empujarse con las manos.
+- **Criterios para avanzar** — marcha sin compensaciones relevantes, escalón bajo controlado, fuerza en progreso y tolerancia a carga moderada sin reacción al día siguiente.
 
-#### 🚩 Señales de alarma — avisa de inmediato
-- **Dolor e hinchazón en la pantorrilla de una sola pierna** → posible coágulo (trombosis), frecuente tras esta cirugía (urgencia).
-- Rodilla **caliente + hinchada + fiebre**, o secreción por la herida → posible infección (urgencia).
-- Un "tronido" fuerte + no poder apoyar o la pierna se deforma → acude de inmediato.
-- La flexión o la extensión **se estancan y no mejoran en varias semanas** → avísame, hay que intervenir el rango pronto.
+### SEM 8–12 — Fuerza avanzada y función
+**Apoyo / muletas:** Marcha sin ayuda si cumple criterios; progresar escaleras alternadas y terreno variable.
 
-> **La orden del cirujano manda** sobre apoyo y tiempos. El objetivo siempre: ganar el movimiento temprano y proteger la prótesis del impacto.
+**⚠️ UKA (8–12):** progresar resistencia, escaleras y autonomía por **pruebas funcionales y respuesta a 24 h**. _(orientación clínica extrapolada)_
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> - **Cuádriceps** — extensión de rodilla y prensa unilateral; 3–4 × 8–12, RPE 6–8/10 según tolerancia.
+> - **Cadera multiplanar** — liga en los tobillos: pasos laterales, diagonales adelante/atrás, abducción-extensión y flexión-abducción; 2–3 × 10–15.
+> - **Fuerza integrada** — sentadilla a caja con carga, split squat asistido, peso muerto rumano, hip thrust, step-up con carga ligera; 3 × 8–12.
+> - **Excéntrico y potencia funcional** — step-down 15–20 cm según control; levantarse de la silla con subida intencionalmente rápida y bajada lenta, sin impacto; 2–3 × 8.
+> - **Propiocepción** — apoyo monopodal con alcances, perturbaciones suaves, cambios de dirección mediante pasos (sin pivote); 3 × 20–40 s.
+> - **Resistencia** — bici o elíptica 20–30 min; caminata en terreno variable, progresando la duración antes que la velocidad.
+> - **Potencia distal sin impacto** — elevaciones de talón con carga y subida ágil controlada, descenso lento; sóleo sentado 3 × 8–12; progresar a unilateral según control.
+> - **Estabilidad dinámica** — eversión/inversión resistida, marcha lateral, alcance multidireccional y transporte de carga ligera; 3 × 10–15 o 3 × 30 s, sin pivotes sobre el pie fijo.
+> - **Movilidad específica** — mantener dorsiflexión y extensión de cadera; estirar tríceps sural, isquiotibiales, flexores y aductores según déficit; 2–3 × 30 s.
+>
+> **🚫 TODAVÍA NO**
+>
+> No carrera, pliometría ni contacto como rutina. Evitar cargas máximas, pivotes rápidos sobre el pie fijo, descensos altos sin control, flexión profunda cargada sintomática y fatiga que comprometa la marcha o el equilibrio. No progresar si hay reacción persistente a 24 h.
+
+- **Criterios para avanzar** — escaleras con control, ROM suficiente para las actividades, mejora documentada de fuerza y pruebas funcionales, sin derrame reactivo.
+
+### MES 3+ — Resistencia y vida normal
+**Apoyo / muletas:** Actividad independiente según capacidad, objetivos y autorización médica.
+
+**⚠️ UKA (mes 3+):** actividad de bajo impacto individualizada; **no autorizar impacto por el tipo de prótesis**. _(orientación clínica extrapolada)_
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> - **Fuerza progresiva** — prensa, extensión de rodilla, sentadilla, bisagra de cadera, curl femoral y elevación de talón; 3–4 × 6–12, 2–3 días/semana.
+> - **Cadera y control** — trabajo con liga proximal o distal, diagonales, pasos laterales, apoyo unilateral y resistencia progresiva; 2–3 × 10–15.
+> - **Función avanzada** — escaleras, levantarse de distintas alturas, transporte de cargas moderadas, marcha en pendientes suaves.
+> - **Actividad de bajo impacto** — caminata, bicicleta, natación con herida cerrada y autorización, golf progresivo; aumentar el tiempo según la respuesta.
+> - **Fuerza de tobillo y pie** — gastrocnemio y sóleo con carga progresiva, tibiales y peroneos con liga/polea; 3–4 × 8–15, 2–3 días/semana, manteniendo el control del arco y la propulsión.
+> - **Resistencia y movilidad** — caminata en pendientes suaves, bicicleta y escalones según tolerancia; movilidad de tobillo y cadera según déficit.
+>
+> **🚫 TODAVÍA NO**
+>
+> Evitar el alto impacto repetitivo, el contacto y los pivotes explosivos como rutina (valorar excepciones con el cirujano). No incrementar bruscamente el volumen, el peso o las pendientes; no entrenar sobre dolor agudo, nuevo derrame o pérdida de función.
+
+- **Criterios para avanzar** — alta individualizada según metas, autonomía, fuerza, ROM y tolerancia funcional.
+
+### Criterios de alta y fuerza Sinergia 0–10
+Extensión hacia 0° y flexión funcional individualizada; marcha segura, escaleras según objetivos y transferencias independientes. Complementar con TUG, silla 30 s, velocidad/distancia de marcha y KOOS-JR según disponibilidad.
+
+#### Fuerza — escala comparativa Sinergia 0–10
+Registrar la fuerza clínica comparativa **Sinergia 0–10 por grupo muscular y lado**, con **referencia válida = 10** (5/10 ≈ estimación cercana al 50 % de la referencia). Es **estimación clínica**, no dinamometría ni Daniels/MRC. **No convertir** a esas escalas ni **asumir que el lado contralateral está sano**: comparar siempre con el basal; si la referencia es inválida, registrar la limitación.
+
+### Reglas de dosificación y ligas
+- Seleccionar **4–8 ejercicios según el déficit**; no realizar todo el catálogo.
+- **Fuerza 2–3 días/semana** con recuperación; la movilidad y la marcha pueden ser diarias.
+- **Progresar una sola variable a la vez** (repeticiones, tensión, rango, palanca o carga). Si hay reacción a 24 h, volver a la dosis previa.
+- RPE = esfuerzo percibido de 0 a 10. Seleccionar también trabajo distal según el déficit.
+- **No estirar ni ejercitar una pantorrilla con sospecha de TVP** hasta la valoración urgente.
+- Las fechas de incorporación son propuestas clínicas, no requisitos universales.
+
+#### Liga — selección de palanca
+| Posición de la liga | Aplicación |
+|---|---|
+| Sobre las rodillas / muslo | Palanca corta; útil al inicio, para abducción, puente y control de pelvis. |
+| Tobillos | Palanca larga; aumenta la demanda de cadera y el control de rodilla. Introducir cuando haya estabilidad y tolerancia. |
+| Anclaje fijo | Permite aducción, flexión, extensión y diagonales con resistencia direccional. Ajustar la altura y la dirección de la tracción. |
+| Pierna operada de apoyo | Mayor demanda de estabilidad y carga; comenzar con apoyo manual y resistencia baja. |
+
+### Agentes físicos — matriz de decisión
+No existe autorización universal por semana. Confirmar herida, sensibilidad, perfusión, anticoagulación, implantes electrónicos y **manual del equipo**. Los agentes **no sustituyen** el ejercicio, la movilidad ni la marcha, y **no deben enmascarar signos de alarma**.
+
+| Modalidad | Decisión clínica y restricciones |
+|---|---|
+| Crioterapia · preferente | Desde la fase inicial, 10–20 min orientativos con barrera y vigilancia cutánea. Evitar ante hipersensibilidad al frío, isquemia importante o imposibilidad de vigilar la piel. Ajustar la dosis a la tolerancia. |
+| NMES / EMS · preferente | Temprano sobre el cuádriceps, electrodos en piel íntegra, contracción visible a la intensidad máxima tolerable, idealmente diaria si está indicada. No aplicar con TVP sospechada, marcapasos a demanda o contraindicaciones del equipo; revisar cáncer activo y sensibilidad. No sobre la herida. |
+| TENS · complementario | Analgesia selectiva si facilita el movimiento. Piel íntegra y sensibilidad suficiente; evitar la corriente cerca de dispositivos electrónicos sin autorización, TVP y herida. No enmascarar signos de alarma. |
+| Láser / fotobiomodulación · selectivo | No rutinario. Solo con objetivo definido, parámetros y equipo verificados, protección ocular, sin sospecha de infección ni zona tumoral. Herida no cerrada: únicamente protocolo específico autorizado. |
+| TECAR / radiofrecuencia / diatermia · restringido — restricción operativa Sinergia (compatibilidad de equipos pendiente) | **No aplicar sobre la zona protésica sin validación específica de compatibilidad** (equipo, implante y componentes, modalidad y criterio clínico); mientras no exista esa validación, **no usar ahí**. Evitar la diatermia térmica sobre la zona protésica y **no asumir que el modo atérmico elimina el riesgo**. No presentar la compatibilidad teórica como permiso. No extrapolar las reglas de onda corta a la TECAR de otro fabricante. |
+| Ultrasonido terapéutico · no rutinario — restricción operativa Sinergia (compatibilidad de equipos pendiente) | **No usar de rutina** para la artroplastia o el edema. **No aplicar sobre la zona protésica sin validación de compatibilidad.** Matiz clínico: el metal **no es** una contraindicación universal al ultrasonido convencional, pero los **componentes plásticos y el cemento también requieren precaución**; verificar componentes, modo y manual. Evitar sobre tejido agudo, herida no autorizada o infección sospechada. |
+| Ondas de choque · no rutinario | No aplicar sobre la artroplastia reciente ni sobre herida, sospecha de infección o fractura. Solo para una indicación independiente, con valoración especializada y compatibilidad del equipo; revisar la coagulación. |
+| Presoterapia / compresión · condicionada | No usar presoterapia de rutina para el edema postoperatorio. No con sospecha de TVP, isquemia significativa o insuficiencia cardiaca descompensada. Diferenciar de la compresión neumática prescrita para profilaxis; respetar las indicaciones médicas. |
+| Calor superficial · condicionado | Evitar en rodilla caliente, edema reactivo, sangrado, herida y sensibilidad/perfusión reducida. En fase estable, uso selectivo lejos de tejidos vulnerables si aporta beneficio. |
+| CPM / movilización pasiva continua | No usar de rutina en TKA primaria no complicada. Excepciones solo bajo indicación individual del cirujano. |
+
+#### Agentes físicos por fase
+- **Ventana 0–2:** crioterapia, elevación y NMES según cribado.
+- **Ventanas 2–6 (intermedias):** mantener solo si aportan un beneficio medible; priorizar la fuerza y la marcha.
+- **Desde la ventana 6–8:** retirar los agentes que no mejoren la función.
+- La **compresión prescrita para la prevención trombótica no se suspende** por este protocolo; no indicar presoterapia ni drenaje como rutina para el edema.
+
+> **ℹ️ Alineación con la política de seguridad de la app:** se conserva la postura operativa conservadora y la alerta de seguridad clínica del expediente. La posibilidad teórica de compatibilidad **no** es un permiso; la armonización global de agentes queda para otra auditoría.
+
+### 🚩 Banderas rojas y actuación
+Aplican en **todas las fases**, incluida la de mantenimiento. La intensidad del dolor por sí sola no descarta una complicación. Registrar inicio, evolución, hallazgos, signos vitales si procede y el destino de la derivación.
+
+#### ROJO — emergencia / atención inmediata
+| Sospecha | Hallazgos y actuación |
+|---|---|
+| Embolia pulmonar | Disnea súbita, dolor torácico, síncope, hemoptisis o deterioro respiratorio: suspender, llamar al 911; no enviar al paciente conduciendo. (URGENCIA) |
+| Compromiso neurovascular | Pie frío, pálido o azulado, pulso ausente o claramente reducido, dolor desproporcionado, pérdida súbita de sensibilidad/fuerza: urgencias inmediatas. |
+| Fractura, luxación o lesión del aparato extensor | Caída con deformidad, incapacidad súbita de apoyar o de extender activamente, dolor intenso nuevo: no movilizar ni cargar; urgencias. |
+| Infección sistémica grave | Fiebre o sospecha de infección con confusión, dificultad respiratoria, colapso o deterioro general marcado: emergencia. |
+
+#### ROJO — suspender y derivar el mismo día
+| Sospecha | Hallazgos y actuación |
+|---|---|
+| Infección / herida | Enrojecimiento en expansión, secreción nueva o persistente, pus, dehiscencia, fiebre/escalofríos, dolor en aumento o calor progresivo. Contactar al cirujano el mismo día; urgencias si no hay acceso oportuno. No esperar a que haya fiebre para derivar. |
+| Trombosis venosa profunda (TVP) | Hinchazón unilateral nueva, dolor de pantorrilla o muslo, calor y sensibilidad; no descartar por ausencia de dolor. Suspender ejercicio, masaje, estiramiento, calor y presoterapia; valoración urgente. No usar el signo de Homans para descartar. |
+| Hemartrosis / sangrado | Derrame súbito o de crecimiento rápido, hematoma expansivo, sangrado de herida; especial atención en pacientes anticoagulados. Suspender la carga y derivar. |
+
+**⚠️ ÁMBAR — reevaluar y comunicar oportunamente:** deterioro de ROM, derrame recurrente, dolor en reposo que aumenta, fallos de rodilla, nueva alteración sensitiva o ausencia de progreso → reevaluar, reducir carga y coordinar con el cirujano. No esperar varias semanas si la movilidad empeora. El calor leve y el edema esperado pueden ser normales; importa su evolución y su asociación con otros síntomas.
+
+### SOAP y control de sesión
+#### Cómo registrarlo en el SOAP
+_Guía de documentación. El fisioterapeuta redacta y valida; no se autogeneran hallazgos, dolor, ROM, fuerza, pruebas ni tratamientos no realizados._
+
+| Apartado | Qué registrar |
+|---|---|
+| S | Síntomas, EVA y respuesta a 24 h. |
+| O | ROM activo/pasivo, lag de extensión, edema, fuerza (Sinergia 0–10), marcha y pruebas. |
+| A | Fase, irritabilidad y criterios cumplidos. |
+| P | Ejercicios elegidos, posición de la liga, carga, series, repeticiones, RPE, agentes y educación. |
+
+#### Antes de iniciar cada sesión
+| Comprobar | Registrar / actuar |
+|---|---|
+| Cirugía y restricciones | Tipo de implante, fecha, abordaje, revisión o reparación asociada, carga autorizada y restricciones del cirujano. |
+| Seguridad | Herida, evolución de edema/calor, dolor nuevo, síntomas de pantorrilla o respiratorios, riesgo de caída y medicamentos relevantes. |
+| Medidas objetivas | ROM activo/pasivo en grados, déficit de extensión activa, perímetros en puntos fijos, marcha y ayudas, fuerza por grupo y lado. |
+| Fuerza Sinergia 0–10 | Referencia válida = 10; 5/10 ≈ estimación cercana al 50 % de la referencia. No convertir a MRC/Daniels ni presentar como dinamometría. Si la referencia es inválida, registrar la limitación. |
+| Función | TUG, silla 30 s, velocidad/distancia de marcha y KOOS-JR según capacidad y seguridad. |
+| Respuesta a la sesión | Carga, series, repeticiones, rango, palanca, RPE, asistencia y reacción inmediata/24 h. No aumentar la dosis con derrame persistente. |
+
+**Antes de liberar una fase:** confirmar la ausencia de banderas rojas, el cumplimiento de restricciones, el control del movimiento, la tolerancia de la carga y la mejoría funcional. **La semana de calendario es una referencia, no una autorización automática.**
+
+### Referencias y alcance
+Adaptación ampliada del protocolo aportado por el laboratorio clínico (base 25/11/2026; revisión de seguridad 08/12/2026). Las ventanas y las dosificaciones son **orientativas**, no umbrales validados. Aplicación principal: **TKA primaria no complicada**; la extrapolación a UKA es individualizada. Las restricciones por fase son prudencia clínica de Sinergia, no prohibiciones universales respaldadas por ensayos; **no se verificaron los modelos de equipo de la clínica** ni todas las dosificaciones.
+
+- APTA. Physical Therapist Management of Total Knee Arthroplasty: Revision 2026. *Phys Ther.* https://doi.org/10.1093/ptj/pzag058 (TKA; no asumir validación de hitos de UKA).
+- Houghton PE, Nussbaum EL, Hoens AM. Electrophysical Agents — Contraindications and Precautions (2010). https://pmc.ncbi.nlm.nih.gov/articles/PMC3031347/ (seguridad por modalidad; complementar con el manual del fabricante).
+- Arthroplasty, Knee Unicompartmental. StatPearls. https://www.ncbi.nlm.nih.gov/books/NBK538267/ (carga según tolerancia cuando está autorizada; excepciones según hallazgos quirúrgicos).
+- AAOS OrthoInfo — Total Knee Replacement; Infection After Joint Replacement. https://orthoinfo.aaos.org/ (signos de alarma y complicaciones).
 
 ## 🧩 CARTÍLAGO Y LESIONES OSTEOCONDRALES (rodilla y astrágalo)
 
