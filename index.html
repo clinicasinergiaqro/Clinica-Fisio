@@ -1870,6 +1870,127 @@ body.modo-oscuro .topbar{background:#141824}
 /* DOSIS resaltada (distinta del NOMBRE en negrita y de la APLICACIÓN en texto normal) */
 .bib-art blockquote.bib-yapuede .bib-dose,.bib-art blockquote.bib-todavia .bib-dose{font-weight:700;color:#0E5A86;background:#E7F1F7;border-radius:5px;padding:0 5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
+<style id="bib-dark">
+/* ===== MODO OSCURO DEL LECTOR (independiente; laboratorio clínico TKA 2026-12-08) =====
+   Acotado a #screen-biblioteca / .bib-* bajo el selector de tema existente (body.modo-oscuro).
+   AFECTA A TODAS las áreas del lector (ortopedia, agentes, MSK, derma, medidor). Conserva la
+   identidad verde (YA PUEDE) / roja (TODAVÍA NO / banderas) / ámbar (precaución) con contraste
+   AA sobre fondo oscuro. No toca ningún otro módulo ni los tokens globales. Para revertir,
+   basta eliminar este bloque <style id="bib-dark">. */
+body.modo-oscuro #screen-biblioteca .content{background:#10151F}
+body.modo-oscuro .bib-intro{background:#171D2A;border-color:#2A3346;color:#AEB9C8}
+body.modo-oscuro .bib-q{background:#1A2130;border-color:#2E3850;color:#E6ECF4}
+body.modo-oscuro .bib-q::placeholder{color:#7A8698}
+body.modo-oscuro .bib-lib{color:#9FB7DC;border-bottom-color:#2A3346}
+body.modo-oscuro .bib-lib .bib-lib-n{background:#232C3E;color:#AEB9C8}
+body.modo-oscuro .bib-card{background:#1A2130;border-color:#2A3346}
+body.modo-oscuro .bib-card:active{background:#141A28}
+body.modo-oscuro .bib-ic{background:#232C3E}
+body.modo-oscuro .bib-ct-n{color:#CFE0F5}
+body.modo-oscuro .bib-ct-s{color:#8C99AC}
+body.modo-oscuro .bib-card-ar{color:#45506A}
+body.modo-oscuro .bib-empty,body.modo-oscuro .bib-loading,body.modo-oscuro .bib-err,body.modo-oscuro .bib-foot{color:#8C99AC}
+body.modo-oscuro .bib-foot{border-top-color:#2A3346}
+body.modo-oscuro .bib-back2{color:#8FB4E8}
+body.modo-oscuro .bib-page{background:#171D2A;border-color:#2A3346;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+body.modo-oscuro .bib-eyebrow{color:#8FB4E8}
+body.modo-oscuro .bib-art-h{color:#CFE0F5}
+body.modo-oscuro .bib-art{color:#CBD5E2}
+body.modo-oscuro .bib-art h3{color:#9FC0EE;border-top-color:#2A3346}
+body.modo-oscuro .bib-art h4{color:#9FC0EE}
+body.modo-oscuro .bib-art h5,body.modo-oscuro .bib-art h6{color:#C2CDDC}
+body.modo-oscuro .bib-art hr{border-top-color:#2A3346}
+/* índice */
+body.modo-oscuro .bib-toc{background:#1A2130;border-color:#2A3346}
+body.modo-oscuro .bib-toc>summary{color:#9FB7DC}
+body.modo-oscuro .bib-toc a{color:#BFD2EC}
+body.modo-oscuro .bib-toc li:not(:last-child) a{border-bottom-color:#2A3346}
+body.modo-oscuro .bib-toc a:active{background:#232C3E}
+/* navegación rápida por fases */
+body.modo-oscuro .bib-qnav{background:rgba(16,21,31,.97);border-bottom-color:#2A3346}
+body.modo-oscuro .bib-qlbl{color:#8C99AC}
+body.modo-oscuro .bib-qchip{background:#1E2636;border-color:#374257;color:#CFE0F5}
+body.modo-oscuro .bib-qchip:active{background:#262F43}
+body.modo-oscuro .bib-qchip.qn-danger{background:#3A211E;border-color:#6E3A33;color:#F0A99F}
+/* fase / apoyo */
+body.modo-oscuro .bib-art .ph{background:linear-gradient(90deg,rgba(120,160,230,.16),rgba(120,160,230,0));border-left-color:#5E86C8;color:#CFE0F5}
+body.modo-oscuro .bib-art .ph strong{color:#CFE0F5}
+body.modo-oscuro .bib-art li.L-phase{background:rgba(120,160,230,.16);border-left-color:#5E86C8;color:#CFE0F5}
+body.modo-oscuro .bib-art p.bib-apoyo{background:#1C2434;border-color:#2E3850;border-left-color:#5E86C8;color:#C6D2E2}
+body.modo-oscuro .bib-art p.bib-apoyo strong{color:#AFC6EC}
+/* tarjeta VERDE (YA PUEDE) */
+body.modo-oscuro .bib-art blockquote.bib-yapuede{background:rgba(31,138,76,.15);border-color:#2F6B46;border-left-color:#3FB06E}
+body.modo-oscuro .bib-art blockquote.bib-yapuede .yp-h strong{color:#6FD39C}
+body.modo-oscuro .bib-art blockquote.bib-yapuede>p:not(.yp-h)>strong{color:#6FD39C}
+body.modo-oscuro .bib-art blockquote.bib-yapuede li{color:#CBD6DF}
+body.modo-oscuro .bib-art blockquote.bib-yapuede strong{color:#86D9AB}
+body.modo-oscuro .bib-art blockquote.bib-yapuede li::marker{color:#3FB06E}
+/* tarjeta ROJA (TODAVÍA NO) */
+body.modo-oscuro .bib-art blockquote.bib-todavia{background:rgba(192,57,43,.16);border-color:#7A3A33;border-left-color:#D9544A}
+body.modo-oscuro .bib-art blockquote.bib-todavia .tn-h strong{color:#F3A79B}
+body.modo-oscuro .bib-art blockquote.bib-todavia li{color:#D8CBCA}
+body.modo-oscuro .bib-art blockquote.bib-todavia strong{color:#9FC0EE}
+body.modo-oscuro .bib-art blockquote.bib-todavia li::marker{color:#D9544A}
+/* dosis */
+body.modo-oscuro .bib-art blockquote.bib-yapuede .bib-dose,body.modo-oscuro .bib-art blockquote.bib-todavia .bib-dose{background:#123247;color:#9AD3EF}
+/* callouts SÍ/NO/prec/criterio/meta + bandera */
+body.modo-oscuro .bib-art li.L-si{background:rgba(31,138,76,.15)}
+body.modo-oscuro .bib-art li.L-no{background:rgba(192,57,43,.16)}
+body.modo-oscuro .bib-art li.L-prec{background:rgba(196,154,46,.15)}
+body.modo-oscuro .bib-art li.L-goal{background:rgba(90,130,210,.16)}
+body.modo-oscuro .bib-art li.L-meta{background:#1C2433;border-color:#45506A}
+body.modo-oscuro .bib-art li.L-flag{background:#3A1E1B;border-left-color:#D9544A;color:#F0B4AB}
+body.modo-oscuro .bib-art li.L-flag strong{color:#F3A79B}
+/* encabezados de peligro */
+body.modo-oscuro .bib-art h3.danger,body.modo-oscuro .bib-art h4.danger,body.modo-oscuro .bib-art h5.danger{color:#F0A99F;background:#351B18;border-left-color:#C0392B}
+/* [verificar] / urgencia / xref / código / mech */
+body.modo-oscuro .bib-art .bib-verif{background:#3A3320;color:#E6C878}
+body.modo-oscuro .bib-art .bib-urge{color:#F0A99F}
+body.modo-oscuro .bib-art a.bib-xref{color:#8FB4E8;border-bottom-color:#45506A}
+body.modo-oscuro .bib-art code{background:#232C3E;color:#9AA7B8}
+body.modo-oscuro .bib-art details.bib-mech{background:#1A2130;border-color:#2E3850}
+body.modo-oscuro .bib-art details.bib-mech>summary{color:#9FC0EE}
+body.modo-oscuro .bib-art details.bib-mech[open]>summary{background:#20293B;border-bottom-color:#2E3850}
+body.modo-oscuro .bib-art details.bib-mech .mech-hint{color:#8FB4E8}
+/* tablas */
+body.modo-oscuro .bib-art th{background:#223150;border-color:#2E3850;color:#E6ECF4}
+body.modo-oscuro .bib-art td{border-color:#2A3346;color:#CBD5E2}
+body.modo-oscuro .bib-art tbody tr:nth-child(even){background:#1C2433}
+body.modo-oscuro .bib-art table.bib-dtbl td:first-child{color:#9FC0EE}
+@media (max-width:560px){
+  body.modo-oscuro .bib-art tr{border-color:#2A3346;background:#171D2A}
+  body.modo-oscuro .bib-art tbody tr:nth-child(even){background:#171D2A}
+  body.modo-oscuro .bib-art td{border-top-color:#2A3346}
+  body.modo-oscuro .bib-art td::before{color:#9FC0EE}
+  body.modo-oscuro .bib-art td:first-child{background:#223150;color:#fff}
+}
+/* blockquote genérica / encuadre / agentes / SOAP */
+body.modo-oscuro .bib-art blockquote{background:#1A2130;border-left-color:var(--gold)}
+body.modo-oscuro .bib-art blockquote p{color:#CBD5E2}
+body.modo-oscuro .bib-art blockquote strong{color:#9FC0EE}
+body.modo-oscuro .bib-art blockquote.bib-encuadre{background:linear-gradient(180deg,#19233A,#141B2B);border-color:#2E3850;border-left-color:#5E86C8}
+body.modo-oscuro .bib-art blockquote.bib-encuadre p{color:#C6D2E2}
+body.modo-oscuro .bib-art blockquote.bib-encuadre .enc-h strong{color:#9FC0EE}
+body.modo-oscuro .bib-art blockquote.bib-encuadre .enc-ind strong{color:#6FD39C}
+body.modo-oscuro .bib-art blockquote.bib-encuadre .enc-ci strong{color:#F0A99F}
+body.modo-oscuro .bib-art blockquote.bib-encuadre .enc-prec strong{color:#E6C878}
+body.modo-oscuro .bib-art p.af-ind,body.modo-oscuro .bib-art p.af-ind+ul{background:rgba(31,138,76,.14);border-color:#2F6B46}
+body.modo-oscuro .bib-art p.af-ci,body.modo-oscuro .bib-art p.af-ci+ul{background:rgba(192,57,43,.15);border-color:#7A3A33}
+body.modo-oscuro .bib-art p.af-prec,body.modo-oscuro .bib-art p.af-prec+ul{background:rgba(196,154,46,.14);border-color:#6E5A2A}
+body.modo-oscuro .bib-art p.af-ind strong{color:#86D9AB}
+body.modo-oscuro .bib-art p.af-ci strong{color:#F0A99F}
+body.modo-oscuro .bib-art p.af-prec strong,body.modo-oscuro .bib-art p.af-prec+ul strong{color:#E6C878}
+body.modo-oscuro .bib-art p.af-ci+ul em{color:#9AA7B8}
+body.modo-oscuro .bib-soap{background:#14262B;border-color:#294A50;border-left-color:#3E8E99;color:#BBD4D8}
+body.modo-oscuro .bib-soap b{color:#8FD3DD}
+/* barra inferior: buscar + PDF */
+body.modo-oscuro .bib-find{background:#1A2130;border-color:#2E3850}
+body.modo-oscuro .bib-find input{color:#E6ECF4}
+body.modo-oscuro .bib-find-n{color:#9AA7B8}
+body.modo-oscuro .bib-find-nav{background:#232C3E;color:#BFD2EC}
+body.modo-oscuro .bib-find-nav:active{background:#2E3850}
+body.modo-oscuro .bib-pdfbtn{background:#2E4A7A}
+</style>
 <div class="screen" id="screen-biblioteca">
   <div class="topbar">
     <div class="topbar-left">
