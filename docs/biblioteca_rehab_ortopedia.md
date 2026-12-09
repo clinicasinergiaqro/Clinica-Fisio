@@ -2681,6 +2681,8 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 
 > **✅ YA PUEDE — ejercicios y dosificación**
 >
+> _Menú por grupo muscular: elegir según el déficit del paciente; no es obligatorio hacer todos._
+>
 > **Movilidad**
 >
 > - **Extensión pasiva** — talón sobre rodillo, rodilla libre; 3–5 min, 3–5 veces/día; progresar el tiempo sin dolor agudo. Prono con la pierna colgando solo si tolera y está autorizado.
@@ -2694,12 +2696,15 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 > **Cadera**
 >
 > - **Cadera sin liga** — abducción y aducción deslizando el talón; flexión de cadera con la rodilla cómoda; extensión de cadera en bipedestación con apoyo; 2 × 10.
-> - **Glúteo / tobillo** — isométricos de glúteo 2 × 10; bombeo de tobillo 20–30 repeticiones frecuentes; puente corto bilateral si tolera.
+> - **Glúteo** — isométricos de glúteo; 2 × 10.
+> - **Puente** — puente corto bilateral si tolera.
 >
 > **Tobillo y pie**
 >
+> - **Movilidad de tobillo** — bombeo de tobillo, 20–30 repeticiones frecuentes.
 > - **Movilidad distal** — bombas de tobillo, círculos suaves, inversión/eversión activa y flexión/extensión de dedos; 2 × 15–20, varias veces al día.
-> - **Sóleo y pie** — elevación de talones sentado, sin carga adicional y con flexión cómoda, 2 × 12–15; trípode plantar sentado 2 × 10, 5 s.
+> - **Sóleo** — elevación de talones sentado, sin carga adicional y con flexión cómoda; 2 × 12–15.
+> - **Pie (intrínsecos)** — trípode plantar sentado; 2 × 10, 5 s.
 >
 > **Estiramientos**
 >
@@ -2707,7 +2712,7 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 >
 > **Función**
 >
-> - **Función** — transferencia desde silla alta, cambios de peso con apoyo, marcha talón-punta; 3–5 min por bloque según tolerancia.
+> - **Transferencias y marcha** — transferencia desde silla alta, cambios de peso con apoyo, marcha talón-punta; 3–5 min por bloque según tolerancia.
 >
 > **🚫 TODAVÍA NO**
 >
@@ -2722,6 +2727,8 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 
 > **✅ YA PUEDE — ejercicios y dosificación**
 >
+> _Menú por grupo muscular: elegir según el déficit del paciente; no es obligatorio hacer todos._
+>
 > **Fuerza de rodilla**
 >
 > - **Extensión de rodilla (OKC, cadena abierta)** — sentado, extensión activa de 90° hacia 0° según tolerancia, 2–3 × 10–15; añadir resistencia ligera si hay control y buena respuesta.
@@ -2731,12 +2738,16 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 >
 > - **Cadera con liga proximal** — minibanda por encima de las rodillas: abducción sentada, clamshell, puente con abducción suave; 2–3 × 10–15.
 > - **Cadera en cuatro direcciones** — de pie con apoyo, liga anclada proximal al muslo: flexión, extensión, abducción y aducción hacia neutro; 2 × 10 por dirección, sin rotar la pelvis.
+> - **Aductores** — presión suave de una pelota entre los muslos; 2 × 10, 5 s.
 >
 > **Tobillo y pie**
 >
-> - **Tibiales y peroneos** — sentado, liga ligera anclada: dorsiflexión (tibial anterior), inversión con ligera flexión plantar (tibial posterior), eversión (peroneos); 2 × 12–15 por dirección, estabilizando la rodilla.
-> - **Tríceps sural** — elevación bilateral de talones con apoyo de manos y rodillas extendidas; sóleo sentado con rodillas flexionadas a tolerancia; 2–3 × 12–15.
-> - **Pie y aductores** — short foot sentado o de pie asistido, separación de dedos, presión suave de una pelota entre los muslos; 2 × 10, 5 s.
+> - **Tibial anterior** — sentado, liga ligera anclada: dorsiflexión; 2 × 12–15, estabilizando la rodilla.
+> - **Tibial posterior** — sentado, liga ligera anclada: inversión con ligera flexión plantar; 2 × 12–15, estabilizando la rodilla.
+> - **Peroneos** — sentado, liga ligera anclada: eversión; 2 × 12–15, estabilizando la rodilla.
+> - **Gastrocnemios** — elevación bilateral de talones con apoyo de manos y rodillas extendidas; 2–3 × 12–15.
+> - **Sóleo** — sóleo sentado con rodillas flexionadas a tolerancia; 2–3 × 12–15.
+> - **Musculatura intrínseca del pie** — short foot sentado o de pie asistido, separación de dedos; 2 × 10, 5 s.
 >
 > **Estiramientos y movilidad**
 >
@@ -2749,6 +2760,9 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 > **Función y cadena cerrada**
 >
 > - **Cadena cerrada** — sentadilla parcial 0–45°, sit-to-stand de silla alta, prensa bilateral ligera si tolera; 2–3 × 8–12.
+>
+> **Cardiovascular**
+>
 > - **Bicicleta** — sillín alto, balanceos parciales y luego vuelta completa sin forzar; 5–10 min.
 >
 > **🚫 TODAVÍA NO**
@@ -2764,9 +2778,12 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 
 > **✅ YA PUEDE — ejercicios y dosificación**
 >
+> _Menú por grupo muscular: elegir según el déficit del paciente; no es obligatorio hacer todos._
+>
 > **Fuerza de rodilla**
 >
-> - **Cuádriceps / isquiotibiales** — extensión sentada con liga o tobillera ligera; curl de rodilla de pie o sentado; 2–3 × 10–15, descenso controlado 2–3 s.
+> - **Cuádriceps (extensión de rodilla)** — extensión sentada con liga o tobillera ligera; 2–3 × 10–15, descenso controlado 2–3 s.
+> - **Isquiotibiales (flexión de rodilla)** — curl de rodilla de pie o sentado; 2–3 × 10–15, descenso controlado 2–3 s.
 >
 > **Cadera**
 >
@@ -2777,8 +2794,13 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 > **Tobillo y pie**
 >
 > - **Tobillo con resistencia** — dorsiflexión, inversión y eversión con liga moderada, 3 × 12–15; elevación de puntas con apoyo, manteniendo la alineación sin rotar la rodilla.
-> - **Sóleo y gastrocnemios** — talones de pie bilateral con descenso de 3 s; sóleo sentado con carga ligera sobre los muslos, lejos de la herida; 3 × 12–15.
-> - **Control del pie y tronco** — trípode plantar en mini-sentadilla, transferencias laterales, Pallof press con apoyo estable; 2–3 × 10–12.
+> - **Gastrocnemios** — talones de pie bilateral con descenso de 3 s; 3 × 12–15.
+> - **Sóleo** — sóleo sentado con carga ligera sobre los muslos, lejos de la herida; 3 × 12–15.
+> - **Control plantar** — trípode plantar en mini-sentadilla; 2–3 × 10–12.
+>
+> **Core / estabilización**
+>
+> - **Estabilización lumbopélvica** — transferencias laterales, Pallof press con apoyo estable; 2–3 × 10–12.
 >
 > **Estiramientos y movilidad**
 >
@@ -2809,6 +2831,8 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 
 > **✅ YA PUEDE — ejercicios y dosificación**
 >
+> _Menú por grupo muscular: elegir según el déficit del paciente; no es obligatorio hacer todos._
+>
 > **Fuerza de rodilla**
 >
 > - **Extensión de rodilla** — máquina, polea o liga con resistencia progresiva; 3 × 8–12, RPE 5–7/10, manteniendo la extensión terminal activa.
@@ -2827,14 +2851,19 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 >
 > - **Control excéntrico** — step-down 10–15 cm con 3 s de descenso; step-up lateral; 2–3 × 8–10.
 >
-> **Equilibrio y marcha**
->
-> - **Equilibrio / resistencia** — balance monopodal, alcances, marcha lateral y hacia atrás supervisada; bicicleta o elíptica si hay acceso seguro, 15–25 min.
->
 > **Tobillo y pie**
 >
-> - **Fuerza distal unilateral** — elevaciones de talón de bilateral a unilateral asistida, rodilla recta; sóleo sentado con carga progresiva o de pie con ligera flexión; 3 × 10–15.
+> - **Gastrocnemios** — elevaciones de talón de bilateral a unilateral asistida, rodilla recta; 3 × 10–15.
+> - **Sóleo** — sóleo sentado con carga progresiva o de pie con ligera flexión; 3 × 10–15.
 > - **Tibiales y peroneos** — liga más resistente o polea ligera, 3 × 10–15; elevación de puntas apoyado en pared; balance monopodal con alcance anterior/lateral y trípode plantar.
+>
+> **Equilibrio y propiocepción**
+>
+> - **Propiocepción** — balance monopodal, alcances, marcha lateral y hacia atrás supervisada.
+>
+> **Cardiovascular**
+>
+> - **Cardiovascular** — bicicleta o elíptica si hay acceso seguro; 15–25 min.
 >
 > **Estiramientos y movilidad**
 >
@@ -2852,6 +2881,8 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 **⚠️ UKA (8–12):** progresar resistencia, escaleras y autonomía por **pruebas funcionales y respuesta a 24 h**. _(orientación clínica extrapolada)_
 
 > **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú por grupo muscular: elegir según el déficit del paciente; no es obligatorio hacer todos._
 >
 > **Fuerza de rodilla**
 >
@@ -2896,7 +2927,9 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 
 > **✅ YA PUEDE — ejercicios y dosificación**
 >
-> **Fuerza de rodilla**
+> _Menú por grupo muscular: elegir según el déficit del paciente; no es obligatorio hacer todos._
+>
+> **Fuerza progresiva**
 >
 > - **Fuerza progresiva** — prensa, extensión de rodilla, sentadilla, bisagra de cadera, curl femoral y elevación de talón; 3–4 × 6–12, 2–3 días/semana.
 >

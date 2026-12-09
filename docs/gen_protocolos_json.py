@@ -322,29 +322,56 @@ def _link_xrefs(html):
     return re.sub(r'§\s?(\d+(?:\.\d+)?)', rep, html)
 
 # --- DELIMITADO Y DOCUMENTADO (laboratorio clínico TKA, 2026-12-08) ----------------
-# Resalta la DOSIS (series×reps, tiempo, frecuencia, RPE, grados, cm) SOLO dentro de los
-# <li> de las tarjetas verde (bib-yapuede) y roja (bib-todavia), para distinguirla del
-# NOMBRE del ejercicio (en negrita) y de la APLICACIÓN (texto normal). NO cambia palabras
-# ni números: únicamente envuelve el token en <span class="bib-dose">. Ámbito: SOLO esas
-# tarjetas → aplica a todos los protocolos semana-a-semana (mejora consistente del lector);
-# el contenido (texto) NO cambia (se verifica en regresión). Para revertir, basta quitar la
-# llamada a _dosis_resalta del pipeline de md2html.
+# Resalta los VALORES NUMÉRICOS dentro de los <li> de la tarjeta VERDE (bib-yapuede),
+# DISTINGUIENDO su significado por TIPO (no todos son "dosis"):
+#   bib-dose  dosificación (series × reps, frecuencia veces/día, días/semana)
+#   bib-rpe   intensidad (RPE)
+#   bib-tempo tempo / tiempo (segundos, minutos de ejecución o sostén)
+#   bib-rom   rango articular (grados °)
+#   bib-dist  parámetro de ejecución en distancia/altura (cm)
+# NO toca la tarjeta ROJA (TODAVÍA NO): los números de una prohibición son RESTRICCIONES,
+# no dosis ni objetivos → sin chip, para no sugerir autorización. Conservador: si el patrón
+# no es inequívoco se deja texto normal (no se reinterpretan fechas, fases, escalas ni
+# umbrales de alarma; el ámbito <li> de la tarjeta verde ya los excluye). No cambia palabras
+# ni números: solo envuelve el token en un <span>. Añade una LEYENDA por tarjeta con los
+# tipos presentes. Ámbito compartido: todos los protocolos semana-a-semana (verificado en
+# regresión que el TEXTO no cambia). Para revertir: quitar _dosis_resalta de md2html.
 _DOSE_RE=re.compile(
     r'(?<![\w>])('
-    r'\d+(?:[–-]\d+)?\s*[×x]\s*\d+(?:[–-]\d+)?(?:\s*[×x]\s*\d+(?:[–-]\d+)?)?(?:\s*(?:s|seg|min|rep|repeticiones?)\b)?'  # 2–3 × 30 s
-    r'|RPE\s*\d+(?:[–-]\d+)?(?:/10)?'                                           # RPE 5–7/10
-    r'|\d+(?:[–-]\d+)?\s*(?:s|seg|min|cm)\b'                                    # 20 s · 3–5 min · 10 cm
-    r'|\d+(?:[–-]\d+)?\s*(?:repeticiones?|rep)\b'                               # 20–30 repeticiones
+    r'RPE\s*\d+(?:[–-]\d+)?(?:/10)?'                                            # RPE 5–7/10
+    r'|\d+(?:[–-]\d+)?\s*[×x]\s*\d+(?:[–-]\d+)?(?:\s*[×x]\s*\d+(?:[–-]\d+)?)?(?:\s*(?:s|seg|segundos|min|rep|repeticiones?)\b)?'  # 2–3 × 30 s
     r'|\d+(?:[–-]\d+)?\s*veces?/(?:d[ií]a|semana)'                              # 3–5 veces/día
     r'|\d+(?:[–-]\d+)?\s*d[ií]as?/semana'                                       # 2–3 días/semana
-    r'|\d+(?:[–-]\d+)?°'                                                        # 0–45°
+    r'|\d+(?:[–-]\d+)?\s*(?:repeticiones?|rep)\b'                               # 20–30 repeticiones
+    r'|\d+(?:[–-]\d+)?\s*cm\b'                                                  # 10–15 cm
+    r'|\d+(?:[–-]\d+)?°'                                                        # 0–60°
+    r'|\d+(?:[–-]\d+)?\s*(?:s|seg|segundos|min)\b'                              # 5–10 s · 3–5 min  (tempo/tiempo)
     r')', re.I)
+_DOSE_LBL={'bib-dose':'dosis','bib-rpe':'RPE','bib-tempo':'tiempo','bib-rom':'rango°','bib-dist':'cm'}
+def _dose_class(t):
+    if re.search(r'rpe', t, re.I): return 'bib-rpe'
+    if re.search(r'[×x]', t) or re.search(r'veces|d[ií]as?/semana|/d[ií]a|repetic|\brep\b', t, re.I): return 'bib-dose'
+    if '°' in t: return 'bib-rom'
+    if re.search(r'\bcm\b', t): return 'bib-dist'
+    if re.search(r'\b(?:s|seg|segundos|min)\b', t, re.I): return 'bib-tempo'
+    return 'bib-dose'
 def _dosis_resalta(html):
-    def wrap_li(m):
-        return '<li>'+_DOSE_RE.sub(r'<span class="bib-dose">\1</span>', m.group(1))+'</li>'
     def per_card(m):
-        return m.group(1)+re.sub(r'<li>(.*?)</li>', wrap_li, m.group(2), flags=re.S)+m.group(3)
-    return re.sub(r'(<blockquote class="bib-(?:yapuede|todavia)">)(.*?)(</blockquote>)',
+        inner=m.group(2); used=set()
+        def wrap_li(mm):
+            def repl(d):
+                c=_dose_class(d.group(1)); used.add(c)
+                return '<span class="%s">%s</span>'%(c,d.group(1))
+            return '<li>'+_DOSE_RE.sub(repl, mm.group(1))+'</li>'
+        inner=re.sub(r'<li>(.*?)</li>', wrap_li, inner, flags=re.S)
+        if used:
+            orden=['bib-dose','bib-rpe','bib-tempo','bib-rom','bib-dist']
+            leg=' '.join('<span class="%s">%s</span>'%(c,_DOSE_LBL[c]) for c in orden if c in used)
+            leg='<p class="bib-leyenda">Código: '+leg+'</p>'
+            # insertar la leyenda justo tras el encabezado yp-h
+            inner=re.sub(r'(<p class="yp-h">.*?</p>)', r'\1\n'+leg, inner, count=1, flags=re.S)
+        return m.group(1)+inner+m.group(3)
+    return re.sub(r'(<blockquote class="bib-yapuede">)(.*?)(</blockquote>)',
                   per_card, html, flags=re.S)
 
 def md2html(body):
