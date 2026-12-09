@@ -1762,12 +1762,21 @@ body.modo-oscuro .topbar{background:#141824}
 .bib-art .ex-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:8px}
 .bib-art li.ex-card{margin:0;padding:11px 13px;background:var(--white);border:1px solid #DFE5EB;border-radius:11px;box-shadow:0 1px 2px rgba(21,43,68,.06);text-align:left}
 .bib-art li.ex-card .ex-name{display:block;font-weight:800;font-size:14px;color:var(--navy);line-height:1.3;margin:0 0 3px}
-.bib-art li.ex-card .ex-body{display:block;font-size:12.5px;line-height:1.56;color:#53677A;text-align:justify;text-justify:inter-word;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}
+/* Alineación IZQUIERDA uniforme (sin justificar ni cortar palabras → sin huecos) */
+.bib-art li.ex-card .ex-body{display:block;font-size:12.5px;line-height:1.56;color:#53677A;text-align:left;-webkit-hyphens:manual;hyphens:manual;overflow-wrap:break-word}
+/* DOSIS ESTRUCTURADA: fila de píldoras con etiqueta + valor, debajo de la descripción */
+.bib-art .ex-doses{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.bib-art .dose-pill{display:inline-flex;align-items:baseline;gap:6px;border-radius:8px;padding:4px 10px;line-height:1.3;border:1px solid transparent;font-variant-numeric:tabular-nums}
+.bib-art .dose-pill .dp-k{font-size:10px;font-weight:700;opacity:.82}
+.bib-art .dose-pill .dp-v{font-size:12.5px;font-weight:800}
+.bib-art .dose-pill.dp-dose{background:#E9F1F9;color:#245B86;border-color:#D6E4F2}
+.bib-art .dose-pill.dp-tempo{background:#E7F3EC;color:#267352;border-color:#D1E7DA}
+.bib-art .dose-pill.dp-rpe{background:#FBF1DA;color:#8A5E0C;border-color:#F0E1BA}
+.bib-art .dose-pill.dp-rom{background:#F1EAFA;color:#6B3FA0;border-color:#E3D4F3}
+.bib-art .dose-pill.dp-dist{background:#EDF0F5;color:#47536B;border-color:#DDE3ED}
 /* Escritorio: dos columnas de tarjetas (igual que la referencia) */
 @media (min-width:700px){ .bib-art .ex-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .bib-art li.ex-card{padding:14px 16px} .bib-art li.ex-card .ex-name{font-size:15px} .bib-art li.ex-card .ex-body{font-size:13px} }
-/* Celular muy estrecho (≤340px): la justificación deja huecos → alinear a la izquierda */
-@media (max-width:340px){ .bib-art li.ex-card .ex-body{text-align:left;hyphens:manual} }
 /* Callouts: qué sí / qué no / precaución / criterio / meta */
 .bib-art li.L-si,.bib-art li.L-no,.bib-art li.L-prec,.bib-art li.L-goal,.bib-art li.L-meta{list-style:none;position:relative;margin:6px 0 6px -10px;padding:6px 11px 6px 31px;border-radius:8px;border-left:3px solid;text-align:left}
 .bib-art li.L-si{background:#EAF7EF;border-color:#1F8A4C}
@@ -1967,12 +1976,18 @@ body.modo-oscuro .bib-art blockquote.bib-todavia>p:not(.tn-h){color:#F3C6CA}
 body.modo-oscuro .bib-art blockquote.bib-todavia li{color:#F3C6CA}
 body.modo-oscuro .bib-art blockquote.bib-todavia li::before{color:#FF9AA0}
 body.modo-oscuro .bib-art blockquote.bib-todavia strong{color:#FFB7BC}
-/* dosis (ref. visual oscura) */
+/* dosis inline (ref. visual oscura) */
 body.modo-oscuro .bib-art blockquote.bib-yapuede .bib-dose{background:#263F58;color:#B9DEFC}
 body.modo-oscuro .bib-art blockquote.bib-yapuede .bib-rpe{background:#3A3016;color:#E8C66B}
 body.modo-oscuro .bib-art blockquote.bib-yapuede .bib-tempo{background:#244C3D;color:#B4EBCE}
 body.modo-oscuro .bib-art blockquote.bib-yapuede .bib-rom{background:#2A1E3E;color:#C6A6EC}
 body.modo-oscuro .bib-art blockquote.bib-yapuede .bib-dist{background:#242A38;color:#AEB9CC}
+/* dosis ESTRUCTURADA (píldoras con etiqueta) — oscuro */
+body.modo-oscuro .bib-art .dose-pill.dp-dose{background:#263F58;color:#B9DEFC;border-color:#31506E}
+body.modo-oscuro .bib-art .dose-pill.dp-tempo{background:#244C3D;color:#B4EBCE;border-color:#2F6350}
+body.modo-oscuro .bib-art .dose-pill.dp-rpe{background:#3A3016;color:#E8C66B;border-color:#4E4120}
+body.modo-oscuro .bib-art .dose-pill.dp-rom{background:#2A1E3E;color:#C6A6EC;border-color:#3A2A52}
+body.modo-oscuro .bib-art .dose-pill.dp-dist{background:#242A38;color:#AEB9CC;border-color:#333B4C}
 body.modo-oscuro .bib-art blockquote.bib-yapuede>p>em{color:#9AA7B8}
 body.modo-oscuro .bib-art blockquote.bib-yapuede p.bib-leyenda{color:#8C99AC}
 /* callouts SÍ/NO/prec/criterio/meta + bandera */

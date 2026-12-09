@@ -380,27 +380,94 @@ def _dosis_resalta(html):
 # <li class="ex-card"> con nombre (.ex-name) y explicación (.ex-body) SEPARADOS. NO cambia
 # el texto clínico ni los chips de dosis (ya insertados por _dosis_resalta): solo envuelve.
 # Para revertir: quitar _premium_layout del pipeline de md2html.
+# Clasifica la etiqueta de un campo de dosis estructurado → color de píldora por tipo.
+def _dose_pill_cls(k):
+    kk=norm(k)
+    if 'tempo' in kk or 'tiempo' in kk: return 'dp-tempo'
+    if 'rpe' in kk or 'esfuerzo' in kk: return 'dp-rpe'
+    if 'rango' in kk or 'rom' in kk or 'grado' in kk or '°' in k: return 'dp-rom'
+    if 'altura' in kk or ' cm' in (' '+kk) or 'distan' in kk: return 'dp-dist'
+    return 'dp-dose'   # dosis / series / repeticiones / pasos / bloque / carga ...
+
+# Devuelve el índice justo DESPUÉS del </ul> que cierra el <ul> que empieza en `start`
+# (equilibra <ul>/</ul> anidados; -1 si no cierra).
+def _balanced_ul(s, start):
+    depth=0; i=start
+    while i < len(s):
+        if s.startswith('<ul>', i): depth+=1; i+=4
+        elif s.startswith('</ul>', i):
+            depth-=1; i+=5
+            if depth==0: return i
+        else: i+=1
+    return -1
+
+# --- Refinamiento premium + DOSIS ESTRUCTURADA (campos explícitos del Markdown) --------------
+# NUEVO (2026-12-09, convención del laboratorio): un ejercicio puede traer una SUB-LISTA de
+# campos "Etiqueta: valor" (Dosis / Series × repeticiones / Tempo / RPE / Rango / Altura ...).
+# Se renderizan como FILA DE PÍLDORAS con etiqueta + valor, debajo de la descripción. El valor
+# conserva el texto tal cual (unidades/condiciones incluidas); NO se inventa ni se extrae de la
+# prosa. FALLBACK: un ejercicio SIN sub-lista mantiene el formato anterior (dosis inline). NO
+# migra automáticamente otros protocolos ni toca el contenido clínico.
 def _premium_layout(html):
+    def _doses_block(ul_html):
+        items=re.findall(r'<li>(.*?)</li>', ul_html, flags=re.S)
+        ps=[]
+        for it in items:
+            it=re.sub(r'</?span[^>]*>','',it).strip()   # quita chips inline; el valor va crudo
+            if ':' in it:
+                k,v=it.split(':',1); k=k.strip(); v=v.strip().rstrip('.')
+                if not v: continue
+                ps.append('<span class="dose-pill %s"><span class="dp-k">%s</span><span class="dp-v">%s</span></span>'%(_dose_pill_cls(k),k,v))
+            elif it:
+                ps.append('<span class="dose-pill dp-dose"><span class="dp-v">%s</span></span>'%it)
+        return '<div class="ex-doses">'+''.join(ps)+'</div>' if ps else ''
+    def _card_from_li(inner):
+        doses=''
+        mu=re.search(r'<ul>(.*?)</ul>\s*$', inner, flags=re.S)
+        if mu:
+            doses=_doses_block(mu.group(1)); inner=inner[:mu.start()]
+        mn=re.match(r'\s*<strong>(.*?)</strong>(.*)$', inner, flags=re.S)
+        if mn:
+            name=mn.group(1); body=re.sub(r'^\s*—\s*','',mn.group(2)).strip()
+        else:
+            name=''; body=inner.strip()
+        parts=('<span class="ex-name">'+name+'</span>') if name else ''
+        if body: parts+='<span class="ex-body">'+body+'</span>'
+        parts+=doses
+        return '<li class="ex-card">'+parts+'</li>'
     def do_li(ul_inner):
-        def one(m):
-            name=m.group(1); body=re.sub(r'^\s*—\s*','',m.group(2)).strip()
-            if body:
-                return '<li class="ex-card"><span class="ex-name">'+name+'</span><span class="ex-body">'+body+'</span></li>'
-            return '<li class="ex-card"><span class="ex-name">'+name+'</span></li>'
-        out=re.sub(r'<li>\s*<strong>(.*?)</strong>(.*?)</li>', one, ul_inner, flags=re.S)
-        out=re.sub(r'<li>(?!\s*class)', '<li class="ex-card">', out)  # li sin nombre en negrita (raro)
-        return out
-    def grp(g):
-        n=len(re.findall(r'<li\b', g.group(2)))
+        out=[]; i=0; n=len(ul_inner)
+        while True:
+            s=ul_inner.find('<li', i)
+            if s<0: break
+            gt=ul_inner.find('>', s); j=gt+1; depth=1
+            while j<n and depth>0:
+                nli=ul_inner.find('<li', j); ncl=ul_inner.find('</li>', j)
+                if ncl<0: j=n; break
+                if nli!=-1 and nli<ncl: depth+=1; j=ul_inner.find('>', nli)+1
+                else: depth-=1; j=ncl+5
+            out.append(_card_from_li(ul_inner[gt+1:j-5])); i=j
+        return ''.join(out)
+    def render_group(label, ul_inner):
+        cards=do_li(ul_inner)
+        n=cards.count('<li class="ex-card">')
         cnt=('<span class="ex-count">%d ejercicio%s</span>'%(n,'' if n==1 else 's')) if n else ''
-        return ('<section class="ex-group"><div class="ex-ghead"><span class="ex-gname">'+g.group(1)+'</span>'+cnt+'</div>'
-                '<ul class="ex-list">'+do_li(g.group(2))+'</ul></section>')
+        return ('<section class="ex-group"><div class="ex-ghead"><span class="ex-gname">'+label+'</span>'+cnt+'</div>'
+                '<ul class="ex-list">'+cards+'</ul></section>')
     def per_card(m):
-        inner=re.sub(r'<p><strong>([^<]+)</strong></p>\s*<ul>(.*?)</ul>', grp, m.group(1), flags=re.S)
-        # Fallback: listas SIN etiqueta de grupo (protocolos planos) → también a tarjetas.
-        inner=re.sub(r'<ul>(.*?)</ul>',
-                     lambda u:'<ul class="ex-list">'+do_li(u.group(1))+'</ul>', inner, flags=re.S)
-        return '<blockquote class="bib-yapuede ya-premium">'+inner+'</blockquote>'
+        inner=m.group(1); out=[]; i=0
+        while True:
+            mu=inner.find('<ul>', i)
+            if mu<0: out.append(inner[i:]); break
+            seg=inner[i:mu]
+            gm=re.search(r'<p><strong>([^<]+)</strong></p>\s*$', seg)
+            end=_balanced_ul(inner, mu); ul_inner=inner[mu+4:end-5]
+            if gm:
+                out.append(seg[:gm.start()]); out.append(render_group(gm.group(1), ul_inner))
+            else:
+                out.append(seg); out.append('<ul class="ex-list">'+do_li(ul_inner)+'</ul>')
+            i=end
+        return '<blockquote class="bib-yapuede ya-premium">'+''.join(out)+'</blockquote>'
     return re.sub(r'<blockquote class="bib-yapuede">(.*?)</blockquote>', per_card, html, flags=re.S)
 
 def md2html(body):

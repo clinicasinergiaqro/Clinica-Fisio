@@ -2782,14 +2782,20 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 >
 > **Fuerza de rodilla**
 >
-> - **Cuádriceps (extensión de rodilla)** — extensión sentada con liga o tobillera ligera; 2–3 × 10–15, descenso controlado 2–3 s.
-> - **Isquiotibiales (flexión de rodilla)** — curl de rodilla de pie o sentado; 2–3 × 10–15, descenso controlado 2–3 s.
+> - **Cuádriceps (extensión de rodilla)** — extensión sentada con liga o tobillera ligera; descenso controlado.
+>     - Series × repeticiones: 2–3 × 10–15
+>     - Tempo de descenso: 2–3 s
+> - **Isquiotibiales (flexión de rodilla)** — curl de rodilla de pie o sentado; descenso controlado.
+>     - Series × repeticiones: 2–3 × 10–15
+>     - Tempo de descenso: 2–3 s
 >
 > **Cadera**
 >
-> - **Liga distal en cadera** — anclaje bajo y banda al tobillo: flexión, extensión, abducción y aducción controladas; 2–3 × 10–12 por dirección, iniciando con apoyo bilateral de manos.
+> - **Liga distal en cadera** — anclaje bajo y banda al tobillo: flexión, extensión, abducción y aducción controladas; iniciando con apoyo bilateral de manos.
+>     - Series × repeticiones por dirección: 2–3 × 10–12
 > - **Movimientos compuestos** — abducción + extensión diagonal; flexión + abducción diagonal; retorno lento a neutro; 2 × 10, evitando la torsión de rodilla y la compensación lumbar.
-> - **Desplazamientos con liga** — pasos laterales con banda sobre las rodillas (progresar a tobillos si hay control); caminata diagonal corta con banda proximal; 2 × 6–10 pasos.
+> - **Desplazamientos con liga** — pasos laterales con banda sobre las rodillas (progresar a tobillos si hay control); caminata diagonal corta con banda proximal.
+>     - Dosis del bloque: 2 × 6–10 pasos
 >
 > **Tobillo y pie**
 >
