@@ -2694,7 +2694,11 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 >
 > **Fuerza de rodilla**
 >
-> - **Cuádriceps / extensión activa** — quad sets 2–3 × 10, sostener 5–10 s; extensión corta sobre rodillo y extensión sentada sin carga si tolera, 2 × 8–12.
+> - **Cuádriceps — activación isométrica (quad sets)** — contracción isométrica de cuádriceps.
+>     - Series × repeticiones: 2–3 × 10
+>     - Sostén: 5–10 s
+> - **Extensión activa de rodilla** — extensión corta sobre rodillo y extensión sentada sin carga si tolera.
+>     - Dosis del bloque: 2 × 8–12
 > - **Elevación de pierna recta (SLR)** — en supino, solo sin lag de extensión relevante; si hay lag, asistir y priorizar la activación.
 >     - Series × repeticiones: 2 × 8–12
 >
@@ -2779,11 +2783,17 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 >
 > **Estiramientos y movilidad**
 >
-> - **Movilidad y estiramientos** — gastrocnemio con rodilla recta y sóleo con rodilla flexionada, apoyo en pared, 2–3 × 20–30 s; isquiotibiales y flexores de cadera suaves; dorsiflexión rodilla-a-pared 2 × 10.
+> - **Estiramiento de gastrocnemio y sóleo** — apoyo en pared; rodilla recta para gastrocnemio y flexionada para sóleo.
+>     - Dosis del bloque: 2–3 × 20–30 s
+> - **Estiramientos de isquiotibiales y flexores de cadera** — suaves; dosificación individualizada (sin cifra especificada en el protocolo).
+> - **Movilidad de dorsiflexión rodilla-a-pared** — realizar según tolerancia.
+>     - Series × repeticiones: 2 × 10
 >
 > **Equilibrio y marcha**
 >
-> - **Marcha y equilibrio** — step-up de 5–10 cm con barandal; transferencia lateral y anteroposterior; tándem asistido; 2 × 8 o 3 × 20 s.
+> - **Marcha y equilibrio — bloque de opciones** — step-up con barandal; transferencias laterales y anteroposteriores; tándem asistido. Seleccionar la modalidad y la dosis según el ejercicio elegido y el control del paciente.
+>     - Altura del step-up: 5–10 cm
+>     - Dosis del bloque (alternativas): 2 × 8 o 3 × 20 s
 >
 > **Función y cadena cerrada**
 >
@@ -2830,8 +2840,8 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 >
 > **Tobillo y pie**
 >
-> - **Tobillo con resistencia** — dorsiflexión, inversión y eversión con liga moderada; además, elevación de puntas con apoyo, manteniendo la alineación sin rotar la rodilla.
->     - Series × repeticiones: 3 × 12–15
+> - **Tobillo con resistencia** — dorsiflexión, inversión y eversión con liga moderada; además, elevación de puntas con apoyo (sin dosis propia especificada), manteniendo la alineación sin rotar la rodilla.
+>     - Series × repeticiones (dorsiflexión/inversión/eversión): 3 × 12–15
 > - **Gastrocnemios** — talones de pie bilateral.
 >     - Series × repeticiones: 3 × 12–15
 >     - Tempo de descenso: 3 s
@@ -2902,9 +2912,9 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 >
 > **Control excéntrico**
 >
-> - **Control excéntrico** — step-down 10–15 cm; step-up lateral.
+> - **Control excéntrico** — step-down 10–15 cm (el tempo de descenso corresponde al step-down); step-up lateral.
 >     - Series × repeticiones: 2–3 × 8–10
->     - Tempo de descenso: 3 s
+>     - Tempo de descenso (step-down): 3 s
 >
 > **Tobillo y pie**
 >
@@ -2918,6 +2928,7 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 > **Equilibrio y propiocepción**
 >
 > - **Propiocepción** — balance monopodal, alcances, marcha lateral y hacia atrás supervisada.
+> - **Reeducación de la marcha** — practicar contacto de talón, avance tibial y despegue sin compensación; dosificación individualizada (sin cifra especificada en el protocolo).
 >
 > **Cardiovascular**
 >
@@ -2926,7 +2937,10 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 >
 > **Estiramientos y movilidad**
 >
-> - **Movilidad y marcha** — rodilla-a-pared 2 × 10, estiramientos de gastrocnemio/sóleo 3 × 30 s; practicar contacto de talón, avance tibial y despegue sin compensación.
+> - **Movilidad de dorsiflexión rodilla-a-pared** — ejercicio de movilidad de tobillo.
+>     - Series × repeticiones: 2 × 10
+> - **Estiramientos de gastrocnemio y sóleo** — según déficit.
+>     - Dosis del bloque: 3 × 30 s
 >
 > **🚫 TODAVÍA NO**
 >
@@ -2963,8 +2977,11 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 >
 > **Tobillo y pie**
 >
-> - **Potencia distal sin impacto** — elevaciones de talón con carga y subida ágil controlada, descenso lento; sóleo sentado 3 × 8–12; progresar a unilateral según control.
-> - **Estabilidad dinámica** — eversión/inversión resistida, marcha lateral, alcance multidireccional y transporte de carga ligera; 3 × 10–15 o 3 × 30 s, sin pivotes sobre el pie fijo.
+> - **Potencia distal sin impacto — elevaciones de talón** — con carga y subida ágil controlada, descenso lento; progresar a unilateral según control. Dosificación individualizada (sin cifra especificada en el protocolo).
+> - **Sóleo sentado** — trabajo de sóleo sentado, dentro del bloque de potencia distal sin impacto.
+>     - Series × repeticiones: 3 × 8–12
+> - **Estabilidad dinámica — bloque de opciones** — eversión/inversión resistida, marcha lateral, alcance multidireccional y transporte de carga ligera; sin pivotes sobre el pie fijo. Seleccionar la modalidad y la dosis según el ejercicio elegido.
+>     - Dosis del bloque (alternativas): 3 × 10–15 o 3 × 30 s
 >
 > **Estiramientos y movilidad**
 >
@@ -2978,8 +2995,8 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 >
 > **Resistencia**
 >
-> - **Resistencia** — bici o elíptica; caminata en terreno variable, progresando la duración antes que la velocidad.
->     - Duración: 20–30 min
+> - **Resistencia** — bici o elíptica; caminata en terreno variable, progresando la duración antes que la velocidad (la caminata no toma automáticamente la cifra de bici/elíptica).
+>     - Duración (bici/elíptica): 20–30 min
 >
 > **🚫 TODAVÍA NO**
 >

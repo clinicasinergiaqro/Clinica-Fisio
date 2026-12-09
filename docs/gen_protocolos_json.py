@@ -409,6 +409,17 @@ def _balanced_ul(s, start):
 # prosa. FALLBACK: un ejercicio SIN sub-lista mantiene el formato anterior (dosis inline). NO
 # migra automáticamente otros protocolos ni toca el contenido clínico.
 def _premium_layout(html):
+    def _dp_value(v):
+        # El valor puede envolver SOLO entre alternativas completas (separadores o/ó/ / ), nunca
+        # cortando una cifra o su unidad. Cada tramo va en un chunk sin corte; el separador es
+        # el único punto de salto. Un valor simple ("2–3 × 10–15") queda en un solo chunk.
+        parts=re.split(r'(\s+(?:o|ó|/)\s+)', v)
+        out=[]
+        for p in parts:
+            if not p: continue
+            if re.fullmatch(r'\s+(?:o|ó|/)\s+', p): out.append(p)          # salto permitido
+            else: out.append('<span class="dp-chunk">%s</span>'%p)         # tramo íntegro
+        return ''.join(out)
     def _doses_block(ul_html):
         items=re.findall(r'<li>(.*?)</li>', ul_html, flags=re.S)
         ps=[]
@@ -417,9 +428,9 @@ def _premium_layout(html):
             if ':' in it:
                 k,v=it.split(':',1); k=k.strip(); v=v.strip().rstrip('.')
                 if not v: continue
-                ps.append('<span class="dose-pill %s"><span class="dp-k">%s</span><span class="dp-v">%s</span></span>'%(_dose_pill_cls(k),k,v))
+                ps.append('<span class="dose-pill %s"><span class="dp-k">%s</span><span class="dp-v">%s</span></span>'%(_dose_pill_cls(k),k,_dp_value(v)))
             elif it:
-                ps.append('<span class="dose-pill dp-dose"><span class="dp-v">%s</span></span>'%it)
+                ps.append('<span class="dose-pill dp-dose"><span class="dp-v">%s</span></span>'%_dp_value(it))
         return '<div class="ex-doses">'+''.join(ps)+'</div>' if ps else ''
     def _card_from_li(inner):
         doses=''
