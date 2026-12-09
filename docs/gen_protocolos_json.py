@@ -391,7 +391,9 @@ def _premium_layout(html):
         out=re.sub(r'<li>(?!\s*class)', '<li class="ex-card">', out)  # li sin nombre en negrita (raro)
         return out
     def grp(g):
-        return ('<section class="ex-group"><div class="ex-ghead">'+g.group(1)+'</div>'
+        n=len(re.findall(r'<li\b', g.group(2)))
+        cnt=('<span class="ex-count">%d ejercicio%s</span>'%(n,'' if n==1 else 's')) if n else ''
+        return ('<section class="ex-group"><div class="ex-ghead"><span class="ex-gname">'+g.group(1)+'</span>'+cnt+'</div>'
                 '<ul class="ex-list">'+do_li(g.group(2))+'</ul></section>')
     def per_card(m):
         inner=re.sub(r'<p><strong>([^<]+)</strong></p>\s*<ul>(.*?)</ul>', grp, m.group(1), flags=re.S)
