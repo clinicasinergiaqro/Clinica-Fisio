@@ -2685,34 +2685,49 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 >
 > **Movilidad**
 >
-> - **Extensión pasiva** — talón sobre rodillo, rodilla libre; 3–5 min, 3–5 veces/día; progresar el tiempo sin dolor agudo. Prono con la pierna colgando solo si tolera y está autorizado.
-> - **Flexión asistida** — deslizamiento de talón en supino o sentado con ayuda de la pierna contraria; 2–3 × 10, varias veces/día.
+> - **Extensión pasiva** — talón sobre rodillo, rodilla libre; progresar el tiempo sin dolor agudo. Prono con la pierna colgando solo si tolera y está autorizado.
+>     - Duración: 3–5 min
+>     - Frecuencia: 3–5 veces/día
+> - **Flexión asistida** — deslizamiento de talón en supino o sentado con ayuda de la pierna contraria.
+>     - Series × repeticiones: 2–3 × 10
+>     - Frecuencia: varias veces/día
 >
 > **Fuerza de rodilla**
 >
 > - **Cuádriceps / extensión activa** — quad sets 2–3 × 10, sostener 5–10 s; extensión corta sobre rodillo y extensión sentada sin carga si tolera, 2 × 8–12.
-> - **Elevación de pierna recta (SLR)** — en supino, 2 × 8–12, solo sin lag de extensión relevante; si hay lag, asistir y priorizar la activación.
+> - **Elevación de pierna recta (SLR)** — en supino, solo sin lag de extensión relevante; si hay lag, asistir y priorizar la activación.
+>     - Series × repeticiones: 2 × 8–12
 >
 > **Cadera**
 >
-> - **Cadera sin liga** — abducción y aducción deslizando el talón; flexión de cadera con la rodilla cómoda; extensión de cadera en bipedestación con apoyo; 2 × 10.
-> - **Glúteo** — isométricos de glúteo; 2 × 10.
+> - **Cadera sin liga** — abducción y aducción deslizando el talón; flexión de cadera con la rodilla cómoda; extensión de cadera en bipedestación con apoyo.
+>     - Series × repeticiones: 2 × 10
+> - **Glúteo** — isométricos de glúteo.
+>     - Series × repeticiones: 2 × 10
 > - **Puente** — puente corto bilateral si tolera.
 >
 > **Tobillo y pie**
 >
-> - **Movilidad de tobillo** — bombeo de tobillo, 20–30 repeticiones frecuentes.
-> - **Movilidad distal** — bombas de tobillo, círculos suaves, inversión/eversión activa y flexión/extensión de dedos; 2 × 15–20, varias veces al día.
-> - **Sóleo** — elevación de talones sentado, sin carga adicional y con flexión cómoda; 2 × 12–15.
-> - **Pie (intrínsecos)** — trípode plantar sentado; 2 × 10, 5 s.
+> - **Movilidad de tobillo** — bombeo de tobillo, frecuente.
+>     - Repeticiones: 20–30
+> - **Movilidad distal** — bombas de tobillo, círculos suaves, inversión/eversión activa y flexión/extensión de dedos.
+>     - Series × repeticiones: 2 × 15–20
+>     - Frecuencia: varias veces al día
+> - **Sóleo** — elevación de talones sentado, sin carga adicional y con flexión cómoda.
+>     - Series × repeticiones: 2 × 12–15
+> - **Pie (intrínsecos)** — trípode plantar sentado.
+>     - Series × repeticiones: 2 × 10
+>     - Sostén: 5 s
 >
 > **Estiramientos**
 >
-> - **Estiramiento de gastrocnemio** — en supino, rodilla extendida y toalla en el antepié, dorsiflexión suave; 2–3 × 20 s, sin dolor de pantorrilla ni tensión sobre la herida.
+> - **Estiramiento de gastrocnemio** — en supino, rodilla extendida y toalla en el antepié, dorsiflexión suave; sin dolor de pantorrilla ni tensión sobre la herida.
+>     - Series × tiempo: 2–3 × 20 s
 >
 > **Función**
 >
-> - **Transferencias y marcha** — transferencia desde silla alta, cambios de peso con apoyo, marcha talón-punta; 3–5 min por bloque según tolerancia.
+> - **Transferencias y marcha** — transferencia desde silla alta, cambios de peso con apoyo, marcha talón-punta; según tolerancia.
+>     - Duración del bloque: 3–5 min
 >
 > **🚫 TODAVÍA NO**
 >
@@ -2731,23 +2746,36 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 >
 > **Fuerza de rodilla**
 >
-> - **Extensión de rodilla (OKC, cadena abierta)** — sentado, extensión activa de 90° hacia 0° según tolerancia, 2–3 × 10–15; añadir resistencia ligera si hay control y buena respuesta.
-> - **Extensión terminal (TKE)** — liga anclada delante a la altura de la rodilla, por detrás de la rodilla operada; extender desde ligera flexión sin hiperextender; 2–3 × 12.
+> - **Extensión de rodilla (OKC, cadena abierta)** — sentado, extensión activa de 90° hacia 0° según tolerancia; añadir resistencia ligera si hay control y buena respuesta.
+>     - Series × repeticiones: 2–3 × 10–15
+> - **Extensión terminal (TKE)** — liga anclada delante a la altura de la rodilla, por detrás de la rodilla operada; extender desde ligera flexión sin hiperextender.
+>     - Series × repeticiones: 2–3 × 12
 >
 > **Cadera**
 >
-> - **Cadera con liga proximal** — minibanda por encima de las rodillas: abducción sentada, clamshell, puente con abducción suave; 2–3 × 10–15.
-> - **Cadera en cuatro direcciones** — de pie con apoyo, liga anclada proximal al muslo: flexión, extensión, abducción y aducción hacia neutro; 2 × 10 por dirección, sin rotar la pelvis.
-> - **Aductores** — presión suave de una pelota entre los muslos; 2 × 10, 5 s.
+> - **Cadera con liga proximal** — minibanda por encima de las rodillas: abducción sentada, clamshell, puente con abducción suave.
+>     - Series × repeticiones: 2–3 × 10–15
+> - **Cadera en cuatro direcciones** — de pie con apoyo, liga anclada proximal al muslo: flexión, extensión, abducción y aducción hacia neutro; sin rotar la pelvis.
+>     - Series × repeticiones por dirección: 2 × 10
+> - **Aductores** — presión suave de una pelota entre los muslos.
+>     - Series × repeticiones: 2 × 10
+>     - Sostén: 5 s
 >
 > **Tobillo y pie**
 >
-> - **Tibial anterior** — sentado, liga ligera anclada: dorsiflexión; 2 × 12–15, estabilizando la rodilla.
-> - **Tibial posterior** — sentado, liga ligera anclada: inversión con ligera flexión plantar; 2 × 12–15, estabilizando la rodilla.
-> - **Peroneos** — sentado, liga ligera anclada: eversión; 2 × 12–15, estabilizando la rodilla.
-> - **Gastrocnemios** — elevación bilateral de talones con apoyo de manos y rodillas extendidas; 2–3 × 12–15.
-> - **Sóleo** — sóleo sentado con rodillas flexionadas a tolerancia; 2–3 × 12–15.
-> - **Musculatura intrínseca del pie** — short foot sentado o de pie asistido, separación de dedos; 2 × 10, 5 s.
+> - **Tibial anterior** — sentado, liga ligera anclada: dorsiflexión; estabilizando la rodilla.
+>     - Series × repeticiones: 2 × 12–15
+> - **Tibial posterior** — sentado, liga ligera anclada: inversión con ligera flexión plantar; estabilizando la rodilla.
+>     - Series × repeticiones: 2 × 12–15
+> - **Peroneos** — sentado, liga ligera anclada: eversión; estabilizando la rodilla.
+>     - Series × repeticiones: 2 × 12–15
+> - **Gastrocnemios** — elevación bilateral de talones con apoyo de manos y rodillas extendidas.
+>     - Series × repeticiones: 2–3 × 12–15
+> - **Sóleo** — sóleo sentado con rodillas flexionadas a tolerancia.
+>     - Series × repeticiones: 2–3 × 12–15
+> - **Musculatura intrínseca del pie** — short foot sentado o de pie asistido, separación de dedos.
+>     - Series × repeticiones: 2 × 10
+>     - Sostén: 5 s
 >
 > **Estiramientos y movilidad**
 >
@@ -2759,11 +2787,13 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 >
 > **Función y cadena cerrada**
 >
-> - **Cadena cerrada** — sentadilla parcial 0–45°, sit-to-stand de silla alta, prensa bilateral ligera si tolera; 2–3 × 8–12.
+> - **Cadena cerrada** — sentadilla parcial 0–45°, sit-to-stand de silla alta, prensa bilateral ligera si tolera.
+>     - Series × repeticiones: 2–3 × 8–12
 >
 > **Cardiovascular**
 >
-> - **Bicicleta** — sillín alto, balanceos parciales y luego vuelta completa sin forzar; 5–10 min.
+> - **Bicicleta** — sillín alto, balanceos parciales y luego vuelta completa sin forzar.
+>     - Duración: 5–10 min
 >
 > **🚫 TODAVÍA NO**
 >
@@ -2793,36 +2823,47 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 >
 > - **Liga distal en cadera** — anclaje bajo y banda al tobillo: flexión, extensión, abducción y aducción controladas; iniciando con apoyo bilateral de manos.
 >     - Series × repeticiones por dirección: 2–3 × 10–12
-> - **Movimientos compuestos** — abducción + extensión diagonal; flexión + abducción diagonal; retorno lento a neutro; 2 × 10, evitando la torsión de rodilla y la compensación lumbar.
+> - **Movimientos compuestos** — abducción + extensión diagonal; flexión + abducción diagonal; retorno lento a neutro; evitando la torsión de rodilla y la compensación lumbar.
+>     - Series × repeticiones: 2 × 10
 > - **Desplazamientos con liga** — pasos laterales con banda sobre las rodillas (progresar a tobillos si hay control); caminata diagonal corta con banda proximal.
 >     - Dosis del bloque: 2 × 6–10 pasos
 >
 > **Tobillo y pie**
 >
-> - **Tobillo con resistencia** — dorsiflexión, inversión y eversión con liga moderada, 3 × 12–15; elevación de puntas con apoyo, manteniendo la alineación sin rotar la rodilla.
-> - **Gastrocnemios** — talones de pie bilateral con descenso de 3 s; 3 × 12–15.
-> - **Sóleo** — sóleo sentado con carga ligera sobre los muslos, lejos de la herida; 3 × 12–15.
-> - **Control plantar** — trípode plantar en mini-sentadilla; 2–3 × 10–12.
+> - **Tobillo con resistencia** — dorsiflexión, inversión y eversión con liga moderada; además, elevación de puntas con apoyo, manteniendo la alineación sin rotar la rodilla.
+>     - Series × repeticiones: 3 × 12–15
+> - **Gastrocnemios** — talones de pie bilateral.
+>     - Series × repeticiones: 3 × 12–15
+>     - Tempo de descenso: 3 s
+> - **Sóleo** — sóleo sentado con carga ligera sobre los muslos, lejos de la herida.
+>     - Series × repeticiones: 3 × 12–15
+> - **Control plantar** — trípode plantar en mini-sentadilla.
+>     - Series × repeticiones: 2–3 × 10–12
 >
 > **Core / estabilización**
 >
-> - **Estabilización lumbopélvica** — transferencias laterales, Pallof press con apoyo estable; 2–3 × 10–12.
+> - **Estabilización lumbopélvica** — transferencias laterales, Pallof press con apoyo estable.
+>     - Series × repeticiones: 2–3 × 10–12
 >
 > **Estiramientos y movilidad**
 >
-> - **Flexibilidad global** — tríceps sural, isquiotibiales, aductores y flexores de cadera, 2–3 × 30 s; cuádriceps suave solo con herida cicatrizada y flexión tolerada.
+> - **Flexibilidad global** — tríceps sural, isquiotibiales, aductores y flexores de cadera; cuádriceps suave solo con herida cicatrizada y flexión tolerada.
+>     - Series × tiempo: 2–3 × 30 s
 >
 > **Equilibrio y marcha**
 >
-> - **Escalones / equilibrio** — step-up 10–15 cm, step-down bajo asistido, balance monopodal con apoyo, alcance corto en tres direcciones; 2–3 series.
+> - **Escalones / equilibrio** — step-up 10–15 cm, step-down bajo asistido, balance monopodal con apoyo, alcance corto en tres direcciones.
+>     - Series: 2–3
 >
 > **Función y cadena cerrada**
 >
-> - **Fuerza funcional** — sentadilla 0–60°, prensa bilateral, puente progresivo, bisagra de cadera, sit-to-stand de silla estándar; 2–3 × 8–12.
+> - **Fuerza funcional** — sentadilla 0–60°, prensa bilateral, puente progresivo, bisagra de cadera, sit-to-stand de silla estándar.
+>     - Series × repeticiones: 2–3 × 8–12
 >
 > **Cardiovascular**
 >
-> - **Cardiovascular** — bicicleta 10–20 min a resistencia baja; marcha por intervalos.
+> - **Cardiovascular** — bicicleta a resistencia baja; marcha por intervalos.
+>     - Duración: 10–20 min
 >
 > **🚫 TODAVÍA NO**
 >
@@ -2841,27 +2882,38 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 >
 > **Fuerza de rodilla**
 >
-> - **Extensión de rodilla** — máquina, polea o liga con resistencia progresiva; 3 × 8–12, RPE 5–7/10, manteniendo la extensión terminal activa.
-> - **Prensa y sentadilla** — prensa bilateral a unilateral asistida; sentadilla a caja y split squat corto con apoyo; 3 × 8–12.
+> - **Extensión de rodilla** — máquina, polea o liga con resistencia progresiva; manteniendo la extensión terminal activa.
+>     - Series × repeticiones: 3 × 8–12
+>     - RPE: 5–7/10
+> - **Prensa y sentadilla** — prensa bilateral a unilateral asistida; sentadilla a caja y split squat corto con apoyo.
+>     - Series × repeticiones: 3 × 8–12
 >
 > **Cadera**
 >
-> - **Cadera con liga distal** — cuatro direcciones y diagonales con banda al tobillo; progresar la tensión sin perder la alineación; 3 × 10–15.
-> - **Cadera en apoyo** — con la pierna operada de apoyo, mover la contralateral con liga ligera en cuatro direcciones; 2 × 8–10, con control de pelvis y rodilla.
+> - **Cadera con liga distal** — cuatro direcciones y diagonales con banda al tobillo; progresar la tensión sin perder la alineación.
+>     - Series × repeticiones: 3 × 10–15
+> - **Cadera en apoyo** — con la pierna operada de apoyo, mover la contralateral con liga ligera en cuatro direcciones; con control de pelvis y rodilla.
+>     - Series × repeticiones: 2 × 8–10
 >
 > **Cadena posterior**
 >
-> - **Cadena posterior** — puente unilateral asistido, peso muerto rumano bilateral, curl femoral, elevación de talones; 3 × 10–12.
+> - **Cadena posterior** — puente unilateral asistido, peso muerto rumano bilateral, curl femoral, elevación de talones.
+>     - Series × repeticiones: 3 × 10–12
 >
 > **Control excéntrico**
 >
-> - **Control excéntrico** — step-down 10–15 cm con 3 s de descenso; step-up lateral; 2–3 × 8–10.
+> - **Control excéntrico** — step-down 10–15 cm; step-up lateral.
+>     - Series × repeticiones: 2–3 × 8–10
+>     - Tempo de descenso: 3 s
 >
 > **Tobillo y pie**
 >
-> - **Gastrocnemios** — elevaciones de talón de bilateral a unilateral asistida, rodilla recta; 3 × 10–15.
-> - **Sóleo** — sóleo sentado con carga progresiva o de pie con ligera flexión; 3 × 10–15.
-> - **Tibiales y peroneos** — liga más resistente o polea ligera, 3 × 10–15; elevación de puntas apoyado en pared; balance monopodal con alcance anterior/lateral y trípode plantar.
+> - **Gastrocnemios** — elevaciones de talón de bilateral a unilateral asistida, rodilla recta.
+>     - Series × repeticiones: 3 × 10–15
+> - **Sóleo** — sóleo sentado con carga progresiva o de pie con ligera flexión.
+>     - Series × repeticiones: 3 × 10–15
+> - **Tibiales y peroneos** — liga más resistente o polea ligera; además, elevación de puntas apoyado en pared; balance monopodal con alcance anterior/lateral y trípode plantar.
+>     - Series × repeticiones: 3 × 10–15
 >
 > **Equilibrio y propiocepción**
 >
@@ -2869,7 +2921,8 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 >
 > **Cardiovascular**
 >
-> - **Cardiovascular** — bicicleta o elíptica si hay acceso seguro; 15–25 min.
+> - **Cardiovascular** — bicicleta o elíptica si hay acceso seguro.
+>     - Duración: 15–25 min
 >
 > **Estiramientos y movilidad**
 >
@@ -2892,16 +2945,21 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 >
 > **Fuerza de rodilla**
 >
-> - **Cuádriceps** — extensión de rodilla y prensa unilateral; 3–4 × 8–12, RPE 6–8/10 según tolerancia.
+> - **Cuádriceps** — extensión de rodilla y prensa unilateral; según tolerancia.
+>     - Series × repeticiones: 3–4 × 8–12
+>     - RPE: 6–8/10
 >
 > **Cadera**
 >
-> - **Cadera multiplanar** — liga en los tobillos: pasos laterales, diagonales adelante/atrás, abducción-extensión y flexión-abducción; 2–3 × 10–15.
+> - **Cadera multiplanar** — liga en los tobillos: pasos laterales, diagonales adelante/atrás, abducción-extensión y flexión-abducción.
+>     - Series × repeticiones: 2–3 × 10–15
 >
 > **Fuerza integrada y potencia**
 >
-> - **Fuerza integrada** — sentadilla a caja con carga, split squat asistido, peso muerto rumano, hip thrust, step-up con carga ligera; 3 × 8–12.
-> - **Excéntrico y potencia funcional** — step-down 15–20 cm según control; levantarse de la silla con subida intencionalmente rápida y bajada lenta, sin impacto; 2–3 × 8.
+> - **Fuerza integrada** — sentadilla a caja con carga, split squat asistido, peso muerto rumano, hip thrust, step-up con carga ligera.
+>     - Series × repeticiones: 3 × 8–12
+> - **Excéntrico y potencia funcional** — step-down 15–20 cm según control; levantarse de la silla con subida intencionalmente rápida y bajada lenta, sin impacto.
+>     - Series × repeticiones: 2–3 × 8
 >
 > **Tobillo y pie**
 >
@@ -2910,15 +2968,18 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 >
 > **Estiramientos y movilidad**
 >
-> - **Movilidad específica** — mantener dorsiflexión y extensión de cadera; estirar tríceps sural, isquiotibiales, flexores y aductores según déficit; 2–3 × 30 s.
+> - **Movilidad específica** — mantener dorsiflexión y extensión de cadera; estirar tríceps sural, isquiotibiales, flexores y aductores según déficit.
+>     - Series × tiempo: 2–3 × 30 s
 >
 > **Equilibrio y propiocepción**
 >
-> - **Propiocepción** — apoyo monopodal con alcances, perturbaciones suaves, cambios de dirección mediante pasos (sin pivote); 3 × 20–40 s.
+> - **Propiocepción** — apoyo monopodal con alcances, perturbaciones suaves, cambios de dirección mediante pasos (sin pivote).
+>     - Series × tiempo: 3 × 20–40 s
 >
 > **Resistencia**
 >
-> - **Resistencia** — bici o elíptica 20–30 min; caminata en terreno variable, progresando la duración antes que la velocidad.
+> - **Resistencia** — bici o elíptica; caminata en terreno variable, progresando la duración antes que la velocidad.
+>     - Duración: 20–30 min
 >
 > **🚫 TODAVÍA NO**
 >
@@ -2937,15 +2998,20 @@ _Alineada a las 6 ventanas. Las semanas son orientación; el avance es por crite
 >
 > **Fuerza progresiva**
 >
-> - **Fuerza progresiva** — prensa, extensión de rodilla, sentadilla, bisagra de cadera, curl femoral y elevación de talón; 3–4 × 6–12, 2–3 días/semana.
+> - **Fuerza progresiva** — prensa, extensión de rodilla, sentadilla, bisagra de cadera, curl femoral y elevación de talón.
+>     - Series × repeticiones: 3–4 × 6–12
+>     - Frecuencia: 2–3 días/semana
 >
 > **Cadera**
 >
-> - **Cadera y control** — trabajo con liga proximal o distal, diagonales, pasos laterales, apoyo unilateral y resistencia progresiva; 2–3 × 10–15.
+> - **Cadera y control** — trabajo con liga proximal o distal, diagonales, pasos laterales, apoyo unilateral y resistencia progresiva.
+>     - Series × repeticiones: 2–3 × 10–15
 >
 > **Tobillo y pie**
 >
-> - **Fuerza de tobillo y pie** — gastrocnemio y sóleo con carga progresiva, tibiales y peroneos con liga/polea; 3–4 × 8–15, 2–3 días/semana, manteniendo el control del arco y la propulsión.
+> - **Fuerza de tobillo y pie** — gastrocnemio y sóleo con carga progresiva, tibiales y peroneos con liga/polea; manteniendo el control del arco y la propulsión.
+>     - Series × repeticiones: 3–4 × 8–15
+>     - Frecuencia: 2–3 días/semana
 >
 > **Función avanzada**
 >

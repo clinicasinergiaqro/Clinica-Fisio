@@ -1764,11 +1764,13 @@ body.modo-oscuro .topbar{background:#141824}
 .bib-art li.ex-card .ex-name{display:block;font-weight:800;font-size:14px;color:var(--navy);line-height:1.3;margin:0 0 3px}
 /* Alineación IZQUIERDA uniforme (sin justificar ni cortar palabras → sin huecos) */
 .bib-art li.ex-card .ex-body{display:block;font-size:12.5px;line-height:1.56;color:#53677A;text-align:left;-webkit-hyphens:manual;hyphens:manual;overflow-wrap:break-word}
-/* DOSIS ESTRUCTURADA: fila de píldoras con etiqueta + valor, debajo de la descripción */
+/* DOSIS ESTRUCTURADA: fila de píldoras con etiqueta + valor, debajo de la descripción.
+   El VALOR nunca se parte entre renglones (nowrap); si la etiqueta es larga, el valor baja
+   a la línea de abajo (etiqueta encima del valor) gracias a flex-wrap. */
 .bib-art .ex-doses{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
-.bib-art .dose-pill{display:inline-flex;align-items:baseline;gap:6px;border-radius:8px;padding:4px 10px;line-height:1.3;border:1px solid transparent;font-variant-numeric:tabular-nums}
+.bib-art .dose-pill{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px;border-radius:8px;padding:4px 10px;line-height:1.32;border:1px solid transparent;font-variant-numeric:tabular-nums;max-width:100%}
 .bib-art .dose-pill .dp-k{font-size:10px;font-weight:700;opacity:.82}
-.bib-art .dose-pill .dp-v{font-size:12.5px;font-weight:800}
+.bib-art .dose-pill .dp-v{font-size:12.5px;font-weight:800;white-space:nowrap}
 .bib-art .dose-pill.dp-dose{background:#E9F1F9;color:#245B86;border-color:#D6E4F2}
 .bib-art .dose-pill.dp-tempo{background:#E7F3EC;color:#267352;border-color:#D1E7DA}
 .bib-art .dose-pill.dp-rpe{background:#FBF1DA;color:#8A5E0C;border-color:#F0E1BA}
@@ -1777,6 +1779,25 @@ body.modo-oscuro .topbar{background:#141824}
 /* Escritorio: dos columnas de tarjetas (igual que la referencia) */
 @media (min-width:700px){ .bib-art .ex-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .bib-art li.ex-card{padding:14px 16px} .bib-art li.ex-card .ex-name{font-size:15px} .bib-art li.ex-card .ex-body{font-size:13px} }
+/* ===== JUSTIFICACIÓN EDITORIAL en bloques AMPLIOS (prosa de ancho completo).
+   NO toca tarjetas estrechas, títulos, nombres, chips ni dosis (se quedan a la izquierda). */
+.bib-art>p,
+.bib-art>ul>li,
+.bib-art>ol>li,
+.bib-art>blockquote:not(.bib-yapuede) p,
+.bib-art>blockquote:not(.bib-yapuede) li,
+.bib-art .bib-soap,
+.bib-art p.bib-apoyo,
+.bib-art details.bib-mech>p,
+.bib-art p.af-ind,.bib-art p.af-ci,.bib-art p.af-prec,
+.bib-art p.af-ind+ul>li,.bib-art p.af-ci+ul>li,.bib-art p.af-prec+ul>li{text-align:justify;text-justify:inter-word}
+/* Restricciones (TODAVÍA NO) también justificadas, como la referencia */
+.bib-art blockquote.bib-todavia>p:not(.tn-h){text-align:justify;text-justify:inter-word}
+.bib-art blockquote.bib-todavia li{text-align:justify;text-justify:inter-word}
+/* Seguridad: títulos, nombres de tarjeta/grupo y dosis NUNCA se justifican (evita estiramientos) */
+.bib-art blockquote.bib-yapuede .yp-h,.bib-art blockquote.bib-todavia .tn-h,
+.bib-art .ex-name,.bib-art .ex-gname,.bib-art .ex-ghead,.bib-art .ex-doses,
+.bib-art blockquote.bib-yapuede>p>em,.bib-art blockquote.bib-yapuede>p.bib-leyenda{text-align:left}
 /* Callouts: qué sí / qué no / precaución / criterio / meta */
 .bib-art li.L-si,.bib-art li.L-no,.bib-art li.L-prec,.bib-art li.L-goal,.bib-art li.L-meta{list-style:none;position:relative;margin:6px 0 6px -10px;padding:6px 11px 6px 31px;border-radius:8px;border-left:3px solid;text-align:left}
 .bib-art li.L-si{background:#EAF7EF;border-color:#1F8A4C}
