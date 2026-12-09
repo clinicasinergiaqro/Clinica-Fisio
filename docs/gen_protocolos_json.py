@@ -374,6 +374,33 @@ def _dosis_resalta(html):
     return re.sub(r'(<blockquote class="bib-yapuede">)(.*?)(</blockquote>)',
                   per_card, html, flags=re.S)
 
+# --- DELIMITADO Y DOCUMENTADO (refinamiento visual premium, 2026-12-09) -------------
+# Reorganiza SOLO la PRESENTACIÓN de la tarjeta verde (bib-yapuede): cada grupo muscular
+# pasa a una <section class="ex-group"> con su encabezado, y cada ejercicio a una tarjeta
+# <li class="ex-card"> con nombre (.ex-name) y explicación (.ex-body) SEPARADOS. NO cambia
+# el texto clínico ni los chips de dosis (ya insertados por _dosis_resalta): solo envuelve.
+# Para revertir: quitar _premium_layout del pipeline de md2html.
+def _premium_layout(html):
+    def do_li(ul_inner):
+        def one(m):
+            name=m.group(1); body=re.sub(r'^\s*—\s*','',m.group(2)).strip()
+            if body:
+                return '<li class="ex-card"><span class="ex-name">'+name+'</span><span class="ex-body">'+body+'</span></li>'
+            return '<li class="ex-card"><span class="ex-name">'+name+'</span></li>'
+        out=re.sub(r'<li>\s*<strong>(.*?)</strong>(.*?)</li>', one, ul_inner, flags=re.S)
+        out=re.sub(r'<li>(?!\s*class)', '<li class="ex-card">', out)  # li sin nombre en negrita (raro)
+        return out
+    def grp(g):
+        return ('<section class="ex-group"><div class="ex-ghead">'+g.group(1)+'</div>'
+                '<ul class="ex-list">'+do_li(g.group(2))+'</ul></section>')
+    def per_card(m):
+        inner=re.sub(r'<p><strong>([^<]+)</strong></p>\s*<ul>(.*?)</ul>', grp, m.group(1), flags=re.S)
+        # Fallback: listas SIN etiqueta de grupo (protocolos planos) → también a tarjetas.
+        inner=re.sub(r'<ul>(.*?)</ul>',
+                     lambda u:'<ul class="ex-list">'+do_li(u.group(1))+'</ul>', inner, flags=re.S)
+        return '<blockquote class="bib-yapuede ya-premium">'+inner+'</blockquote>'
+    return re.sub(r'<blockquote class="bib-yapuede">(.*?)</blockquote>', per_card, html, flags=re.S)
+
 def md2html(body):
     _MD.reset()
     html=_fold_mech(_declutter(_mark_urgente(_danger_zone(_tarjetas_molde(enrich(_MD.convert(_sep_lists(body))))))))
@@ -382,6 +409,7 @@ def md2html(body):
     html=_color_semaforo(html)
     html=_link_xrefs(html)
     html=_dosis_resalta(html)
+    html=_premium_layout(html)
     toc=[{'id':t['id'],'name':t['name']} for t in _MD.toc_tokens]
     return html, toc
 

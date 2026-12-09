@@ -1734,18 +1734,34 @@ body.modo-oscuro .topbar{background:#141824}
 /* MOLDE semana-a-semana: nota de apoyo + tarjetas YA PUEDE (verde) / TODAVÍA NO (roja) */
 .bib-art p.bib-apoyo{margin:9px 0 8px;padding:8px 13px;background:#EEF3F8;border:1px solid #D6E1EE;border-left:4px solid var(--navy);border-radius:0 8px 8px 0;font-size:13px;line-height:1.55;color:var(--gray-800)}
 .bib-art p.bib-apoyo strong{color:var(--navy)}
-.bib-art blockquote.bib-yapuede,.bib-art blockquote.bib-todavia{border-radius:12px;padding:9px 15px 11px;margin:9px 0}
-.bib-art blockquote.bib-yapuede{background:#EAF7EF;border:1px solid #BFE4CE;border-left:5px solid #1F8A4C}
-.bib-art blockquote.bib-todavia{background:#FCEBE9;border:1px solid #F3CFC9;border-left:5px solid #C0392B}
-.bib-art blockquote.bib-yapuede .yp-h strong{color:#1A6B40;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
-.bib-art blockquote.bib-todavia .tn-h strong{color:#B42318;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+/* ===== TARJETAS "YA PUEDE / TODAVÍA NO" — look clínico premium (base NEUTRA; el color
+   verde/rojo es solo ACENTO: borde izquierdo + encabezado, nunca relleno grande) ===== */
+.bib-art blockquote.bib-yapuede,.bib-art blockquote.bib-todavia{border-radius:14px;padding:0 16px 14px;margin:16px 0;background:var(--white);border:1px solid var(--gray-200);box-shadow:0 1px 3px rgba(16,24,40,.05)}
+.bib-art blockquote.bib-yapuede{border-left:4px solid #2E9D5B}
+.bib-art blockquote.bib-todavia{border-left:4px solid #D1483B}
+/* Encabezado de la tarjeta: franja superior tenue del color de acento */
+.bib-art blockquote.bib-yapuede .yp-h,.bib-art blockquote.bib-todavia .tn-h{margin:0 -16px 11px;padding:11px 16px 10px;border-bottom:1px solid var(--gray-100);display:flex;align-items:center;gap:7px}
+.bib-art blockquote.bib-yapuede .yp-h{background:linear-gradient(180deg,#F1FAF4,#FbFdFb)}
+.bib-art blockquote.bib-todavia .tn-h{background:linear-gradient(180deg,#FDF0EE,#FEFbFb)}
+.bib-art blockquote.bib-yapuede .yp-h strong{color:#1A6B40;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:800}
+.bib-art blockquote.bib-todavia .tn-h strong{color:#B42318;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:800}
 .bib-art blockquote.bib-yapuede p,.bib-art blockquote.bib-todavia p{margin:0}
-.bib-art blockquote.bib-yapuede ul,.bib-art blockquote.bib-todavia ul{margin:5px 0 0;padding-left:19px}
-.bib-art blockquote.bib-yapuede li,.bib-art blockquote.bib-todavia li{margin:4px 0;font-size:13px;line-height:1.5;text-align:left;color:var(--gray-800)}
-.bib-art blockquote.bib-yapuede li::marker{color:#1F8A4C}
-.bib-art blockquote.bib-todavia li::marker{color:#C0392B}
-.bib-art blockquote.bib-yapuede strong{color:#1A6B40}
-.bib-art blockquote.bib-todavia strong{color:var(--navy)}
+/* TODAVÍA NO: restricciones como texto directo (sin tarjetas internas) */
+.bib-art blockquote.bib-todavia>p:not(.tn-h){margin:7px 0;font-size:13.5px;line-height:1.6;text-align:left;color:var(--gray-800)}
+.bib-art blockquote.bib-todavia ul{margin:7px 0 0;padding-left:0;list-style:none}
+.bib-art blockquote.bib-todavia li{position:relative;margin:7px 0;padding:0 0 0 18px;font-size:13.5px;line-height:1.6;text-align:left;color:var(--gray-800)}
+.bib-art blockquote.bib-todavia li::before{content:'✕';position:absolute;left:0;top:1px;color:#D1483B;font-weight:800;font-size:11px}
+.bib-art blockquote.bib-todavia strong{color:#B42318}
+/* --- Grupo muscular = BLOQUE claramente separado --- */
+.bib-art .ex-group{margin:16px 0 0}
+.bib-art .ex-group:first-of-type{margin-top:4px}
+.bib-art .ex-ghead{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#4A5568;padding:0 0 5px 11px;margin:0 0 9px;border-bottom:1px solid var(--gray-100);position:relative}
+.bib-art .ex-ghead::before{content:'';position:absolute;left:0;top:1px;width:4px;height:12px;border-radius:2px;background:#2E9D5B}
+.bib-art .ex-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+/* --- Ejercicio = TARJETA compacta: nombre y explicación SEPARADOS --- */
+.bib-art li.ex-card{margin:0;padding:9px 12px;background:var(--gray-50);border:1px solid var(--gray-200);border-radius:10px;text-align:left}
+.bib-art li.ex-card .ex-name{display:block;font-weight:800;font-size:13px;color:var(--navy);line-height:1.35;margin:0 0 3px}
+.bib-art li.ex-card .ex-body{display:block;font-size:12.5px;line-height:1.62;color:var(--gray-700)}
 /* Callouts: qué sí / qué no / precaución / criterio / meta */
 .bib-art li.L-si,.bib-art li.L-no,.bib-art li.L-prec,.bib-art li.L-goal,.bib-art li.L-meta{list-style:none;position:relative;margin:6px 0 6px -10px;padding:6px 11px 6px 31px;border-radius:8px;border-left:3px solid;text-align:left}
 .bib-art li.L-si{background:#EAF7EF;border-color:#1F8A4C}
@@ -1854,30 +1870,28 @@ body.modo-oscuro .topbar{background:#141824}
    Barra FIJA con chips que SALTAN a las anclas existentes del protocolo (reusa a.toc).
    Es solo navegación: siempre visible, no oculta advertencias ni autoriza tratamiento.
    Solo aparece en protocolos semana-a-semana (≥2 fases); en los demás no se renderiza. */
-.bib-qnav{position:sticky;top:0;z-index:5;background:rgba(247,248,250,.97);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);margin:0 -16px 14px;padding:8px 16px 9px;border-bottom:1px solid var(--gray-200)}
-.bib-qrow{display:flex;gap:6px;align-items:center;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:1px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent)}
+.bib-qnav{position:sticky;top:0;z-index:5;background:rgba(249,250,251,.98);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);margin:0 -16px 16px;padding:10px 16px 11px;border-bottom:1px solid var(--gray-200)}
+.bib-qrow{display:flex;gap:7px;align-items:center;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:1px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 20px),transparent)}
 .bib-qrow::-webkit-scrollbar{display:none}
-.bib-qrow-acc{margin-top:6px}
-.bib-qlbl{flex:none;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-500);margin-right:1px}
-.bib-qchip{flex:none;white-space:nowrap;background:var(--white);border:1px solid var(--gray-300);color:var(--navy);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;min-height:32px;line-height:1.15}
+.bib-qrow-acc{margin-top:7px}
+.bib-qlbl{flex:none;font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-400);margin-right:3px}
+.bib-qchip{flex:none;white-space:nowrap;background:var(--white);border:1px solid var(--gray-200);color:var(--navy);border-radius:999px;padding:6px 13px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;min-height:32px;line-height:1.15;box-shadow:0 1px 1px rgba(16,24,40,.03)}
 .bib-qchip:active{background:var(--gray-100)}
-.bib-qchip.qn-danger{background:#FCECEA;border-color:#E6B5AE;color:#B42318}
+.bib-qchip.qn-danger{background:#FDF3F1;border-color:#EBC6BF;color:#B42318}
 .bib-qchip.qn-danger:active{background:#F8DAD5}
-/* Sub-grupos musculares dentro de la tarjeta verde (p>strong directos = etiquetas de grupo;
-   los nombres de ejercicio van en <li> y NO se ven afectados) */
-.bib-art blockquote.bib-yapuede>p:not(.yp-h){margin:10px 0 1px}
-.bib-art blockquote.bib-yapuede>p:not(.yp-h)>strong{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#1C7A45}
-.bib-art blockquote.bib-yapuede>p>em{font-style:italic;font-size:11.5px;color:var(--gray-600)}
+/* Leyenda de código + nota introductoria de la tarjeta verde (hijos <p> directos) */
+.bib-art blockquote.bib-yapuede>p.bib-leyenda{margin:0 0 9px;font-size:10px;color:var(--gray-500);display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.bib-art blockquote.bib-yapuede>p.bib-leyenda span{font-size:9.5px;padding:0 5px;font-weight:700;border-radius:5px}
+.bib-art blockquote.bib-yapuede>p>em{font-style:italic;font-size:12px;line-height:1.5;color:var(--gray-600);display:block;margin:2px 0 4px}
 /* VALORES NUMÉRICOS por TIPO (ver _dosis_resalta): dosis / RPE / tempo / rango° / cm.
-   Solo en la tarjeta VERDE; la ROJA (restricciones) NO lleva chips. */
+   Se separan del texto descriptivo con una píldora de color (acento), solo en la tarjeta VERDE;
+   la ROJA (restricciones) NO lleva chips. */
 .bib-art blockquote.bib-yapuede .bib-dose,.bib-art blockquote.bib-yapuede .bib-rpe,.bib-art blockquote.bib-yapuede .bib-tempo,.bib-art blockquote.bib-yapuede .bib-rom,.bib-art blockquote.bib-yapuede .bib-dist{font-weight:700;border-radius:5px;padding:0 5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bib-art blockquote.bib-yapuede .bib-dose{color:#0E5A86;background:#E7F1F7}
 .bib-art blockquote.bib-yapuede .bib-rpe{color:#8A5E0C;background:#FBF1DA}
 .bib-art blockquote.bib-yapuede .bib-tempo{color:#0E6B61;background:#E1F2F0}
 .bib-art blockquote.bib-yapuede .bib-rom{color:#6B3FA0;background:#F1EAFA}
 .bib-art blockquote.bib-yapuede .bib-dist{color:#47536B;background:#EDF0F5}
-.bib-art blockquote.bib-yapuede p.bib-leyenda{margin:4px 0 2px;font-size:10px;color:var(--gray-500);display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
-.bib-art blockquote.bib-yapuede p.bib-leyenda span{font-size:9.5px;padding:0 5px;font-weight:700}
 </style>
 <style id="bib-dark">
 /* ===== MODO OSCURO DEL LECTOR (independiente; laboratorio clínico TKA 2026-12-08) =====
@@ -1927,19 +1941,24 @@ body.modo-oscuro .bib-art .ph strong{color:#CFE0F5}
 body.modo-oscuro .bib-art li.L-phase{background:rgba(120,160,230,.16);border-left-color:#5E86C8;color:#CFE0F5}
 body.modo-oscuro .bib-art p.bib-apoyo{background:#1C2434;border-color:#2E3850;border-left-color:#5E86C8;color:#C6D2E2}
 body.modo-oscuro .bib-art p.bib-apoyo strong{color:#AFC6EC}
-/* tarjeta VERDE (YA PUEDE) */
-body.modo-oscuro .bib-art blockquote.bib-yapuede{background:rgba(31,138,76,.15);border-color:#2F6B46;border-left-color:#3FB06E}
+/* tarjeta VERDE (YA PUEDE) — base neutra oscura, verde solo de acento */
+body.modo-oscuro .bib-art blockquote.bib-yapuede{background:#161C28;border-color:#2A3346;border-left-color:#3FB06E}
+body.modo-oscuro .bib-art blockquote.bib-yapuede .yp-h{background:linear-gradient(180deg,rgba(63,176,110,.12),transparent);border-bottom-color:#232B3B}
 body.modo-oscuro .bib-art blockquote.bib-yapuede .yp-h strong{color:#6FD39C}
-body.modo-oscuro .bib-art blockquote.bib-yapuede>p:not(.yp-h)>strong{color:#6FD39C}
-body.modo-oscuro .bib-art blockquote.bib-yapuede li{color:#CBD6DF}
 body.modo-oscuro .bib-art blockquote.bib-yapuede strong{color:#86D9AB}
-body.modo-oscuro .bib-art blockquote.bib-yapuede li::marker{color:#3FB06E}
-/* tarjeta ROJA (TODAVÍA NO) */
-body.modo-oscuro .bib-art blockquote.bib-todavia{background:rgba(192,57,43,.16);border-color:#7A3A33;border-left-color:#D9544A}
+body.modo-oscuro .bib-art .ex-ghead{color:#9AA7B8;border-bottom-color:#232B3B}
+body.modo-oscuro .bib-art .ex-ghead::before{background:#3FB06E}
+body.modo-oscuro .bib-art li.ex-card{background:#1B2230;border-color:#2A3346}
+body.modo-oscuro .bib-art li.ex-card .ex-name{color:#AFC6EC}
+body.modo-oscuro .bib-art li.ex-card .ex-body{color:#C2CDDB}
+/* tarjeta ROJA (TODAVÍA NO) — base neutra oscura, rojo solo de acento */
+body.modo-oscuro .bib-art blockquote.bib-todavia{background:#161C28;border-color:#2A3346;border-left-color:#D9544A}
+body.modo-oscuro .bib-art blockquote.bib-todavia .tn-h{background:linear-gradient(180deg,rgba(217,84,74,.12),transparent);border-bottom-color:#232B3B}
 body.modo-oscuro .bib-art blockquote.bib-todavia .tn-h strong{color:#F3A79B}
-body.modo-oscuro .bib-art blockquote.bib-todavia li{color:#D8CBCA}
-body.modo-oscuro .bib-art blockquote.bib-todavia strong{color:#9FC0EE}
-body.modo-oscuro .bib-art blockquote.bib-todavia li::marker{color:#D9544A}
+body.modo-oscuro .bib-art blockquote.bib-todavia>p:not(.tn-h){color:#C2CDDB}
+body.modo-oscuro .bib-art blockquote.bib-todavia li{color:#C2CDDB}
+body.modo-oscuro .bib-art blockquote.bib-todavia li::before{color:#E07A6F}
+body.modo-oscuro .bib-art blockquote.bib-todavia strong{color:#F3A79B}
 /* dosis */
 body.modo-oscuro .bib-art blockquote.bib-yapuede .bib-dose{background:#123247;color:#9AD3EF}
 body.modo-oscuro .bib-art blockquote.bib-yapuede .bib-rpe{background:#3A3016;color:#E8C66B}
