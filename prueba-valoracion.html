@@ -23386,16 +23386,17 @@ function _vcapBodySig(S){ if(S.estado!=='con'){ return S.estado==='noeval'?_vcap
   var b=S.build; if(b){ html+='<div class="vcap-builder"><div class="vcap-bn">🔴 '+_vcapHt(b.signo)+'<span class="vcap-breg">'+_vcapHt(_vcapZS(b.zona))+'</span></div>'+
     (b.signo==='Otro'?'<div class="vcap-sl">¿Cuál signo?</div><input class="vcap-in" value="'+_vcapHt(b.otro||'')+'" oninput="_vcapField(\'sig\',\'otro\',this.value)" placeholder="Describe el signo">':'')+
     _vcapSub('Intensidad (opcional)',_VCAP_INTENS,b.inten,'_vcapSigB(\'inten\',')+
-    _vcapSub('¿Dónde? (región — no es diagnóstico)',_VCAP_REG,b.region,'_vcapSigB(\'region\',')+
+    _vcapTog('¿Dónde? (región — puedes marcar varias)',_VCAP_REG,b.region,'_vcapSigRegion(')+
     _vcapSub('Lado',_VCAP_LADOS,b.lado,'_vcapSigB(\'lado\',')+
     _vcapTog('Otros signos (opcional)',_VCAP_SIGNOS.filter(function(x){return x!==b.signo&&x!=='Otro';}),b.extra,'_vcapSigExtra(')+
     _vcapAddBtn('sig',_vcapFaltanSig(b),'_vcapSigAdd()')+'</div>'; }
   return html;
 }
-function _vcapSigOpen(s){_VCAP.sig.build={signo:s,inten:'',region:'',lado:'',extra:[],otro:'',zona:_vcapSecZona('sig')};_vcapRenderSec('sig');}
+function _vcapSigOpen(s){_VCAP.sig.build={signo:s,inten:'',region:[],lado:'',extra:[],otro:'',zona:_vcapSecZona('sig')};_vcapRenderSec('sig');}
+function _vcapSigRegion(v){var b=_VCAP.sig.build;if(!b.region||!b.region.push)b.region=[];var i=b.region.indexOf(v);if(i<0)b.region.push(v);else b.region.splice(i,1);_vcapRenderSec('sig');}
 function _vcapSigB(k,v){var b=_VCAP.sig.build;b[k]=(b[k]===v?'':v);_vcapRenderSec('sig');}
 function _vcapSigExtra(v){var b=_VCAP.sig.build,i=b.extra.indexOf(v);if(i<0)b.extra.push(v);else b.extra.splice(i,1);_vcapRenderSec('sig');}
-function _vcapSigAdd(){var b=_VCAP.sig.build;if(_vcapFaltanSig(b).length)return;var sig=b.signo==='Otro'?b.otro.trim():b.signo,p=[sig];if(b.inten)p.push(b.inten.toLowerCase());var zn=_vcapZN(b.zona);if(b.region){var loc=b.region.toLowerCase();if(zn)loc=loc+' '+zn;p.push('en '+loc);}else if(zn){p.push(zn);}p.push(b.lado.toLowerCase());var line=p.join(' ');if(b.extra.length)line+=', con '+b.extra.map(function(x){return x.toLowerCase();}).join(', ');_vcapAppend('sig',_vcapCap(line));_VCAP.sig.estado='con';_VCAP.sig.build=null;_vcapRenderSec('sig');}
+function _vcapSigAdd(){var b=_VCAP.sig.build;if(_vcapFaltanSig(b).length)return;var sig=b.signo==='Otro'?b.otro.trim():b.signo,p=[sig];if(b.inten)p.push(b.inten.toLowerCase());var zn=_vcapZN(b.zona);var regs=(b.region||[]).map(function(x){return x.toLowerCase();});if(regs.length){var loc=regs.length>1?regs.slice(0,-1).join(', ')+' y '+regs[regs.length-1]:regs[0];if(zn)loc=loc+' '+zn;p.push('en '+loc);}else if(zn){p.push(zn);}p.push(b.lado.toLowerCase());var line=p.join(' ');if(b.extra.length)line+=', con '+b.extra.map(function(x){return x.toLowerCase();}).join(', ');_vcapAppend('sig',_vcapCap(line));_VCAP.sig.estado='con';_VCAP.sig.build=null;_vcapRenderSec('sig');}
 /* ---- PALPACIÓN ---- */
 function _vcapBodyPal(S){ if(S.estado!=='con'){ return S.estado==='noeval'?_vcapMotivoHTML('pal'):''; }
   var m=_vcapCat(_vcapSecZona('pal')), html=_vcapZonaPickerHTML('pal')+'<div class="vcap-gl">Sitio / estructura</div><div class="vcap-chips">'+m.sitio.map(function(s){return '<button type="button" class="vcap-chip" onclick="_vcapPalOpen(\'sitio\',\''+_vcapEsc(s)+'\')">'+_vcapHt(s)+'</button>';}).join('')+'<button type="button" class="vcap-chip add" onclick="_vcapPalOpen(\'sitio\',\'Otro\')">Otro…</button></div>';
