@@ -91,6 +91,8 @@ Vale para TODO post-quirúrgico con material y para cualquier paciente con los f
 
 > **Qué es esto:** material de REFERENCIA para el fisio. Sirve para ubicar en qué **fase/clasificación** va el paciente, qué **restricciones** aplican, qué **banderas rojas** vigilar y si el paciente **va en tiempo**. NO es prescripción automática ni reemplaza el razonamiento clínico: cada plan se individualiza (edad, deporte/gesto, comorbilidades, seguridad clínica) y la progresión es **por CRITERIOS, no por calendario**. El diagnóstico lumbar es el más frecuente de la clínica (~439 expedientes), por eso se documenta a fondo.
 >
+> **Alcance de esta área (referencia complementaria):** cubre el **triaje**, las **banderas rojas**, la **radiculopatía/hernia con su decisión quirúrgica y la rehabilitación POST-quirúrgica** (post-microdiscectomía / post-fusión), la **estenosis**, la **espondilólisis** y la **seguridad de agentes físicos**. El **manejo conservador del dolor lumbar inespecífico y la lumbociática** vive en el protocolo MASTER SENIOR **«🧍 COLUMNA LUMBAR — dolor lumbar inespecífico y lumbociática (manejo conservador, adultos)»** de esta misma biblioteca: esta área **NO es un segundo plan conservador de lumbociática**, sino el material de referencia complementario que lo acompaña.
+>
 > **Relación con la app:** liga con la pestaña 📋 Protocolo (semáforo "qué falta"), con `_soapSeguridadHTML`/`seguridadClinica` (alerta de metal/marcapaso/anticoagulación) y con la biblioteca MSK `docs/biblioteca_protocolos.md` (P6 lumbar HSR). Última revisión de evidencia: 2026-11-02 (guías 2016–2026).
 
 ---
@@ -7624,7 +7626,7 @@ Este documento es análogo a `docs/biblioteca_protocolos.md` (MSK) y `docs/bibli
 > Material de referencia para que el clínico revise y afine. No es prescripción automática. Progresar por **criterios**, no por calendario; los tiempos son orientativos para detectar desfases. Grados ROM, carga y cuñas verificables contra el protocolo del cirujano tratante (en post-qx manda el cirujano).
 
 **Regla de descarte de fractura aplicable a TODO trauma agudo de tobillo/pie (puerta de entrada antes de rehabilitar):**
-- **Reglas de Ottawa (tobillo):** Rx si hay dolor en zona maleolar **Y** (dolor óseo en borde posterior/punta de maléolo lateral o medial [6 cm distales] **o** incapacidad de dar 4 pasos inmediatamente y en urgencias). **Pie:** dolor en zona medio-pie **Y** (dolor óseo en base del 5º metatarsiano o navicular **o** incapacidad de 4 pasos). · **Sens ~98–99%** (muy buen descarte, VPN cercano a 100%), **Esp baja ~26–35%** (metaanálisis Bachmann, BMJ 2003, 27 estudios; metaanálisis adultos 2022 Sens ~91–92%). Úsalas para **descartar**, no para confirmar.
+- **Reglas de Ottawa (tobillo):** Rx si hay dolor en zona maleolar **Y** (dolor óseo en borde posterior/punta de maléolo lateral o medial [6 cm distales] **o** incapacidad de dar 4 pasos inmediatamente y en urgencias). **Pie:** dolor en zona medio-pie **Y** (dolor óseo en base del 5º metatarsiano o navicular **o** incapacidad de 4 pasos). · **Sens ~98–99%** (muy buen descarte, VPN cercano a 100%), **Esp baja ~26–35%** (metaanálisis Bachmann, BMJ 2003, 27 estudios; metaanálisis adultos 2022 Sens ~91–92%). **Deciden la NECESIDAD de radiografía** por fractura de tobillo/mediopié: un resultado negativo hace improbable la fractura, pero **no descarta otras lesiones** (sindesmal, osteocondral, de partes blandas) ni sustituye el juicio clínico ni el resto del cribado. Orientan la imagen, no confirman el diagnóstico.
 
 ---
 
@@ -7697,18 +7699,20 @@ Este documento es análogo a `docs/biblioteca_protocolos.md` (MSK) y `docs/bibli
 
 ### 3) Reparación/reconstrucción de ligamento lateral — Broström-Gould (quirúrgico, post-op)
 
+> **🔗 Referencia complementaria por técnica quirúrgica.** Para dosificación y progresión, consultar RUTA B del protocolo de inestabilidad crónica lateral MASTER SENIOR y respetar las órdenes específicas del cirujano. Los tiempos de esta referencia no constituyen permiso de carga, inversión, carrera o impacto. Ante discrepancia, mantener la restricción más protectora hasta confirmación del equipo quirúrgico.
+
 > **📋 Encuadre**
 >
 > **🎯 Indicaciones:** Post-operatorio de reparación/reconstrucción lateral (Broström-Gould); indicación quirúrgica = inestabilidad lateral crónica sintomática que falló a rehabilitación.
 >
 > **⛔ Contraindicaciones / cuándo derivar:** No hay protocolo único (varía por técnica —reparación simple vs aumentada con suture tape/InternalBrace— y por cirujano) → manda el protocolo del cirujano. Dehiscencia/infección de herida, dolor neuropático (nervio sural) o rigidez marcada persistente → revalorar.
 >
-> **⚠️ Precauciones:** Evitar inversión y flexión plantar forzadas sem 0–2 (tensan la reparación); restringir inversión hasta ~sem 4–6. Carga según protocolo (convencional: sin carga sem 0–2; acelerado/aumentado: carga en bota desde el inicio). Caída/torcedura en fase protegida = riesgo de fallo de la reparación. Anclas = metal → agentes atérmicos y lejos del implante. Progresar por criterios.
+> **⚠️ Precauciones:** Evitar inversión y flexión plantar forzadas sem 0–2 (tensan la reparación); restringir inversión hasta ~sem 4–6. Carga según protocolo (convencional: sin carga sem 0–2; acelerado/aumentado: carga en bota desde el inicio). Caída/torcedura en fase protegida = riesgo de fallo de la reparación. **Agentes físicos sobre el material/región intervenida:** No aplicar RF/TECAR/diatermia ni ultrasonido terapéutico sobre la región intervenida o material implantado sin verificar el equipo, implante, componentes, modo, manuales y criterio clínico. Evitar diatermia térmica; modo atérmico o distancia del implante no garantizan seguridad. No utilizar como tratamiento rutinario del edema postoperatorio. Si no hay compatibilidad documentada, mantener veto en esa región. Seguir las contraindicaciones específicas del agente y la orden médica. Progresar por criterios.
 
 > ⚠ **No hay protocolo único**: los tiempos difieren por técnica (reparación simple vs **aumentada con suture tape / InternalBrace**) y por cirujano. Manda el protocolo del cirujano. Abajo, el rango convencional vs acelerado.
 
 #### Diagnóstico — pruebas especiales (contexto pre-qx: inestabilidad crónica)
-- **Cajón anterior** y **talar tilt** positivos/aumentados vs lado sano (ver #1 para Sens/Esp); se confirman clínicamente + Rx de estrés. Indicación quirúrgica = inestabilidad lateral crónica sintomática que falló a rehab.
+- **Cajón anterior** y **talar tilt** positivos/aumentados vs lado sano (ver #1 para Sens/Esp); se confirman clínicamente + Rx de estrés. Indicación quirúrgica = inestabilidad lateral crónica sintomática que falló a rehab. · **Referencia diagnóstica (contexto pre-qx / inestabilidad crónica), NO autorización de carga ni de estrés en el injerto:** no realizar estas maniobras provocativas (cajón, talar tilt, inversión forzada) sobre una reparación reciente ni en fase protegida; en el post-operatorio manda el cirujano.
 
 #### Rehabilitación por fases
 **Fase 1 — Protección/cicatrización (sem ~0–2 a 0–6 según protocolo):**
@@ -7752,7 +7756,7 @@ Este documento es análogo a `docs/biblioteca_protocolos.md` (MSK) y `docs/bibli
 
 ### Avisos transversales de seguridad clínica (ligar con `seguridadClinica` de la app)
 Rige la **seguridad transversal (PARTE 0b)** — anticoagulación, embarazo, cáncer, marcapaso/DAI. Específico de tobillo/pie:
-- **Metal/osteosíntesis/tornillos de sindesmosis o fijación:** nada térmico (RF/diatermia/tecar/US térmico) sobre el material. En post-Broström con anclas y post-sindesmosis con tornillo/suture-button, agentes atérmicos y lejos del implante.
+- **Metal/osteosíntesis/tornillos de sindesmosis o fijación (incluye post-Broström con anclas y post-sindesmosis con tornillo/suture-button):** No aplicar RF/TECAR/diatermia ni ultrasonido terapéutico sobre la región intervenida o material implantado sin verificar el equipo, implante, componentes, modo, manuales y criterio clínico. Evitar diatermia térmica; modo atérmico o distancia del implante no garantizan seguridad. No utilizar como tratamiento rutinario del edema postoperatorio. Si no hay compatibilidad documentada, mantener veto en esa región. Seguir las contraindicaciones específicas del agente y la orden médica.
 - **TVP:** vigilar en inmovilización prolongada (sobre todo Aquiles).
 
 ### Incertidumbres marcadas (revisar antes de fijar)
