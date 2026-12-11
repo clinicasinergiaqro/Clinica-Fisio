@@ -1502,7 +1502,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-11c';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-11d';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -3324,6 +3324,52 @@ function _borradorAltaAutoguardar(){
         _borradorAltaServidor(id, nombre, ter, js, 'escribiendo');
       }catch(_){}
     }, 3500);
+  }catch(_){}
+}
+// ── RESPALDO DESDE LA PRIMERA LETRA — borrador COMPLETO de la NOTA SOAP a la nube ───────────────
+// Igual que el respaldo del alta, pero para las NOTAS (las que Sara/Jess/Camila reportaron perdidas).
+// El contenido de la nota (S/O/A/P, EVA, modalidades — SIN base64) va por el canal de la clínica a la
+// hoja aparte BORRADORES_SOAP, desde la 1ª letra (autoguardado) y al guardar. NO necesita sesión
+// Firebase → aterriza aunque iOS la haya desalojado; vive en el servidor → iOS no lo puede borrar. Si
+// la nota se pierde del equipo ("dije guardado y no está"), se RECUPERA del JSON. Fire-and-forget +
+// keepalive. NO toca saveDB ni la ruta de guardado. Cubre activo (p…) y migrado (mig_pac_).
+function _borradorNotaServidor(rowId, pid, name, ter, sid, jsonStr, etapa){
+  try{
+    if(!rowId || !pid) return;
+    if(!(/^p[0-9a-f-]{8,}$/i.test(String(pid)) || String(pid).indexOf('mig_pac_')===0)) return;
+    if(typeof APPS_SCRIPT_URL==='undefined' || !APPS_SCRIPT_URL) return;
+    var payload={ action:'registrarBorradorNota', borradorNotaKey:'sinergia-borrador-nota-v1',
+      rowid:String(rowId), pid:String(pid), sid:String(sid||''),
+      name:String(name||'').slice(0,80), ter:String(ter||'').slice(0,10),
+      device:(typeof _deviceId==='function'?_deviceId():''),
+      etapa:String(etapa||'escribiendo'), json:String(jsonStr||'') };
+    fetch(APPS_SCRIPT_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify(payload), keepalive:true }).catch(function(){});
+  }catch(_){}
+}
+// Quita el base64 (data:) de la media del borrador de nota (la foto ya subió a Storage; va liviano).
+function _borradorNotaStrip(d){
+  try{
+    var c=JSON.parse(JSON.stringify(d));
+    var limpia=function(a){ if(Array.isArray(a)) a.forEach(function(m){ if(m && typeof m.data==='string' && m.data.indexOf('data:')===0) m.data=null; }); };
+    limpia(c.media); limpia(c.mediaObjetivo); limpia(c.mediaObj); limpia(c.evolMedia);
+    return c;
+  }catch(_){ return d; }
+}
+// Debounce propio (más lento que el autosave local de 1.2 s) para no martillar el backend al teclear.
+var _borradorNotaSrvTimer=null, _borradorNotaSrvArgs=null;
+function _programarBorradorNotaServidor(rowId, pid, name, ter, dataObj){
+  try{
+    _borradorNotaSrvArgs={ rowId:rowId, pid:pid, name:name, ter:ter, data:dataObj };
+    clearTimeout(_borradorNotaSrvTimer);
+    _borradorNotaSrvTimer=setTimeout(function(){
+      try{
+        var a=_borradorNotaSrvArgs; if(!a) return;
+        var js=''; try{ js=JSON.stringify(_borradorNotaStrip(a.data)); }catch(_){}
+        if(js.length>44000) js='';
+        _borradorNotaServidor(a.rowId, a.pid, a.name, a.ter, '', js, 'escribiendo');
+      }catch(_){}
+    }, 4500);
   }catch(_){}
 }
 function _vigilarAltasSinSubir(){
@@ -16935,6 +16981,10 @@ function guardarBorradorSoap(){
         catch(e2){ if(typeof showToast==='function') showToast('⚠️ Poco espacio: el borrador automático podría no guardarse. Guarda la nota pronto.','warning'); }
       }
     }
+    // [BLINDAJE] además del respaldo local (localStorage+IndexedDB, que iOS puede desalojar), espeja el
+    // borrador de la nota al SERVIDOR por el canal de la clínica → sobrevive al desalojo de iOS y a la
+    // sesión Firebase muerta. Debounce propio (4.5 s), fire-and-forget. NO toca la ruta de guardado.
+    try{ if(currentPatient && currentPatient.id) _programarBorradorNotaServidor(key, currentPatient.id, (currentPatient.name||''), (currentPatient.terapeuta||currentPatient.terapeutaSeguimiento||(typeof currentUser!=='undefined'&&currentUser&&currentUser.name)||''), data); }catch(_){}
   }catch(e){ console.warn('[borrador-soap] guardar:', e&&e.message); }
 }
 var _timerBorradorSoap=null;
@@ -18887,6 +18937,16 @@ async function guardarSOAP(){
     // PRONG 3 — RASTRO de esta nota al servidor (NOTAS_LOG): si se pierde del dispositivo antes
     // de subir, queda DETECTABLE (iOS no borra el servidor). Fire-and-forget; NO toca saveDB.
     try{ if(typeof _registrarNotaIntentoServidor==='function') _registrarNotaIntentoServidor(p, nuevaSOAP); }catch(_){}
+    // [BLINDAJE] respaldo COMPLETO de la nota al servidor (BORRADORES_SOAP), etapa 'guardada' con el id real
+    // de la nota. Row propia por nota (__n_<id>) = respaldo durable aunque el equipo abra otra nota después;
+    // + upgrade del row de tecleo (le fija el sid para que resuelva solo). Si la nota se pierde del equipo
+    // antes de llegar a la nube, se RECUPERA del JSON. Fire-and-forget; NO toca saveDB ni la ruta de guardado.
+    try{ if(typeof _borradorNotaServidor==='function'){
+      var _bnj=''; try{ _bnj=JSON.stringify(_borradorNotaStrip(nuevaSOAP)); }catch(_){}
+      if(_bnj && _bnj.length>44000) _bnj='';
+      _borradorNotaServidor('sinergia_borrador_soap_'+p.id+'__n_'+nuevaSOAP.id, p.id, (p.name||''), ter, nuevaSOAP.id, _bnj, 'guardada');
+      if(_draftKeySoap) _borradorNotaServidor(_draftKeySoap, p.id, (p.name||''), ter, nuevaSOAP.id, _bnj, 'guardada');
+    } }catch(_){}
     _borrarBorradorSoapPorKey(_draftKeySoap); // [BORRADOR-SOAP] nota nueva commit → limpiar borrador (req #3)
     p.sesiones=sesNum;
     if(Array.isArray(p.motivosAnteriores)&&p.motivosAnteriores.length>0 && nuevaSOAP.motivoIndex===(p.motivoActualIndex||0)){
@@ -25455,6 +25515,9 @@ function guardarBorradorValoracion(){
     // [DURABLE] espejo en IndexedDB (sobrevive el desalojo de iOS y la cuota llena de localStorage en Android).
     try{ if(typeof idbSet==='function') idbSet('__draft__'+_k, _payload); }catch(_){}
     try{ localStorage.setItem(_k, _payload); }catch(_){}
+    // [BLINDAJE] además del respaldo local, espeja el borrador de VALORACIÓN al SERVIDOR (canal clínica) →
+    // sobrevive al desalojo de iOS y a la sesión muerta. Misma vía que las notas; debounce propio. NO toca saveDB.
+    try{ if(typeof _programarBorradorNotaServidor==='function') _programarBorradorNotaServidor(_k, currentPatient.id, (currentPatient.name||''), (currentPatient.terapeuta||currentPatient.terapeutaSeguimiento||(typeof currentUser!=='undefined'&&currentUser&&currentUser.name)||''), {tipo:'valoracion', valoracion:data}); }catch(_){}
   }catch(e){ console.warn('borrador valoración:',e); }
 }
 
