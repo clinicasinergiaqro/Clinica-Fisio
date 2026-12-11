@@ -2,7 +2,7 @@
 // Service Worker — Clínica Sinergia (offline shell)
 // CAMBIAR la fecha de CACHE en cada deploy para forzar actualización
 // ═══════════════════════════════════════════════════════════
-const CACHE = 'sinergia-shell-v1-2026-12-11a';
+const CACHE = 'sinergia-shell-v1-2026-12-11b';
 const SHELL = [
   './',
   './index.html',
@@ -75,6 +75,10 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (req.method !== 'GET') return;
+  // PÁGINA DE PRUEBA DEL EQUIPO (prueba-valoracion.html): dejarla pasar SIEMPRE a la red, igual que
+  // los hosts de API de arriba. Sin esto, el handler de navegación de abajo devolvería index.html (la
+  // app real) para esta ruta y la página de prueba nunca cargaría en equipos con la app instalada.
+  if (url.indexOf('prueba-valoracion') !== -1) return;
   // Navegación: CACHÉ-PRIMERO (stale-while-revalidate). En datos móviles mexicanos (AT&T y Telcel),
   // la petición a GitHub Pages se queda COLGADA por ruteo IPv6 degradado. Antes esperábamos 3.5s a la
   // red antes de servir la copia → apertura lenta y, si la red engañaba, versión vieja igual. Ahora:

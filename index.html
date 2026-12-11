@@ -1502,7 +1502,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-11a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-11b';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -19765,7 +19765,9 @@ function _abrirEditarPaciente(pid){
   if(!(currentUser && currentUser.role==='supervisor')){ showToast('Sin permiso — solo supervisor','error'); return; }
   var p = _resolverPaciente(pid);
   if(!p){ showToast('Paciente no encontrado','error'); return; }
-  var ters = ['CARLOS','DAF','ZARA','CAMI','GORE','JESS','DUL'];
+  // GORETTI fuera del roster activo (baja 2026-12-05): ya no se ofrece para asignar pacientes NUEVOS.
+  // Si el paciente YA está asignado a GORE (u otro código fuera de lista), la línea de abajo lo conserva como opción seleccionada.
+  var ters = ['CARLOS','DAF','ZARA','CAMI','JESS','DUL'];
   var opts = ters.map(function(t){ return '<option value="'+t+'"'+(p.terapeuta===t?' selected':'')+'>'+t+'</option>'; }).join('');
   if(p.terapeuta && ters.indexOf(p.terapeuta)===-1){ opts = '<option value="'+escapeAttr_(p.terapeuta)+'" selected>'+escapeHTML(p.terapeuta)+'</option>'+opts; }
   // Sexo: mismas opciones que el alta inicial (n-sexo, NOM-004). Preserva valor no estándar existente.
@@ -22479,9 +22481,13 @@ function renderNuevoPaciente(){
     window._altaEstudios=[];
     window._altaPid=(typeof generarIdSeguro_==='function'?generarIdSeguro_('p'):('p'+Date.now()));
   }
-  const ters=['CARLOS','DAF','ZARA','CAMI','GORE','JESS','DUL'];
-  // Opciones para terapeuta de seguimiento — todos menos el actual
-  const optsSegimiento=['— Sin asignar —',...ters]
+  const ters=['CARLOS','DAF','ZARA','CAMI','JESS','DUL'];   // GORETTI fuera del roster activo (baja 2026-12-05); su historial se conserva
+  // Opciones para terapeuta de seguimiento — todos menos el actual.
+  // BLINDAJE: si el paciente YA tiene un seguimiento con código fuera del roster (p.ej. GORE histórico), se conserva
+  // como opción para NO borrarlo al editar/guardar (mismo criterio que el modal de editar datos).
+  const _segActual=(_edP&&typeof _edP.terapeutaSeguimiento==='string'&&_edP.terapeutaSeguimiento&&_edP.terapeutaSeguimiento.indexOf('T00:')===-1)?_edP.terapeutaSeguimiento:'';
+  const _tersSeg=(_segActual&&ters.indexOf(_segActual)===-1)?[...ters,_segActual]:ters;
+  const optsSegimiento=['— Sin asignar —',..._tersSeg]
     .map(t=>`<option value="${t==='— Sin asignar —'?'':t}">${t}</option>`).join('');
 
   // IDs de campos en orden para navegación con Enter — sigue el ORDEN NUEVO de secciones
@@ -30688,7 +30694,10 @@ async function nuevaSesionRapida(patientId, fechaPreset){
 }
 
 function renderSupervision(){
-  const ters=['CARLOS','DAF','ZARA','CAMI','GORE','JESS','DUL'];
+  // GORETTI dada de baja (2026-12-05): fuera del roster ACTIVO de Supervisión (ya no aparece su tarjeta).
+  // Su NOMBRE e HISTORIAL se conservan a propósito (TERAPEUTA_CAL2COD, perfil 'GORE', normalización de nombres y
+  // las listas de reportes históricos) → sus citas y notas viejas siguen resolviéndose y contándose.
+  const ters=['CARLOS','DAF','ZARA','CAMI','JESS','DUL'];
   const c=document.getElementById('content-supervision');
   // EXPORTACIÓN — botón solo supervisor (no interfiere con el resto del render)
   // BLOQUEANTE LEGAL: aviso de privacidad pendiente de revisión por abogado LFPDPPP.
