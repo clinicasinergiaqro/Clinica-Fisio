@@ -1734,18 +1734,71 @@ body.modo-oscuro .topbar{background:#141824}
 /* MOLDE semana-a-semana: nota de apoyo + tarjetas YA PUEDE (verde) / TODAVÍA NO (roja) */
 .bib-art p.bib-apoyo{margin:9px 0 8px;padding:8px 13px;background:#EEF3F8;border:1px solid #D6E1EE;border-left:4px solid var(--navy);border-radius:0 8px 8px 0;font-size:13px;line-height:1.55;color:var(--gray-800)}
 .bib-art p.bib-apoyo strong{color:var(--navy)}
-.bib-art blockquote.bib-yapuede,.bib-art blockquote.bib-todavia{border-radius:12px;padding:9px 15px 11px;margin:9px 0}
-.bib-art blockquote.bib-yapuede{background:#EAF7EF;border:1px solid #BFE4CE;border-left:5px solid #1F8A4C}
-.bib-art blockquote.bib-todavia{background:#FCEBE9;border:1px solid #F3CFC9;border-left:5px solid #C0392B}
-.bib-art blockquote.bib-yapuede .yp-h strong{color:#1A6B40;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
-.bib-art blockquote.bib-todavia .tn-h strong{color:#B42318;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+/* ===== TARJETAS "YA PUEDE / TODAVÍA NO" — modelo PREMIUM (ref. visual del fisio 2026-12-09)
+   Bandeja neutra con tarjetas BLANCAS por ejercicio; el verde es solo encabezado/acento.
+   El rojo (TODAVÍA NO / banderas) y el ámbar conservan su significado clínico. ===== */
+.bib-art blockquote.bib-yapuede{border-radius:14px;padding:13px 13px 15px;margin:16px 0;background:#F5F7FA;border:1px solid #E6EBF1;box-shadow:none}
+.bib-art blockquote.bib-todavia{border-radius:14px;padding:12px 15px 14px;margin:16px 0;background:#FFF4F4;border:1px solid #EFC5C8;border-left:4px solid #B93D42;box-shadow:none}
+/* Encabezado "✅ YA PUEDE" = título verde (no franja de relleno) */
+.bib-art blockquote.bib-yapuede .yp-h{margin:0 0 3px}
+.bib-art blockquote.bib-yapuede .yp-h strong{color:#1C7A45;font-size:15px;letter-spacing:0;text-transform:none;font-weight:800}
+.bib-art blockquote.bib-todavia .tn-h{margin:0 0 2px}
+.bib-art blockquote.bib-todavia .tn-h strong{color:#962D34;font-size:13.5px;letter-spacing:.02em;text-transform:uppercase;font-weight:800}
 .bib-art blockquote.bib-yapuede p,.bib-art blockquote.bib-todavia p{margin:0}
-.bib-art blockquote.bib-yapuede ul,.bib-art blockquote.bib-todavia ul{margin:5px 0 0;padding-left:19px}
-.bib-art blockquote.bib-yapuede li,.bib-art blockquote.bib-todavia li{margin:4px 0;font-size:13px;line-height:1.5;text-align:left;color:var(--gray-800)}
-.bib-art blockquote.bib-yapuede li::marker{color:#1F8A4C}
-.bib-art blockquote.bib-todavia li::marker{color:#C0392B}
-.bib-art blockquote.bib-yapuede strong{color:#1A6B40}
-.bib-art blockquote.bib-todavia strong{color:var(--navy)}
+/* TODAVÍA NO: restricciones como texto directo, SIEMPRE visibles (sin plegar) */
+.bib-art blockquote.bib-todavia>p:not(.tn-h){margin:6px 0;font-size:13px;line-height:1.55;text-align:left;color:#7A2C32}
+.bib-art blockquote.bib-todavia ul{margin:6px 0 0;padding-left:0;list-style:none}
+.bib-art blockquote.bib-todavia li{position:relative;margin:6px 0;padding:0 0 0 18px;font-size:13px;line-height:1.55;text-align:left;color:#7A2C32}
+.bib-art blockquote.bib-todavia li::before{content:'✕';position:absolute;left:0;top:1px;color:#B93D42;font-weight:800;font-size:11px}
+.bib-art blockquote.bib-todavia strong{color:#962D34}
+/* --- Grupo muscular = encabezado (nombre navy + conteo) sobre la bandeja --- */
+.bib-art .ex-group{margin:15px 0 0}
+.bib-art .ex-group:first-of-type{margin-top:7px}
+.bib-art .ex-ghead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 0 7px 11px;margin:0 0 9px;border-bottom:1px solid #E6EBF1;position:relative}
+.bib-art .ex-ghead::before{content:'';position:absolute;left:0;top:3px;width:4px;height:13px;border-radius:2px;background:#2E9D5B}
+.bib-art .ex-gname{font-size:15px;font-weight:800;color:var(--navy);line-height:1.2}
+.bib-art .ex-count{flex:none;font-size:10.5px;font-weight:600;color:var(--gray-500)}
+/* --- Ejercicio = TARJETA BLANCA compacta: nombre / descripción / dosis separados --- */
+.bib-art .ex-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:8px}
+.bib-art li.ex-card{margin:0;padding:11px 13px;background:var(--white);border:1px solid #DFE5EB;border-radius:11px;box-shadow:0 1px 2px rgba(21,43,68,.06);text-align:left}
+.bib-art li.ex-card .ex-name{display:block;font-weight:800;font-size:14px;color:var(--navy);line-height:1.3;margin:0 0 3px}
+/* Alineación IZQUIERDA uniforme (sin justificar ni cortar palabras → sin huecos) */
+.bib-art li.ex-card .ex-body{display:block;font-size:12.5px;line-height:1.56;color:#53677A;text-align:left;-webkit-hyphens:manual;hyphens:manual;overflow-wrap:break-word}
+/* DOSIS ESTRUCTURADA: fila de píldoras con etiqueta + valor, debajo de la descripción.
+   El VALOR nunca se parte entre renglones (nowrap); si la etiqueta es larga, el valor baja
+   a la línea de abajo (etiqueta encima del valor) gracias a flex-wrap. */
+.bib-art .ex-doses{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.bib-art .dose-pill{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px;border-radius:8px;padding:4px 10px;line-height:1.32;border:1px solid transparent;font-variant-numeric:tabular-nums;max-width:100%}
+.bib-art .dose-pill .dp-k{font-size:10px;font-weight:700;opacity:.82}
+.bib-art .dose-pill .dp-v{font-size:12.5px;font-weight:800;white-space:normal}
+.bib-art .dose-pill .dp-v .dp-chunk{white-space:nowrap}
+.bib-art .dose-pill.dp-dose{background:#E9F1F9;color:#245B86;border-color:#D6E4F2}
+.bib-art .dose-pill.dp-tempo{background:#E7F3EC;color:#267352;border-color:#D1E7DA}
+.bib-art .dose-pill.dp-rpe{background:#FBF1DA;color:#8A5E0C;border-color:#F0E1BA}
+.bib-art .dose-pill.dp-rom{background:#F1EAFA;color:#6B3FA0;border-color:#E3D4F3}
+.bib-art .dose-pill.dp-dist{background:#EDF0F5;color:#47536B;border-color:#DDE3ED}
+/* Escritorio: dos columnas de tarjetas (igual que la referencia) */
+@media (min-width:700px){ .bib-art .ex-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .bib-art li.ex-card{padding:14px 16px} .bib-art li.ex-card .ex-name{font-size:15px} .bib-art li.ex-card .ex-body{font-size:13px} }
+/* ===== JUSTIFICACIÓN EDITORIAL en bloques AMPLIOS (prosa de ancho completo).
+   NO toca tarjetas estrechas, títulos, nombres, chips ni dosis (se quedan a la izquierda). */
+.bib-art>p,
+.bib-art>ul>li,
+.bib-art>ol>li,
+.bib-art>blockquote:not(.bib-yapuede) p,
+.bib-art>blockquote:not(.bib-yapuede) li,
+.bib-art .bib-soap,
+.bib-art p.bib-apoyo,
+.bib-art details.bib-mech>p,
+.bib-art p.af-ind,.bib-art p.af-ci,.bib-art p.af-prec,
+.bib-art p.af-ind+ul>li,.bib-art p.af-ci+ul>li,.bib-art p.af-prec+ul>li{text-align:justify;text-justify:inter-word}
+/* Restricciones (TODAVÍA NO) también justificadas, como la referencia */
+.bib-art blockquote.bib-todavia>p:not(.tn-h){text-align:justify;text-justify:inter-word}
+.bib-art blockquote.bib-todavia li{text-align:justify;text-justify:inter-word}
+/* Seguridad: títulos, nombres de tarjeta/grupo y dosis NUNCA se justifican (evita estiramientos) */
+.bib-art blockquote.bib-yapuede .yp-h,.bib-art blockquote.bib-todavia .tn-h,
+.bib-art .ex-name,.bib-art .ex-gname,.bib-art .ex-ghead,.bib-art .ex-doses,
+.bib-art blockquote.bib-yapuede>p>em,.bib-art blockquote.bib-yapuede>p.bib-leyenda{text-align:left}
 /* Callouts: qué sí / qué no / precaución / criterio / meta */
 .bib-art li.L-si,.bib-art li.L-no,.bib-art li.L-prec,.bib-art li.L-goal,.bib-art li.L-meta{list-style:none;position:relative;margin:6px 0 6px -10px;padding:6px 11px 6px 31px;border-radius:8px;border-left:3px solid;text-align:left}
 .bib-art li.L-si{background:#EAF7EF;border-color:#1F8A4C}
@@ -1850,6 +1903,172 @@ body.modo-oscuro .topbar{background:#141824}
 .bib-art p.af-prec+ul{background:#FBF4E4;border-color:#C49A2E}
 .bib-art p.af-prec+ul strong{color:#8A5E0C}
 .bib-art p.af-ci+ul em{font-style:italic;color:var(--gray-600)}
+/* ===== NAVEGACIÓN RÁPIDA POR FASES (lector; laboratorio clínico TKA 2026-12-08) =====
+   Barra FIJA con chips que SALTAN a las anclas existentes del protocolo (reusa a.toc).
+   Es solo navegación: siempre visible, no oculta advertencias ni autoriza tratamiento.
+   Solo aparece en protocolos semana-a-semana (≥2 fases); en los demás no se renderiza. */
+.bib-qnav{position:sticky;top:0;z-index:5;background:rgba(249,250,251,.98);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);margin:0 -16px 16px;padding:10px 16px 11px;border-bottom:1px solid var(--gray-200)}
+.bib-qrow{display:flex;gap:7px;align-items:center;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:1px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 20px),transparent)}
+.bib-qrow::-webkit-scrollbar{display:none}
+.bib-qrow-acc{margin-top:7px}
+.bib-qlbl{flex:none;font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-400);margin-right:3px}
+.bib-qchip{flex:none;white-space:nowrap;background:var(--white);border:1px solid var(--gray-200);color:var(--navy);border-radius:999px;padding:6px 13px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;min-height:32px;line-height:1.15;box-shadow:0 1px 1px rgba(16,24,40,.03)}
+.bib-qchip:active{background:var(--gray-100)}
+.bib-qchip.qn-danger{background:#FDF3F1;border-color:#EBC6BF;color:#B42318}
+.bib-qchip.qn-danger:active{background:#F8DAD5}
+/* Leyenda de código + nota introductoria de la tarjeta verde (hijos <p> directos) */
+.bib-art blockquote.bib-yapuede>p.bib-leyenda{margin:0 0 10px;font-size:10px;color:var(--gray-500);display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.bib-art blockquote.bib-yapuede>p.bib-leyenda span{font-size:9.5px;padding:1px 6px;font-weight:700;border-radius:6px}
+.bib-art blockquote.bib-yapuede>p>em{font-style:italic;font-size:12px;line-height:1.5;color:var(--gray-600);display:block;margin:0 0 4px}
+/* VALORES NUMÉRICOS por TIPO (ver _dosis_resalta): dosis / RPE / tempo / rango° / altura.
+   Píldora de color por tipo (paleta de la referencia visual), solo en la tarjeta VERDE;
+   la ROJA (restricciones) NO lleva chips. */
+.bib-art blockquote.bib-yapuede .bib-dose,.bib-art blockquote.bib-yapuede .bib-rpe,.bib-art blockquote.bib-yapuede .bib-tempo,.bib-art blockquote.bib-yapuede .bib-rom,.bib-art blockquote.bib-yapuede .bib-dist{font-weight:750;border-radius:6px;padding:2px 7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bib-art blockquote.bib-yapuede .bib-dose{color:#245B86;background:#E9F1F9}
+.bib-art blockquote.bib-yapuede .bib-rpe{color:#8A5E0C;background:#FBF1DA}
+.bib-art blockquote.bib-yapuede .bib-tempo{color:#267352;background:#E7F3EC}
+.bib-art blockquote.bib-yapuede .bib-rom{color:#6B3FA0;background:#F1EAFA}
+.bib-art blockquote.bib-yapuede .bib-dist{color:#47536B;background:#EDF0F5}
+</style>
+<style id="bib-dark">
+/* ===== MODO OSCURO DEL LECTOR (independiente; laboratorio clínico TKA 2026-12-08) =====
+   Acotado a #screen-biblioteca / .bib-* bajo el selector de tema existente (body.modo-oscuro).
+   AFECTA A TODAS las áreas del lector (ortopedia, agentes, MSK, derma, medidor). Conserva la
+   identidad verde (YA PUEDE) / roja (TODAVÍA NO / banderas) / ámbar (precaución) con contraste
+   AA sobre fondo oscuro. No toca ningún otro módulo ni los tokens globales. Para revertir,
+   basta eliminar este bloque <style id="bib-dark">. */
+body.modo-oscuro #screen-biblioteca .content{background:#10151F}
+body.modo-oscuro .bib-intro{background:#171D2A;border-color:#2A3346;color:#AEB9C8}
+body.modo-oscuro .bib-q{background:#1A2130;border-color:#2E3850;color:#E6ECF4}
+body.modo-oscuro .bib-q::placeholder{color:#7A8698}
+body.modo-oscuro .bib-lib{color:#9FB7DC;border-bottom-color:#2A3346}
+body.modo-oscuro .bib-lib .bib-lib-n{background:#232C3E;color:#AEB9C8}
+body.modo-oscuro .bib-card{background:#1A2130;border-color:#2A3346}
+body.modo-oscuro .bib-card:active{background:#141A28}
+body.modo-oscuro .bib-ic{background:#232C3E}
+body.modo-oscuro .bib-ct-n{color:#CFE0F5}
+body.modo-oscuro .bib-ct-s{color:#8C99AC}
+body.modo-oscuro .bib-card-ar{color:#45506A}
+body.modo-oscuro .bib-empty,body.modo-oscuro .bib-loading,body.modo-oscuro .bib-err,body.modo-oscuro .bib-foot{color:#8C99AC}
+body.modo-oscuro .bib-foot{border-top-color:#2A3346}
+body.modo-oscuro .bib-back2{color:#8FB4E8}
+body.modo-oscuro .bib-page{background:#171D2A;border-color:#2A3346;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+body.modo-oscuro .bib-eyebrow{color:#8FB4E8}
+body.modo-oscuro .bib-art-h{color:#CFE0F5}
+body.modo-oscuro .bib-art{color:#CBD5E2}
+body.modo-oscuro .bib-art h3{color:#9FC0EE;border-top-color:#2A3346}
+body.modo-oscuro .bib-art h4{color:#9FC0EE}
+body.modo-oscuro .bib-art h5,body.modo-oscuro .bib-art h6{color:#C2CDDC}
+body.modo-oscuro .bib-art hr{border-top-color:#2A3346}
+/* índice */
+body.modo-oscuro .bib-toc{background:#1A2130;border-color:#2A3346}
+body.modo-oscuro .bib-toc>summary{color:#9FB7DC}
+body.modo-oscuro .bib-toc a{color:#BFD2EC}
+body.modo-oscuro .bib-toc li:not(:last-child) a{border-bottom-color:#2A3346}
+body.modo-oscuro .bib-toc a:active{background:#232C3E}
+/* navegación rápida por fases */
+body.modo-oscuro .bib-qnav{background:rgba(16,21,31,.97);border-bottom-color:#2A3346}
+body.modo-oscuro .bib-qlbl{color:#8C99AC}
+body.modo-oscuro .bib-qchip{background:#1E2636;border-color:#374257;color:#CFE0F5}
+body.modo-oscuro .bib-qchip:active{background:#262F43}
+body.modo-oscuro .bib-qchip.qn-danger{background:#3A211E;border-color:#6E3A33;color:#F0A99F}
+/* fase / apoyo */
+body.modo-oscuro .bib-art .ph{background:linear-gradient(90deg,rgba(120,160,230,.16),rgba(120,160,230,0));border-left-color:#5E86C8;color:#CFE0F5}
+body.modo-oscuro .bib-art .ph strong{color:#CFE0F5}
+body.modo-oscuro .bib-art li.L-phase{background:rgba(120,160,230,.16);border-left-color:#5E86C8;color:#CFE0F5}
+body.modo-oscuro .bib-art p.bib-apoyo{background:#1C2434;border-color:#2E3850;border-left-color:#5E86C8;color:#C6D2E2}
+body.modo-oscuro .bib-art p.bib-apoyo strong{color:#AFC6EC}
+/* tarjeta VERDE (YA PUEDE) — bandeja oscura + tarjetas blancas-oscuras (ref. visual oscura) */
+body.modo-oscuro .bib-art blockquote.bib-yapuede{background:#152131;border:1px solid #2A3A4D;box-shadow:none}
+body.modo-oscuro .bib-art blockquote.bib-yapuede .yp-h{background:none;border-bottom:none}
+body.modo-oscuro .bib-art blockquote.bib-yapuede .yp-h strong{color:#8EE2B2}
+body.modo-oscuro .bib-art blockquote.bib-yapuede strong{color:#8EE2B2}
+body.modo-oscuro .bib-art .ex-ghead{border-bottom-color:#2E3E52}
+body.modo-oscuro .bib-art .ex-ghead::before{background:#8EE2B2}
+body.modo-oscuro .bib-art .ex-gname{color:#E1EAF4}
+body.modo-oscuro .bib-art .ex-count{color:#8FA3B6}
+body.modo-oscuro .bib-art li.ex-card{background:#1C2B3C;border-color:#344457;box-shadow:none}
+body.modo-oscuro .bib-art li.ex-card .ex-name{color:#E1EAF4}
+body.modo-oscuro .bib-art li.ex-card .ex-body{color:#B6C7D8}
+/* tarjeta ROJA (TODAVÍA NO) — rojo conservado (ref. visual oscura) */
+body.modo-oscuro .bib-art blockquote.bib-todavia{background:#38262D;border:1px solid #74454D;border-left:4px solid #B93D42;box-shadow:none}
+body.modo-oscuro .bib-art blockquote.bib-todavia .tn-h{background:none;border-bottom:none}
+body.modo-oscuro .bib-art blockquote.bib-todavia .tn-h strong{color:#FFB7BC}
+body.modo-oscuro .bib-art blockquote.bib-todavia>p:not(.tn-h){color:#F3C6CA}
+body.modo-oscuro .bib-art blockquote.bib-todavia li{color:#F3C6CA}
+body.modo-oscuro .bib-art blockquote.bib-todavia li::before{color:#FF9AA0}
+body.modo-oscuro .bib-art blockquote.bib-todavia strong{color:#FFB7BC}
+/* dosis inline (ref. visual oscura) */
+body.modo-oscuro .bib-art blockquote.bib-yapuede .bib-dose{background:#263F58;color:#B9DEFC}
+body.modo-oscuro .bib-art blockquote.bib-yapuede .bib-rpe{background:#3A3016;color:#E8C66B}
+body.modo-oscuro .bib-art blockquote.bib-yapuede .bib-tempo{background:#244C3D;color:#B4EBCE}
+body.modo-oscuro .bib-art blockquote.bib-yapuede .bib-rom{background:#2A1E3E;color:#C6A6EC}
+body.modo-oscuro .bib-art blockquote.bib-yapuede .bib-dist{background:#242A38;color:#AEB9CC}
+/* dosis ESTRUCTURADA (píldoras con etiqueta) — oscuro */
+body.modo-oscuro .bib-art .dose-pill.dp-dose{background:#263F58;color:#B9DEFC;border-color:#31506E}
+body.modo-oscuro .bib-art .dose-pill.dp-tempo{background:#244C3D;color:#B4EBCE;border-color:#2F6350}
+body.modo-oscuro .bib-art .dose-pill.dp-rpe{background:#3A3016;color:#E8C66B;border-color:#4E4120}
+body.modo-oscuro .bib-art .dose-pill.dp-rom{background:#2A1E3E;color:#C6A6EC;border-color:#3A2A52}
+body.modo-oscuro .bib-art .dose-pill.dp-dist{background:#242A38;color:#AEB9CC;border-color:#333B4C}
+body.modo-oscuro .bib-art blockquote.bib-yapuede>p>em{color:#9AA7B8}
+body.modo-oscuro .bib-art blockquote.bib-yapuede p.bib-leyenda{color:#8C99AC}
+/* callouts SÍ/NO/prec/criterio/meta + bandera */
+body.modo-oscuro .bib-art li.L-si{background:rgba(31,138,76,.15)}
+body.modo-oscuro .bib-art li.L-no{background:rgba(192,57,43,.16)}
+body.modo-oscuro .bib-art li.L-prec{background:rgba(196,154,46,.15)}
+body.modo-oscuro .bib-art li.L-goal{background:rgba(90,130,210,.16)}
+body.modo-oscuro .bib-art li.L-meta{background:#1C2433;border-color:#45506A}
+body.modo-oscuro .bib-art li.L-flag{background:#3A1E1B;border-left-color:#D9544A;color:#F0B4AB}
+body.modo-oscuro .bib-art li.L-flag strong{color:#F3A79B}
+/* encabezados de peligro */
+body.modo-oscuro .bib-art h3.danger,body.modo-oscuro .bib-art h4.danger,body.modo-oscuro .bib-art h5.danger{color:#F0A99F;background:#351B18;border-left-color:#C0392B}
+/* [verificar] / urgencia / xref / código / mech */
+body.modo-oscuro .bib-art .bib-verif{background:#3A3320;color:#E6C878}
+body.modo-oscuro .bib-art .bib-urge{color:#F0A99F}
+body.modo-oscuro .bib-art a.bib-xref{color:#8FB4E8;border-bottom-color:#45506A}
+body.modo-oscuro .bib-art code{background:#232C3E;color:#9AA7B8}
+body.modo-oscuro .bib-art details.bib-mech{background:#1A2130;border-color:#2E3850}
+body.modo-oscuro .bib-art details.bib-mech>summary{color:#9FC0EE}
+body.modo-oscuro .bib-art details.bib-mech[open]>summary{background:#20293B;border-bottom-color:#2E3850}
+body.modo-oscuro .bib-art details.bib-mech .mech-hint{color:#8FB4E8}
+/* tablas */
+body.modo-oscuro .bib-art th{background:#223150;border-color:#2E3850;color:#E6ECF4}
+body.modo-oscuro .bib-art td{border-color:#2A3346;color:#CBD5E2}
+body.modo-oscuro .bib-art tbody tr:nth-child(even){background:#1C2433}
+body.modo-oscuro .bib-art table.bib-dtbl td:first-child{color:#9FC0EE}
+@media (max-width:560px){
+  body.modo-oscuro .bib-art tr{border-color:#2A3346;background:#171D2A}
+  body.modo-oscuro .bib-art tbody tr:nth-child(even){background:#171D2A}
+  body.modo-oscuro .bib-art td{border-top-color:#2A3346}
+  body.modo-oscuro .bib-art td::before{color:#9FC0EE}
+  body.modo-oscuro .bib-art td:first-child{background:#223150;color:#fff}
+}
+/* blockquote genérica / encuadre / agentes / SOAP */
+body.modo-oscuro .bib-art blockquote{background:#1A2130;border-left-color:var(--gold)}
+body.modo-oscuro .bib-art blockquote p{color:#CBD5E2}
+body.modo-oscuro .bib-art blockquote strong{color:#9FC0EE}
+body.modo-oscuro .bib-art blockquote.bib-encuadre{background:linear-gradient(180deg,#19233A,#141B2B);border-color:#2E3850;border-left-color:#5E86C8}
+body.modo-oscuro .bib-art blockquote.bib-encuadre p{color:#C6D2E2}
+body.modo-oscuro .bib-art blockquote.bib-encuadre .enc-h strong{color:#9FC0EE}
+body.modo-oscuro .bib-art blockquote.bib-encuadre .enc-ind strong{color:#6FD39C}
+body.modo-oscuro .bib-art blockquote.bib-encuadre .enc-ci strong{color:#F0A99F}
+body.modo-oscuro .bib-art blockquote.bib-encuadre .enc-prec strong{color:#E6C878}
+body.modo-oscuro .bib-art p.af-ind,body.modo-oscuro .bib-art p.af-ind+ul{background:rgba(31,138,76,.14);border-color:#2F6B46}
+body.modo-oscuro .bib-art p.af-ci,body.modo-oscuro .bib-art p.af-ci+ul{background:rgba(192,57,43,.15);border-color:#7A3A33}
+body.modo-oscuro .bib-art p.af-prec,body.modo-oscuro .bib-art p.af-prec+ul{background:rgba(196,154,46,.14);border-color:#6E5A2A}
+body.modo-oscuro .bib-art p.af-ind strong{color:#86D9AB}
+body.modo-oscuro .bib-art p.af-ci strong{color:#F0A99F}
+body.modo-oscuro .bib-art p.af-prec strong,body.modo-oscuro .bib-art p.af-prec+ul strong{color:#E6C878}
+body.modo-oscuro .bib-art p.af-ci+ul em{color:#9AA7B8}
+body.modo-oscuro .bib-soap{background:#14262B;border-color:#294A50;border-left-color:#3E8E99;color:#BBD4D8}
+body.modo-oscuro .bib-soap b{color:#8FD3DD}
+/* barra inferior: buscar + PDF */
+body.modo-oscuro .bib-find{background:#1A2130;border-color:#2E3850}
+body.modo-oscuro .bib-find input{color:#E6ECF4}
+body.modo-oscuro .bib-find-n{color:#9AA7B8}
+body.modo-oscuro .bib-find-nav{background:#232C3E;color:#BFD2EC}
+body.modo-oscuro .bib-find-nav:active{background:#2E3850}
+body.modo-oscuro .bib-pdfbtn{background:#2E4A7A}
 </style>
 <div class="screen" id="screen-biblioteca">
   <div class="topbar">
@@ -30562,15 +30781,51 @@ function _bibFiltrar(){
   if(!total) h.push('<div class="bib-empty">Sin resultados. Prueba otra palabra (ej. «aquiles», «SLAP», «cadera»).</div>');
   res.innerHTML=h.join('');
 }
-function _bibScrollTo(id){ try{ var el=document.getElementById(id); if(el){ el.scrollIntoView({behavior:'smooth',block:'start'}); } }catch(_){ try{ var e2=document.getElementById(id); if(e2) e2.scrollIntoView(); }catch(__){} } }
+function _bibScrollTo(id){
+  try{
+    var el=document.getElementById(id); if(!el) return;
+    var c=document.getElementById('content-biblioteca');
+    if(c && c.contains(el)){
+      // cálculo determinista (scrollIntoView sub-desplaza con barra fija): posición del
+      // encabezado relativa al contenedor + scroll actual − altura de la barra de fases.
+      var qn=c.querySelector('.bib-qnav'); var pad=qn?(qn.offsetHeight+10):12;
+      var y=el.getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop - pad;
+      c.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+    } else { el.scrollIntoView({behavior:'smooth',block:'start'}); }
+  }catch(_){ try{ document.getElementById(id).scrollIntoView(); }catch(__){} }
+}
+// Barra de navegación rápida: chips de FASE + acceso directo a banderas/agentes/criterios/dolor/tiempos.
+// Reusa las anclas existentes del protocolo (a.toc); solo se muestra en protocolos semana-a-semana (≥2 fases).
+function _bibQuickNav(toc){
+  if(!toc||toc.length<3) return '';
+  var ph=[], acc=[];
+  toc.forEach(function(t){
+    var n=String(t.name||''), nl=_bibNorm(n);
+    // etiqueta = texto antes del separador « — » (guion rodeado de espacios); el « – » del rango (0–2) NO separa
+    var head=n.split(/\s+[—–-]\s+/)[0].trim();
+    if(/^(?:SEMANAS?|SEM|MESES|MES|RUTA|D[IÍ]AS?)(?=[\s\d])/i.test(head)){ ph.push({id:t.id,label:head.replace(/\s+/g,' ')}); return; }
+    if(/bandera|urgencia/.test(nl)) acc.push({id:t.id,label:'🚩 Banderas',cls:'qn-danger',p:0});
+    else if(/agente/.test(nl)) acc.push({id:t.id,label:'💠 Agentes',p:1});
+    else if(/criterio|alta|progres/.test(nl)) acc.push({id:t.id,label:'✅ Criterios',p:2});
+    else if(/semaforo|dolor/.test(nl)) acc.push({id:t.id,label:'🚦 Dolor',p:3});
+    else if(/linea de tiempo|tiempo/.test(nl)) acc.push({id:t.id,label:'⏱ Tiempos',p:4});
+  });
+  if(ph.length<2) return '';
+  acc.sort(function(a,b){ return a.p-b.p; });  // banderas primero (acceso permanente)
+  function chip(o){ return '<button class="bib-qchip '+(o.cls||'')+'" onclick="_bibScrollTo(\''+o.id+'\')">'+_bibEsc(o.label)+'</button>'; }
+  var rowPh='<div class="bib-qrow"><span class="bib-qlbl">Fase</span>'+ph.map(chip).join('')+'</div>';
+  var rowAcc=acc.length?'<div class="bib-qrow bib-qrow-acc">'+acc.map(chip).join('')+'</div>':'';
+  return '<div class="bib-qnav">'+rowPh+rowAcc+'</div>';
+}
 function _bibAbrirArea(li,ai){
   var d=window._bibData; if(!d) return; var lib=(d.bibliotecas||[])[li]; if(!lib) return; var a=(lib.areas||[])[ai]; if(!a) return;
   window._bibView={li:li,ai:ai};
   var c=document.getElementById('content-biblioteca'); if(!c) return;
-  var toc=a.toc||[], tocHtml='';
+  var toc=a.toc||[], tocHtml='', qnav=_bibQuickNav(toc);
   if(toc.length>=2){
     var items=toc.map(function(t){ return '<li><a onclick="_bibScrollTo(\''+t.id+'\')">'+_bibEsc(t.name)+'</a></li>'; }).join('');
-    tocHtml='<details class="bib-toc" open><summary>📑 Índice · '+toc.length+' secciones</summary><ul>'+items+'</ul></details>';
+    // con barra de fases, el índice completo nace plegado (reduce el scroll inicial); sin ella, abierto
+    tocHtml='<details class="bib-toc"'+(qnav?'':' open')+'><summary>📑 Índice · '+toc.length+' secciones</summary><ul>'+items+'</ul></details>';
   }
   var eyebrow=_bibEsc((lib.emoji?lib.emoji+' ':'')+lib.titulo);
   var soap=(lib.id!=='derma'&&lib.id!=='medidor')?'<div class="bib-soap">💬 <b>Cómo registrarlo en el SOAP:</b> <b>S</b> síntomas y EVA, qué agrava/alivia · <b>O</b> ROM, fuerza y las pruebas de la fase · <b>A</b> fase actual + criterios cumplidos (¿va en tiempo o desfasado?) · <b>P</b> ejercicios/carga de la fase + agentes coadyuvantes y educación.</div>':'';
@@ -30578,6 +30833,7 @@ function _bibAbrirArea(li,ai){
     +'<div class="bib-toprow"><button class="bib-back2" onclick="_bibBack()">‹ Todos los protocolos</button>'
     +'<button class="bib-pdfbtn" onclick="_bibPDF()">📄 PDF</button></div>'
     +'<div class="bib-find"><input id="bib-find-q" type="search" inputmode="search" autocomplete="off" placeholder="🔎 Buscar en este protocolo…" oninput="_bibFind()"><span id="bib-find-n" class="bib-find-n"></span><button class="bib-find-nav" onclick="_bibFindNav(-1)" aria-label="anterior">▲</button><button class="bib-find-nav" onclick="_bibFindNav(1)" aria-label="siguiente">▼</button></div>'
+    +qnav
     +'<div class="bib-page"><div class="bib-eyebrow">'+eyebrow+'</div>'
     +'<div class="bib-art-h">'+_bibEsc(a.titulo)+'</div><div class="bib-doc-rule"></div>'
     +tocHtml
@@ -30585,6 +30841,9 @@ function _bibAbrirArea(li,ai){
     +soap
     +'</div></div>';
   try{ c.scrollTop=0; window._bibFindHits=[]; window._bibFindI=-1; }catch(_){}
+  // la barra de fases es fija: compensar su altura para que al saltar a una sección
+  // el encabezado NO quede oculto detrás de ella (scroll-padding del contenedor).
+  try{ var qn=c.querySelector('.bib-qnav'); c.style.scrollPaddingTop=qn?(qn.offsetHeight+10)+'px':''; }catch(_){}
 }
 // Texto plano normalizado de un área (cache) para la búsqueda GLOBAL por contenido.
 function _bibAreaTxt(a){
