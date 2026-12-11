@@ -1,0 +1,96 @@
+{
+ "base": "http://127.0.0.1:5010",
+ "jsErrors": [],
+ "externalAttemptsAborted": [
+  "cdnjs.cloudflare.com",
+  "cdn.jsdelivr.net",
+  "docs.opencv.org"
+ ],
+ "matrix": [
+  {
+   "name": "A_login_negativo_sin_rol",
+   "status": "PASS",
+   "detail": "err=\"Tu correo no tiene un rol asignado. Contacta al administrado\" enAgenda=false"
+  },
+  {
+   "name": "B_login_fisio_agenda",
+   "status": "PASS",
+   "detail": "role=\"Terapeuta · QA FISIO1\""
+  },
+  {
+   "name": "B_fisio_sin_supervision",
+   "status": "PASS",
+   "detail": "nav-supervision display=none"
+  },
+  {
+   "name": "C_login_supervisor_agenda",
+   "status": "PASS",
+   "detail": "role=\"⭐ Supervisor\""
+  },
+  {
+   "name": "C_supervisor_ve_supervision",
+   "status": "PASS",
+   "detail": "nav-supervision display=flex"
+  },
+  {
+   "name": "D_lector_abre_click",
+   "status": "PASS",
+   "detail": "via=true"
+  },
+  {
+   "name": "D_catalogo_5_bibliotecas",
+   "status": "PASS",
+   "detail": "medidor:1, ortopedia:27, agentes:12, msk:3, derma:6"
+  },
+  {
+   "name": "D_ortopedia_27_areas",
+   "status": "PASS",
+   "detail": "areas=27"
+  },
+  {
+   "name": "D_abre_17_candidatos",
+   "status": "PASS",
+   "detail": "abiertos=17/17"
+  },
+  {
+   "name": "D_sello_candidato_en_app",
+   "status": "(info)",
+   "detail": "NO presente en el lector del app (era artefacto del preview; marcar candidatos en-app sería cambio aparte)"
+  },
+  {
+   "name": "D_residuales_seguridad_ok",
+   "status": "PASS",
+   "detail": "residuales con texto nuevo=2/2"
+  },
+  {
+   "name": "D_contenido_clinico_visible",
+   "status": "PASS",
+   "detail": "{\"yapuede\":true,\"todavia\":true,\"bandera\":true,\"dosis\":true}"
+  },
+  {
+   "name": "D_modo_oscuro_y_catalogo",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "name": "E_abre_expediente_migrado",
+   "status": "PASS",
+   "detail": "via=fst vis=true nombre=true dx=true"
+  },
+  {
+   "name": "NET_aislamiento_sin_prod",
+   "status": "(info)",
+   "detail": "hosts externos ABORTADOS: cdnjs.cloudflare.com, cdn.jsdelivr.net, docs.opencv.org"
+  },
+  {
+   "name": "NET_cero_requests_completados_a_prod",
+   "status": "PASS",
+   "detail": "todos los externos fueron ABORTADOS por el guard (0 completados). Intentos: cdnjs.cloudflare.com, cdn.jsdelivr.net, docs.opencv.org"
+  }
+ ],
+ "resumen": {
+  "PASS": 14,
+  "FAIL": 0,
+  "BLOCKED": 0
+ }
+}

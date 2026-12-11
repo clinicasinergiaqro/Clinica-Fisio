@@ -1,0 +1,27 @@
+[
+ {
+  "name": "writer_read_paciente",
+  "status": "PASS",
+  "detail": "exists=true"
+ },
+ {
+  "name": "writer_update_clinico",
+  "status": "PASS",
+  "detail": "update permitido"
+ },
+ {
+  "name": "writer_update_campo_no_permitido_denegado",
+  "status": "PASS",
+  "detail": "denegado como se espera"
+ },
+ {
+  "name": "nonwriter_read_denegado",
+  "status": "PASS",
+  "detail": "lectura denegada"
+ },
+ {
+  "name": "nonwriter_write_denegado",
+  "status": "PASS",
+  "detail": "escritura denegada"
+ }
+]

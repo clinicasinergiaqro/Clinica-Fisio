@@ -1,0 +1,6 @@
+node_modules/
+app/
+app/vendor/
+emu.log
+*-debug.log
+evidence/
