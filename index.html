@@ -1502,7 +1502,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-11b';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-11c';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -1634,7 +1634,7 @@ body.modo-oscuro .topbar{background:#141824}
       <div class="topbar-title" id="nuevo-topbar-title">Nuevo paciente</div>
     </div>
   </div>
-  <div class="content nuevopaciente-form" id="content-nuevo" oninput="marcarDirty();actualizarProgresoLlenado_();_actualizarAlertaSegVivo()" onchange="marcarDirty();_actualizarAlertaSegVivo()"></div>
+  <div class="content nuevopaciente-form" id="content-nuevo" oninput="marcarDirty();actualizarProgresoLlenado_();_actualizarAlertaSegVivo();try{_borradorAltaAutoguardar()}catch(_){}" onchange="marcarDirty();_actualizarAlertaSegVivo();try{_borradorAltaAutoguardar()}catch(_){}"></div>
 </div>
 
 <!-- EDITAR VALORACIÓN COMPLETA -->
@@ -3265,6 +3265,65 @@ function _registrarNotaIntentoServidor(p, nota){
       fechaNota:String(nota.fecha||'').slice(0,30) };
     fetch(APPS_SCRIPT_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
       body:JSON.stringify(payload), keepalive:true }).catch(function(){});
+  }catch(_){}
+}
+// ── RESPALDO DESDE LA PRIMERA LETRA — borrador COMPLETO del alta a la nube ──────────────────────
+// A diferencia del rastro mínimo de arriba, ESTE lleva el BORRADOR del expediente (JSON) al servidor
+// por el canal de la clínica (hoja BORRADORES_ALTA, acción registrarBorradorAlta). NO necesita sesión
+// Firebase → aterriza aunque iOS la haya desalojado; vive en el servidor → iOS no lo puede borrar. Si
+// el alta se pierde del equipo ("dijo guardado y no está"), se RECUPERA COMPLETA, no solo se detecta.
+// Fire-and-forget + keepalive. etapa='escribiendo' (snapshot de campos) | 'enviado' (objeto completo).
+function _borradorAltaServidor(id, name, ter, jsonStr, etapa){
+  try{
+    if(!id || String(id).indexOf('mig_pac_')===0) return;
+    if(!/^p[0-9a-f-]{8,}$/i.test(String(id))) return;
+    if(typeof APPS_SCRIPT_URL==='undefined' || !APPS_SCRIPT_URL) return;
+    var payload={ action:'registrarBorradorAlta', borradorKey:'sinergia-borrador-alta-v1',
+      id:String(id), name:String(name||'').slice(0,80), ter:String(ter||'').slice(0,10),
+      device:(typeof _deviceId==='function'?_deviceId():''),
+      etapa:String(etapa||'escribiendo'), json:String(jsonStr||'') };
+    fetch(APPS_SCRIPT_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify(payload), keepalive:true }).catch(function(){});
+  }catch(_){}
+}
+// Quita el base64 (data:) de la media para que el borrador quepa en una celda (~50k) y sea liviano.
+function _borradorStripPaciente(p){
+  try{
+    var c=JSON.parse(JSON.stringify(p));
+    var limpia=function(a){ if(Array.isArray(a)) a.forEach(function(m){ if(m && typeof m.data==='string' && m.data.indexOf('data:')===0) m.data=null; }); };
+    limpia(c.fotos); limpia(c.docs); limpia(c.estudiosDocs);
+    if(Array.isArray(c.soap)) c.soap.forEach(function(s){ if(s){ limpia(s.media); limpia(s.mediaObjetivo); } });
+    return c;
+  }catch(_){ return p; }
+}
+// Autoguardado CONTINUO mientras escriben un alta NUEVA (no en ediciones). Debounce ~3.5 s: a lo más
+// unos segundos de tecleo quedan sin respaldar. Snapshot de TODOS los campos del formulario → el dato
+// tecleado nunca vive solo en el equipo. El id (window._altaPid) es estable desde que abre el alta.
+var _borradorAltaTimer=null;
+function _borradorAltaAutoguardar(){
+  try{
+    if(window._nuevoEditPid) return;                       // SOLO altas nuevas (no ediciones)
+    var id=window._altaPid; if(!id) return;
+    clearTimeout(_borradorAltaTimer);
+    _borradorAltaTimer=setTimeout(function(){
+      try{
+        var cont=document.getElementById('content-nuevo'); if(!cont) return;
+        var snap={ _borrador:true, ts:Date.now(), campos:{} };
+        var els=cont.querySelectorAll('input,textarea,select'), algo=false;
+        for(var i=0;i<els.length;i++){
+          var el=els[i]; if(!el.id) continue;
+          var val;
+          if(el.type==='checkbox'||el.type==='radio'){ if(!el.checked) continue; val=el.value||'on'; }
+          else { val=el.value; }
+          if(val==null || val==='') continue;
+          snap.campos[el.id]=String(val).slice(0,2000); algo=true;
+        }
+        if(!algo) return;                                   // nada tecleado aún → no manda
+        var nombre=snap.campos['n-nombre']||'', ter=snap.campos['n-terapeuta']||'';
+        var js=JSON.stringify(snap); if(js.length>44000) js='';   // demasiado grande (raro): marca el rastro sin JSON
+        _borradorAltaServidor(id, nombre, ter, js, 'escribiendo');
+      }catch(_){}
+    }, 3500);
   }catch(_){}
 }
 function _vigilarAltasSinSubir(){
@@ -24202,6 +24261,14 @@ async function guardarNuevoPaciente(){
   // Buscador de vincular / resolver del dashboard: el índice cacheado (24h) no veía activos recién
   // creados. Invalidarlo también para que el paciente nuevo aparezca sin recargar la app.
   if (typeof window._FST_invalidarIndicePacientes === 'function') { window._FST_invalidarIndicePacientes(); }
+  // RESPALDO DESDE LA PRIMERA LETRA (etapa 'enviado'): el expediente COMPLETO al servidor por el canal
+  // de la clínica, ANTES de saveDB — así, si el Sheet no confirma y iOS luego vacía el equipo, el
+  // expediente se RECUPERA entero (claudeBorradoresHuerfanos / claudeRematerializarBorrador). NO necesita
+  // sesión Firebase (aterriza aunque esté muerta). Fire-and-forget; no bloquea ni cambia el guardado.
+  try{
+    var _bj=JSON.stringify(_borradorStripPaciente(nuevo));
+    _borradorAltaServidor(nuevo.id, nuevo.name, nuevo.terapeuta, (_bj && _bj.length<=44000)?_bj:'', 'enviado');
+  }catch(_){}
   saveDB('pts', [nuevo]).then(res => {
     if(res && res.ok){
       _nube.sheetDone=true; _nube.sheetOk=true; _nube._msgEmitido=true;   // el Sheet (nube durable) confirmó → su ✅ es el mensaje final
