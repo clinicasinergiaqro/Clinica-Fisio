@@ -1502,7 +1502,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-05c';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-11a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -3026,6 +3026,24 @@ function _registrarAltaIntentoServidor(p){
       id:p.id, name:String(p.name||'').slice(0,80),
       ter:String(p.terapeuta||p.terapeutaSeguimiento||'').slice(0,10),
       device:(typeof _deviceId==='function'?_deviceId():'') };
+    fetch(APPS_SCRIPT_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify(payload), keepalive:true }).catch(function(){});
+  }catch(_){}
+}
+// PRONG 3 — RASTRO de NOTA SOAP al servidor (hoja NOTAS_LOG). Mismo principio que el rastro
+// de alta: si una nota se pierde del dispositivo antes de subir (iOS desaloja el almacenamiento),
+// el servidor conserva el rastro y claudeNotasHuerfanas la lista = "nota iniciada que nunca se
+// completó" → avisa en vez de perderla en silencio. Fire-and-forget, hoja aparte, NO toca saveDB.
+// Cubre activo (p…) y migrado (mig_pac_). El sid = id de la nota (mismo que va a p.soap/Firestore).
+function _registrarNotaIntentoServidor(p, nota){
+  try{
+    if(!p || !p.id || !nota || !nota.id) return;
+    if(typeof APPS_SCRIPT_URL==='undefined' || !APPS_SCRIPT_URL) return;
+    var payload={ action:'registrarNotaIntento', notaLogKey:'sinergia-nota-log-v1',
+      pid:p.id, sid:nota.id, name:String(p.name||'').slice(0,80),
+      ter:String(p.terapeuta||p.terapeutaSeguimiento||'').slice(0,10),
+      device:(typeof _deviceId==='function'?_deviceId():''),
+      fechaNota:String(nota.fecha||'').slice(0,30) };
     fetch(APPS_SCRIPT_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
       body:JSON.stringify(payload), keepalive:true }).catch(function(){});
   }catch(_){}
@@ -18550,6 +18568,9 @@ async function guardarSOAP(){
       }
     }
     p.soap.push(nuevaSOAP);
+    // PRONG 3 — RASTRO de esta nota al servidor (NOTAS_LOG): si se pierde del dispositivo antes
+    // de subir, queda DETECTABLE (iOS no borra el servidor). Fire-and-forget; NO toca saveDB.
+    try{ if(typeof _registrarNotaIntentoServidor==='function') _registrarNotaIntentoServidor(p, nuevaSOAP); }catch(_){}
     _borrarBorradorSoapPorKey(_draftKeySoap); // [BORRADOR-SOAP] nota nueva commit → limpiar borrador (req #3)
     p.sesiones=sesNum;
     if(Array.isArray(p.motivosAnteriores)&&p.motivosAnteriores.length>0 && nuevaSOAP.motivoIndex===(p.motivoActualIndex||0)){
