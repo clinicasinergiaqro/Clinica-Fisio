@@ -3940,6 +3940,26 @@ async function drenarColaHistDoc(){
         var _d = (_doc && _doc.data()) || {};
         var _remoteMs = (_d.updatedAt && typeof _d.updatedAt.toMillis==='function') ? _d.updatedAt.toMillis() : 0;
         if(_remoteMs > (Number(it.ts)||0)){
+          // [ESTUDIOS-ANTI-CUARENTENA] estudiosDocs es un campo de UNIÓN (merge por id + tombstone, NUNCA
+          // reemplazo destructivo). Un "conflicto de recencia" aquí NO es peligroso: antes se cuarentenaba
+          // en silencio y la receta/link atorada en un iPad con sesión caída NUNCA se reintentaba → se veía
+          // perdida. Ahora se RE-LEE el remoto, se FUSIONA con lo encolado y se escribe la UNIÓN → no se
+          // pierde ni lo de este equipo ni lo del otro. (Los demás campos siguen cuarentenándose igual.)
+          var _kRec = Object.keys(it.campos||{});
+          if(it.tipo!=='identidad' && _kRec.length===1 && _kRec[0]==='estudiosDocs' && typeof _fusionarEstudiosDocs==='function'){
+            try{
+              try{ await _reSubirMediaDocDesdeIDB(it.pid, it.campos); }catch(_rm){}
+              var _remE = Array.isArray(_d.estudiosDocs) ? _d.estudiosDocs : [];
+              var _uniE = _fusionarEstudiosDocs(Array.isArray(it.campos.estudiosDocs)?it.campos.estudiosDocs:[], _remE);
+              await _conTimeout(window._fstDb.collection('pacientes').doc(it.pid).set(_sinUndefined({ estudiosDocs: _uniE }), { merge:true }), 8000);
+              console.warn('[hist-doc] estudiosDocs FUSIONADO con remoto (sin cuarentena) · pid='+it.pid);
+              continue;   // unión escrita en la nube → resuelto, no se pierde nada
+            }catch(_eu){
+              var _nu=(Number(it && it.intentos)||0)+1;
+              if(_nu < _MAX_INTENTOS_HIST){ restantes.push(Object.assign({}, it, {intentos:_nu, proximoIntento: ahora+Math.min(60000,2000*Math.pow(2,_nu-1))})); continue; }
+              fallidos.push(Object.assign({}, it, {error:'estudios-union-falló '+String((_eu&&_eu.message)||''), falladoEn:ahora})); continue;
+            }
+          }
           fallidos.push(Object.assign({}, it, {error:'conflicto: el doc cambió después de encolarse ('+(_d.ultimoUsuario||'otro equipo')+')', falladoEn:ahora}));
           console.warn('[hist-doc] item a FALLIDOS por conflicto de recencia:', it.pid);
           continue;
@@ -4013,7 +4033,7 @@ async function _autoSanarFallidosHistDoc(){
   try{
     if(!window._fstDb && typeof FST_init==='function'){ try{ await FST_init(); }catch(_){} }
     if(!window._fstDb) return;   // sin Firestore → no verificar (el finally libera; se reintenta luego)
-    var quedan=[], limpiados=0, TOPE=25;   // tope por corrida: no competir con el primer pintado
+    var quedan=[], limpiados=0, rescatados=0, TOPE=25;   // tope por corrida: no competir con el primer pintado
     for(var i=0;i<f.length;i++){
       var it=f[i];
       if(!it || !it.pid || it.tipo==='identidad' || i>=TOPE){ quedan.push(it); continue; } // identidad/forma rara/tope → conservar
@@ -4065,13 +4085,31 @@ async function _autoSanarFallidosHistDoc(){
           if(!_eq(d[k], campos[k])){ ok=false; break; }   // campo CLÍNICO real difiere → conflicto → conservar
         }
         if(ok){ limpiados++; }   // la nube YA tiene el contenido clínico del diff (solo difería bookkeeping/bitácora-superset) → descartar sin riesgo
-        else{ quedan.push(it); }   // la nube difiere en algo clínico (conflicto real) o hay media → conservar para revisión
+        else {
+          // [ESTUDIOS-RESCATE] Si el fallido cuarentenado es SOLO estudiosDocs y la nube NO los tiene todos,
+          // NO es un conflicto clínico: estudiosDocs es UNIÓN (merge por id + tombstone). Antes se quedaba
+          // clavado en FALLIDOS para siempre → la receta/link se veía perdida. Ahora se FUSIONA con el remoto
+          // y se escribe la UNIÓN aquí mismo → recupera recetas que se cuarentenaron antes de este fix. Cero
+          // pérdida (unión, nunca reemplazo). Solo para estudiosDocs; cualquier otro campo se conserva igual.
+          var _ckF=Object.keys(campos);
+          if(it.tipo!=='identidad' && _ckF.length===1 && _ckF[0]==='estudiosDocs' && typeof _fusionarEstudiosDocs==='function'){
+            try{
+              try{ await _reSubirMediaDocDesdeIDB(it.pid, campos); }catch(_rm){}
+              var _remF=Array.isArray(d.estudiosDocs)?d.estudiosDocs:[];
+              var _uniF=_fusionarEstudiosDocs(Array.isArray(campos.estudiosDocs)?campos.estudiosDocs:[], _remF);
+              await _conTimeout(window._fstDb.collection('pacientes').doc(it.pid).set(_sinUndefined({estudiosDocs:_uniF}),{merge:true}), 8000);
+              rescatados++;   // unión escrita en la nube → sale de FALLIDOS (recuperada)
+            }catch(_ru){ quedan.push(it); }   // si la unión falla → conservar (JAMÁS perder)
+          } else {
+            quedan.push(it);   // conflicto clínico real u otro campo → conservar para revisión
+          }
+        }
       }catch(_e){ quedan.push(it); }   // error de red/lectura → conservar (JAMÁS descartar a ciegas)
     }
-    if(limpiados>0){
+    if(limpiados>0 || rescatados>0){
       try{ localStorage.setItem('COLA_SYNC_HIST_DOC_FALLIDOS', JSON.stringify(quedan)); }catch(_){}
       try{ actualizarIndicadorSync(); }catch(_){}
-      console.warn('[hist-doc self-heal] limpiados', limpiados, '· conservados', quedan.length);
+      console.warn('[hist-doc self-heal] limpiados', limpiados, '· recuperados(estudios)', rescatados, '· conservados', quedan.length);
     }
   } finally { _SANANDO_FALL_HIST_DOC=false; }
 }
@@ -19910,9 +19948,15 @@ async function FST_renderEstudiosApartado(pid){
     //  · ACTIVO (FIX estudios-activos-sync) → FUSIONAR remoto + local (unión con dedup, sin overwrite
     //    ciego) y, si la fusión amplía lo que hay en Firestore, escribir de vuelta la unión → así abrir
     //    el expediente de un activo propaga sus estudios locales a los demás equipos.
+    // [ESTUDIOS-LECTURA-HONESTA] _leyoNube = ¿se pudo LEER estudiosDocs de la nube? Si la lectura
+    // FALLA (sesión de iOS desalojada / sin conexión / FS caído), NUNCA se debe mostrar "Sin estudios"
+    // (sería mentira: la nube puede tener recetas/links) → se avisa honesto y se ofrece reintentar/reconectar.
+    var _leyoNube = false, _fsDisponible = false;
+    if (!window._fstDb && typeof FST_init === 'function') { try { await _conTimeout(FST_init(), 8000); } catch(_fi){} }
     if (window._fstDb) {
+      _fsDisponible = true;
       try {
-        var dsnap = await window._fstDb.collection('pacientes').doc(pid).get();
+        var dsnap = await _conTimeout(window._fstDb.collection('pacientes').doc(pid).get(), 12000);
         var fe = (dsnap.data()||{}).estudiosDocs;
         // FIX HISTÓRICO (receta que desaparece): ANTES, para históricos se SOBREESCRIBÍA
         // p.estudiosDocs con lo de Firestore (overwrite ciego). Si el write del archivo recién
@@ -19923,17 +19967,34 @@ async function FST_renderEstudiosApartado(pid){
         var remoto = Array.isArray(fe) ? fe : [];
         var fusion = _fusionarEstudiosDocs(Array.isArray(p.estudiosDocs)?p.estudiosDocs:[], remoto);
         p.estudiosDocs = fusion;
+        _leyoNube = true;   // lectura CONFIRMADA (aunque remoto esté vacío, es un vacío real, no un error)
         if (fusion.length > remoto.length) { // local aportó estudios que faltaban en la nube → propagar
           try { await _conTimeout(window._fstDb.collection('pacientes').doc(pid).set(_sinUndefined({ estudiosDocs: fusion }), { merge:true }), 8000); }
           catch(e){ console.warn('[estudios-sync] write-back · pid='+pid+':', e&&e.message); try{ _encolarHistDoc(p, ['estudiosDocs']); }catch(_){} }
         }
-      } catch(e){ console.warn('[estudios-sync] carga estudiosDocs · pid='+pid+':', e&&e.message); }
+      } catch(e){ _leyoNube = false; console.warn('[estudios-sync] carga estudiosDocs · pid='+pid+':', e&&e.message); }
     }
     var manuales = (Array.isArray(p.estudiosDocs) ? p.estudiosDocs : []).filter(function(e){ return e && e.eliminado!==true; }).map(function(e){ return Object.assign({ origen:'manual' }, e); });   // [TOMBSTONE] ocultar borrados
     var enNota = await _FST_extraerEstudiosDeNotas(p);
     var todos = manuales.concat(enNota);
     todos.sort(function(a,b){ return _aISO(b.fechaEstudio).localeCompare(_aISO(a.fechaEstudio)); });
-    if (!todos.length) { box.innerHTML = '<div style="text-align:center;padding:16px;color:var(--gray-400);font-size:12px">Sin estudios ni links en notas</div>'; return; }
+    if (!todos.length) {
+      if (!_leyoNube) {
+        // [ESTUDIOS-LECTURA-HONESTA] No se pudo CONFIRMAR la nube → NO afirmar "Sin estudios" (puede haber
+        // recetas/links en la nube que este equipo no logró leer por sesión caída / sin conexión).
+        box.innerHTML = '<div style="text-align:center;padding:16px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;color:#9A3412;font-size:12px;line-height:1.55">'
+          + '<div style="font-size:24px">⚠️</div>'
+          + '<div style="font-weight:700;margin:4px 0">No se pudieron cargar los estudios</div>'
+          + '<div style="color:#B45309">Puede ser la sesión o la conexión de <b>este equipo</b>. <b>No vuelvas a subirlos</b> — probablemente ya están guardados en la nube.</div>'
+          + '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px">'
+          +   '<button onclick="FST_renderEstudiosApartado(\''+escapeAttr_(pid)+'\')" style="background:var(--navy);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer">🔄 Reintentar</button>'
+          +   '<button onclick="(function(){try{_reconectarSesion()}catch(e){}})()" style="background:#16A34A;color:#fff;border:none;border-radius:10px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer">🔗 Reconectar sesión</button>'
+          + '</div></div>';
+        return;
+      }
+      box.innerHTML = '<div style="text-align:center;padding:16px;color:var(--gray-400);font-size:12px">Sin estudios ni links en notas</div>';
+      return;
+    }
     box.innerHTML = todos.map(function(e){
       var t = ESTUDIO_TIPOS[e.tipo] || { icono:'📎', label:e.tipo||'Doc' };
       var badgeNota = (e.origen==='nota') ? '<span style="font-size:9px;font-weight:700;background:#FEF3C7;color:#92400E;padding:2px 7px;border-radius:8px;margin-left:6px">en nota</span>' : '';
