@@ -321,6 +321,166 @@ def _link_xrefs(html):
         return m.group(0)
     return re.sub(r'§\s?(\d+(?:\.\d+)?)', rep, html)
 
+# --- DELIMITADO Y DOCUMENTADO (laboratorio clínico TKA, 2026-12-08) ----------------
+# Resalta los VALORES NUMÉRICOS dentro de los <li> de la tarjeta VERDE (bib-yapuede),
+# DISTINGUIENDO su significado por TIPO (no todos son "dosis"):
+#   bib-dose  dosificación (series × reps, frecuencia veces/día, días/semana)
+#   bib-rpe   intensidad (RPE)
+#   bib-tempo tempo / tiempo (segundos, minutos de ejecución o sostén)
+#   bib-rom   rango articular (grados °)
+#   bib-dist  parámetro de ejecución en distancia/altura (cm)
+# NO toca la tarjeta ROJA (TODAVÍA NO): los números de una prohibición son RESTRICCIONES,
+# no dosis ni objetivos → sin chip, para no sugerir autorización. Conservador: si el patrón
+# no es inequívoco se deja texto normal (no se reinterpretan fechas, fases, escalas ni
+# umbrales de alarma; el ámbito <li> de la tarjeta verde ya los excluye). No cambia palabras
+# ni números: solo envuelve el token en un <span>. Añade una LEYENDA por tarjeta con los
+# tipos presentes. Ámbito compartido: todos los protocolos semana-a-semana (verificado en
+# regresión que el TEXTO no cambia). Para revertir: quitar _dosis_resalta de md2html.
+_DOSE_RE=re.compile(
+    r'(?<![\w>])('
+    r'RPE\s*\d+(?:[–-]\d+)?(?:/10)?'                                            # RPE 5–7/10
+    r'|\d+(?:[–-]\d+)?\s*[×x]\s*\d+(?:[–-]\d+)?(?:\s*[×x]\s*\d+(?:[–-]\d+)?)?(?:\s*(?:s|seg|segundos|min|rep|repeticiones?)\b)?'  # 2–3 × 30 s
+    r'|\d+(?:[–-]\d+)?\s*veces?/(?:d[ií]a|semana)'                              # 3–5 veces/día
+    r'|\d+(?:[–-]\d+)?\s*d[ií]as?/semana'                                       # 2–3 días/semana
+    r'|\d+(?:[–-]\d+)?\s*(?:repeticiones?|rep)\b'                               # 20–30 repeticiones
+    r'|\d+(?:[–-]\d+)?\s*cm\b'                                                  # 10–15 cm
+    r'|\d+(?:[–-]\d+)?°'                                                        # 0–60°
+    r'|\d+(?:[–-]\d+)?\s*(?:s|seg|segundos|min)\b'                              # 5–10 s · 3–5 min  (tempo/tiempo)
+    r')', re.I)
+_DOSE_LBL={'bib-dose':'dosis','bib-rpe':'RPE','bib-tempo':'tiempo','bib-rom':'rango°','bib-dist':'cm'}
+def _dose_class(t):
+    if re.search(r'rpe', t, re.I): return 'bib-rpe'
+    if re.search(r'[×x]', t) or re.search(r'veces|d[ií]as?/semana|/d[ií]a|repetic|\brep\b', t, re.I): return 'bib-dose'
+    if '°' in t: return 'bib-rom'
+    if re.search(r'\bcm\b', t): return 'bib-dist'
+    if re.search(r'\b(?:s|seg|segundos|min)\b', t, re.I): return 'bib-tempo'
+    return 'bib-dose'
+def _dosis_resalta(html):
+    def per_card(m):
+        inner=m.group(2); used=set()
+        def wrap_li(mm):
+            def repl(d):
+                c=_dose_class(d.group(1)); used.add(c)
+                return '<span class="%s">%s</span>'%(c,d.group(1))
+            return '<li>'+_DOSE_RE.sub(repl, mm.group(1))+'</li>'
+        inner=re.sub(r'<li>(.*?)</li>', wrap_li, inner, flags=re.S)
+        if used:
+            orden=['bib-dose','bib-rpe','bib-tempo','bib-rom','bib-dist']
+            leg=' '.join('<span class="%s">%s</span>'%(c,_DOSE_LBL[c]) for c in orden if c in used)
+            leg='<p class="bib-leyenda">Código: '+leg+'</p>'
+            # insertar la leyenda justo tras el encabezado yp-h
+            inner=re.sub(r'(<p class="yp-h">.*?</p>)', r'\1\n'+leg, inner, count=1, flags=re.S)
+        return m.group(1)+inner+m.group(3)
+    return re.sub(r'(<blockquote class="bib-yapuede">)(.*?)(</blockquote>)',
+                  per_card, html, flags=re.S)
+
+# --- DELIMITADO Y DOCUMENTADO (refinamiento visual premium, 2026-12-09) -------------
+# Reorganiza SOLO la PRESENTACIÓN de la tarjeta verde (bib-yapuede): cada grupo muscular
+# pasa a una <section class="ex-group"> con su encabezado, y cada ejercicio a una tarjeta
+# <li class="ex-card"> con nombre (.ex-name) y explicación (.ex-body) SEPARADOS. NO cambia
+# el texto clínico ni los chips de dosis (ya insertados por _dosis_resalta): solo envuelve.
+# Para revertir: quitar _premium_layout del pipeline de md2html.
+# Clasifica la etiqueta de un campo de dosis estructurado → color de píldora por tipo.
+def _dose_pill_cls(k):
+    kk=norm(k)
+    if 'tempo' in kk or 'tiempo' in kk: return 'dp-tempo'
+    if 'rpe' in kk or 'esfuerzo' in kk: return 'dp-rpe'
+    if 'rango' in kk or 'rom' in kk or 'grado' in kk or '°' in k: return 'dp-rom'
+    if 'altura' in kk or ' cm' in (' '+kk) or 'distan' in kk: return 'dp-dist'
+    return 'dp-dose'   # dosis / series / repeticiones / pasos / bloque / carga ...
+
+# Devuelve el índice justo DESPUÉS del </ul> que cierra el <ul> que empieza en `start`
+# (equilibra <ul>/</ul> anidados; -1 si no cierra).
+def _balanced_ul(s, start):
+    depth=0; i=start
+    while i < len(s):
+        if s.startswith('<ul>', i): depth+=1; i+=4
+        elif s.startswith('</ul>', i):
+            depth-=1; i+=5
+            if depth==0: return i
+        else: i+=1
+    return -1
+
+# --- Refinamiento premium + DOSIS ESTRUCTURADA (campos explícitos del Markdown) --------------
+# NUEVO (2026-12-09, convención del laboratorio): un ejercicio puede traer una SUB-LISTA de
+# campos "Etiqueta: valor" (Dosis / Series × repeticiones / Tempo / RPE / Rango / Altura ...).
+# Se renderizan como FILA DE PÍLDORAS con etiqueta + valor, debajo de la descripción. El valor
+# conserva el texto tal cual (unidades/condiciones incluidas); NO se inventa ni se extrae de la
+# prosa. FALLBACK: un ejercicio SIN sub-lista mantiene el formato anterior (dosis inline). NO
+# migra automáticamente otros protocolos ni toca el contenido clínico.
+def _premium_layout(html):
+    def _dp_value(v):
+        # El valor puede envolver SOLO entre alternativas completas (separadores o/ó/ / ), nunca
+        # cortando una cifra o su unidad. Cada tramo va en un chunk sin corte; el separador es
+        # el único punto de salto. Un valor simple ("2–3 × 10–15") queda en un solo chunk.
+        parts=re.split(r'(\s+(?:o|ó|/)\s+)', v)
+        out=[]
+        for p in parts:
+            if not p: continue
+            if re.fullmatch(r'\s+(?:o|ó|/)\s+', p): out.append(p)          # salto permitido
+            else: out.append('<span class="dp-chunk">%s</span>'%p)         # tramo íntegro
+        return ''.join(out)
+    def _doses_block(ul_html):
+        items=re.findall(r'<li>(.*?)</li>', ul_html, flags=re.S)
+        ps=[]
+        for it in items:
+            it=re.sub(r'</?span[^>]*>','',it).strip()   # quita chips inline; el valor va crudo
+            if ':' in it:
+                k,v=it.split(':',1); k=k.strip(); v=v.strip().rstrip('.')
+                if not v: continue
+                ps.append('<span class="dose-pill %s"><span class="dp-k">%s</span><span class="dp-v">%s</span></span>'%(_dose_pill_cls(k),k,_dp_value(v)))
+            elif it:
+                ps.append('<span class="dose-pill dp-dose"><span class="dp-v">%s</span></span>'%_dp_value(it))
+        return '<div class="ex-doses">'+''.join(ps)+'</div>' if ps else ''
+    def _card_from_li(inner):
+        doses=''
+        mu=re.search(r'<ul>(.*?)</ul>\s*$', inner, flags=re.S)
+        if mu:
+            doses=_doses_block(mu.group(1)); inner=inner[:mu.start()]
+        mn=re.match(r'\s*<strong>(.*?)</strong>(.*)$', inner, flags=re.S)
+        if mn:
+            name=mn.group(1); body=re.sub(r'^\s*—\s*','',mn.group(2)).strip()
+        else:
+            name=''; body=inner.strip()
+        parts=('<span class="ex-name">'+name+'</span>') if name else ''
+        if body: parts+='<span class="ex-body">'+body+'</span>'
+        parts+=doses
+        return '<li class="ex-card">'+parts+'</li>'
+    def do_li(ul_inner):
+        out=[]; i=0; n=len(ul_inner)
+        while True:
+            s=ul_inner.find('<li', i)
+            if s<0: break
+            gt=ul_inner.find('>', s); j=gt+1; depth=1
+            while j<n and depth>0:
+                nli=ul_inner.find('<li', j); ncl=ul_inner.find('</li>', j)
+                if ncl<0: j=n; break
+                if nli!=-1 and nli<ncl: depth+=1; j=ul_inner.find('>', nli)+1
+                else: depth-=1; j=ncl+5
+            out.append(_card_from_li(ul_inner[gt+1:j-5])); i=j
+        return ''.join(out)
+    def render_group(label, ul_inner):
+        cards=do_li(ul_inner)
+        n=cards.count('<li class="ex-card">')
+        cnt=('<span class="ex-count">%d ejercicio%s</span>'%(n,'' if n==1 else 's')) if n else ''
+        return ('<section class="ex-group"><div class="ex-ghead"><span class="ex-gname">'+label+'</span>'+cnt+'</div>'
+                '<ul class="ex-list">'+cards+'</ul></section>')
+    def per_card(m):
+        inner=m.group(1); out=[]; i=0
+        while True:
+            mu=inner.find('<ul>', i)
+            if mu<0: out.append(inner[i:]); break
+            seg=inner[i:mu]
+            gm=re.search(r'<p><strong>([^<]+)</strong></p>\s*$', seg)
+            end=_balanced_ul(inner, mu); ul_inner=inner[mu+4:end-5]
+            if gm:
+                out.append(seg[:gm.start()]); out.append(render_group(gm.group(1), ul_inner))
+            else:
+                out.append(seg); out.append('<ul class="ex-list">'+do_li(ul_inner)+'</ul>')
+            i=end
+        return '<blockquote class="bib-yapuede ya-premium">'+''.join(out)+'</blockquote>'
+    return re.sub(r'<blockquote class="bib-yapuede">(.*?)</blockquote>', per_card, html, flags=re.S)
+
 def md2html(body):
     _MD.reset()
     html=_fold_mech(_declutter(_mark_urgente(_danger_zone(_tarjetas_molde(enrich(_MD.convert(_sep_lists(body))))))))
@@ -328,6 +488,8 @@ def md2html(body):
     html=_add_table_labels(html)
     html=_color_semaforo(html)
     html=_link_xrefs(html)
+    html=_dosis_resalta(html)
+    html=_premium_layout(html)
     toc=[{'id':t['id'],'name':t['name']} for t in _MD.toc_tokens]
     return html, toc
 
