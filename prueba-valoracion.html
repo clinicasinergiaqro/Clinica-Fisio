@@ -23305,11 +23305,11 @@ function _hcInit(){ try{ _hcRenderZonas(); _hcRenderSecundarias(); _hcRenderIrra
    >>> CATÁLOGO PROVISIONAL: sólo HOMBRO revisado por Carlos. Se afina APARTE en _VCAP_MAPA. <<< */
 var _VCAP_MAPA={
   hombro:{sitio:['Supraespinoso','Infraespinoso','Subescapular','Troquíter','Corredera bicipital','Acromioclavicular','Deltoides'],musc:['Trapecio superior','Elevador de la escápula','Pectoral menor','Redondo mayor','Deltoides'],prueba:['Neer','Hawkins-Kennedy','Jobe (lata vacía)','Patte (rot. externa)','Gerber (lift-off)','Yergason','O’Brien','Aprensión']},
-  rodilla:{sitio:['Interlínea medial','Interlínea lateral','Tendón rotuliano','Polo inferior de rótula','Pata de ganso','Cintilla iliotibial'],musc:['Cuádriceps','Isquiotibiales','Gemelos','Tensor de la fascia lata'],prueba:['Lachman','Cajón anterior','Cajón posterior','McMurray','Thessaly','Valgo forzado','Varo forzado']},
-  tobillo_pie:{sitio:['Lig. peroneo-astragalino ant.','Peroneos','Tendón de Aquiles','Maléolo externo','Maléolo interno','Fascia plantar'],musc:['Gemelos','Sóleo','Tibial posterior','Peroneos'],prueba:['Cajón anterior','Inversión forzada (talar tilt)','Thompson','Squeeze (sindesmal)','Windlass']},
-  lumbar:{sitio:['Paravertebrales lumbares','Apófisis espinosa','Articulación sacroilíaca','Cresta ilíaca'],musc:['Paravertebrales lumbares','Cuadrado lumbar','Isquiotibiales','Psoas','Piramidal'],prueba:['SLR / Lasègue','Slump','Bragard','FABER (Patrick)','Thomas','Compresión sacroilíaca']},
+  rodilla:{sitio:['Interlínea medial','Interlínea lateral','Ligamento colateral medial (LCM)','Ligamento colateral lateral (LCL)','Tendón rotuliano','Tendón del cuádriceps','Polo inferior de rótula','Pata de ganso','Cintilla iliotibial'],musc:['Cuádriceps','Isquiotibiales','Gemelos','Tensor de la fascia lata'],prueba:['Lachman','Cajón anterior','Cajón posterior','McMurray','Thessaly','Valgo forzado','Varo forzado','Aprensión rotuliana','Zohlen (cepillo rotuliano)']},
+  tobillo_pie:{sitio:['Lig. peroneo-astragalino ant.','Lig. peroneo-calcáneo','Ligamento deltoideo (medial)','Peroneos','Tendón de Aquiles','Maléolo externo','Maléolo interno','Fascia plantar'],musc:['Gemelos','Sóleo','Tibial anterior','Tibial posterior','Peroneos'],prueba:['Cajón anterior','Inversión forzada (talar tilt)','Eversión forzada','Thompson','Squeeze (sindesmal)','Rotación externa (Kleiger)','Windlass']},
+  lumbar:{sitio:['Paravertebrales lumbares','Apófisis espinosa','Facetas lumbares','Articulación sacroilíaca','Cresta ilíaca'],musc:['Paravertebrales lumbares','Cuadrado lumbar','Isquiotibiales','Psoas','Piramidal'],prueba:['SLR / Lasègue','SLR cruzado','Slump','Bragard','FABER (Patrick)','Kemp (extensión-rotación)','FAIR (piramidal)','Thomas','Compresión sacroilíaca']},
   cuello:{sitio:['Paravertebrales cervicales','Suboccipitales','Apófisis espinosa','Articulaciones facetarias'],musc:['Trapecio superior','Elevador de la escápula','Esternocleidomastoideo','Escalenos'],prueba:['Spurling','Distracción','Compresión axial','Valsalva']},
-  codo:{sitio:['Epicóndilo lateral','Epicóndilo medial','Olécranon','Tendón bíceps distal'],musc:['Extensores de muñeca','Flexores de muñeca'],prueba:['Cozen','Mill','Maudsley','Moving valgus']},
+  codo:{sitio:['Epicóndilo lateral','Epicóndilo medial','Ligamento colateral cubital (LCU)','Ligamento colateral radial (LCR)','Olécranon','Tendón bíceps distal'],musc:['Extensores de muñeca','Flexores de muñeca','Pronador redondo','Supinador'],prueba:['Cozen','Mill','Maudsley','Flexión-pronación resistida (golfista)','Moving valgus','Valgo forzado (estrés)']},
   muneca_mano:{sitio:['Estiloides radial','Túnel del carpo','TFCC (cubital)','Escafoides','1.er compartimento'],musc:['Flexores de muñeca','Extensores de muñeca'],prueba:['Phalen','Tinel','Finkelstein','Watson']},
   cadera:{sitio:['Trocánter mayor','Pliegue inguinal','Isquion','Sínfisis del pubis'],musc:['Psoas','Recto femoral','Aductores','Tensor de la fascia lata','Piramidal','Glúteo medio'],prueba:['FADIR','FABER','Thomas','Trendelenburg','Ober','Log roll']},
   dorsal:{sitio:['Paravertebrales dorsales','Interescapular','Articulaciones costovertebrales'],musc:['Romboides','Trapecio medio','Paravertebrales dorsales','Angular de la escápula'],prueba:['Adams (escoliosis)','Compresión costal']},
@@ -23320,7 +23320,8 @@ var _VCAP_ZS={hombro:'hombro',rodilla:'rodilla',tobillo_pie:'tobillo/pie',lumbar
 var _VCAP_IN={sig:'n-inflamacion',pal:'n-palpacion',prb:'n-pruebas'};
 var _VCAP_SIGNOS=['Edema','Equimosis','Calor','Enrojecimiento','Derrame local','Otro'];
 var _VCAP_INTENS=['Leve','Moderada','Marcada'];
-var _VCAP_REG=['Región anterior','Región posterior','Región medial','Región lateral','Difuso'];
+var _VCAP_GRADO=['Leve','Moderado','Marcado'];
+var _VCAP_REG=['Región anterior','Región posterior','Región medial','Región lateral','Anterolateral','Anteromedial','Posterolateral','Posteromedial','Difuso'];
 var _VCAP_LADOS=['Derecho','Izquierdo','Bilateral'];
 var _VCAP_LADOSP=['Derecho','Izquierdo','Bilateral','No aplica'];
 var _VCAP_HSIT=['Dolor a la palpación','Engrosamiento','Crepitación','Aumento de temperatura','Otro'];
@@ -23370,7 +23371,7 @@ function _vcapIncon(sec){var S=_VCAP[sec],t=(_vcapGet(sec)||'').trim();
 function _vcapAviso(sec){var w=document.getElementById('vcap-'+sec+'-warn');if(!w)return;var m=_vcapIncon(sec);w.style.display=m?'block':'none';w.textContent='⚠️ '+m;}
 function _vcapAppend(sec,line){var cur=(_vcapGet(sec)||'').trim();if(cur===''||cur===_vcapSinFrase(sec)||/^No evaluado/.test(cur))_vcapSet(sec,line);else _vcapSet(sec,cur+'; '+line);}
 function _vcapFaltanSig(b){var f=[];if(b.signo==='Otro'&&!(b.otro||'').trim())f.push('cuál signo');if(!b.lado)f.push('lado');return f;}
-function _vcapFaltanPal(b){var f=[];if(b.name==='Otro'&&!(b.custom||'').trim())f.push('nombre');if(!b.hall)f.push('hallazgo');else if(b.hall==='Otro'&&!(b.hallOtro||'').trim())f.push('cuál hallazgo');if(!b.lado)f.push('lado');return f;}
+function _vcapFaltanPal(b){var f=[];if(b.name==='Otro'&&!(b.custom||'').trim())f.push('nombre');var hs=b.hall||[];if(!hs.length)f.push('hallazgo');else if(hs.indexOf('Otro')>=0&&!(b.hallOtro||'').trim())f.push('cuál hallazgo');if(!b.lado)f.push('lado');return f;}
 function _vcapFaltanPrb(b){var f=[];if(b.name==='Otra'&&!(b.custom||'').trim())f.push('nombre');if(!b.res)f.push('resultado');if(!b.lado)f.push('lado');if(b.res==='No realizada'&&!(b.resp||'').trim())f.push('motivo');return f;}
 function _vcapAddBtn(sec,faltan,onclick,lab){var dis=faltan.length>0;return '<div class="vcap-bact"><button id="vcap-'+sec+'-add" class="vcap-add" '+(dis?'disabled':'')+' onclick="'+onclick+'">➕ '+(lab||'Agregar hallazgo')+'</button><button class="vcap-cancel" onclick="_vcapCancel()">Cancelar</button></div><div class="vcap-falta" id="vcap-'+sec+'-falta">'+(dis?'Falta: '+faltan.join(', '):'')+'</div>';}
 /* Actualiza SÓLO el botón Agregar + el aviso "Falta:" sin recrear los inputs del
@@ -23406,20 +23407,23 @@ function _vcapBodyPal(S){ if(S.estado!=='con'){ return S.estado==='noeval'?_vcap
     html+='<div class="vcap-builder"><div class="vcap-bn">'+(b.kind==='sitio'?'📍 ':'💪 ')+(b.name==='Otro'?'Otro':_vcapHt(b.name))+'<span class="vcap-breg">'+_vcapHt(_vcapZS(b.zona))+'</span></div>'+
       (b.name==='Otro'?'<div class="vcap-sl">Nombre</div><input class="vcap-in" value="'+_vcapHt(b.custom||'')+'" oninput="_vcapField(\'pal\',\'custom\',this.value)" placeholder="'+(b.kind==='sitio'?'sitio / estructura':'músculo')+'">':'')+
       (function(){var pool=(b.kind==='sitio'?m.sitio:m.musc).filter(function(x){return x!==b.name&&x!=='Otro';});return pool.length?_vcapTog(b.kind==='sitio'?'¿Otras estructuras con lo mismo? (puedes marcar varias)':'¿Otros músculos con lo mismo? (puedes marcar varias)',pool,b.extra||[],'_vcapPalExtra('):'';})()+
-      _vcapSub('Hallazgo',opts,b.hall,'_vcapPalB(\'hall\',')+
-      (b.hall==='Otro'?'<input class="vcap-in" value="'+_vcapHt(b.hallOtro||'')+'" oninput="_vcapField(\'pal\',\'hallOtro\',this.value)" placeholder="¿Cuál hallazgo?">':'')+
-      (b.kind==='sitio'?_vcapSub('Intensidad (opcional)',_VCAP_INTENS,b.inten,'_vcapPalB(\'inten\','):'')+
+      _vcapTog('Hallazgo (puedes marcar varios)',opts,b.hall||[],'_vcapPalHall(')+
+      ((b.hall||[]).indexOf('Otro')>=0?'<input class="vcap-in" value="'+_vcapHt(b.hallOtro||'')+'" oninput="_vcapField(\'pal\',\'hallOtro\',this.value)" placeholder="¿Cuál hallazgo?">':'')+
+      _vcapPalGradosHTML(b)+
       _vcapSub('Lado',_VCAP_LADOS,b.lado,'_vcapPalB(\'lado\',')+
       (b.kind==='sitio'?'<div class="vcap-sl">Reproducción</div><button type="button" class="vcap-bc tog'+(b.reprod?' on':'')+'" onclick="_VCAP.pal.build.reprod=!_VCAP.pal.build.reprod;_vcapRenderSec(\'pal\')">Reproduce su dolor habitual</button>':'')+
       _vcapAddBtn('pal',_vcapFaltanPal(b),'_vcapPalAdd()')+'</div>'; }
   return html;
 }
-function _vcapPalOpen(kind,name){_VCAP.pal.build={kind:kind,name:name,custom:'',hall:'',hallOtro:'',inten:'',lado:'',reprod:false,extra:[],zona:_vcapSecZona('pal')};_vcapRenderSec('pal');}
+function _vcapPalOpen(kind,name){_VCAP.pal.build={kind:kind,name:name,custom:'',hall:[],hallOtro:'',grados:{},lado:'',reprod:false,extra:[],zona:_vcapSecZona('pal')};_vcapRenderSec('pal');}
+function _vcapPalHall(v){var b=_VCAP.pal.build;if(!b.hall||!b.hall.push)b.hall=[];var i=b.hall.indexOf(v);if(i<0)b.hall.push(v);else {b.hall.splice(i,1);if(b.grados)delete b.grados[v];}_vcapRenderSec('pal');}
+function _vcapPalGrado(t,g){var b=_VCAP.pal.build;if(!b.grados)b.grados={};b.grados[t]=(b.grados[t]===g?'':g);_vcapRenderSec('pal');}
+function _vcapPalGradosHTML(b){var hs=b.hall||[];if(!hs.length)return '';return hs.map(function(h){var etq=(h==='Otro'?((b.hallOtro||'').trim()||'Otro'):h),cur=(b.grados||{})[h]||'';return '<div class="vcap-sl">Grado de «'+_vcapHt(etq)+'» (opcional)</div>'+_VCAP_GRADO.map(function(g){return '<button type="button" class="vcap-bc'+(cur===g?' on':'')+'" onclick="_vcapPalGrado(\''+_vcapEsc(h)+'\',\''+_vcapEsc(g)+'\')">'+_vcapHt(g)+'</button>';}).join('');}).join('');}
 function _vcapPalB(k,v){var b=_VCAP.pal.build;b[k]=(b[k]===v?'':v);_vcapRenderSec('pal');}
 function _vcapPalExtra(v){var b=_VCAP.pal.build;if(!b.extra||!b.extra.push)b.extra=[];var i=b.extra.indexOf(v);if(i<0)b.extra.push(v);else b.extra.splice(i,1);_vcapRenderSec('pal');}
-function _vcapPalAdd(){var b=_VCAP.pal.build;if(_vcapFaltanPal(b).length)return;var name=b.name==='Otro'?b.custom.trim():b.name,hall=b.hall==='Otro'?b.hallOtro.trim():b.hall,zs=_vcapZS(b.zona);var nms=[name].concat((b.extra||[]).filter(function(x){return x!==name;})),estr=_vcapUnir(nms),line;
-  if(b.kind==='sitio'){line=estr+(zs?' ('+zs+')':'')+' · '+hall.toLowerCase()+', '+b.lado.toLowerCase();if(b.reprod)line+=', reproduce su dolor habitual';if(b.inten)line+=' ('+b.inten.toLowerCase()+')';}
-  else{line=estr+(zs?' ('+zs+')':'')+' · '+hall.toLowerCase()+', '+b.lado.toLowerCase();}
+function _vcapPalAdd(){var b=_VCAP.pal.build;if(_vcapFaltanPal(b).length)return;var name=b.name==='Otro'?b.custom.trim():b.name,zs=_vcapZS(b.zona);var nms=[name].concat((b.extra||[]).filter(function(x){return x!==name;})),estr=_vcapUnir(nms);var halls=(b.hall||[]).map(function(h){var etq=(h==='Otro'?(b.hallOtro||'').trim():h);if(!etq)return '';var g=(b.grados||{})[h];return etq.toLowerCase()+(g?' ('+g.toLowerCase()+')':'');}).filter(Boolean),hall=_vcapUnir(halls),line;
+  if(b.kind==='sitio'){line=estr+(zs?' ('+zs+')':'')+' · '+hall+', '+b.lado.toLowerCase();if(b.reprod)line+=', reproduce su dolor habitual';}
+  else{line=estr+(zs?' ('+zs+')':'')+' · '+hall+', '+b.lado.toLowerCase();}
   _vcapAppend('pal',_vcapCap(line));_VCAP.pal.estado='con';_VCAP.pal.build=null;_vcapRenderSec('pal');}
 /* ---- PRUEBAS ---- */
 function _vcapBodyPrb(S){ if(S.estado!=='real'){ return S.estado==='noeval'?_vcapMotivoHTML('prb'):''; }
