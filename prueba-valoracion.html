@@ -16329,7 +16329,7 @@ function showNuevoSOAP(){
   if(!currentPatient) return;
   // reset dictado 2.2
   _dictado.activo=false; _dictado.textoFinal=''; _dictado.textoInterino=''; _dictado.palabras=0; _dictadoSoapPreview=null; _dictadoMetadata=null; _dictadoManual=false;
-  tempMods=[]; tempModDetalles={}; tempEvaI=null; tempEvaF=undefined; tempEvolMedia=[]; tempEjerciciosSesion=[]; tempMediaObjetivo=[]; _soapMediaTocada=false; editingSoapId=null; editingSoapPid=null; editingSoapEsHistorico=false; _editingSoapHistoricoNota=null; modoNotaActual=''; _dictadoBanderas=[]; _dictadoActivo=false; _dictadoTransPrecargada=false; _soapV2Resultado=null; _modoDescarga=false; limpiarDirty(); window._soapOpenSeq=(window._soapOpenSeq||0)+1;
+  tempMods=[]; tempModDetalles={}; tempEvaI=null; tempEvaF=undefined; tempEvolMedia=[]; tempEjerciciosSesion=[]; tempMediaObjetivo=[]; _soapMediaTocada=false; editingSoapId=null; editingSoapPid=null; editingSoapEsHistorico=false; _editingSoapHistoricoNota=null; modoNotaActual=''; _dictadoBanderas=[]; _dictadoActivo=false; _dictadoTransPrecargada=false; _soapV2Resultado=null; _modoDescarga=false; limpiarDirty(); window._soapOpenSeq=(window._soapOpenSeq||0)+1; window._valDraftId=null;
   tempEvolucionChips=[];
   const sesNum=(typeof currentPatient.sesiones==='number'?currentPatient.sesiones:0)+1; // FIX SESIÓN-NaN: guard defensivo
   const totalSes=parseInt(currentPatient.planTto?.sesiones);
@@ -18991,7 +18991,9 @@ async function guardarSOAP(){
   // [REEVAL] Reevaluaciones de hallazgos hechas en este SOAP viajan en valoracion.hallazgos → se
   // persisten por la ruta normal (saveDB), aparte de la nota. Sólo si hubo cambios. No rompe el guardado
   // de la nota: es aditivo e independiente. La valoración inicial (texto + fechaAlta) nunca se toca.
-  if(window._valReevalDirty && p.valoracion && Array.isArray(p.valoracion.hallazgos) && typeof _valPersistReeval==='function'){
+  if(window._valReevalDirty && editingSoapId && p.valoracion && Array.isArray(p.valoracion.hallazgos) && typeof _valPersistReeval==='function'){
+    // EDICIÓN: la nota ya existe (notaId=editingSoapId) → persistir ya. NOTA NUEVA: se vincula y persiste
+    // tras crear la nota (el id real recién existe ahí), para que las reevaluaciones queden ligadas a notaId.
     try{ var _rv=await _valPersistReeval(p); if(_rv&&(_rv.ok||_rv.pendiente)) window._valReevalDirty=false; }catch(_rve){}
   }
   const ter=currentUser.name;
@@ -19441,6 +19443,8 @@ async function guardarSOAP(){
       }
     }
     p.soap.push(nuevaSOAP);
+    // [REEVAL] Vincular las reevaluaciones (draft) al id REAL de la nota recién creada y persistir.
+    try{ if(window._valReevalDirty && typeof _valReconciliarNota==='function'){ _valReconciliarNota(p, nuevaSOAP.id, ((nuevaSOAP.motivoIndex||0)+'/'+(nuevaSOAP.numEpisodio||''))); window._valDraftId=null; if(typeof _valPersistReeval==='function'){ _valPersistReeval(p).then(function(_rv){ if(_rv&&(_rv.ok||_rv.pendiente)) window._valReevalDirty=false; }).catch(function(){}); } } }catch(_vre){}
     _borrarBorradorSoapPorKey(_draftKeySoap); // [BORRADOR-SOAP] nota nueva commit → limpiar borrador (req #3)
     p.sesiones=sesNum;
     if(Array.isArray(p.motivosAnteriores)&&p.motivosAnteriores.length>0 && nuevaSOAP.motivoIndex===(p.motivoActualIndex||0)){
@@ -19555,7 +19559,7 @@ function editarSOAP(soapId){
   const nota=p.soap.find(s=>s.id===soapId);
   if(!nota){showToast('Nota no encontrada','error');return;}
 
-  editingSoapId=soapId; window._soapOpenSeq=(window._soapOpenSeq||0)+1;
+  editingSoapId=soapId; window._soapOpenSeq=(window._soapOpenSeq||0)+1; window._valDraftId=null;
   editingSoapPid=p.id||''; editingSoapEsHistorico=false; _editingSoapHistoricoNota=null;
   // Cargar datos en variables globales
   tempMods=_migrarMods(nota.modalidades);
@@ -19636,7 +19640,7 @@ async function editarSoapHistorico(sid, pid){
   let nota=null;
   if(_fstSesionesCache[pid]) nota=_fstSesionesCache[pid].find(function(s){return s.id===sid;});
   if(!nota){ showToast('Nota no encontrada en caché. Recarga el historial.','error'); return; }
-  editingSoapId=sid; window._soapOpenSeq=(window._soapOpenSeq||0)+1;
+  editingSoapId=sid; window._soapOpenSeq=(window._soapOpenSeq||0)+1; window._valDraftId=null;
   editingSoapPid=pid;
   editingSoapEsHistorico=true;
   _editingSoapHistoricoNota=nota;
@@ -23461,21 +23465,47 @@ function _valEstadoLabel(e){for(var i=0;i<_VAL_ESTADOS.length;i++)if(_VAL_ESTADO
 function _valHallazgos(p){return (p&&p.valoracion&&Array.isArray(p.valoracion.hallazgos))?p.valoracion.hallazgos:[];}
 function _valH(p,hid){var hs=_valHallazgos(p);for(var i=0;i<hs.length;i++)if(hs[i].id===hid)return hs[i];return null;}
 function _valMismaScope(r,estr,tipo){return (r.estructura||'')===(estr||'')&&(r.tipo||'')===(tipo||'');}
-// Entrada de reevaluación de HOY para un alcance (estructura/tipo), o null
-function _valHoy(h,estr,tipo){var hoy=_vcapHoyISO();var rs=(h.reeval||[]);for(var i=rs.length-1;i>=0;i--){if(rs[i].fecha===hoy&&_valMismaScope(rs[i],estr,tipo))return rs[i];}return null;}
-// Marca/actualiza (idempotente por día+alcance). estado '' con campos = sólo actualizar campos.
+// ── IDENTIDAD DE LA REEVALUACIÓN: NOTA (notaId) + paciente + episodio — NO la fecha ──
+function _valFechaISO(f){ if(!f)return _vcapHoyISO(); var s=String(f); if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10); var m=s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/); if(m)return m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2); return _vcapHoyISO(); }
+// Fecha de la nota en edición: el campo de fecha del editor SOAP si está, si no hoy.
+function _valSesionFechaNueva(){ var el=document.getElementById('f-fecha-consulta'); var v=el&&el.value; return (v&&/^\d{4}-\d{2}-\d{2}/.test(v))?v.slice(0,10):_vcapHoyISO(); }
+// Descriptor de la sesión SOAP actual: a qué NOTA se vinculan las reevaluaciones.
+function _valSesion(){
+  var cp=(typeof currentPatient!=='undefined'&&currentPatient)?currentPatient:(window.currentPatient||null); cp=cp||{};
+  var pid=cp.id||'';
+  var edit=(typeof editingSoapId!=='undefined')?editingSoapId:null;
+  if(edit){
+    var na=Array.isArray(cp.soap)?cp.soap.find(function(s){return s&&s.id===edit;}):null;
+    return {notaId:edit, pid:pid, fecha:(na&&na.fecha)?_valFechaISO(na.fecha):_valSesionFechaNueva(), episodio:na?((na.motivoIndex||0)+'/'+(na.numEpisodio||'')):'' };
+  }
+  if(!window._valDraftId) window._valDraftId='draft_'+(window._soapOpenSeq||0)+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  return {notaId:window._valDraftId, pid:pid, fecha:_valSesionFechaNueva(), episodio:((cp.motivoActualIndex||0)+'/'+(((cp.numSesionEpisodioActual||0))+1)) };
+}
+// Orden de nota MONÓTONO: refleja el momento real (desempata notas del mismo día) y nunca retrocede,
+// incluso entre marcas del mismo milisegundo; tras recargar, el reloj ya avanzó → sigue siendo creciente.
+function _valNextTs(){ window._valTs=Math.max(Date.now(),(window._valTs||0)+1); return window._valTs; }
+// Entrada de ESTA nota para un alcance (estructura/tipo), o null — identidad por notaId, NO por fecha.
+function _valEntNota(h,notaId,estr,tipo){ var rs=(h.reeval||[]); for(var i=rs.length-1;i>=0;i--){ if(rs[i].notaId===notaId&&_valMismaScope(rs[i],estr,tipo))return rs[i]; } return null; }
+// Marca/actualiza (idempotente por NOTA+alcance). Editar una nota re-marca SUS entradas; otra nota añade las suyas.
 function _valReevalMarcar(p,hid,estado,opts){
-  opts=opts||{}; var h=_valH(p,hid); if(!h)return false; var hoy=_vcapHoyISO(); h.reeval=h.reeval||[];
-  var estr=opts.estructura||'', tipo=opts.tipo||'';
-  if(estado==='no_reeval'){ h.reeval=h.reeval.filter(function(r){return !(r.fecha===hoy&&_valMismaScope(r,estr,tipo));}); window._valReevalDirty=true; return true; }
-  var e=_valHoy(h,estr,tipo);
-  if(!e){ e={fecha:hoy,estructura:estr,tipo:tipo}; h.reeval.push(e); }
+  opts=opts||{}; var h=_valH(p,hid); if(!h)return false; h.reeval=h.reeval||[];
+  var S=_valSesion(); var estr=opts.estructura||'', tipo=opts.tipo||'';
+  if(estado==='no_reeval'){ h.reeval=h.reeval.filter(function(r){return !(r.notaId===S.notaId&&_valMismaScope(r,estr,tipo));}); window._valReevalDirty=true; return true; }
+  var e=_valEntNota(h,S.notaId,estr,tipo);
+  if(!e){ e={notaId:S.notaId,pid:S.pid,episodio:S.episodio,fecha:S.fecha,estructura:estr,tipo:tipo}; h.reeval.push(e); }
+  e.fecha=S.fecha; e.episodio=S.episodio; e.pid=S.pid; if(e.ts==null)e.ts=_valNextTs();   // ts = orden de la nota (estable; no se reordena al reeditar)
   if(estado) e.estado=estado;
   if('estadoActual' in opts) e.estadoActual=opts.estadoActual;
   if('resultado' in opts) e.resultado=opts.resultado;
   if('respuesta' in opts) e.respuesta=opts.respuesta;
   if('nota' in opts) e.nota=opts.nota;
   window._valReevalDirty=true; return true;
+}
+// Al guardar una nota NUEVA, vincular sus reevaluaciones (draft) al id REAL de la nota.
+function _valReconciliarNota(p, realId, episodio){
+  var draft=window._valDraftId; if(!draft||!realId)return 0; var n=0;
+  _valHallazgos(p).forEach(function(h){ (h.reeval||[]).forEach(function(r){ if(r.notaId===draft){ r.notaId=realId; if(episodio!=null)r.episodio=episodio; n++; } }); });
+  return n;
 }
 // Resumen textual de UNA entrada de reevaluación
 function _valEntradaTxt(r){
@@ -23494,7 +23524,7 @@ function _valReporteTexto(p){
     out.push('── '+_VAL_SECLBL[s]+' ──');
     g.forEach(function(h){
       out.push('• Inicial ('+(h.fechaAlta||'')+'): '+(h.texto||''));
-      var rs=(h.reeval||[]).slice().sort(function(a,b){return (a.fecha||'')<(b.fecha||'')?-1:1;});
+      var rs=(h.reeval||[]).slice().sort(function(a,b){ var fa=a.fecha||'',fb=b.fecha||''; if(fa!==fb)return fa<fb?-1:1; return (a.ts||0)-(b.ts||0); });
       if(rs.length){ rs.forEach(function(r){ out.push('    – '+(r.fecha||'')+' · '+_valScopeLbl(r)+': '+_valEntradaTxt(r)); }); }
       else { out.push('    – sin reevaluar (último registro: '+(h.fechaAlta||'')+')'); }
     });
@@ -23507,8 +23537,9 @@ function _valReporteTexto(p){
 var _VAL_ESTADOS4=[['persiste','Persiste'],['mejoro','Mejoró'],['empeoro','Empeoró'],['resuelto','Resuelto']];
 // ¿La reevaluación r APLICA a la celda (estr,tipo)? 0=no; 1=grupo, 2=estructura/hallazgo, 3=celda exacta
 function _valAplica(r,estr,tipo){ if(r.estructura&&r.estructura!==estr) return 0; if(r.tipo&&r.tipo!==tipo) return 0; var s=1; if(r.estructura)s++; if(r.tipo)s++; return s; }
-// Estado EFECTIVO de una celda (herencia: celda > estructura/hallazgo > grupo; fecha más reciente gana)
-function _valResolverCell(h,estr,tipo){ var best=null,bs=-1,bf=''; (h.reeval||[]).forEach(function(r){ var s=_valAplica(r,estr,tipo); if(!s)return; var f=r.fecha||''; if(f>bf||(f===bf&&s>bs)){best=r;bs=s;bf=f;} }); return best; }
+// Estado EFECTIVO de una celda. PRIORIDAD: entre notas → la más reciente (fecha, luego orden de nota ts);
+// dentro de la MISMA nota → la excepción individual (celda) prevalece sobre lo aplicado al grupo (especificidad).
+function _valResolverCell(h,estr,tipo){ var best=null,bf='',bt=-1,bs=-1; (h.reeval||[]).forEach(function(r){ var s=_valAplica(r,estr,tipo); if(!s)return; var f=r.fecha||'', t=(typeof r.ts==='number'?r.ts:0); var win=false; if(f>bf)win=true; else if(f===bf){ if(t>bt)win=true; else if(t===bt&&s>bs)win=true; } if(win){best=r;bf=f;bt=t;bs=s;} }); return best; }
 function _valCeldas(h){ if(h.seccion!=='pal') return [{estr:'',tipo:''}]; var es=(h.estructuras&&h.estructuras.length)?h.estructuras:['']; var tp=(h.hallazgos&&h.hallazgos.length)?h.hallazgos.map(function(x){return x.tipo;}):['']; var out=[]; es.forEach(function(e){tp.forEach(function(t){out.push({estr:e,tipo:t});});}); return out; }
 function _valUltimaFecha(h){ var f=''; (h.reeval||[]).forEach(function(r){ if((r.fecha||'')>f)f=r.fecha||''; }); return f; }
 // Resumen EFECTIVO (coincide con el detalle): por estructura, compacta si todos sus hallazgos coinciden
@@ -23524,8 +23555,10 @@ function _valResumenHTML(h){
   });
   return alguno?('<span style="color:#E67E22">'+parts.join(' · ')+'</span>'):'<span style="color:#8a93a3">sin reevaluar</span>';
 }
+// Marcador de ESTA nota (sesión SOAP en curso) para un alcance — lo que el panel preselecciona.
+function _valDeSesion(h,estr,tipo){ try{ return _valEntNota(h,_valSesion().notaId,estr,tipo); }catch(e){ return null; } }
 // <select> compacto para una celda/estructura; '' = sin marcar (= "no reevaluado", conserva antecedente)
-function _valSelect(h,estr,tipo){ var cur=_valHoy(h,estr,tipo); var v=(cur&&cur.estado)||''; var ee=_vcapEsc(estr||''),et=_vcapEsc(tipo||''); var o='<option value="">— sin marcar</option>'; _VAL_ESTADOS4.forEach(function(e){o+='<option value="'+e[0]+'"'+(v===e[0]?' selected':'')+'>'+e[1]+'</option>';}); var sel='<select class="vcap-in" style="width:auto;min-width:150px;display:inline-block;padding:5px 8px" onchange="_valReevalSel(\''+h.id+'\',\''+ee+'\',\''+et+'\',this.value)">'+o+'</select>'; var inp=''; if(cur&&(cur.estado==='mejoro'||cur.estado==='empeoro')) inp=' <input class="vcap-in" style="width:auto;min-width:150px;display:inline-block;margin-top:0" placeholder="¿cómo queda? (leve, sin dolor)" value="'+_vcapHt(cur.estadoActual||'')+'" onchange="_valReevalCampo(\''+h.id+'\',\''+ee+'\',\''+et+'\',\'estadoActual\',this.value)">'; return sel+inp; }
+function _valSelect(h,estr,tipo){ var cur=_valDeSesion(h,estr,tipo); var v=(cur&&cur.estado)||''; var ee=_vcapEsc(estr||''),et=_vcapEsc(tipo||''); var o='<option value="">— sin marcar</option>'; _VAL_ESTADOS4.forEach(function(e){o+='<option value="'+e[0]+'"'+(v===e[0]?' selected':'')+'>'+e[1]+'</option>';}); var sel='<select class="vcap-in" style="width:auto;min-width:150px;display:inline-block;padding:5px 8px" onchange="_valReevalSel(\''+h.id+'\',\''+ee+'\',\''+et+'\',this.value)">'+o+'</select>'; var inp=''; if(cur&&(cur.estado==='mejoro'||cur.estado==='empeoro')) inp=' <input class="vcap-in" style="width:auto;min-width:150px;display:inline-block;margin-top:0" placeholder="¿cómo queda? (leve, sin dolor)" value="'+_vcapHt(cur.estadoActual||'')+'" onchange="_valReevalCampo(\''+h.id+'\',\''+ee+'\',\''+et+'\',\'estadoActual\',this.value)">'; return sel+inp; }
 function _valReevalPanelHTML(p){
   var hs=_valHallazgos(p); if(!hs.length) return '';
   var filas=hs.map(function(h){
@@ -23534,12 +23567,12 @@ function _valReevalPanelHTML(p){
     var head='<div style="font-size:12px;color:#1B3A6B;line-height:1.35"><b>'+_vcapHt(h.texto||'')+'</b></div><div style="font-size:11px;margin-top:2px">Último: '+resumen+' <span style="color:#8a93a3">'+(uf?('· '+uf):('· inicial '+(h.fechaAlta||'')))+'</span></div>';
     var edit='';
     if(h.seccion==='prb'){
-      var a=_valHoy(h,'',''); var ro='<option value="">— sin marcar</option>'+_VAL_RESULT.map(function(r){return '<option value="'+_vcapEsc(r)+'"'+((a&&a.resultado===r)?' selected':'')+'>'+r+'</option>';}).join('');
+      var a=_valDeSesion(h,'',''); var ro='<option value="">— sin marcar</option>'+_VAL_RESULT.map(function(r){return '<option value="'+_vcapEsc(r)+'"'+((a&&a.resultado===r)?' selected':'')+'>'+r+'</option>';}).join('');
       edit='<div style="margin-top:6px"><span style="font-size:11px;color:#55617a">Resultado hoy </span><select class="vcap-in" style="width:auto;min-width:160px;display:inline-block;padding:5px 8px" onchange="_valReevalResultado(\''+h.id+'\',this.value)">'+ro+'</select>'
         +'<input class="vcap-in" style="margin-top:5px" placeholder="Respuesta observada (ej. dolor en arco, aprensión)" value="'+_vcapHt((a&&a.respuesta)||'')+'" onchange="_valReevalCampo(\''+h.id+'\',\'\',\'\',\'respuesta\',this.value)"></div>';
     } else {
-      var grupoBtns=_VAL_ESTADOS4.map(function(e){var hg=_valHoy(h,'','');var on=(hg&&hg.estado===e[0])?' on':'';return '<button type="button" class="vcap-bc tog'+on+'" onclick="_valReevalUI(\''+h.id+'\',\''+e[0]+'\',\'\',\'\')">'+e[1]+'</button>';}).join('');
-      var hg=_valHoy(h,'',''); var inpG=(hg&&(hg.estado==='mejoro'||hg.estado==='empeoro'))?'<input class="vcap-in" style="margin-top:4px" placeholder="¿cómo queda? (leve, sin dolor)" value="'+_vcapHt(hg.estadoActual||'')+'" onchange="_valReevalCampo(\''+h.id+'\',\'\',\'\',\'estadoActual\',this.value)">':'';
+      var grupoBtns=_VAL_ESTADOS4.map(function(e){var hg=_valDeSesion(h,'','');var on=(hg&&hg.estado===e[0])?' on':'';return '<button type="button" class="vcap-bc tog'+on+'" onclick="_valReevalUI(\''+h.id+'\',\''+e[0]+'\',\'\',\'\')">'+e[1]+'</button>';}).join('');
+      var hg=_valDeSesion(h,'',''); var inpG=(hg&&(hg.estado==='mejoro'||hg.estado==='empeoro'))?'<input class="vcap-in" style="margin-top:4px" placeholder="¿cómo queda? (leve, sin dolor)" value="'+_vcapHt(hg.estadoActual||'')+'" onchange="_valReevalCampo(\''+h.id+'\',\'\',\'\',\'estadoActual\',this.value)">':'';
       var grupo='<div style="margin-top:6px"><div style="font-size:10px;font-weight:800;color:#8a93a3;text-transform:uppercase;margin-bottom:3px">Aplicar al grupo</div>'+grupoBtns+inpG+'</div>';
       var estrs=(h.seccion==='pal'&&Array.isArray(h.estructuras))?h.estructuras:[];
       var tipos=(h.seccion==='pal'&&Array.isArray(h.hallazgos))?h.hallazgos.map(function(x){return x.tipo;}):[];
