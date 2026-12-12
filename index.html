@@ -488,6 +488,67 @@ function FST_badgesSesion(s){
   return b.join(' ');
 }
 
+// [ENCABEZADO POR MOTIVO] Resuelve título + meta de un episodio (motivoIndex) para la tira divisoria
+// del historial. SOLO LECTURA. Reusa _motivoVigenteDe (motivo en curso) y motivosAnteriores[] (motivos
+// cerrados) — las MISMAS fuentes que ya muestra la sección "Motivos anteriores". '_legacy' = sesiones
+// sin motivoIndex (anteriores a los episodios).
+function _soapMotivoInfo(p, idx){
+  var _ma = Array.isArray(p && p.motivosAnteriores) ? p.motivosAnteriores : [];
+  var _fecha = (typeof _fmtFecha==='function') ? _fmtFecha : function(x){ return x||''; };
+  if(idx === '_legacy'){
+    return { titulo:'Sesiones anteriores', meta:'Registradas antes de habilitar los motivos de consulta', epNum:null, esActual:false };
+  }
+  var _actualIdx = (p && typeof p.motivoActualIndex==='number') ? p.motivoActualIndex : _ma.length;
+  if(idx === _actualIdx){
+    var mv = (typeof _motivoVigenteDe==='function') ? _motivoVigenteDe(p) : {};
+    var tit = mv.motivoConsulta || mv.dx || (mv.motivo && mv.motivo.padecimiento) || 'Motivo actual';
+    var zona = ((mv.motivo && mv.motivo.zonaPrincipal) || '') + ((mv.motivo && mv.motivo.lado) ? (' ' + mv.motivo.lado) : '');
+    var f0 = mv.fechaInicio || p.fechaCreacion || '';
+    return { titulo:tit, meta:[zona.trim(), f0?('desde '+_fecha(f0)):''].filter(Boolean).join(' · '), epNum:idx+1, esActual:true };
+  }
+  var m = _ma.find(function(x){ return (typeof x.motivoIndex==='number'?x.motivoIndex:undefined) === idx; });
+  if(m){
+    var tit2 = m.motivoConsulta || m.dx || 'Motivo';
+    var zona2 = ((m.motivo && m.motivo.zonaPrincipal) || '') + ((m.motivo && m.motivo.lado) ? (' ' + m.motivo.lado) : '');
+    var rango = (m.fechaInicio||m.fechaCierre) ? (_fecha(m.fechaInicio) + ' → ' + _fecha(m.fechaCierre)) : '';
+    return { titulo:tit2, meta:[zona2.trim(), rango].filter(Boolean).join(' · '), epNum:idx+1, esActual:false };
+  }
+  return { titulo:'Motivo '+(idx+1), meta:'', epNum:idx+1, esActual:false };
+}
+// [ENCABEZADO POR MOTIVO] Tira divisoria: eyebrow (📌 Motivo N + 'en curso'), título del motivo y meta.
+function _soapMotivoHeaderHTML(p, idx, nSes){
+  var inf = _soapMotivoInfo(p, idx);
+  var _ses = nSes>0 ? (nSes===1 ? '1 sesión' : nSes+' sesiones') : '';
+  var eyebrow = inf.epNum ? ('📌 Motivo '+inf.epNum) : ('🗂️ '+inf.titulo);
+  var badge = inf.esActual ? '<span style="font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;background:#E6F4EA;color:#1E7D34;padding:2px 7px;border-radius:8px;margin-left:7px">en curso</span>' : '';
+  var bg = inf.esActual ? 'linear-gradient(90deg,#EAF0F8,#F8FBFF)' : '#F2F4F7';
+  var bl = inf.esActual ? 'var(--navy)' : 'var(--gray-300)';
+  var metaLinea = [inf.meta, _ses].filter(Boolean).join(' · ');
+  return '<div style="margin:16px 0 4px;padding:9px 13px;background:'+bg+';border-left:4px solid '+bl+';border-radius:10px">'
+    + '<div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--navy)">'+escapeHTML(eyebrow)+badge+'</div>'
+    + (inf.epNum ? '<div style="font-size:14px;font-weight:700;color:var(--navy);margin-top:1px">'+escapeHTML(inf.titulo)+'</div>' : '')
+    + (metaLinea ? '<div style="font-size:11px;color:var(--gray-500);margin-top:1px">'+escapeHTML(metaLinea)+'</div>' : '')
+    + '</div>';
+}
+// [ENCABEZADO POR MOTIVO] Lista PLANA del historial Firestore con una tira de "Motivo N · título" antes
+// de la 1ª sesión de cada episodio. Solo agrupa si el paciente tiene motivos anteriores; si no, lista
+// idéntica a antes (cero cambio para pacientes de un solo motivo). Agrupa por transición de motivoIndex
+// en la lista YA ordenada por fecha (los episodios son contiguos en el tiempo).
+function _FST_listaPorMotivo(sorted, pid){
+  var p = currentPatient;
+  var _ma = Array.isArray(p && p.motivosAnteriores) ? p.motivosAnteriores : [];
+  if(!_ma.length) return sorted.map(function(s){ return FST_renderCard(s, pid); }).join('');
+  var _cuenta = {};
+  sorted.forEach(function(s){ var k=(s&&typeof s.motivoIndex==='number')?s.motivoIndex:'_legacy'; _cuenta[k]=(_cuenta[k]||0)+1; });
+  var out='', prev;
+  sorted.forEach(function(s){
+    var k = (s && typeof s.motivoIndex==='number') ? s.motivoIndex : '_legacy';
+    if(k !== prev){ out += _soapMotivoHeaderHTML(p, k, _cuenta[k]||0); prev = k; }
+    out += FST_renderCard(s, pid);
+  });
+  return out;
+}
+
 function FST_renderCard(s, pid){
   // [NUM-SESIÓN] Número por posición-fecha sobre las vivas del histórico (cache ya filtra borradas),
   // fuente única, nunca s.num/numEpisodio guardados. Episodios (opción b) del paciente abierto.
@@ -662,7 +723,7 @@ async function FST_renderHistorialSoap(pid){
   // resetea a "Cargando"; el fetch de abajo refresca. Evita el spinner pegado.
   const _cacheIni = _fstSesionesCache[pid];
   if (Array.isArray(_cacheIni) && _cacheIni.length) {
-    const _cardsIni = [..._cacheIni].sort(_cmpSoapFechaDesc).map(s => FST_renderCard(s, pid)).join('');
+    const _cardsIni = _FST_listaPorMotivo([..._cacheIni].sort(_cmpSoapFechaDesc), pid);
     if (_sigoVigente()) _pintarHist('<div style="margin:14px 0 6px;padding:0 14px"><div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:var(--gray-400)">\u{1F4C2} Historial clínico (' + _cacheIni.length + ' sesiones)</div></div>' + _cardsIni);
   } else {
     box.innerHTML = '<div style="padding:10px 14px 4px;font-size:12px;color:var(--gray-400)">⏳ Cargando historial Firestore staging...</div>';
@@ -728,7 +789,7 @@ async function FST_renderHistorialSoap(pid){
     if (dups.length) console.error('[FST] IDs duplicados:', dups.map(function(s){ return s.id; }));
     // Presentación: más reciente primero (fecha DESC). Copia — no muta `sesiones`,
     // que se usa abajo para "primera sesión registrada" y el conteo.
-    const cards = [...sesiones].sort(_cmpSoapFechaDesc).map(s => FST_renderCard(s, pid)).join('');
+    const cards = _FST_listaPorMotivo([...sesiones].sort(_cmpSoapFechaDesc), pid);
     const galeria = await FST_renderGaleriaHistorica(pid);
     // LOOP: inyectar "Primera sesión registrada" en placeholder de Datos generales
     var _fstPrimeraSesEl = document.getElementById('fst-primera-sesion');
@@ -1502,7 +1563,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-11d';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-12a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -13653,10 +13714,11 @@ function renderExpediente(tab='historia'){
     } else if(Array.isArray(p.motivosAnteriores)&&p.motivosAnteriores.length>0){
       const midxActual=p.motivoActualIndex||0;
       const soapsCurrent=soaps.filter(s=>typeof s.motivoIndex==='number'&&s.motivoIndex===midxActual);
+      const _mvTit=(function(){var mv=(typeof _motivoVigenteDe==='function')?_motivoVigenteDe(p):{};return mv.motivoConsulta||mv.dx||(mv.motivo&&mv.motivo.padecimiento)||'';})();
       html+=`<div style="margin-bottom:12px">
         <div style="background:var(--navy);color:white;border-radius:10px;padding:10px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center" onclick="toggleSoapEpisodio('act')">
           <div>
-            <div style="font-size:13px;font-weight:700">Episodio ${midxActual+1} · ${soapsCurrent.length} sesión${soapsCurrent.length!==1?'es':''} · En curso</div>
+            <div style="font-size:13px;font-weight:700">Episodio ${midxActual+1}${_mvTit?' · '+escapeHTML(_mvTit):''} · ${soapsCurrent.length} sesión${soapsCurrent.length!==1?'es':''} · En curso</div>
             <div style="font-size:11px;opacity:.8">${escapeHTML(p.fechaCreacion||'')} → Hoy</div>
           </div>
           <span id="ep-act-arrow" style="font-size:16px">▼</span>
