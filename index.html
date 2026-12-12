@@ -515,37 +515,19 @@ function _soapMotivoInfo(p, idx){
   }
   return { titulo:'Motivo '+(idx+1), zona:'', cuando:'', epNum:idx+1, esActual:false, legacy:false };
 }
-// [ENCABEZADO POR MOTIVO] Tira divisoria premium: nodo numerado (línea de tiempo), eyebrow
-// "MOTIVO DE CONSULTA", título del motivo como héroe, chip de zona, pill "en curso" y meta.
+// [ENCABEZADO POR MOTIVO] Tira divisoria: eyebrow (📌 Motivo N + 'en curso'), título del motivo y meta.
 function _soapMotivoHeaderHTML(p, idx, nSes){
   var inf = _soapMotivoInfo(p, idx);
   var _ses = nSes>0 ? (nSes===1 ? '1 sesión' : nSes+' sesiones') : '';
-  var act = inf.esActual, leg = inf.legacy;
-  var bg = act ? 'linear-gradient(180deg,#F3F8FD 0%,#FFFFFF 100%)' : (leg ? '#F8F9FB' : '#F7F8FA');
-  var bd = act ? '#D4E1F2' : '#E6E8EC';
-  var nodeBg = act ? 'var(--navy)' : '#FFFFFF';
-  var nodeFg = act ? '#FFFFFF' : 'var(--gray-500)';
-  var nodeBd = act ? 'none' : ('2px '+(leg?'dashed':'solid')+' var(--gray-300)');
-  var nodeSh = act ? 'box-shadow:0 2px 7px rgba(27,58,107,.30);' : '';
-  var nodeTxt = inf.epNum ? String(inf.epNum) : '–';
-  var eyebrowColor = act ? 'var(--navy)' : 'var(--gray-500)';
-  var eyebrow = leg ? inf.titulo : 'Motivo de consulta';
-  var pill = act ? '<span style="font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;background:#E6F4EA;color:#1E7D34;padding:2px 8px;border-radius:20px">en curso</span>' : '';
-  var zonaChip = inf.zona ? '<span style="font-size:10.5px;font-weight:700;color:'+(act?'var(--navy)':'var(--gray-600)')+';background:'+(act?'#E8F0FB':'#EDEFF2')+';padding:2px 8px;border-radius:7px">'+escapeHTML(inf.zona)+'</span>' : '';
-  var cuandoTxt = inf.cuando ? '<span style="font-size:11.5px;color:var(--gray-500)">'+escapeHTML(inf.cuando)+'</span>' : '';
-  var sesChip = _ses ? '<span style="font-size:10px;font-weight:700;color:var(--gray-600);background:#EEF1F4;padding:2px 8px;border-radius:7px">'+_ses+'</span>' : '';
-  var metaRow = (zonaChip || cuandoTxt || sesChip)
-    ? '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:'+(inf.epNum?'7px':'4px')+'">'+zonaChip+cuandoTxt+sesChip+'</div>'
-    : '';
-  return '<div style="margin:18px 0 6px;display:flex;align-items:flex-start;gap:11px;padding:11px 13px 12px;background:'+bg+';border:1px solid '+bd+';border-radius:13px">'
-    + '<div style="flex:none;width:30px;height:30px;border-radius:50%;background:'+nodeBg+';color:'+nodeFg+';border:'+nodeBd+';'+nodeSh+'display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;line-height:1">'+escapeHTML(nodeTxt)+'</div>'
-    + '<div style="flex:1;min-width:0">'
-    +   '<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;line-height:1.1">'
-    +     '<span style="font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:'+eyebrowColor+'">'+escapeHTML(eyebrow)+'</span>'+pill
-    +   '</div>'
-    +   (inf.epNum ? '<div style="font-size:15px;font-weight:800;color:var(--navy);line-height:1.22;margin-top:4px;letter-spacing:-.2px">'+escapeHTML(inf.titulo)+'</div>' : '')
-    +   metaRow
-    + '</div>'
+  var eyebrow = inf.epNum ? ('📌 Motivo '+inf.epNum) : ('🗂️ '+inf.titulo);
+  var badge = inf.esActual ? '<span style="font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;background:#E6F4EA;color:#1E7D34;padding:2px 7px;border-radius:8px;margin-left:7px">en curso</span>' : '';
+  var bg = inf.esActual ? 'linear-gradient(90deg,#EAF0F8,#F8FBFF)' : '#F2F4F7';
+  var bl = inf.esActual ? 'var(--navy)' : 'var(--gray-300)';
+  var metaLinea = [inf.zona, inf.cuando, _ses].filter(Boolean).join(' · ');
+  return '<div style="margin:16px 0 4px;padding:9px 13px;background:'+bg+';border-left:4px solid '+bl+';border-radius:10px">'
+    + '<div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--navy)">'+escapeHTML(eyebrow)+badge+'</div>'
+    + (inf.epNum ? '<div style="font-size:14px;font-weight:700;color:var(--navy);margin-top:1px">'+escapeHTML(inf.titulo)+'</div>' : '')
+    + (metaLinea ? '<div style="font-size:11px;color:var(--gray-500);margin-top:1px">'+escapeHTML(metaLinea)+'</div>' : '')
     + '</div>';
 }
 // [ENCABEZADO POR MOTIVO] Lista PLANA del historial Firestore con una tira de "Motivo N · título" antes
@@ -1581,7 +1563,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-12a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-12b';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
