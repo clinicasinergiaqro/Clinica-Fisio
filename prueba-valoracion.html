@@ -16972,6 +16972,7 @@ function renderSOAPForm(){
     </div>
   </div>`:'';
   c.innerHTML=alertaPrecaucion+_descargaHtml+`<div id="soap-full">
+  ${(typeof _valReevalPanelHTML==='function')?_valReevalPanelHTML(p):''}
   ${((typeof _tieneDerma==='function')&&_tieneDerma(p))?(function(){var _dm=(typeof _esDerma==='function')&&_esDerma(p);return '<div style="margin:0 0 10px;padding:9px 13px;border-radius:11px;font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:7px;flex-wrap:wrap;'+(_dm?'background:#F3E8EF;color:#7A2F5D;border:1.5px solid #D9BBCB':'background:#EAF0F8;color:#1B3A6B;border:1.5px solid #C3D6EC')+'">'+(_dm?'🧴 Nota de DERMATO funcional':'🦴 Nota de TRAUMA / Ortopedia')+'<span style="font-weight:500;font-size:10.5px;opacity:.78">· se guarda en esta modalidad (cámbiala con el swap del expediente)</span></div>';})():''}
   ${_espSelectorHTML(p)}
   <!-- ENCABEZADO -->
@@ -18987,6 +18988,12 @@ async function guardarSOAP(){
 
   const p=currentPatient;
   if(!p){ showToast('No hay paciente activo — recarga la app e intenta de nuevo','error'); _liberarGuardSOAP(); return; } // guard: sin esto un currentPatient nulo lanzaba y dejaba _guardandoSOAP=true (botón bloqueado hasta recargar)
+  // [REEVAL] Reevaluaciones de hallazgos hechas en este SOAP viajan en valoracion.hallazgos → se
+  // persisten por la ruta normal (saveDB), aparte de la nota. Sólo si hubo cambios. No rompe el guardado
+  // de la nota: es aditivo e independiente. La valoración inicial (texto + fechaAlta) nunca se toca.
+  if(window._valReevalDirty && p.valoracion && Array.isArray(p.valoracion.hallazgos) && typeof _valPersistReeval==='function'){
+    try{ var _rv=await _valPersistReeval(p); if(_rv&&(_rv.ok||_rv.pendiente)) window._valReevalDirty=false; }catch(_rve){}
+  }
   const ter=currentUser.name;
 
   var _draftKeySoap=_soapDraftKey(); // [BORRADOR-SOAP] capturar la key AHORA (editingSoapId aún válido); se limpia tras el commit
@@ -23398,7 +23405,7 @@ function _vcapSigOpen(s){_VCAP.sig.build={signo:s,inten:'',region:[],lado:'',ext
 function _vcapSigRegion(v){var b=_VCAP.sig.build;if(!b.region||!b.region.push)b.region=[];var i=b.region.indexOf(v);if(i<0)b.region.push(v);else b.region.splice(i,1);_vcapRenderSec('sig');}
 function _vcapSigB(k,v){var b=_VCAP.sig.build;b[k]=(b[k]===v?'':v);_vcapRenderSec('sig');}
 function _vcapSigExtra(v){var b=_VCAP.sig.build,i=b.extra.indexOf(v);if(i<0)b.extra.push(v);else b.extra.splice(i,1);_vcapRenderSec('sig');}
-function _vcapSigAdd(){var b=_VCAP.sig.build;if(_vcapFaltanSig(b).length)return;var sig=b.signo==='Otro'?b.otro.trim():b.signo,p=[sig];if(b.inten)p.push(b.inten.toLowerCase());var zn=_vcapZN(b.zona);var regs=(b.region||[]).map(function(x){return x.toLowerCase();});if(regs.length){var loc=_vcapUnir(regs);if(zn)loc=loc+' '+zn;p.push('en '+loc);}else if(zn){p.push(zn);}p.push(b.lado.toLowerCase());var line=p.join(' ');if(b.extra.length)line+=', con '+b.extra.map(function(x){return x.toLowerCase();}).join(', ');_vcapAppend('sig',_vcapCap(line));_VCAP.sig.estado='con';_VCAP.sig.build=null;_vcapRenderSec('sig');}
+function _vcapSigAdd(){var b=_VCAP.sig.build;if(_vcapFaltanSig(b).length)return;var sig=b.signo==='Otro'?b.otro.trim():b.signo,p=[sig];if(b.inten)p.push(b.inten.toLowerCase());var zn=_vcapZN(b.zona);var regs=(b.region||[]).map(function(x){return x.toLowerCase();});if(regs.length){var loc=_vcapUnir(regs);if(zn)loc=loc+' '+zn;p.push('en '+loc);}else if(zn){p.push(zn);}p.push(b.lado.toLowerCase());var line=p.join(' ');if(b.extra.length)line+=', con '+b.extra.map(function(x){return x.toLowerCase();}).join(', ');_vcapPushEst('sig',{estructura:sig,grado:(b.inten||''),region:(b.region||[]).slice(),extra:(b.extra||[]).slice(),lado:b.lado,zona:b.zona,texto:_vcapCap(line)});_vcapAppend('sig',_vcapCap(line));_VCAP.sig.estado='con';_VCAP.sig.build=null;_vcapRenderSec('sig');}
 /* ---- PALPACIÓN ---- */
 function _vcapBodyPal(S){ if(S.estado!=='con'){ return S.estado==='noeval'?_vcapMotivoHTML('pal'):''; }
   var m=_vcapCat(_vcapSecZona('pal')), html=_vcapZonaPickerHTML('pal')+'<div class="vcap-gl">Sitio / estructura</div><div class="vcap-chips">'+m.sitio.map(function(s){return '<button type="button" class="vcap-chip" onclick="_vcapPalOpen(\'sitio\',\''+_vcapEsc(s)+'\')">'+_vcapHt(s)+'</button>';}).join('')+'<button type="button" class="vcap-chip add" onclick="_vcapPalOpen(\'sitio\',\'Otro\')">Otro…</button></div>';
@@ -23424,6 +23431,7 @@ function _vcapPalExtra(v){var b=_VCAP.pal.build;if(!b.extra||!b.extra.push)b.ext
 function _vcapPalAdd(){var b=_VCAP.pal.build;if(_vcapFaltanPal(b).length)return;var name=b.name==='Otro'?b.custom.trim():b.name,zs=_vcapZS(b.zona);var nms=[name].concat((b.extra||[]).filter(function(x){return x!==name;})),estr=_vcapUnir(nms);var halls=(b.hall||[]).map(function(h){var etq=(h==='Otro'?(b.hallOtro||'').trim():h);if(!etq)return '';var g=(b.grados||{})[h];return etq.toLowerCase()+(g?' ('+g.toLowerCase()+')':'');}).filter(Boolean),hall=_vcapUnir(halls),line;
   if(b.kind==='sitio'){line=estr+(zs?' ('+zs+')':'')+' · '+hall+', '+b.lado.toLowerCase();if(b.reprod)line+=', reproduce su dolor habitual';}
   else{line=estr+(zs?' ('+zs+')':'')+' · '+hall+', '+b.lado.toLowerCase();}
+  _vcapPushEst('pal',{estructuras:nms.slice(),hallazgos:(b.hall||[]).map(function(h){return {tipo:(h==='Otro'?(b.hallOtro||'').trim():h),grado:(b.grados||{})[h]||''};}),lado:b.lado,zona:b.zona,texto:_vcapCap(line)});
   _vcapAppend('pal',_vcapCap(line));_VCAP.pal.estado='con';_VCAP.pal.build=null;_vcapRenderSec('pal');}
 /* ---- PRUEBAS ---- */
 function _vcapBodyPrb(S){ if(S.estado!=='real'){ return S.estado==='noeval'?_vcapMotivoHTML('prb'):''; }
@@ -23439,11 +23447,119 @@ function _vcapBodyPrb(S){ if(S.estado!=='real'){ return S.estado==='noeval'?_vca
 }
 function _vcapPrbOpen(name){_VCAP.prb.build={name:name,custom:'',res:'',lado:'',resp:'',zona:_vcapSecZona('prb')};_vcapRenderSec('prb');}
 function _vcapPrbB(k,v){var b=_VCAP.prb.build;b[k]=(b[k]===v?'':v);_vcapRenderSec('prb');}
-function _vcapPrbAdd(){var b=_VCAP.prb.build;if(_vcapFaltanPrb(b).length)return;var name=b.name==='Otra'?b.custom.trim():b.name,zs=_vcapZS(b.zona);var line=name+(zs?' ('+zs+')':'')+' '+b.lado.toLowerCase()+': '+b.res.toLowerCase();if(b.resp)line+=' — '+b.resp;_vcapAppend('prb',line);_VCAP.prb.estado='real';_VCAP.prb.build=null;_vcapRenderSec('prb');}
+function _vcapPrbAdd(){var b=_VCAP.prb.build;if(_vcapFaltanPrb(b).length)return;var name=b.name==='Otra'?b.custom.trim():b.name,zs=_vcapZS(b.zona);var line=name+(zs?' ('+zs+')':'')+' '+b.lado.toLowerCase()+': '+b.res.toLowerCase();if(b.resp)line+=' — '+b.resp;_vcapPushEst('prb',{prueba:name,resultado:b.res,respuesta:(b.resp||''),lado:b.lado,zona:b.zona,texto:line});_vcapAppend('prb',line);_VCAP.prb.estado='real';_VCAP.prb.build=null;_vcapRenderSec('prb');}
+/* ---- CAPA ESTRUCTURADA: valoracion.hallazgos[] (conecta alta → SOAP → reporte) ---- */
+var _VCAP_EST={sig:[],pal:[],prb:[]};
+function _vcapHoyISO(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function _vcapPushEst(sec,o){o.seccion=sec;o.id='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);_VCAP_EST[sec].push(o);}
+function _vcapHallazgos(){var hoy=_vcapHoyISO(),out=[];['sig','pal','prb'].forEach(function(s){(_VCAP_EST[s]||[]).forEach(function(o){var c=Object.assign({},o);c.fechaAlta=hoy;c.fuente='valoracion';c.reeval=[];out.push(c);});});return out;}
+/* ---- SOAP: reevaluación por hallazgo fechada (granular, no toca el inicial) + reporte ---- */
+var _VAL_ESTADOS=[['persiste','Persiste'],['mejoro','Mejoró'],['empeoro','Empeoró'],['resuelto','Resuelto'],['no_reeval','No reevaluado']];
+var _VAL_RESULT=['Positivo','Negativo','No concluyente','No realizada'];
+var _VAL_SECLBL={sig:'Edema / signos',pal:'Palpación',prb:'Pruebas especiales'};
+function _valEstadoLabel(e){for(var i=0;i<_VAL_ESTADOS.length;i++)if(_VAL_ESTADOS[i][0]===e)return _VAL_ESTADOS[i][1];return e;}
+function _valHallazgos(p){return (p&&p.valoracion&&Array.isArray(p.valoracion.hallazgos))?p.valoracion.hallazgos:[];}
+function _valH(p,hid){var hs=_valHallazgos(p);for(var i=0;i<hs.length;i++)if(hs[i].id===hid)return hs[i];return null;}
+function _valMismaScope(r,estr,tipo){return (r.estructura||'')===(estr||'')&&(r.tipo||'')===(tipo||'');}
+// Entrada de reevaluación de HOY para un alcance (estructura/tipo), o null
+function _valHoy(h,estr,tipo){var hoy=_vcapHoyISO();var rs=(h.reeval||[]);for(var i=rs.length-1;i>=0;i--){if(rs[i].fecha===hoy&&_valMismaScope(rs[i],estr,tipo))return rs[i];}return null;}
+// Marca/actualiza (idempotente por día+alcance). estado '' con campos = sólo actualizar campos.
+function _valReevalMarcar(p,hid,estado,opts){
+  opts=opts||{}; var h=_valH(p,hid); if(!h)return false; var hoy=_vcapHoyISO(); h.reeval=h.reeval||[];
+  var estr=opts.estructura||'', tipo=opts.tipo||'';
+  if(estado==='no_reeval'){ h.reeval=h.reeval.filter(function(r){return !(r.fecha===hoy&&_valMismaScope(r,estr,tipo));}); window._valReevalDirty=true; return true; }
+  var e=_valHoy(h,estr,tipo);
+  if(!e){ e={fecha:hoy,estructura:estr,tipo:tipo}; h.reeval.push(e); }
+  if(estado) e.estado=estado;
+  if('estadoActual' in opts) e.estadoActual=opts.estadoActual;
+  if('resultado' in opts) e.resultado=opts.resultado;
+  if('respuesta' in opts) e.respuesta=opts.respuesta;
+  if('nota' in opts) e.nota=opts.nota;
+  window._valReevalDirty=true; return true;
+}
+// Resumen textual de UNA entrada de reevaluación
+function _valEntradaTxt(r){
+  if(r.resultado||r.respuesta){ var t='prueba: '+(r.resultado||'resultado no especificado'); if(r.respuesta)t+=' — '+r.respuesta; return t; }
+  var t2=_valEstadoLabel(r.estado||'');
+  if((r.estado==='mejoro'||r.estado==='empeoro')&&r.estadoActual) t2+=' (ahora: '+r.estadoActual+')';
+  if(r.nota) t2+=' — '+r.nota;
+  return t2;
+}
+function _valScopeLbl(r){ if(r.estructura&&r.tipo) return r.estructura+' · '+r.tipo; if(r.estructura) return r.estructura; if(r.tipo) return r.tipo; return 'todo el hallazgo'; }
+function _valReporteTexto(p){
+  var hs=_valHallazgos(p); if(!hs.length) return '(Sin hallazgos estructurados en la valoración.)';
+  var out=['REPORTE DE EVOLUCIÓN POR ESTRUCTURA','(Valoración inicial conservada; cada cambio queda con su fecha. Lo no reevaluado NO se da por igual.)',''];
+  ['sig','pal','prb'].forEach(function(s){
+    var g=hs.filter(function(h){return h.seccion===s;}); if(!g.length)return;
+    out.push('── '+_VAL_SECLBL[s]+' ──');
+    g.forEach(function(h){
+      out.push('• Inicial ('+(h.fechaAlta||'')+'): '+(h.texto||''));
+      var rs=(h.reeval||[]).slice().sort(function(a,b){return (a.fecha||'')<(b.fecha||'')?-1:1;});
+      if(rs.length){ rs.forEach(function(r){ out.push('    – '+(r.fecha||'')+' · '+_valScopeLbl(r)+': '+_valEntradaTxt(r)); }); }
+      else { out.push('    – sin reevaluar (último registro: '+(h.fechaAlta||'')+')'); }
+    });
+    out.push('');
+  });
+  return out.join('\n').trim();
+}
+/* Panel compacto del editor SOAP: cada hallazgo con reevaluación rápida al grupo + detalle desplegable
+   por estructura y por hallazgo. Mejoró/Empeoró piden el estado actual; pruebas, resultado y respuesta. */
+function _valQuickRow(hid,estr,tipo,actual){
+  var ee=_vcapEsc(estr||''),et=_vcapEsc(tipo||'');
+  return _VAL_ESTADOS.map(function(e){var on=(actual&&actual.estado===e[0])?' on':'';return '<button type="button" class="vcap-bc tog'+on+'" onclick="_valReevalUI(\''+hid+'\',\''+e[0]+'\',\''+ee+'\',\''+et+'\')">'+e[1]+'</button>';}).join('');
+}
+function _valEstadoActualInput(hid,estr,tipo,actual){
+  if(!actual||(actual.estado!=='mejoro'&&actual.estado!=='empeoro')) return '';
+  var ee=_vcapEsc(estr||''),et=_vcapEsc(tipo||'');
+  return '<input class="vcap-in" style="margin-top:4px" placeholder="¿Cómo queda ahora? (ej. leve, sin dolor)" value="'+_vcapHt(actual.estadoActual||'')+'" onchange="_valReevalCampo(\''+hid+'\',\''+ee+'\',\''+et+'\',\'estadoActual\',this.value)">';
+}
+function _valReevalPanelHTML(p){
+  var hs=_valHallazgos(p); if(!hs.length) return '';
+  var filas=hs.map(function(h){
+    var hoyG=_valHoy(h,'',''); var badge=hoyG?('<span style="color:#E67E22;font-weight:700">'+_valEstadoLabel(hoyG.estado||'')+'</span>'):((h.reeval||[]).length?'<span style="color:#1F8A4C;font-weight:700">reevaluado</span>':'<span style="color:#8a93a3">sin reevaluar</span>');
+    var head='<div style="font-size:12px;color:#1B3A6B;line-height:1.35"><b>'+_vcapHt(h.texto||'')+'</b> <span style="color:#8a93a3">· '+(h.fechaAlta||'')+'</span> · hoy: '+badge+'</div>';
+    var detalle='';
+    if(h.seccion==='prb'){
+      var a=_valHoy(h,'',''); var rb=_VAL_RESULT.map(function(r){var on=(a&&a.resultado===r)?' on':'';return '<button type="button" class="vcap-bc tog'+on+'" onclick="_valReevalResultado(\''+h.id+'\',\''+_vcapEsc(r)+'\')">'+r+'</button>';}).join('');
+      var resp='<input class="vcap-in" style="margin-top:4px" placeholder="Respuesta observada (ej. dolor en arco, aprensión)" value="'+_vcapHt((a&&a.respuesta)||'')+'" onchange="_valReevalCampo(\''+h.id+'\',\'\',\'\',\'respuesta\',this.value)">';
+      detalle='<div style="margin-top:5px"><div style="font-size:10px;font-weight:800;color:#8a93a3;text-transform:uppercase;margin-bottom:3px">Resultado hoy</div>'+rb+resp+'</div>';
+    } else {
+      var grupo='<div style="margin-top:5px"><div style="font-size:10px;font-weight:800;color:#8a93a3;text-transform:uppercase;margin-bottom:3px">Todo el hallazgo (rápido)</div>'+_valQuickRow(h.id,'','',hoyG)+_valEstadoActualInput(h.id,'','',hoyG)+'</div>';
+      var estrs=(h.seccion==='pal'&&Array.isArray(h.estructuras))?h.estructuras:[];
+      var tipos=(h.seccion==='pal'&&Array.isArray(h.hallazgos))?h.hallazgos.map(function(x){return x.tipo;}):[];
+      var cuerpo='';
+      if(estrs.length){ estrs.forEach(function(es){
+        var ae=_valHoy(h,es,''); cuerpo+='<div style="margin:6px 0 2px;border-top:1px dashed #cdd4de;padding-top:5px"><div style="font-size:11.5px;font-weight:700;color:#1B3A6B">'+_vcapHt(es)+'</div>'+_valQuickRow(h.id,es,'',ae)+_valEstadoActualInput(h.id,es,'',ae);
+        tipos.forEach(function(tp){ var ac=_valHoy(h,es,tp); cuerpo+='<div style="margin-left:10px;margin-top:4px"><span style="font-size:11px;color:#55617a">'+_vcapHt(tp)+'</span><br>'+_valQuickRow(h.id,es,tp,ac)+_valEstadoActualInput(h.id,es,tp,ac)+'</div>'; });
+        cuerpo+='</div>';
+      }); }
+      else { tipos.forEach(function(tp){ var ac=_valHoy(h,'',tp); cuerpo+='<div style="margin-top:5px"><span style="font-size:11px;color:#55617a">'+_vcapHt(tp)+'</span><br>'+_valQuickRow(h.id,'',tp,ac)+_valEstadoActualInput(h.id,'',tp,ac)+'</div>'; }); }
+      detalle=grupo+(cuerpo?('<details style="margin-top:6px"><summary style="font-size:11.5px;color:#1B3A6B;cursor:pointer;font-weight:700">Detalle por estructura / hallazgo</summary>'+cuerpo+'</details>'):'');
+    }
+    return '<div style="border:1px solid #dfe4ea;border-radius:9px;padding:8px 10px;margin:6px 0;background:#fff">'+head+detalle+'</div>';
+  }).join('');
+  return '<div id="val-reeval-panel" style="background:#f3f7fd;border:1.5px solid #1B3A6B;border-radius:11px;padding:10px 11px;margin:9px 0"><div style="font-weight:800;color:#1B3A6B;font-size:13px;margin-bottom:2px">🔁 Reevaluar hallazgos de la valoración</div><div style="font-size:10.5px;color:#55617a;margin-bottom:5px">Referencia con fecha — no son hallazgos de hoy hasta confirmarlos. La valoración inicial no se modifica.</div>'+filas+'</div>';
+}
+function _valReRender(){ var el=document.getElementById('val-reeval-panel'); if(el&&window.currentPatient){ el.outerHTML=_valReevalPanelHTML(currentPatient); } }
+function _valReevalUI(hid,estado,estr,tipo){ if(!window.currentPatient)return; _valReevalMarcar(currentPatient,hid,estado,{estructura:estr,tipo:tipo}); _valReRender(); }
+function _valReevalResultado(hid,res){ if(!window.currentPatient)return; _valReevalMarcar(currentPatient,hid,'',{resultado:res}); _valReRender(); }
+function _valReevalCampo(hid,estr,tipo,campo,val){ if(!window.currentPatient)return; var o={estructura:estr,tipo:tipo}; o[campo]=val; _valReevalMarcar(currentPatient,hid,'',o); }
+// Guardado real: persiste valoracion.hallazgos (con reevaluaciones) por la ruta normal, con verificación honesta.
+async function _valPersistReeval(p){
+  if(!p) return {ok:false};
+  p.fechaActualizacion=new Date().toISOString();
+  try{
+    var res=await saveDB('pts',[p],{camposHist:['valoracion','historialCambios','fechaActualizacion','ultimoUsuario']});
+    if(res&&res.ok&&res.guardados!==0){ return {ok:true}; }
+    if(res&&res.pendiente){ return {ok:true,pendiente:true}; }
+    return {ok:false};
+  }catch(e){ return {ok:false,error:(e&&e.message)||''}; }
+}
 /* ---- render / init ---- */
 function _vcapRenderSec(sec){var cont=document.getElementById('vcap-'+sec);if(!cont)return;var html='<div class="vcap-est-row">'+_vcapEstadoHTML(sec)+'</div>';html+=(sec==='sig'?_vcapBodySig(_VCAP[sec]):sec==='pal'?_vcapBodyPal(_VCAP[sec]):_vcapBodyPrb(_VCAP[sec]));html+='<div class="vcap-warn" id="vcap-'+sec+'-warn" style="display:none"></div>';cont.innerHTML=html;_vcapAviso(sec);}
 function _vcapRender(){['sig','pal','prb'].forEach(_vcapRenderSec);}
 function _vcapInit(){ if(!document.getElementById('vcap-sig'))return;
+  _VCAP_EST={sig:[],pal:[],prb:[]};
   if(!document.getElementById('vcap-style')){var st=document.createElement('style');st.id='vcap-style';st.textContent=_VCAP_CSS;document.head.appendChild(st);}
   ['sig','pal','prb'].forEach(function(sec){var S=_VCAP[sec];S.build=null;S.motivo='';S.zona=null;var t=(_vcapGet(sec)||'').trim();S.estado=t?(sec==='prb'?'real':'con'):'pendiente';_vcapGrow(_vcapEl(sec));});
   _vcapRender();
@@ -24737,6 +24853,9 @@ async function guardarNuevoPaciente(){
     valoracion:{eva:evaVal,inflamacion:v('n-inflamacion',''),marcha:v('n-marcha','No evaluada'),
       rom:v('n-rom','No evaluado'),fuerza:v('n-fuerza','No evaluada'),flexibilidad:v('n-flex','No evaluada'),
       pruebasEspeciales:v('n-pruebas',''),palpacion:v('n-palpacion',''),
+      // CAPA ESTRUCTURADA (conecta alta → SOAP → reporte): hallazgos como datos, sin tocar backend
+      // (viaja dentro de valoracion, ya permitido en reglas/Sheet/FS). El texto de arriba se conserva.
+      hallazgos:(typeof _vcapHallazgos==='function'?_vcapHallazgos():[]),
       mediaBaseline:(Array.isArray(window._altaMediaAntes)?window._altaMediaAntes.map(function(x){return Object.assign({},x);}):[]),
       // DERMATO FUNCIONAL: null si el toggle está OFF (paciente MSK normal, sin campo nuevo efectivo)
       dermato:(typeof _dermaCollectAlta==='function'?_dermaCollectAlta():null),
