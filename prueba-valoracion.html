@@ -18988,6 +18988,9 @@ async function guardarSOAP(){
 
   const p=currentPatient;
   if(!p){ showToast('No hay paciente activo — recarga la app e intenta de nuevo','error'); _liberarGuardSOAP(); return; } // guard: sin esto un currentPatient nulo lanzaba y dejaba _guardandoSOAP=true (botón bloqueado hasta recargar)
+  // [REEVAL] Reflejar las reevaluaciones de ESTA sesión en el cuerpo de la nota (campo Hallazgos), si el
+  // fisio no escribió uno propio → la nota muestra sus reevaluaciones, no solo el reporte. No pisa texto manual.
+  try{ if(window._valReevalDirty && typeof _valResumenSesionSOAP==='function'){ var _ohEl=document.getElementById('f-ohallazgos'); if(_ohEl && !String(_ohEl.value||'').trim()){ var _rsum=_valResumenSesionSOAP(p); if(_rsum){ _ohEl.value=_rsum; try{ _ohEl.dispatchEvent(new Event('input',{bubbles:true})); }catch(_e){} } } } }catch(_e2){}
   // [REEVAL] Reevaluaciones de hallazgos hechas en este SOAP viajan en valoracion.hallazgos → se
   // persisten por la ruta normal (saveDB), aparte de la nota. Sólo si hubo cambios. No rompe el guardado
   // de la nota: es aditivo e independiente. La valoración inicial (texto + fechaAlta) nunca se toca.
@@ -23409,7 +23412,24 @@ function _vcapSigOpen(s){_VCAP.sig.build={signo:s,inten:'',region:[],lado:'',ext
 function _vcapSigRegion(v){var b=_VCAP.sig.build;if(!b.region||!b.region.push)b.region=[];var i=b.region.indexOf(v);if(i<0)b.region.push(v);else b.region.splice(i,1);_vcapRenderSec('sig');}
 function _vcapSigB(k,v){var b=_VCAP.sig.build;b[k]=(b[k]===v?'':v);_vcapRenderSec('sig');}
 function _vcapSigExtra(v){var b=_VCAP.sig.build,i=b.extra.indexOf(v);if(i<0)b.extra.push(v);else b.extra.splice(i,1);_vcapRenderSec('sig');}
-function _vcapSigAdd(){var b=_VCAP.sig.build;if(_vcapFaltanSig(b).length)return;var sig=b.signo==='Otro'?b.otro.trim():b.signo,p=[sig];if(b.inten)p.push(b.inten.toLowerCase());var zn=_vcapZN(b.zona);var regs=(b.region||[]).map(function(x){return x.toLowerCase();});if(regs.length){var loc=_vcapUnir(regs);if(zn)loc=loc+' '+zn;p.push('en '+loc);}else if(zn){p.push(zn);}p.push(b.lado.toLowerCase());var line=p.join(' ');if(b.extra.length)line+=', con '+b.extra.map(function(x){return x.toLowerCase();}).join(', ');_vcapPushEst('sig',{estructura:sig,grado:(b.inten||''),region:(b.region||[]).slice(),extra:(b.extra||[]).slice(),lado:b.lado,zona:b.zona,texto:_vcapCap(line)});_vcapAppend('sig',_vcapCap(line));_VCAP.sig.estado='con';_VCAP.sig.build=null;_vcapRenderSec('sig');}
+// Concordancia de género: signos femeninos y zonas femeninas (por el artículo de _VCAP_ZN "de la…")
+var _SIG_FEM={'Equimosis':1};
+var _ZN_FEM={rodilla:1,lumbar:1,muneca_mano:1,cadera:1,dorsal:1};
+function _vcapAdjGrado(base,masc){var low=String(base||'').toLowerCase();return masc?low.replace(/ada$/,'ado'):low;} // Moderada→moderado (masc); Leve invariante
+function _vcapLadoConc(lado,masc){var l=String(lado||'').toLowerCase();if(!l||l==='bilateral')return l;return masc?l:l.replace(/o$/,'a');} // izquierdo→izquierda si zona femenina
+function _vcapRegConc(r){var s=String(r||'');if(/^regi/i.test(s)||/^difus/i.test(s))return s.toLowerCase();return 'región '+s.toLowerCase();} // Anteromedial→región anteromedial
+function _vcapSigAdd(){var b=_VCAP.sig.build;if(_vcapFaltanSig(b).length)return;
+  var sig=b.signo==='Otro'?b.otro.trim():b.signo;
+  var masc=!_SIG_FEM[sig], mascZona=!_ZN_FEM[b.zona];
+  var p=[sig];
+  if(b.inten)p.push(_vcapAdjGrado(b.inten,masc));
+  var zn=_vcapZN(b.zona);
+  var regs=(b.region||[]).map(_vcapRegConc);
+  if(regs.length){var loc=_vcapUnir(regs);if(zn)loc=loc+' '+zn;p.push('en '+loc);}else if(zn){p.push(zn);}
+  var ladoT=_vcapLadoConc(b.lado,mascZona);if(ladoT)p.push(ladoT);
+  var line=p.join(' ');if(b.extra.length)line+=', con '+b.extra.map(function(x){return x.toLowerCase();}).join(', ');
+  _vcapPushEst('sig',{estructura:sig,grado:(b.inten||''),region:(b.region||[]).slice(),extra:(b.extra||[]).slice(),lado:b.lado,zona:b.zona,texto:_vcapCap(line)});
+  _vcapAppend('sig',_vcapCap(line));_VCAP.sig.estado='con';_VCAP.sig.build=null;_vcapRenderSec('sig');}
 /* ---- PALPACIÓN ---- */
 function _vcapBodyPal(S){ if(S.estado!=='con'){ return S.estado==='noeval'?_vcapMotivoHTML('pal'):''; }
   var m=_vcapCat(_vcapSecZona('pal')), html=_vcapZonaPickerHTML('pal')+'<div class="vcap-gl">Sitio / estructura</div><div class="vcap-chips">'+m.sitio.map(function(s){return '<button type="button" class="vcap-chip" onclick="_vcapPalOpen(\'sitio\',\''+_vcapEsc(s)+'\')">'+_vcapHt(s)+'</button>';}).join('')+'<button type="button" class="vcap-chip add" onclick="_vcapPalOpen(\'sitio\',\'Otro\')">Otro…</button></div>';
@@ -23516,21 +23536,56 @@ function _valEntradaTxt(r){
   return t2;
 }
 function _valScopeLbl(r){ if(r.estructura&&r.tipo) return r.estructura+' · '+r.tipo; if(r.estructura) return r.estructura; if(r.tipo) return r.tipo; return 'todo el hallazgo'; }
+// Texto libre de una sección que NO está representado por los chips (p.ej. "No evaluado — motivo",
+// dolor resistido escrito a mano). Se quita lo ya generado por chips para no duplicar.
+function _valRemanente(txt,g){
+  var full=String(txt||'').trim(); if(!full) return '';
+  var chip=(g||[]).map(function(h){return String(h.texto||'').trim();});
+  var piezas=full.split(/\s*;\s*|\n+/).map(function(x){return x.trim();}).filter(Boolean);
+  var rem=piezas.filter(function(pz){ return chip.indexOf(pz)<0; });
+  return rem.join('; ');
+}
 function _valReporteTexto(p){
-  var hs=_valHallazgos(p); if(!hs.length) return '(Sin hallazgos estructurados en la valoración.)';
+  var V=(p&&p.valoracion)||{}; var hs=_valHallazgos(p);
   var out=['REPORTE DE EVOLUCIÓN POR ESTRUCTURA','(Valoración inicial conservada; cada cambio queda con su fecha. Lo no reevaluado NO se da por igual.)',''];
-  ['sig','pal','prb'].forEach(function(s){
-    var g=hs.filter(function(h){return h.seccion===s;}); if(!g.length)return;
-    out.push('── '+_VAL_SECLBL[s]+' ──');
+  [['sig','Edema / signos','inflamacion'],['pal','Palpación','palpacion'],['prb','Pruebas especiales','pruebasEspeciales']].forEach(function(sx){
+    var s=sx[0], lbl=sx[1], field=sx[2];
+    var g=hs.filter(function(h){return h.seccion===s;});
+    var rem=_valRemanente(V[field],g);
+    if(!g.length && !rem) return;   // sección sin nada que mostrar
+    out.push('── '+lbl+' ──');
     g.forEach(function(h){
       out.push('• Inicial ('+(h.fechaAlta||'')+'): '+(h.texto||''));
       var rs=(h.reeval||[]).slice().sort(function(a,b){ var fa=a.fecha||'',fb=b.fecha||''; if(fa!==fb)return fa<fb?-1:1; return (a.ts||0)-(b.ts||0); });
       if(rs.length){ rs.forEach(function(r){ out.push('    – '+(r.fecha||'')+' · '+_valScopeLbl(r)+': '+_valEntradaTxt(r)); }); }
       else { out.push('    – sin reevaluar (último registro: '+(h.fechaAlta||'')+')'); }
     });
+    if(rem) out.push('• Texto registrado: '+rem);   // conserva texto libre y "No evaluado — motivo"
     out.push('');
   });
-  return out.join('\n').trim();
+  // Otros datos de la valoración (para que el reporte no sea parcial)
+  var extra=[];
+  if(V.eva!=null && V.eva!=='') extra.push('Dolor (EVA): '+V.eva+'/10');
+  [['Marcha / postura','marcha'],['ROM','rom'],['Fuerza','fuerza'],['Flexibilidad','flexibilidad']].forEach(function(e){
+    var val=String(V[e[1]]||'').trim();
+    if(val && val!=='[pendiente]' && val.toLowerCase()!=='pendiente') extra.push(e[0]+': '+val);
+  });
+  if(extra.length){ out.push('── Otros datos de la valoración ──'); extra.forEach(function(l){ out.push('• '+l); }); out.push(''); }
+  var res=out.join('\n').trim();
+  return res || '(Sin datos de valoración.)';
+}
+// Resumen de las reevaluaciones hechas en ESTA sesión SOAP (por notaId) para reflejarlas en el cuerpo de la nota.
+function _valResumenSesionSOAP(p){
+  var S; try{ S=_valSesion(); }catch(e){ return ''; }
+  var nid=S&&S.notaId; if(!nid) return ''; var partes=[];
+  _valHallazgos(p).forEach(function(h){
+    (h.reeval||[]).forEach(function(r){
+      if(r.notaId!==nid) return;
+      var sc=_valScopeLbl(r); if(sc==='todo el hallazgo'){ var base=String(h.texto||'').split(' · ')[0].split(',')[0]; sc=base||'hallazgo'; }
+      partes.push(sc+': '+_valEntradaTxt(r));
+    });
+  });
+  return partes.length?('Reevaluación de hoy — '+partes.join('; ')):'';
 }
 /* Panel compacto del editor SOAP: cada hallazgo con reevaluación rápida al grupo + detalle desplegable
    por estructura y por hallazgo. Mejoró/Empeoró piden el estado actual; pruebas, resultado y respuesta. */
@@ -33635,7 +33690,8 @@ async function guardarPDFScannerMultipagina(){
      '_FST_cargarActivosEliminados','_FST_cargarNotasActivasEliminadas','registrarAcceso','_iniciarAutoLogout',
      '_vigilarAltasSinSubir','_autoSanarFallidosHistDoc','sincronizarPendientes','_registrarSW','_syncBiomecanicaFS',
      '_syncEstudiosDocsFS','_mirrorHistoriaActivoFS','_escribirIdentidadFirestore','_persistirHistoricoFirestore',
-     '_flushGuardadoLocalPts','_reportarSaludSync'].forEach(function(fn){ try{ window[fn]=function(){return P(null);}; }catch(e){} });
+     '_flushGuardadoLocalPts','_reportarSaludSync',
+     'FST_guardarSesionFirestore','FST_fetchSesiones','FST_hidratarCamposClinicos','getFirebaseIdToken','_encolarSoapHistoricoNueva','_encolarSoapActivo'].forEach(function(fn){ try{ window[fn]=function(){return P(null);}; }catch(e){} });
     try{ window._altaVersionVieja=function(){ return P(false); }; }catch(e){}
     try{ window.FST_cargarIndicePacientes=function(){ return P(null); }; }catch(e){}
     try{ window.FST_init=function(){ return P(null); }; }catch(e){}
