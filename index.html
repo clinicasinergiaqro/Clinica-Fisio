@@ -526,7 +526,7 @@ function _soapMotivoHeaderHTML(p, idx, nSes){
   var metaIzq = inf.cuando ? (inf.cuando.charAt(0).toUpperCase()+inf.cuando.slice(1)) : '';
   var metaDer = _mtvSesTxt(nSes);
   return '<div class="mtv-head mtv-open">'
-    + '<div class="mtv-row"><span class="mtv-eye">'+escapeHTML(eye)+'</span>'+badge+'</div>'
+    + '<div class="mtv-row"><span class="mtv-eye">'+escapeHTML(eye)+'</span><span class="mtv-rt">'+badge+'<span class="mtv-arrow">⌄</span></span></div>'
     + (inf.epNum ? '<div class="mtv-title">'+escapeHTML(inf.titulo)+'</div>' : '')
     + (inf.zona ? '<div class="mtv-sub">'+escapeHTML(inf.zona)+'</div>' : '')
     + ((metaIzq||metaDer) ? '<div class="mtv-meta"><span>'+escapeHTML(metaIzq)+'</span><span><b>'+escapeHTML(metaDer)+'</b></span></div>' : '')
@@ -542,7 +542,7 @@ function _FST_grupoPrevHTML(p, idx, nSes, cardsHTML){
       + (inf.epNum ? '<div class="mtv-pv-title">'+escapeHTML(inf.titulo)+'</div>' : '')
       + (sub ? '<div class="mtv-pv-range">'+escapeHTML(sub)+'</div>' : '')
     + '</div>'
-    + '<span class="mtv-pv-right">'+escapeHTML(_mtvSesTxt(nSes))+' <span class="mtv-chev">⌄</span></span>'
+    + '<span class="mtv-pv-right"><span class="mtv-count">'+escapeHTML(_mtvSesTxt(nSes))+'</span> <span class="mtv-chev">⌄</span></span>'
     + '</summary><div class="mtv-prev-body">'+cardsHTML+'</div></details>';
 }
 // [MOTIVOS v-C] Historial Firestore agrupado por motivo: el grupo MÁS RECIENTE (primero, lista en fecha
@@ -562,8 +562,8 @@ function _FST_listaPorMotivo(sorted, pid){
   groups.forEach(function(g, gi){
     var cards = g.items.map(function(s){ return FST_renderCard(s, pid); }).join('');
     if(gi === 0){
-      out += '<div class="mtv-wrap">' + _soapMotivoHeaderHTML(p, g.k, g.items.length)
-           + '<div class="mtv-body">' + cards + '</div></div>';
+      out += '<details class="mtv-wrap mtv-exp" open><summary class="mtv-headsum">' + _soapMotivoHeaderHTML(p, g.k, g.items.length)
+           + '</summary><div class="mtv-body">' + cards + '</div></details>';
       if(groups.length > 1) out += '<div class="mtv-seclabel">Motivos anteriores</div>';
     } else {
       out += _FST_grupoPrevHTML(p, g.k, g.items.length, cards);
@@ -1327,8 +1327,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Arial,sans-serif
 /* SOAP CARDS */
 .soap-card{background:var(--white);border-radius:var(--radius);margin-bottom:10px;box-shadow:var(--shadow);overflow:hidden}
 .soap-header{padding:12px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--gray-100);cursor:pointer}
-.soap-sesion{font-weight:800;font-size:14px;color:var(--navy)}
-.soap-meta{font-size:11px;color:var(--gray-400);margin-top:2px}
+.soap-sesion{font-weight:800;font-size:15px;color:var(--navy)}
+.soap-meta{font-size:11.5px;color:var(--gray-600);margin-top:2px}
 .soap-body{padding:12px 14px}
 .soap-section{margin-bottom:10px}
 .soap-section:last-child{margin-bottom:0}
@@ -1343,30 +1343,37 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Arial,sans-serif
 /* [MOTIVOS v-C] Encabezado de motivo de consulta UNIFICADO (activo navy + anteriores neutros plegables).
    Mismo look para paciente activo y migrado. Solo tokens reales (--navy/--green/--gray-*). No toca .soap-card. */
 .mtv-wrap{margin-bottom:14px}
-.mtv-head{background:var(--navy);color:#fff;border-radius:12px;padding:12px 15px}
+.mtv-head{background:var(--navy);color:#fff;border-radius:12px;padding:13px 16px}
 .mtv-head.mtv-open{border-radius:12px 12px 0 0}
 .mtv-head.mtv-click{cursor:pointer}
+.mtv-headsum{list-style:none;cursor:pointer;display:block}
+.mtv-headsum::-webkit-details-marker{display:none}
+details.mtv-exp:not([open]) .mtv-head{border-radius:12px}
 .mtv-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.mtv-eye{font-size:10px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:#CFE0F5}
-.mtv-badge{background:var(--green-light);color:var(--green);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;padding:3px 9px;border-radius:20px;display:inline-flex;align-items:center;gap:5px}
+.mtv-rt{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.mtv-eye{font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:#D5E3F5}
+.mtv-badge{background:var(--green-light);color:var(--green);font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;padding:3px 10px;border-radius:20px;display:inline-flex;align-items:center;gap:5px}
 .mtv-badge .mtv-dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
-.mtv-title{font-size:17px;font-weight:800;line-height:1.25;margin:7px 0 2px;color:#fff}
-.mtv-sub{font-size:12.5px;color:#DCE8F5}
-.mtv-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.22);margin-top:10px;padding-top:9px;font-size:12px;color:#DCE8F5}
-.mtv-meta b{color:#fff}
-.mtv-arrow{font-size:14px;color:#fff;flex-shrink:0}
+.mtv-title{font-size:18px;font-weight:800;line-height:1.26;margin:7px 0 3px;color:#fff;overflow-wrap:anywhere}
+.mtv-sub{font-size:13.5px;color:#E6EFFA;line-height:1.35}
+.mtv-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.28);margin-top:11px;padding-top:9px;font-size:12.5px;color:#E6EFFA}
+.mtv-meta b{color:#fff;font-weight:700}
+.mtv-arrow{font-size:13px;color:#fff;flex-shrink:0;transition:transform .18s}
+details.mtv-exp[open] .mtv-arrow{transform:rotate(180deg)}
 .mtv-body{background:var(--gray-50);border:1px solid var(--gray-100);border-top:0;border-radius:0 0 12px 12px;padding:10px 11px 2px}
-.mtv-empty{padding:12px;text-align:center;color:var(--gray-400);font-size:12.5px}
-.mtv-seclabel{font-size:10.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--gray-400);margin:16px 0 8px}
-/* anterior: tarjeta neutra plegable (details en migrado; div+toggle en activo) */
+.mtv-empty{padding:14px;text-align:center;color:var(--gray-600);font-size:12.5px}
+.mtv-seclabel{display:flex;align-items:center;gap:12px;font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--gray-600);margin:18px 0 10px}
+.mtv-seclabel:after{content:"";height:1px;background:var(--gray-200);flex:1}
+/* anterior: tarjeta neutra plegable (details en migrado; div+toggle en activo). NO es alta clínica: acento gris, nunca verde. */
 .mtv-prev{background:var(--white);border:1px solid var(--gray-200);border-radius:12px;margin-bottom:10px;overflow:hidden}
-.mtv-sum{cursor:pointer;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--gray-50);list-style:none}
+.mtv-sum{cursor:pointer;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--gray-50);border-left:4px solid var(--gray-400);list-style:none}
 .mtv-sum::-webkit-details-marker{display:none}
-.mtv-pv-eye{font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--gray-400)}
-.mtv-pv-title{font-size:14px;font-weight:700;color:var(--navy);margin-top:2px}
-.mtv-pv-range{font-size:11px;color:var(--gray-600);margin-top:2px}
-.mtv-pv-right{font-size:11.5px;color:var(--gray-600);white-space:nowrap;display:flex;align-items:center;gap:7px}
-.mtv-chev{font-size:13px;color:var(--gray-400);transition:transform .18s;flex-shrink:0}
+.mtv-pv-eye{font-size:10.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--gray-600)}
+.mtv-pv-title{font-size:15px;font-weight:700;color:var(--navy);margin-top:2px;line-height:1.25;overflow-wrap:anywhere}
+.mtv-pv-range{font-size:12px;color:var(--gray-600);margin-top:2px}
+.mtv-pv-right{white-space:nowrap;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.mtv-count{font-size:11px;font-weight:700;background:var(--gray-100);color:var(--gray-600);border-radius:20px;padding:4px 9px;white-space:nowrap}
+.mtv-chev{font-size:13px;color:var(--gray-600);transition:transform .18s;flex-shrink:0}
 details.mtv-prev[open] .mtv-chev{transform:rotate(180deg)}
 .mtv-prev-body{padding:9px 11px 2px}
 
@@ -13777,7 +13784,7 @@ function renderExpediente(tab='historia'){
       html+=`<div class="mtv-wrap">
         <div class="mtv-head mtv-open mtv-click" onclick="toggleSoapEpisodio('act')">
           <div class="mtv-row"><span class="mtv-eye">Motivo ${midxActual+1}</span>
-            <span style="display:flex;align-items:center;gap:8px"><span class="mtv-badge"><span class="mtv-dot"></span>En curso</span><span id="ep-act-arrow" class="mtv-arrow">▼</span></span>
+            <span style="display:flex;align-items:center;gap:8px"><span class="mtv-badge"><span class="mtv-dot"></span>En curso</span><span id="ep-act-arrow" class="mtv-arrow">⌃</span></span>
           </div>
           <div class="mtv-title">${escapeHTML(_mvTit)}</div>
           ${_mvZona?`<div class="mtv-sub">${escapeHTML(_mvZona)}</div>`:''}
@@ -13803,7 +13810,7 @@ function renderExpediente(tab='historia'){
               <div class="mtv-pv-title">${escapeHTML(m.motivoConsulta||m.dx||'Sin título')}</div>
               ${_subP?`<div class="mtv-pv-range">${escapeHTML(_subP)}</div>`:''}
             </div>
-            <span class="mtv-pv-right">${_mtvSesTxt(soapsEp.length)} <span id="ep-${i}-arrow" class="mtv-chev">▶</span></span>
+            <span class="mtv-pv-right"><span class="mtv-count">${_mtvSesTxt(soapsEp.length)}</span> <span id="ep-${i}-arrow" class="mtv-chev">⌄</span></span>
           </div>
           <div class="mtv-prev-body" id="ep-${i}-body" style="display:none">`;
         if(!soapsEp.length){
@@ -13820,7 +13827,7 @@ function renderExpediente(tab='historia'){
             <div><span class="mtv-pv-eye">Sesiones anteriores</span>
               <div class="mtv-pv-range">Registradas antes de habilitar los motivos de consulta</div>
             </div>
-            <span class="mtv-pv-right">${_mtvSesTxt(soapsLegacy.length)} <span id="ep-legacy-arrow" class="mtv-chev">▶</span></span>
+            <span class="mtv-pv-right"><span class="mtv-count">${_mtvSesTxt(soapsLegacy.length)}</span> <span id="ep-legacy-arrow" class="mtv-chev">⌄</span></span>
           </div>
           <div class="mtv-prev-body" id="ep-legacy-body" style="display:none">`;
         soapsLegacy.forEach(s=>{ html+=_renderSoapCard(s,p,false); });
@@ -26039,7 +26046,7 @@ function toggleSoapEpisodio(idx){
   if(!b) return;
   const open=b.style.display!=='none';
   b.style.display=open?'none':'block';
-  if(a) a.textContent=open?'▶':'▼';
+  if(a) a.textContent=open?'⌄':'⌃';
 }
 function toggleMotivoEpisodio(i){
   const b=document.getElementById('mep-body-'+i);
