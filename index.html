@@ -1349,6 +1349,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Arial,sans-serif
 .mtv-headsum{list-style:none;cursor:pointer;display:block}
 .mtv-headsum::-webkit-details-marker{display:none}
 details.mtv-exp:not([open]) .mtv-head{border-radius:12px}
+/* Opción 3: en la ruta ACTIVA, al plegar el motivo actual (ep-act-body → display:none) el encabezado se redondea completo, idéntico al migrado. Solo CSS; si el navegador no soporta :has() cae al comportamiento previo (inofensivo). */
+.mtv-wrap:has(> #ep-act-body[style*="none"]) > .mtv-head.mtv-open{border-radius:12px}
 .mtv-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .mtv-rt{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .mtv-eye{font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:#D5E3F5}
