@@ -1563,7 +1563,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-12b';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-12c';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -5402,7 +5402,7 @@ document.addEventListener('change', function(e){
 // Auto-crecer un textarea para que SIEMPRE se vea todo el texto (pedido de Carlos: el motivo de consulta
 // se "desaparecía" al escribir porque el textarea tenía altura fija y hacía scroll interno). Crece con el
 // contenido; nunca encoge por debajo de su min-height. Solo UI, no toca ningún dato.
-function _autoGrowTA(el){ try{ if(!el) return; el.style.height='auto'; el.style.height=Math.max(120, el.scrollHeight+2)+'px'; }catch(e){} }
+function _autoGrowTA(el,min){ try{ if(!el) return; min=(typeof min==='number'?min:120); el.style.height='auto'; el.style.height=Math.max(min, el.scrollHeight+2)+'px'; }catch(e){} }
 // Medicamento por CONDICIÓN (ALTA): por cada condición médica marcada (Diabetes, Hipertensión, …) muestra un
 // campo para el medicamento de ESA condición; lo demás va en "Otros medicamentos". Es una AYUDA DE CAPTURA:
 // el valor final se COMBINA en el MISMO campo antecedentes.medicamentos (string) → CERO cambio de datos/backend.
@@ -5412,7 +5412,7 @@ function _renderMedPorCond(){
     var cont=document.getElementById('n-med-cond'); if(!cont) return;
     window._medCondVals = window._medCondVals || {};
     // conservar lo ya tecleado antes de re-pintar
-    cont.querySelectorAll('input[data-cond]').forEach(function(i){ window._medCondVals[i.getAttribute('data-cond')]=i.value; });
+    cont.querySelectorAll('[data-cond]').forEach(function(i){ window._medCondVals[i.getAttribute('data-cond')]=i.value; });
     var conds=Array.prototype.slice.call(document.querySelectorAll('.sc-condicion:checked')).map(function(c){return c.value;})
       .filter(function(v){ return v && v!=='Ninguna referida' && v!=='Otro'; });
     if(!conds.length){ cont.style.display='none'; cont.innerHTML=''; return; }
@@ -5423,8 +5423,9 @@ function _renderMedPorCond(){
         var ce=escapeHTML(c).replace(/"/g,'&quot;');
         return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'+
           '<span style="flex:0 0 40%;font-size:13px;font-weight:600;color:var(--navy)">'+escapeHTML(c)+'</span>'+
-          '<input class="form-input" data-cond="'+ce+'" data-label="'+ce+'" type="text" placeholder="Medicamento y dosis" value="'+escapeHTML(val).replace(/"/g,'&quot;')+'" style="flex:1;font-size:14px;padding:10px"></div>';
+          '<textarea class="form-input" data-cond="'+ce+'" data-label="'+ce+'" rows="1" oninput="_autoGrowTA(this,42)" onfocus="_autoGrowTA(this,42)" placeholder="Medicamento y dosis" style="flex:1;font-size:14px;padding:10px;min-height:42px;overflow:hidden;resize:none">'+escapeHTML(val)+'</textarea></div>';
       }).join('');
+    try{ cont.querySelectorAll('[data-cond]').forEach(function(t){ _autoGrowTA(t,42); }); }catch(_){}
   }catch(e){}
 }
 // Combina los medicamentos por condición + "otros" en el string único que se guarda (antecedentes.medicamentos).
@@ -5432,10 +5433,10 @@ function _medAltaCombinar(){
   try{
     var parts=[];
     var cont=document.getElementById('n-med-cond');
-    if(cont){ cont.querySelectorAll('input[data-label]').forEach(function(inp){
-      var val=(inp.value||'').trim(); if(val) parts.push(inp.getAttribute('data-label')+': '+val);
+    if(cont){ cont.querySelectorAll('[data-label]').forEach(function(inp){
+      var val=(inp.value||'').trim().replace(/\s*\n\s*/g,', '); if(val) parts.push(inp.getAttribute('data-label')+': '+val);
     }); }
-    var otros=((document.getElementById('n-medicamentos')||{}).value||'').trim();
+    var otros=((document.getElementById('n-medicamentos')||{}).value||'').trim().replace(/\s*\n\s*/g,', ');
     var hayOtros = otros && !/^ningun[oa]s?$/i.test(otros);
     if(parts.length){ if(hayOtros) parts.push('Otros: '+otros); return parts.join(' · '); }
     return otros||'Ninguno';
@@ -23037,7 +23038,7 @@ function renderNuevoPaciente(){
     </div>
     <div class="form-group">
       <div class="form-field"><div class="form-label">Cirugías previas</div><input class="form-input" id="n-cirugias" type="text" placeholder="Ej: Apendicectomía 2018"><div class="chip-row"><button type="button" class="chip-oneshot" onclick="setCampoRapido('n-cirugias','Ninguna')">Sin cirugías previas relevantes</button></div></div>
-      <div class="form-field"><div class="form-label">Medicamentos actuales</div><div id="n-med-cond" style="display:none;margin-bottom:6px"></div><input class="form-input" id="n-medicamentos" type="text" placeholder="Otros medicamentos (o todos, si no los separas)"><div class="chip-row"><button type="button" class="chip-oneshot" onclick="setCampoRapido('n-medicamentos','Ninguno')">No toma medicamentos</button></div></div>
+      <div class="form-field"><div class="form-label">Medicamentos actuales</div><div id="n-med-cond" style="display:none;margin-bottom:6px"></div><textarea class="form-input" id="n-medicamentos" rows="1" oninput="_autoGrowTA(this,44)" onfocus="_autoGrowTA(this,44)" placeholder="Otros medicamentos (o todos, si no los separas)" style="min-height:44px;overflow:hidden;resize:none"></textarea><div class="chip-row"><button type="button" class="chip-oneshot" onclick="setCampoRapido('n-medicamentos','Ninguno')">No toma medicamentos</button></div></div>
       <div class="form-field"><div class="form-label">🚫 Alergias <span class="req">*</span></div><input class="form-input" id="n-alergias" type="text" placeholder="Ej: Penicilina, AINES, látex. O escribir 'Ninguna'"><div class="chip-row"><button type="button" class="chip-oneshot" onclick="setCampoRapido('n-alergias','Ninguna')">Sin alergias conocidas</button></div></div>
       <div class="form-field"><div class="form-label" id="n-depo-label">Antecedentes deportivos</div><input class="form-input" id="n-deportivos" type="text" placeholder="Ej: Crossfit, natación..."><div class="chip-row"><button type="button" class="chip-quick" onclick="setCampoRapido('n-deportivos','No practica actividad deportiva')">No practica</button></div></div>
       <div class="form-field"><div class="form-label">Deporte y frecuencia</div><input class="form-input" id="n-deporte-freq" type="text" placeholder="Ej: Crossfit 4x semana"><div class="chip-row"><button type="button" class="chip-quick" onclick="setCampoRapido('n-deporte-freq','No aplica')">No aplica</button></div></div>
@@ -23265,7 +23266,7 @@ function renderNuevoPaciente(){
           </div>
           <input class="form-input" id="n-derma-retraccion" type="text" placeholder="La que usó el cirujano en la cirugía y/o la que se planea en terapia"></div>
         <div style="font-size:12.5px;font-weight:700;color:#7A2F5D;margin:14px 0 4px">Recuperación post-operatoria <span style="font-weight:400;color:var(--gray-400);font-size:11px">· estado general tras la cirugía/anestesia</span></div>
-        <div class="form-field"><div class="form-label">Medicamentos que está tomando</div><input class="form-input" id="n-derma-medicamentos" type="text" placeholder="Analgésicos, antibióticos, anticoagulantes, hierro, hormonales…"></div>
+        <div class="form-field"><div class="form-label">Medicamentos que está tomando</div><textarea class="form-input" id="n-derma-medicamentos" rows="1" oninput="_autoGrowTA(this,44)" onfocus="_autoGrowTA(this,44)" placeholder="Analgésicos, antibióticos, anticoagulantes, hierro, hormonales…" style="min-height:44px;overflow:hidden;resize:none"></textarea></div>
         <div class="form-field"><div class="form-label">Náusea / vómito <span style="font-weight:400;color:var(--gray-400);font-size:11px">· post-anestesia</span></div>
           <select class="form-input" id="n-derma-vomitos"><option value="">No referido</option><option>Sin náusea ni vómito</option><option>Náusea sin vómito</option><option>Vómito — tolera mal la vía oral</option></select></div>
         <div class="form-field"><div class="form-label">Evacuación intestinal</div>
@@ -23622,6 +23623,7 @@ function _prefillNuevoDesdePaciente(p){
   // Antecedentes
   var _clean=function(x){ x=String(x==null?'':x); return (x==='Ninguno'||x==='Ninguna'||x==='No aplica'||x==='—'||x==='Pendiente')?'':x; };
   S('n-patologicos',_clean(a.patologicos)); S('n-cirugias',_clean(a.cirugias)); S('n-medicamentos',_clean(a.medicamentos));
+  try{ _autoGrowTA(document.getElementById('n-medicamentos'),44); }catch(_){}
   S('n-deportivos',_clean(a.deportivos)); S('n-deporte-freq',_clean(a.deporteFrecuencia));
   // Alergias es OBLIGATORIO: NO limpiar 'Ninguna'/'No' (blanquearlo bloquearía el guardado).
   S('n-alergias', (p.alergias!=null&&String(p.alergias).trim())?p.alergias:'');
@@ -24509,7 +24511,7 @@ function abrirEditarAntecedentesCompleto(){
         </div>
         <div class="form-field">
           <div class="form-label">Medicamentos actuales</div>
-          <input class="form-input" type="text" id="ed-medicamentos" value="${lt(a.medicamentos,'').replace(/"/g,'&quot;')}">
+          <textarea class="form-input" id="ed-medicamentos" rows="1" oninput="_autoGrowTA(this,44)" onfocus="_autoGrowTA(this,44)" style="min-height:44px;overflow:hidden;resize:none">${escapeHTML(lt(a.medicamentos,''))}</textarea>
           ${chipsHTML2('ed-medicamentos',[['No toma medicamentos actualmente','No toma medicamentos actualmente']])}
         </div>
         <div class="form-field">
@@ -25035,7 +25037,7 @@ function editarHistoria(seccion){
         <div class="form-field"><div class="form-label">Deportivos</div><input class="form-input" type="text" id="ed-deportivos" value="${escapeAttr_(p.antecedentes?.deportivos||'—')}"></div>
         <div class="form-field"><div class="form-label">Deporte y frecuencia</div><input class="form-input" type="text" id="ed-deporte-freq" value="${escapeAttr_(p.antecedentes?.deporteFrecuencia||'—')}"></div>
         <div class="form-field"><div class="form-label">Cirugías previas</div><input class="form-input" type="text" id="ed-cirugias" value="${escapeAttr_(p.antecedentes?.cirugias||'—')}"></div>
-        <div class="form-field"><div class="form-label">Medicamentos</div><textarea class="form-input" id="ed-medicamentos">${escapeHTML(p.antecedentes?.medicamentos||'—')}</textarea></div>
+        <div class="form-field"><div class="form-label">Medicamentos</div><textarea class="form-input" id="ed-medicamentos" rows="1" oninput="_autoGrowTA(this,44)" onfocus="_autoGrowTA(this,44)" style="min-height:44px;overflow:hidden;resize:none">${escapeHTML(p.antecedentes?.medicamentos||'—')}</textarea></div>
       </div>
     </div>`;
   }
@@ -25374,7 +25376,7 @@ function abrirEditarValoracion(esNuevoMotivo){
       `<div class="form-field"><div class="form-label">Antecedentes deportivos</div><input class="form-input" type="text" id="ev-deportivos" value="${(a.deportivos||'').replace(/"/g,'&quot;')}">${chipsHTML2('ev-deportivos',[['No practica','No practica actividad deportiva']])}</div>`+
       `<div class="form-field"><div class="form-label">Deporte y frecuencia</div><input class="form-input" type="text" id="ev-deporte-freq" value="${(a.deporteFrecuencia||'').replace(/"/g,'&quot;')}">${chipsHTML('ev-deporte-freq',['No aplica'])}</div>`+
       `<div class="form-field"><div class="form-label">Cirugías previas</div><input class="form-input" type="text" id="ev-cirugias" value="${(a.cirugias||'').replace(/"/g,'&quot;')}">${chipsHTML2('ev-cirugias',[['Sin cirugías previas relevantes','Sin cirugías previas relevantes']])}</div>`+
-      `<div class="form-field"><div class="form-label">Medicamentos actuales</div><input class="form-input" type="text" id="ev-medicamentos" value="${(a.medicamentos||'').replace(/"/g,'&quot;')}">${chipsHTML2('ev-medicamentos',[['No toma medicamentos actualmente','No toma medicamentos actualmente']])}</div>`+
+      `<div class="form-field"><div class="form-label">Medicamentos actuales</div><textarea class="form-input" id="ev-medicamentos" rows="1" oninput="_autoGrowTA(this,44)" onfocus="_autoGrowTA(this,44)" style="min-height:44px;overflow:hidden;resize:none">${escapeHTML(a.medicamentos||'')}</textarea>${chipsHTML2('ev-medicamentos',[['No toma medicamentos actualmente','No toma medicamentos actualmente']])}</div>`+
       `<div class="form-field"><div class="form-label">🚫 Alergias</div><input class="form-input" type="text" id="ev-alergias" value="${(p.alergias||'').replace(/"/g,'&quot;')}">${chipsHTML2('ev-alergias',[['Sin alergias conocidas','Sin alergias conocidas']])}</div>`+
       `<div class="form-field"><div class="form-label">Contraindicaciones</div><input class="form-input" type="text" id="ev-contra" value="${(p.contraindicaciones||'').replace(/"/g,'&quot;')}">${chipsHTML2('ev-contra',[['Sin contraindicaciones referidas','Sin contraindicaciones referidas']])}</div>`
     ,esNuevoMotivo)+
@@ -25693,7 +25695,7 @@ function aplicarBorradorNuevo(data){
     if(data._nEvaVal!=null){ _nEvaVal=data._nEvaVal; var _r=document.getElementById('n-eva-row'); if(_r) _r.innerHTML=_nEvaBtnsHTML(); }
     if(data._implantes) setChecks('sc-implante',data._implantes);
     if(data._condiciones) setChecks('sc-condicion',data._condiciones);
-    try{ _renderMedPorCond&&_renderMedPorCond(); _autoGrowTA(document.getElementById('n-padecimiento')); }catch(_){}
+    try{ _renderMedPorCond&&_renderMedPorCond(); _autoGrowTA(document.getElementById('n-padecimiento')); _autoGrowTA(document.getElementById('n-medicamentos'),44); }catch(_){}
     if(data._banderas) setChecks('sc-bandera',data._banderas);
     // FIX (auditoría): restaurar el motivo estructurado (_HC) y re-marcar sus chips (zona/lado/irrad).
     if(data._HC&&typeof data._HC==='object'){ window._HC=Object.assign({},data._HC); if(typeof _hcInit==='function') _hcInit(); if(typeof _hcRemarcarChips==='function') _hcRemarcarChips(); }
