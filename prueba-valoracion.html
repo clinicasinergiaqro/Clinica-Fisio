@@ -16329,7 +16329,7 @@ function showNuevoSOAP(){
   if(!currentPatient) return;
   // reset dictado 2.2
   _dictado.activo=false; _dictado.textoFinal=''; _dictado.textoInterino=''; _dictado.palabras=0; _dictadoSoapPreview=null; _dictadoMetadata=null; _dictadoManual=false;
-  tempMods=[]; tempModDetalles={}; tempEvaI=null; tempEvaF=undefined; tempEvolMedia=[]; tempEjerciciosSesion=[]; tempMediaObjetivo=[]; _soapMediaTocada=false; editingSoapId=null; editingSoapPid=null; editingSoapEsHistorico=false; _editingSoapHistoricoNota=null; modoNotaActual=''; _dictadoBanderas=[]; _dictadoActivo=false; _dictadoTransPrecargada=false; _soapV2Resultado=null; _modoDescarga=false; limpiarDirty(); window._soapOpenSeq=(window._soapOpenSeq||0)+1; window._valDraftId=null; window._valOpen={};
+  tempMods=[]; tempModDetalles={}; tempEvaI=null; tempEvaF=undefined; tempEvolMedia=[]; tempEjerciciosSesion=[]; tempMediaObjetivo=[]; _soapMediaTocada=false; editingSoapId=null; editingSoapPid=null; editingSoapEsHistorico=false; _editingSoapHistoricoNota=null; modoNotaActual=''; _dictadoBanderas=[]; _dictadoActivo=false; _dictadoTransPrecargada=false; _soapV2Resultado=null; _modoDescarga=false; limpiarDirty(); window._soapOpenSeq=(window._soapOpenSeq||0)+1; window._valDraftId=null; window._valOpen={}; window._valStg=null; window._valReevalDirty=false;
   tempEvolucionChips=[];
   const sesNum=(typeof currentPatient.sesiones==='number'?currentPatient.sesiones:0)+1; // FIX SESIÓN-NaN: guard defensivo
   const totalSes=parseInt(currentPatient.planTto?.sesiones);
@@ -18988,16 +18988,19 @@ async function guardarSOAP(){
 
   const p=currentPatient;
   if(!p){ showToast('No hay paciente activo — recarga la app e intenta de nuevo','error'); _liberarGuardSOAP(); return; } // guard: sin esto un currentPatient nulo lanzaba y dejaba _guardandoSOAP=true (botón bloqueado hasta recargar)
+  // [REEVAL I1] Mejoró/Empeoró deben describir CÓMO quedó (leve, menos extenso…). Si falta, no guardar.
+  if(window._valReevalDirty && typeof _valStagePendDescripcion==='function'){
+    var _pd=_valStagePendDescripcion();
+    if(_pd.length){ showToast('Describe cómo quedó lo que marcaste Mejoró/Empeoró (ej. leve, menos extenso) antes de guardar','error'); _liberarGuardSOAP(); return; }
+  }
   // [REEVAL] Reflejar las reevaluaciones de ESTA sesión en el cuerpo de la nota (campo Hallazgos), si el
   // fisio no escribió uno propio → la nota muestra sus reevaluaciones, no solo el reporte. No pisa texto manual.
   try{ if(window._valReevalDirty && typeof _valResumenSesionSOAP==='function'){ var _ohEl=document.getElementById('f-ohallazgos'); if(_ohEl && !String(_ohEl.value||'').trim()){ var _rsum=_valResumenSesionSOAP(p); if(_rsum){ _ohEl.value=_rsum; try{ _ohEl.dispatchEvent(new Event('input',{bubbles:true})); }catch(_e){} } } } }catch(_e2){}
-  // [REEVAL] Reevaluaciones de hallazgos hechas en este SOAP viajan en valoracion.hallazgos → se
-  // persisten por la ruta normal (saveDB), aparte de la nota. Sólo si hubo cambios. No rompe el guardado
-  // de la nota: es aditivo e independiente. La valoración inicial (texto + fechaAlta) nunca se toca.
-  if(window._valReevalDirty && editingSoapId && p.valoracion && Array.isArray(p.valoracion.hallazgos) && typeof _valPersistReeval==='function'){
-    // EDICIÓN: la nota ya existe (notaId=editingSoapId) → persistir ya. NOTA NUEVA: se vincula y persiste
-    // tras crear la nota (el id real recién existe ahí), para que las reevaluaciones queden ligadas a notaId.
-    try{ var _rv=await _valPersistReeval(p); if(_rv&&(_rv.ok||_rv.pendiente)) window._valReevalDirty=false; }catch(_rve){}
+  // [REEVAL] Las reevaluaciones viven en un BORRADOR hasta aquí. Al GUARDAR se CONFIRMAN en el expediente
+  // (h.reeval) ligadas al notaId real. EDICIÓN: notaId=editingSoapId → confirmar ya. NOTA NUEVA: tras crear
+  // la nota (abajo, ya con id real). Cancelar/cerrar sin guardar descarta el borrador → el reporte no lo ve.
+  if(window._valReevalDirty && editingSoapId && p.valoracion && Array.isArray(p.valoracion.hallazgos) && typeof _valStageApply==='function'){
+    try{ _valStageApply(p, editingSoapId); if(typeof _valPersistReeval==='function'){ await _valPersistReeval(p); } _valStageClear(); }catch(_rve){}
   }
   const ter=currentUser.name;
 
@@ -19447,7 +19450,7 @@ async function guardarSOAP(){
     }
     p.soap.push(nuevaSOAP);
     // [REEVAL] Vincular las reevaluaciones (draft) al id REAL de la nota recién creada y persistir.
-    try{ if(window._valReevalDirty && typeof _valReconciliarNota==='function'){ _valReconciliarNota(p, nuevaSOAP.id, ((nuevaSOAP.motivoIndex||0)+'/'+(nuevaSOAP.numEpisodio||''))); window._valDraftId=null; window._valOpen={}; if(typeof _valPersistReeval==='function'){ _valPersistReeval(p).then(function(_rv){ if(_rv&&(_rv.ok||_rv.pendiente)) window._valReevalDirty=false; }).catch(function(){}); } } }catch(_vre){}
+    try{ if(window._valReevalDirty && typeof _valStageApply==='function'){ _valStageApply(p, nuevaSOAP.id); if(typeof _valPersistReeval==='function'){ _valPersistReeval(p).then(function(){}).catch(function(){}); } _valStageClear(); } }catch(_vre){}
     _borrarBorradorSoapPorKey(_draftKeySoap); // [BORRADOR-SOAP] nota nueva commit → limpiar borrador (req #3)
     p.sesiones=sesNum;
     if(Array.isArray(p.motivosAnteriores)&&p.motivosAnteriores.length>0 && nuevaSOAP.motivoIndex===(p.motivoActualIndex||0)){
@@ -19562,7 +19565,7 @@ function editarSOAP(soapId){
   const nota=p.soap.find(s=>s.id===soapId);
   if(!nota){showToast('Nota no encontrada','error');return;}
 
-  editingSoapId=soapId; window._soapOpenSeq=(window._soapOpenSeq||0)+1; window._valDraftId=null; window._valOpen={};
+  editingSoapId=soapId; window._soapOpenSeq=(window._soapOpenSeq||0)+1; window._valDraftId=null; window._valOpen={}; window._valStg=null; window._valReevalDirty=false;
   editingSoapPid=p.id||''; editingSoapEsHistorico=false; _editingSoapHistoricoNota=null;
   // Cargar datos en variables globales
   tempMods=_migrarMods(nota.modalidades);
@@ -19643,7 +19646,7 @@ async function editarSoapHistorico(sid, pid){
   let nota=null;
   if(_fstSesionesCache[pid]) nota=_fstSesionesCache[pid].find(function(s){return s.id===sid;});
   if(!nota){ showToast('Nota no encontrada en caché. Recarga el historial.','error'); return; }
-  editingSoapId=sid; window._soapOpenSeq=(window._soapOpenSeq||0)+1; window._valDraftId=null; window._valOpen={};
+  editingSoapId=sid; window._soapOpenSeq=(window._soapOpenSeq||0)+1; window._valDraftId=null; window._valOpen={}; window._valStg=null; window._valReevalDirty=false;
   editingSoapPid=pid;
   editingSoapEsHistorico=true;
   _editingSoapHistoricoNota=nota;
@@ -23504,28 +23507,60 @@ function _valSesion(){
 // Orden de nota MONÓTONO: refleja el momento real (desempata notas del mismo día) y nunca retrocede,
 // incluso entre marcas del mismo milisegundo; tras recargar, el reloj ya avanzó → sigue siendo creciente.
 function _valNextTs(){ window._valTs=Math.max(Date.now(),(window._valTs||0)+1); return window._valTs; }
-// Entrada de ESTA nota para un alcance (estructura/tipo), o null — identidad por notaId, NO por fecha.
+// Entrada CONFIRMADA de una nota para un alcance (estructura/tipo), o null — identidad por notaId.
 function _valEntNota(h,notaId,estr,tipo){ var rs=(h.reeval||[]); for(var i=rs.length-1;i>=0;i--){ if(rs[i].notaId===notaId&&_valMismaScope(rs[i],estr,tipo))return rs[i]; } return null; }
-// Marca/actualiza (idempotente por NOTA+alcance). Editar una nota re-marca SUS entradas; otra nota añade las suyas.
+// ── BORRADOR (staging) de la sesión SOAP: lo marcado aquí NO entra al expediente ni al reporte hasta GUARDAR.
+// Cancelar/cerrar sin guardar lo descarta → un cambio cancelado NUNCA aparece en el reporte (fallo B1).
+function _valStage(){ if(!window._valStg) window._valStg={}; return window._valStg; }
+function _valStageKey(hid,estr,tipo){ return hid+'\u0001'+(estr||'')+'\u0001'+(tipo||''); }
+function _valStageMark(hid,estr,tipo){ var st=window._valStg; return st?st[_valStageKey(hid,estr,tipo)]:null; }
+// Marca en el BORRADOR (no toca h.reeval). estado 'no_reeval' = quitar la marca de esta sesión.
 function _valReevalMarcar(p,hid,estado,opts){
-  opts=opts||{}; var h=_valH(p,hid); if(!h)return false; h.reeval=h.reeval||[];
-  var S=_valSesion(); var estr=opts.estructura||'', tipo=opts.tipo||'';
-  if(estado==='no_reeval'){ h.reeval=h.reeval.filter(function(r){return !(r.notaId===S.notaId&&_valMismaScope(r,estr,tipo));}); window._valReevalDirty=true; return true; }
-  var e=_valEntNota(h,S.notaId,estr,tipo);
-  if(!e){ e={notaId:S.notaId,pid:S.pid,episodio:S.episodio,fecha:S.fecha,estructura:estr,tipo:tipo}; h.reeval.push(e); }
-  e.fecha=S.fecha; e.episodio=S.episodio; e.pid=S.pid; if(e.ts==null)e.ts=_valNextTs();   // ts = orden de la nota (estable; no se reordena al reeditar)
-  if(estado) e.estado=estado;
-  if('estadoActual' in opts) e.estadoActual=opts.estadoActual;
-  if('resultado' in opts) e.resultado=opts.resultado;
-  if('respuesta' in opts) e.respuesta=opts.respuesta;
-  if('nota' in opts) e.nota=opts.nota;
-  window._valReevalDirty=true; return true;
+  opts=opts||{}; var h=_valH(p,hid); if(!h)return false; var estr=opts.estructura||'', tipo=opts.tipo||'';
+  var st=_valStage(); var k=_valStageKey(hid,estr,tipo);
+  if(estado==='no_reeval'){ st[k]={hid:hid,estructura:estr,tipo:tipo,_remove:true}; window._valReevalDirty=true; return true; }
+  var m=st[k]||{hid:hid,estructura:estr,tipo:tipo};
+  delete m._remove;
+  if(estado) m.estado=estado;
+  if('estadoActual' in opts) m.estadoActual=opts.estadoActual;
+  if('resultado' in opts) m.resultado=opts.resultado;
+  if('respuesta' in opts) m.respuesta=opts.respuesta;
+  if('nota' in opts) m.nota=opts.nota;
+  st[k]=m; window._valReevalDirty=true; return true;
 }
-// Al guardar una nota NUEVA, vincular sus reevaluaciones (draft) al id REAL de la nota.
-function _valReconciliarNota(p, realId, episodio){
-  var draft=window._valDraftId; if(!draft||!realId)return 0; var n=0;
-  _valHallazgos(p).forEach(function(h){ (h.reeval||[]).forEach(function(r){ if(r.notaId===draft){ r.notaId=realId; if(episodio!=null)r.episodio=episodio; n++; } }); });
+// ¿Hay en el borrador alguna marca Mejoró/Empeoró sin describir cómo quedó? (validación I1)
+function _valStagePendDescripcion(){
+  var st=window._valStg; if(!st)return []; var faltan=[];
+  Object.keys(st).forEach(function(k){ var m=st[k]; if(m._remove)return; if((m.estado==='mejoro'||m.estado==='empeoro') && !String(m.estadoActual||'').trim()) faltan.push(m); });
+  return faltan;
+}
+// CONFIRMAR el borrador en el expediente al GUARDAR: crea/actualiza h.reeval con el notaId REAL. Devuelve nº de cambios.
+function _valStageApply(p, notaId){
+  var st=window._valStg; if(!st)return 0; var S=_valSesion(); var n=0;
+  Object.keys(st).forEach(function(k){
+    var m=st[k]; var h=_valH(p,m.hid); if(!h)return; h.reeval=h.reeval||[];
+    var idx=-1; for(var i=0;i<h.reeval.length;i++){ if(h.reeval[i].notaId===notaId && _valMismaScope(h.reeval[i],m.estructura,m.tipo)){ idx=i; break; } }
+    if(m._remove){ if(idx>=0){ h.reeval.splice(idx,1); n++; } return; }
+    var e = idx>=0 ? h.reeval[idx] : {notaId:notaId,pid:S.pid,episodio:S.episodio,fecha:S.fecha,estructura:m.estructura,tipo:m.tipo,ts:_valNextTs()};
+    if(idx<0) h.reeval.push(e);
+    e.fecha=S.fecha; e.episodio=S.episodio; e.pid=S.pid; e.notaId=notaId;
+    if('estado' in m) e.estado=m.estado;
+    if('estadoActual' in m) e.estadoActual=m.estadoActual;
+    if('resultado' in m) e.resultado=m.resultado;
+    if('respuesta' in m) e.respuesta=m.respuesta;
+    if('nota' in m) e.nota=m.nota;
+    n++;
+  });
   return n;
+}
+function _valStageClear(){ window._valStg=null; window._valReevalDirty=false; }
+// Resumen de las marcas del BORRADOR de un hallazgo (para mostrar "esta sesión, sin guardar").
+function _valStageResumenHallazgo(h){
+  var st=window._valStg; if(!st)return ''; var ps=[];
+  Object.keys(st).forEach(function(k){ var m=st[k]; if(m.hid!==h.id||m._remove)return;
+    var sc=(m.estructura&&m.tipo)?(m.estructura+' · '+m.tipo):(m.estructura||m.tipo||'todo el hallazgo');
+    ps.push(sc+': '+_valEntradaTxt(m)); });
+  return ps.join('; ');
 }
 // Resumen textual de UNA entrada de reevaluación
 function _valEntradaTxt(r){
@@ -23576,13 +23611,11 @@ function _valReporteTexto(p){
 }
 // Resumen de las reevaluaciones hechas en ESTA sesión SOAP (por notaId) para reflejarlas en el cuerpo de la nota.
 function _valResumenSesionSOAP(p){
-  var S; try{ S=_valSesion(); }catch(e){ return ''; }
-  var nid=S&&S.notaId; if(!nid) return ''; var partes=[];
+  var st=window._valStg; if(!st) return ''; var partes=[];
   _valHallazgos(p).forEach(function(h){
-    (h.reeval||[]).forEach(function(r){
-      if(r.notaId!==nid) return;
-      var sc=_valScopeLbl(r); if(sc==='todo el hallazgo'){ var base=String(h.texto||'').split(' · ')[0].split(',')[0]; sc=base||'hallazgo'; }
-      partes.push(sc+': '+_valEntradaTxt(r));
+    Object.keys(st).forEach(function(k){ var m=st[k]; if(m.hid!==h.id||m._remove) return;
+      var sc=_valScopeLbl(m); if(sc==='todo el hallazgo'){ var base=String(h.texto||'').split(' · ')[0].split(',')[0]; sc=base||'hallazgo'; }
+      partes.push(sc+': '+_valEntradaTxt(m));
     });
   });
   return partes.length?('Reevaluación de hoy — '+partes.join('; ')):'';
@@ -23611,7 +23644,7 @@ function _valResumenHTML(h){
   return alguno?('<span style="color:#E67E22">'+parts.join(' · ')+'</span>'):'<span style="color:#8a93a3">sin reevaluar</span>';
 }
 // Marcador de ESTA nota (sesión SOAP en curso) para un alcance — lo que el panel preselecciona.
-function _valDeSesion(h,estr,tipo){ try{ return _valEntNota(h,_valSesion().notaId,estr,tipo); }catch(e){ return null; } }
+function _valDeSesion(h,estr,tipo){ try{ var m=_valStageMark(h.id,estr,tipo); if(m) return m._remove?null:m; return _valEntNota(h,_valSesion().notaId,estr,tipo); }catch(e){ return null; } }
 // <select> compacto para una celda/estructura; '' = sin marcar (= "no reevaluado", conserva antecedente)
 function _valSelect(h,estr,tipo){ var cur=_valDeSesion(h,estr,tipo); var v=(cur&&cur.estado)||''; var ee=_vcapEsc(estr||''),et=_vcapEsc(tipo||''); var o='<option value="">— sin marcar</option>'; _VAL_ESTADOS4.forEach(function(e){o+='<option value="'+e[0]+'"'+(v===e[0]?' selected':'')+'>'+e[1]+'</option>';}); var sel='<select class="vcap-in" style="width:auto;min-width:150px;display:inline-block;padding:5px 8px" onchange="_valReevalSel(\''+h.id+'\',\''+ee+'\',\''+et+'\',this.value)">'+o+'</select>'; var inp=''; if(cur&&(cur.estado==='mejoro'||cur.estado==='empeoro')) inp=' <input class="vcap-in" style="width:auto;min-width:150px;display:inline-block;margin-top:0" placeholder="¿cómo queda? (leve, sin dolor)" value="'+_vcapHt(cur.estadoActual||'')+'" onchange="_valReevalCampo(\''+h.id+'\',\''+ee+'\',\''+et+'\',\'estadoActual\',this.value)">'; return sel+inp; }
 function _valDetToggle(k,open){ window._valOpen=window._valOpen||{}; if(open)window._valOpen[k]=1; else delete window._valOpen[k]; }
@@ -23621,6 +23654,7 @@ function _valReevalPanelHTML(p){
     var uf=_valUltimaFecha(h);
     var resumen=_valResumenHTML(h);
     var head='<div style="font-size:12px;color:#1B3A6B;line-height:1.35"><b>'+_vcapHt(h.texto||'')+'</b></div><div style="font-size:11px;margin-top:2px">Último: '+resumen+' <span style="color:#8a93a3">'+(uf?('· '+uf):('· inicial '+(h.fechaAlta||'')))+'</span></div>';
+    var _pend=(typeof _valStageResumenHallazgo==='function')?_valStageResumenHallazgo(h):''; if(_pend) head+='<div style="font-size:10.5px;color:#E67E22;font-weight:700;margin-top:2px">✎ Esta sesión (sin guardar): '+_vcapHt(_pend)+'</div>';
     var edit='';
     if(h.seccion==='prb'){
       var a=_valDeSesion(h,'',''); var ro='<option value="">— sin marcar</option>'+_VAL_RESULT.map(function(r){return '<option value="'+_vcapEsc(r)+'"'+((a&&a.resultado===r)?' selected':'')+'>'+r+'</option>';}).join('');
@@ -24940,6 +24974,8 @@ async function guardarNuevoPaciente(){
   // Campos opcionales con valor por defecto
   const dxmedicoFinal = dxmedico || 'No cuenta con diagnóstico médico referido';
   if(_nEvaVal===null && !_esEdicion){ showToast('Falta: EVA inicial (toca un número)','error'); return; }
+  // [I2] Aviso si quedó un hallazgo a medio capturar (constructor abierto, sin tocar "Agregar"): no se guardaría.
+  try{ if(typeof _VCAP==='object' && _VCAP){ var _lblM={sig:'Edema/signos',pal:'Palpación',prb:'Pruebas especiales'}; var _pend=['sig','pal','prb'].filter(function(s){return _VCAP[s]&&_VCAP[s].build;}).map(function(s){return _lblM[s];}); if(_pend.length && !confirm('Tienes un hallazgo a medio capturar en: '+_pend.join(', ')+'. No se guardará si no tocas "Agregar". ¿Crear el expediente de todos modos?')) return; } }catch(_eI2){}
   const evaVal=_nEvaVal;
   const nuevo={
     id:(window._altaPid||generarIdSeguro_('p')), name:nombre, age:edadFinal,
@@ -33787,7 +33823,9 @@ async function guardarPDFScannerMultipagina(){
     cont.innerHTML=FISIOS.map(function(f){return '<button data-k="'+f[0]+'" style="border:1.5px solid #1B3A6B;background:#fff;color:#1B3A6B;border-radius:12px;padding:11px 15px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer">'+f[1]+'</button>';}).join('');
     cont.onclick=function(e){ var btn=e.target.closest('button[data-k]'); if(!btn)return; var k=btn.getAttribute('data-k'); var f=FISIOS.filter(function(x){return x[0]===k;})[0]; arrancar(f); };
   }
-  function boot(){ try{ neutralizarRed(); }catch(e){} intro(); }
+  var __PROTO_REV='Prototipo valoración · rev. 2026-12-12e';
+  function sello(){ try{ if(document.getElementById('__proto_rev'))return; var s=document.createElement('div'); s.id='__proto_rev'; s.textContent=__PROTO_REV; s.setAttribute('style','position:fixed;left:6px;bottom:4px;z-index:2147483645;background:rgba(27,58,107,.92);color:#fff;font:600 10px -apple-system,system-ui,sans-serif;padding:3px 8px;border-radius:8px;pointer-events:none;opacity:.9'); document.body.appendChild(s); }catch(e){} }
+  function boot(){ try{ neutralizarRed(); }catch(e){} intro(); sello(); }
   if(document.readyState==='complete'||document.readyState==='interactive'){ setTimeout(boot,350); }
   else { window.addEventListener('DOMContentLoaded', function(){ setTimeout(boot,350); }); }
 })();
