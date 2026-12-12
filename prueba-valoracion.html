@@ -23331,7 +23331,7 @@ var _VCAP_GRADO=['Leve','Moderado','Marcado'];
 var _VCAP_REG=['Región anterior','Región posterior','Región medial','Región lateral','Anterolateral','Anteromedial','Posterolateral','Posteromedial','Difuso'];
 var _VCAP_LADOS=['Derecho','Izquierdo','Bilateral'];
 var _VCAP_LADOSP=['Derecho','Izquierdo','Bilateral','No aplica'];
-var _VCAP_HSIT=['Dolor a la palpación','Engrosamiento','Crepitación','Aumento de temperatura','Otro'];
+var _VCAP_HSIT=['Dolor a la palpación','Engrosamiento','Crepitación','Aumento de temperatura','Bloqueo articular','Derrame','Otro'];
 var _VCAP_HMUS=['Dolor','Aumento de tensión','Banda tensa','Espasmo','Otro'];
 var _VCAP_RES=['Positivo','Negativo','No concluyente','No realizada'];
 var _VCAP_EST4=[['pendiente','Pendiente'],['sin','Evaluado, sin hallazgos'],['con','Con hallazgos'],['noeval','No evaluado']];
@@ -23504,41 +23504,87 @@ function _valReporteTexto(p){
 }
 /* Panel compacto del editor SOAP: cada hallazgo con reevaluación rápida al grupo + detalle desplegable
    por estructura y por hallazgo. Mejoró/Empeoró piden el estado actual; pruebas, resultado y respuesta. */
-function _valQuickRow(hid,estr,tipo,actual){
-  var ee=_vcapEsc(estr||''),et=_vcapEsc(tipo||'');
-  return _VAL_ESTADOS.map(function(e){var on=(actual&&actual.estado===e[0])?' on':'';return '<button type="button" class="vcap-bc tog'+on+'" onclick="_valReevalUI(\''+hid+'\',\''+e[0]+'\',\''+ee+'\',\''+et+'\')">'+e[1]+'</button>';}).join('');
+var _VAL_ESTADOS4=[['persiste','Persiste'],['mejoro','Mejoró'],['empeoro','Empeoró'],['resuelto','Resuelto']];
+// ¿La reevaluación r APLICA a la celda (estr,tipo)? 0=no; 1=grupo, 2=estructura/hallazgo, 3=celda exacta
+function _valAplica(r,estr,tipo){ if(r.estructura&&r.estructura!==estr) return 0; if(r.tipo&&r.tipo!==tipo) return 0; var s=1; if(r.estructura)s++; if(r.tipo)s++; return s; }
+// Estado EFECTIVO de una celda (herencia: celda > estructura/hallazgo > grupo; fecha más reciente gana)
+function _valResolverCell(h,estr,tipo){ var best=null,bs=-1,bf=''; (h.reeval||[]).forEach(function(r){ var s=_valAplica(r,estr,tipo); if(!s)return; var f=r.fecha||''; if(f>bf||(f===bf&&s>bs)){best=r;bs=s;bf=f;} }); return best; }
+function _valCeldas(h){ if(h.seccion!=='pal') return [{estr:'',tipo:''}]; var es=(h.estructuras&&h.estructuras.length)?h.estructuras:['']; var tp=(h.hallazgos&&h.hallazgos.length)?h.hallazgos.map(function(x){return x.tipo;}):['']; var out=[]; es.forEach(function(e){tp.forEach(function(t){out.push({estr:e,tipo:t});});}); return out; }
+function _valUltimaFecha(h){ var f=''; (h.reeval||[]).forEach(function(r){ if((r.fecha||'')>f)f=r.fecha||''; }); return f; }
+// Resumen EFECTIVO (coincide con el detalle): por estructura, compacta si todos sus hallazgos coinciden
+function _valResumenHTML(h){
+  if(h.seccion==='prb'){ var a=_valResolverCell(h,'',''); if(a&&(a.resultado||a.respuesta)) return '<span style="color:#E67E22;font-weight:700">'+(a.resultado||'(resultado no especificado)')+(a.respuesta?(' · '+_vcapHt(a.respuesta)):'')+'</span>'; return '<span style="color:#8a93a3">sin reevaluar</span>'; }
+  var es=(h.seccion==='pal'&&h.estructuras&&h.estructuras.length)?h.estructuras:['']; var tp=(h.seccion==='pal'&&h.hallazgos&&h.hallazgos.length)?h.hallazgos.map(function(x){return x.tipo;}):['']; var parts=[],alguno=false;
+  es.forEach(function(e){
+    var cel=tp.map(function(t){var r=_valResolverCell(h,e,t);return {t:t,lbl:r?(_valEstadoLabel(r.estado)+((r.estado==='mejoro'||r.estado==='empeoro')&&r.estadoActual?(' ('+r.estadoActual+')'):'')):''};});
+    var marcadas=cel.filter(function(c){return c.lbl;}); if(!marcadas.length) return; alguno=true;
+    var uniq=Array.from(new Set(cel.map(function(c){return c.lbl;})));
+    if(marcadas.length===cel.length&&uniq.length===1){ parts.push((e?('<b>'+_vcapHt(e)+'</b>: '):'')+marcadas[0].lbl); }
+    else { parts.push((e?('<b>'+_vcapHt(e)+'</b> '):'')+marcadas.map(function(c){return (c.t?_vcapHt(c.t)+': ':'')+c.lbl;}).join(', ')); }
+  });
+  return alguno?('<span style="color:#E67E22">'+parts.join(' · ')+'</span>'):'<span style="color:#8a93a3">sin reevaluar</span>';
 }
-function _valEstadoActualInput(hid,estr,tipo,actual){
-  if(!actual||(actual.estado!=='mejoro'&&actual.estado!=='empeoro')) return '';
-  var ee=_vcapEsc(estr||''),et=_vcapEsc(tipo||'');
-  return '<input class="vcap-in" style="margin-top:4px" placeholder="¿Cómo queda ahora? (ej. leve, sin dolor)" value="'+_vcapHt(actual.estadoActual||'')+'" onchange="_valReevalCampo(\''+hid+'\',\''+ee+'\',\''+et+'\',\'estadoActual\',this.value)">';
-}
+// <select> compacto para una celda/estructura; '' = sin marcar (= "no reevaluado", conserva antecedente)
+function _valSelect(h,estr,tipo){ var cur=_valHoy(h,estr,tipo); var v=(cur&&cur.estado)||''; var ee=_vcapEsc(estr||''),et=_vcapEsc(tipo||''); var o='<option value="">— sin marcar</option>'; _VAL_ESTADOS4.forEach(function(e){o+='<option value="'+e[0]+'"'+(v===e[0]?' selected':'')+'>'+e[1]+'</option>';}); var sel='<select class="vcap-in" style="width:auto;min-width:150px;display:inline-block;padding:5px 8px" onchange="_valReevalSel(\''+h.id+'\',\''+ee+'\',\''+et+'\',this.value)">'+o+'</select>'; var inp=''; if(cur&&(cur.estado==='mejoro'||cur.estado==='empeoro')) inp=' <input class="vcap-in" style="width:auto;min-width:150px;display:inline-block;margin-top:0" placeholder="¿cómo queda? (leve, sin dolor)" value="'+_vcapHt(cur.estadoActual||'')+'" onchange="_valReevalCampo(\''+h.id+'\',\''+ee+'\',\''+et+'\',\'estadoActual\',this.value)">'; return sel+inp; }
 function _valReevalPanelHTML(p){
   var hs=_valHallazgos(p); if(!hs.length) return '';
   var filas=hs.map(function(h){
-    var hoyG=_valHoy(h,'',''); var badge=hoyG?('<span style="color:#E67E22;font-weight:700">'+_valEstadoLabel(hoyG.estado||'')+'</span>'):((h.reeval||[]).length?'<span style="color:#1F8A4C;font-weight:700">reevaluado</span>':'<span style="color:#8a93a3">sin reevaluar</span>');
-    var head='<div style="font-size:12px;color:#1B3A6B;line-height:1.35"><b>'+_vcapHt(h.texto||'')+'</b> <span style="color:#8a93a3">· '+(h.fechaAlta||'')+'</span> · hoy: '+badge+'</div>';
-    var detalle='';
+    var uf=_valUltimaFecha(h);
+    var resumen=_valResumenHTML(h);
+    var head='<div style="font-size:12px;color:#1B3A6B;line-height:1.35"><b>'+_vcapHt(h.texto||'')+'</b></div><div style="font-size:11px;margin-top:2px">Último: '+resumen+' <span style="color:#8a93a3">'+(uf?('· '+uf):('· inicial '+(h.fechaAlta||'')))+'</span></div>';
+    var edit='';
     if(h.seccion==='prb'){
-      var a=_valHoy(h,'',''); var rb=_VAL_RESULT.map(function(r){var on=(a&&a.resultado===r)?' on':'';return '<button type="button" class="vcap-bc tog'+on+'" onclick="_valReevalResultado(\''+h.id+'\',\''+_vcapEsc(r)+'\')">'+r+'</button>';}).join('');
-      var resp='<input class="vcap-in" style="margin-top:4px" placeholder="Respuesta observada (ej. dolor en arco, aprensión)" value="'+_vcapHt((a&&a.respuesta)||'')+'" onchange="_valReevalCampo(\''+h.id+'\',\'\',\'\',\'respuesta\',this.value)">';
-      detalle='<div style="margin-top:5px"><div style="font-size:10px;font-weight:800;color:#8a93a3;text-transform:uppercase;margin-bottom:3px">Resultado hoy</div>'+rb+resp+'</div>';
+      var a=_valHoy(h,'',''); var ro='<option value="">— sin marcar</option>'+_VAL_RESULT.map(function(r){return '<option value="'+_vcapEsc(r)+'"'+((a&&a.resultado===r)?' selected':'')+'>'+r+'</option>';}).join('');
+      edit='<div style="margin-top:6px"><span style="font-size:11px;color:#55617a">Resultado hoy </span><select class="vcap-in" style="width:auto;min-width:160px;display:inline-block;padding:5px 8px" onchange="_valReevalResultado(\''+h.id+'\',this.value)">'+ro+'</select>'
+        +'<input class="vcap-in" style="margin-top:5px" placeholder="Respuesta observada (ej. dolor en arco, aprensión)" value="'+_vcapHt((a&&a.respuesta)||'')+'" onchange="_valReevalCampo(\''+h.id+'\',\'\',\'\',\'respuesta\',this.value)"></div>';
     } else {
-      var grupo='<div style="margin-top:5px"><div style="font-size:10px;font-weight:800;color:#8a93a3;text-transform:uppercase;margin-bottom:3px">Todo el hallazgo (rápido)</div>'+_valQuickRow(h.id,'','',hoyG)+_valEstadoActualInput(h.id,'','',hoyG)+'</div>';
+      var grupoBtns=_VAL_ESTADOS4.map(function(e){var hg=_valHoy(h,'','');var on=(hg&&hg.estado===e[0])?' on':'';return '<button type="button" class="vcap-bc tog'+on+'" onclick="_valReevalUI(\''+h.id+'\',\''+e[0]+'\',\'\',\'\')">'+e[1]+'</button>';}).join('');
+      var hg=_valHoy(h,'',''); var inpG=(hg&&(hg.estado==='mejoro'||hg.estado==='empeoro'))?'<input class="vcap-in" style="margin-top:4px" placeholder="¿cómo queda? (leve, sin dolor)" value="'+_vcapHt(hg.estadoActual||'')+'" onchange="_valReevalCampo(\''+h.id+'\',\'\',\'\',\'estadoActual\',this.value)">':'';
+      var grupo='<div style="margin-top:6px"><div style="font-size:10px;font-weight:800;color:#8a93a3;text-transform:uppercase;margin-bottom:3px">Aplicar al grupo</div>'+grupoBtns+inpG+'</div>';
       var estrs=(h.seccion==='pal'&&Array.isArray(h.estructuras))?h.estructuras:[];
       var tipos=(h.seccion==='pal'&&Array.isArray(h.hallazgos))?h.hallazgos.map(function(x){return x.tipo;}):[];
-      var cuerpo='';
+      var granular='';
       if(estrs.length){ estrs.forEach(function(es){
-        var ae=_valHoy(h,es,''); cuerpo+='<div style="margin:6px 0 2px;border-top:1px dashed #cdd4de;padding-top:5px"><div style="font-size:11.5px;font-weight:700;color:#1B3A6B">'+_vcapHt(es)+'</div>'+_valQuickRow(h.id,es,'',ae)+_valEstadoActualInput(h.id,es,'',ae);
-        tipos.forEach(function(tp){ var ac=_valHoy(h,es,tp); cuerpo+='<div style="margin-left:10px;margin-top:4px"><span style="font-size:11px;color:#55617a">'+_vcapHt(tp)+'</span><br>'+_valQuickRow(h.id,es,tp,ac)+_valEstadoActualInput(h.id,es,tp,ac)+'</div>'; });
-        cuerpo+='</div>';
+        granular+='<div style="margin:6px 0 2px;border-top:1px dashed #cdd4de;padding-top:5px"><div style="font-size:11.5px;font-weight:700;color:#1B3A6B;margin-bottom:3px">'+_vcapHt(es)+' (toda) '+_valSelect(h,es,'')+'</div>';
+        tipos.forEach(function(tp){ granular+='<div style="margin-left:10px;margin-top:3px;font-size:11px;color:#55617a">'+_vcapHt(tp)+' '+_valSelect(h,es,tp)+'</div>'; });
+        granular+='</div>';
       }); }
-      else { tipos.forEach(function(tp){ var ac=_valHoy(h,'',tp); cuerpo+='<div style="margin-top:5px"><span style="font-size:11px;color:#55617a">'+_vcapHt(tp)+'</span><br>'+_valQuickRow(h.id,'',tp,ac)+_valEstadoActualInput(h.id,'',tp,ac)+'</div>'; }); }
-      detalle=grupo+(cuerpo?('<details style="margin-top:6px"><summary style="font-size:11.5px;color:#1B3A6B;cursor:pointer;font-weight:700">Detalle por estructura / hallazgo</summary>'+cuerpo+'</details>'):'');
+      else { tipos.forEach(function(tp){ granular+='<div style="margin-top:4px;font-size:11px;color:#55617a">'+_vcapHt(tp)+' '+_valSelect(h,'',tp)+'</div>'; }); }
+      edit=grupo+(granular?('<details style="margin-top:6px"><summary style="font-size:11.5px;color:#1B3A6B;cursor:pointer;font-weight:700">Detalle por estructura / hallazgo</summary>'+granular+'</details>'):'');
     }
-    return '<div style="border:1px solid #dfe4ea;border-radius:9px;padding:8px 10px;margin:6px 0;background:#fff">'+head+detalle+'</div>';
+    return '<div style="border:1px solid #dfe4ea;border-radius:9px;padding:8px 10px;margin:6px 0;background:#fff">'+head+'<details style="margin-top:5px"><summary style="font-size:11.5px;color:#1B3A6B;cursor:pointer;font-weight:700">✎ Reevaluar</summary>'+edit+'</details></div>';
   }).join('');
-  return '<div id="val-reeval-panel" style="background:#f3f7fd;border:1.5px solid #1B3A6B;border-radius:11px;padding:10px 11px;margin:9px 0"><div style="font-weight:800;color:#1B3A6B;font-size:13px;margin-bottom:2px">🔁 Reevaluar hallazgos de la valoración</div><div style="font-size:10.5px;color:#55617a;margin-bottom:5px">Referencia con fecha — no son hallazgos de hoy hasta confirmarlos. La valoración inicial no se modifica.</div>'+filas+'</div>';
+  var zonaOpts=_VCAP_ZOPC.map(function(z){return '<option value="'+z+'">'+_vcapHt(_VCAP_ZS[z]||z)+'</option>';}).join('');
+  var hallOpts=_VCAP_HSIT.filter(function(x){return x!=='Otro';}).map(function(x){return '<option value="'+_vcapEsc(x)+'">'+_vcapHt(x)+'</option>';}).join('');
+  var gradoOpts='<option value="">(grado)</option>'+_VCAP_GRADO.map(function(g){return '<option value="'+g+'">'+g+'</option>';}).join('');
+  var ladoOpts=_VCAP_LADOS.map(function(l){return '<option value="'+l+'">'+l+'</option>';}).join('');
+  var footer='<div style="margin-top:8px;border-top:1px dashed #cdd4de;padding-top:7px">'
+    +'<button type="button" class="vcap-bc" style="font-weight:800" onclick="_valNuevoToggle()">➕ Agregar hallazgo nuevo (en esta sesión)</button>'
+    +'<div id="val-nuevo-form" style="display:none;margin-top:6px;background:#fff;border:1px solid #dfe4ea;border-radius:9px;padding:8px 10px">'
+    +'<div style="font-size:10px;font-weight:800;color:#8a93a3;text-transform:uppercase;margin-bottom:4px">Hallazgo nuevo (aparece hoy; se puede reevaluar después)</div>'
+    +'<select id="valn-zona" class="vcap-in" style="width:auto;min-width:130px;display:inline-block;padding:5px 8px;margin:0 5px 5px 0">'+zonaOpts+'</select>'
+    +'<input id="valn-estr" class="vcap-in" style="width:auto;min-width:150px;display:inline-block;margin:0 5px 5px 0" placeholder="estructura (ej. Deltoides)">'
+    +'<select id="valn-hall" class="vcap-in" style="width:auto;min-width:150px;display:inline-block;padding:5px 8px;margin:0 5px 5px 0">'+hallOpts+'</select>'
+    +'<select id="valn-grado" class="vcap-in" style="width:auto;display:inline-block;padding:5px 8px;margin:0 5px 5px 0">'+gradoOpts+'</select>'
+    +'<select id="valn-lado" class="vcap-in" style="width:auto;display:inline-block;padding:5px 8px;margin:0 5px 5px 0">'+ladoOpts+'</select>'
+    +'<button type="button" class="vcap-add" style="padding:7px 12px" onclick="_valNuevoAgregar()">Agregar</button></div></div>';
+  return '<div id="val-reeval-panel" style="background:#f3f7fd;border:1.5px solid #1B3A6B;border-radius:11px;padding:10px 11px;margin:9px 0"><div style="font-weight:800;color:#1B3A6B;font-size:13px;margin-bottom:2px">🔁 Reevaluar hallazgos de la valoración</div><div style="font-size:10.5px;color:#55617a;margin-bottom:5px">Referencia con fecha — no son hallazgos de hoy hasta confirmarlos. La valoración inicial no se modifica. «Sin marcar» = no reevaluado (conserva el antecedente).</div>'+filas+footer+'</div>';
+}
+function _valReevalSel(hid,estr,tipo,val){ if(!window.currentPatient)return; if(val===''){ _valReevalMarcar(currentPatient,hid,'no_reeval',{estructura:estr,tipo:tipo}); } else { _valReevalMarcar(currentPatient,hid,val,{estructura:estr,tipo:tipo}); } _valReRender(); }
+function _valNuevoToggle(){ var f=document.getElementById('val-nuevo-form'); if(f) f.style.display=(f.style.display==='none'?'block':'none'); }
+// Agrega un hallazgo NUEVO desde el SOAP (fuente 'soap', con fecha de hoy). Se puede reevaluar después.
+function _valAgregarHallazgoSOAP(p,o){
+  if(!p||!p.valoracion) return null; if(!Array.isArray(p.valoracion.hallazgos)) p.valoracion.hallazgos=[];
+  var zs=_vcapZS(o.zona), est=(o.estructura||'').trim(), tipo=(o.hallazgo||'').trim(), grado=(o.grado||'');
+  if(!est||!tipo) return null;
+  var texto=_vcapCap(est+(zs?' ('+zs+')':'')+' · '+tipo.toLowerCase()+(grado?' ('+grado.toLowerCase()+')':'')+', '+(o.lado||'').toLowerCase());
+  var h={id:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),seccion:'pal',zona:o.zona,estructuras:[est],hallazgos:[{tipo:tipo,grado:grado}],lado:o.lado||'',texto:texto,fechaAlta:_vcapHoyISO(),fuente:'soap',reeval:[]};
+  p.valoracion.hallazgos.push(h); window._valReevalDirty=true; return h;
+}
+function _valNuevoAgregar(){ if(!window.currentPatient)return; var g=function(id){var e=document.getElementById(id);return e?e.value:'';};
+  var h=_valAgregarHallazgoSOAP(currentPatient,{zona:g('valn-zona'),estructura:g('valn-estr'),hallazgo:g('valn-hall'),grado:g('valn-grado'),lado:g('valn-lado')});
+  if(!h){ try{showToast('Falta estructura o hallazgo','error');}catch(e){ alert('Falta estructura o hallazgo'); } return; }
+  _valReRender();
 }
 function _valReRender(){ var el=document.getElementById('val-reeval-panel'); if(el&&window.currentPatient){ el.outerHTML=_valReevalPanelHTML(currentPatient); } }
 function _valReevalUI(hid,estado,estr,tipo){ if(!window.currentPatient)return; _valReevalMarcar(currentPatient,hid,estado,{estructura:estr,tipo:tipo}); _valReRender(); }
@@ -33543,7 +33589,12 @@ async function guardarPDFScannerMultipagina(){
   function P(v){return Promise.resolve(v);}
   function neutralizarRed(){
     try{ window.loadFromCloud=function(){return P([]);}; }catch(e){}
-    try{ window.saveDB=function(){ if(window.__TEST_INALTA){ setTimeout(mostrarFeedback,500); } return P({ok:true,guardados:1,id:(window._altaPid||'demo')}); }; }catch(e){}
+    // Guardado SIMULADO: devuelve ok (nada se escribe). Tras el ALTA, muestra la barra de prueba
+    // (Continuar al SOAP / Ver reporte / Terminar) en vez de saltar la encuesta. Las demás llamadas
+    // (nota SOAP, reevaluación) guardan en silencio.
+    try{ window.saveDB=function(){ if(window.__TEST_INALTA){ window.__TEST_INALTA=false; setTimeout(mostrarBarraPrueba,450); } return P({ok:true,guardados:1,id:(window._altaPid||'demo')}); }; }catch(e){}
+    // Aviso honesto: en la prueba NADA se sube a la nube. Reescribe los toasts que digan "nube".
+    try{ if(!window.__toastWrapped && typeof window.showToast==='function'){ var _st=window.showToast; window.showToast=function(msg,tipo){ try{ if(typeof msg==='string' && /nube|subid[oa]/i.test(msg)){ msg='💾 Guardado SIMULADO (prueba) — no se sube nada a la nube'; tipo='success'; } }catch(e){} return _st.call(window,msg,tipo); }; window.__toastWrapped=true; } }catch(e){}
     ['_altaNubeInmediata','_registrarAltaIntentoServidor','_verificarAltasEnNube','actualizarIndicadorSync',
      '_reportarSaludSync','_refrescarAlertaSaludEquipos','_rehidratarBorradorDesdeIDB','_recuperarClinicosVaciosFS',
      '_FST_cargarActivosEliminados','_FST_cargarNotasActivasEliminadas','registrarAcceso','_iniciarAutoLogout',
@@ -33577,6 +33628,7 @@ async function guardarPDFScannerMultipagina(){
     var ov=document.createElement('div'); ov.id='__prueba_fb';
     ov.setAttribute('style','position:fixed;inset:0;z-index:2147483646;background:rgba(10,20,40,.72);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:18px 12px;font-family:-apple-system,system-ui,sans-serif');
     ov.innerHTML='<div style="background:#fff;max-width:460px;width:100%;border-radius:16px;padding:20px 18px 18px;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
+     +'<button id="__fb_x" style="float:right;background:#eef2f8;color:#55617a;border:none;border-radius:8px;width:30px;height:30px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit">✕</button>'
      +'<div style="font-size:19px;font-weight:800;color:#1B3A6B">✅ ¡Prueba terminada!</div>'
      +'<div style="font-size:13px;color:#55617a;margin:6px 0 14px;line-height:1.5">Es una <b>prueba</b>: no se guardó ningún expediente. Cuéntanos cómo te fue para mejorarla.</div>'
      +'<div class="__q">¿Qué tan fácil fue de llenar?</div><div id="__fb_stars" style="font-size:30px;letter-spacing:4px;cursor:pointer;margin:2px 0 10px">'+[1,2,3,4,5].map(function(n){return '<span data-n="'+n+'" style="color:#d6b36b">☆</span>';}).join('')+'</div>'
@@ -33595,10 +33647,39 @@ async function guardarPDFScannerMultipagina(){
     opts('__fb_uso',['Sí','Tal vez','No'],'uso');
     var stc=document.getElementById('__fb_stars'); stc.onclick=function(e){ var s=e.target.closest('span[data-n]'); if(!s)return; st.stars=+s.getAttribute('data-n'); Array.prototype.forEach.call(stc.children,function(x){ x.textContent=(+x.getAttribute('data-n')<=st.stars)?'★':'☆'; }); };
     function texto(){ return 'PRUEBA VALORACIÓN por región — '+(fisio||'(fisio)')+'\n'+'Facilidad: '+(st.stars?st.stars+'/5':'(sin marcar)')+'\n'+'Captura por región: '+(st.cap||'(sin marcar)')+'\n'+'¿Capturó los 2 dolores?: '+(st.dos||'(sin marcar)')+'\n'+'¿Lo usaría a diario?: '+(st.uso||'(sin marcar)')+'\n'+'Comentarios: '+((document.getElementById('__fb_txt').value||'').trim()||'(sin comentarios)'); }
+    var _x=document.getElementById('__fb_x'); if(_x) _x.onclick=function(){ ov.remove(); };
     document.getElementById('__fb_copy').onclick=function(){ try{ navigator.clipboard.writeText(texto()); this.textContent='✓ Copiado'; }catch(e){ this.textContent='Copia manual'; } };
     document.getElementById('__fb_send').onclick=function(){ var t=texto(); if(navigator.share){ navigator.share({text:t}).catch(function(){}); } else { window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank'); } };
     document.getElementById('__fb_again').onclick=function(){ ov.remove(); window.__TEST_INALTA=false; try{ showNuevoPaciente(); window.__TEST_INALTA=true; }catch(e){} };
   }
+  function mostrarBarraPrueba(){
+    var b=document.getElementById('__prueba_bar'); if(b) return;
+    b=document.createElement('div'); b.id='__prueba_bar';
+    b.setAttribute('style','position:fixed;left:0;right:0;bottom:0;z-index:2147483645;background:#0f1b32;color:#fff;display:flex;gap:7px;align-items:center;justify-content:center;flex-wrap:wrap;padding:9px 10px calc(9px + env(safe-area-inset-bottom,0px));font-family:-apple-system,system-ui,sans-serif;box-shadow:0 -6px 20px rgba(0,0,0,.25)');
+    b.innerHTML='<span style="font-size:11px;color:#9fb2d6;font-weight:700;width:100%;text-align:center;margin-bottom:1px">PRUEBA · nada se guarda de verdad</span>'
+      +'<button id="__bar_soap" style="background:#1B3A6B;color:#fff;border:1.5px solid #3b5a93;border-radius:10px;padding:10px 13px;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer">📝 Continuar al SOAP</button>'
+      +'<button id="__bar_rep" style="background:#fff;color:#1B3A6B;border:none;border-radius:10px;padding:10px 13px;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer">📄 Ver reporte</button>'
+      +'<button id="__bar_fin" style="background:#C8A24B;color:#20160a;border:none;border-radius:10px;padding:10px 13px;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer">✓ Terminar y opinar</button>';
+    document.body.appendChild(b);
+    document.getElementById('__bar_soap').onclick=function(){ try{ var _cp=(typeof currentPatient!=='undefined')?currentPatient:null; if(!_cp){ alert('Primero crea el expediente de prueba.'); return; } showNuevoSOAP(); }catch(e){ alert('No se pudo abrir el SOAP: '+(e&&e.message)); } };
+    document.getElementById('__bar_rep').onclick=verReportePrueba;
+    document.getElementById('__bar_fin').onclick=function(){ mostrarFeedback(); };
+  }
+  function verReportePrueba(){
+    var p=(typeof currentPatient!=='undefined')?currentPatient:null;
+    var txt='';
+    try{ txt=(p&&typeof _valReporteTexto==='function')?_valReporteTexto(p):'(Sin datos)'; }catch(e){ txt='(No se pudo generar el reporte: '+(e&&e.message)+')'; }
+    var ov=document.getElementById('__prueba_rep'); if(ov) ov.remove();
+    ov=document.createElement('div'); ov.id='__prueba_rep';
+    ov.setAttribute('style','position:fixed;inset:0;z-index:2147483647;background:rgba(10,20,40,.78);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px 12px;font-family:-apple-system,system-ui,sans-serif');
+    ov.innerHTML='<div style="background:#fff;max-width:560px;width:100%;border-radius:14px;padding:16px 15px">'
+      +'<div style="font-size:16px;font-weight:800;color:#1B3A6B;margin-bottom:8px">📄 Reporte de evolución (prueba)</div>'
+      +'<pre style="white-space:pre-wrap;font-size:12px;line-height:1.5;background:#f7f9fc;border:1px solid #dfe4ea;border-radius:9px;padding:11px;color:#223;font-family:ui-monospace,Menlo,monospace">'+String(txt).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];})+'</pre>'
+      +'<button onclick="document.getElementById(\'__prueba_rep\').remove()" style="width:100%;margin-top:12px;background:#1B3A6B;color:#fff;border:none;border-radius:10px;padding:11px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer">Cerrar</button></div>';
+    document.body.appendChild(ov);
+  }
+  window.__pruebaMostrarBarra=mostrarBarraPrueba;
+  window.__pruebaVerReporte=verReportePrueba;
   window.__pruebaMostrarFeedback=mostrarFeedback;
   function intro(){
     var ov=document.createElement('div'); ov.id='__prueba_intro';
