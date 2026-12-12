@@ -515,36 +515,59 @@ function _soapMotivoInfo(p, idx){
   }
   return { titulo:'Motivo '+(idx+1), zona:'', cuando:'', epNum:idx+1, esActual:false, legacy:false };
 }
-// [ENCABEZADO POR MOTIVO] Tira divisoria: eyebrow (📌 Motivo N + 'en curso'), título del motivo y meta.
+// [MOTIVOS v-C] Texto de contador de sesiones (compartido activo/migrado).
+function _mtvSesTxt(n){ n=Number(n)||0; return n>0 ? (n===1?'1 sesión':n+' sesiones') : 'Sin sesiones aún'; }
+// [MOTIVOS v-C] ENCABEZADO del motivo PROMINENTE (navy). Reusa _soapMotivoInfo (misma fuente de datos).
+// Visible "Motivo N" (interno sigue siendo "episodio"/motivoIndex). Badge "En curso" solo si esActual.
 function _soapMotivoHeaderHTML(p, idx, nSes){
   var inf = _soapMotivoInfo(p, idx);
-  var _ses = nSes>0 ? (nSes===1 ? '1 sesión' : nSes+' sesiones') : '';
-  var eyebrow = inf.epNum ? ('📌 Motivo '+inf.epNum) : ('🗂️ '+inf.titulo);
-  var badge = inf.esActual ? '<span style="font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;background:#E6F4EA;color:#1E7D34;padding:2px 7px;border-radius:8px;margin-left:7px">en curso</span>' : '';
-  var bg = inf.esActual ? 'linear-gradient(90deg,#EAF0F8,#F8FBFF)' : '#F2F4F7';
-  var bl = inf.esActual ? 'var(--navy)' : 'var(--gray-300)';
-  var metaLinea = [inf.zona, inf.cuando, _ses].filter(Boolean).join(' · ');
-  return '<div style="margin:16px 0 4px;padding:9px 13px;background:'+bg+';border-left:4px solid '+bl+';border-radius:10px">'
-    + '<div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--navy)">'+escapeHTML(eyebrow)+badge+'</div>'
-    + (inf.epNum ? '<div style="font-size:14px;font-weight:700;color:var(--navy);margin-top:1px">'+escapeHTML(inf.titulo)+'</div>' : '')
-    + (metaLinea ? '<div style="font-size:11px;color:var(--gray-500);margin-top:1px">'+escapeHTML(metaLinea)+'</div>' : '')
+  var eye = inf.epNum ? ('Motivo '+inf.epNum) : (inf.titulo||'Sesiones anteriores');
+  var badge = inf.esActual ? '<span class="mtv-badge"><span class="mtv-dot"></span>En curso</span>' : '';
+  var metaIzq = inf.cuando ? (inf.cuando.charAt(0).toUpperCase()+inf.cuando.slice(1)) : '';
+  var metaDer = _mtvSesTxt(nSes);
+  return '<div class="mtv-head mtv-open">'
+    + '<div class="mtv-row"><span class="mtv-eye">'+escapeHTML(eye)+'</span>'+badge+'</div>'
+    + (inf.epNum ? '<div class="mtv-title">'+escapeHTML(inf.titulo)+'</div>' : '')
+    + (inf.zona ? '<div class="mtv-sub">'+escapeHTML(inf.zona)+'</div>' : '')
+    + ((metaIzq||metaDer) ? '<div class="mtv-meta"><span>'+escapeHTML(metaIzq)+'</span><span><b>'+escapeHTML(metaDer)+'</b></span></div>' : '')
     + '</div>';
 }
-// [ENCABEZADO POR MOTIVO] Lista PLANA del historial Firestore con una tira de "Motivo N · título" antes
-// de la 1ª sesión de cada episodio. Solo agrupa si el paciente tiene motivos anteriores; si no, lista
-// idéntica a antes (cero cambio para pacientes de un solo motivo). Agrupa por transición de motivoIndex
-// en la lista YA ordenada por fecha (los episodios son contiguos en el tiempo).
+// [MOTIVOS v-C] Motivo ANTERIOR neutro y plegable (<details>). Conserva FST_renderCard (tarjeta real completa).
+function _FST_grupoPrevHTML(p, idx, nSes, cardsHTML){
+  var inf = _soapMotivoInfo(p, idx);
+  var eye = inf.epNum ? ('Motivo '+inf.epNum) : (inf.legacy ? 'Sesiones anteriores' : (inf.titulo||'Motivo'));
+  var sub = [inf.zona, inf.cuando].filter(Boolean).join(' · ');
+  return '<details class="mtv-prev"><summary class="mtv-sum">'
+    + '<div><span class="mtv-pv-eye">'+escapeHTML(eye)+'</span>'
+      + (inf.epNum ? '<div class="mtv-pv-title">'+escapeHTML(inf.titulo)+'</div>' : '')
+      + (sub ? '<div class="mtv-pv-range">'+escapeHTML(sub)+'</div>' : '')
+    + '</div>'
+    + '<span class="mtv-pv-right">'+escapeHTML(_mtvSesTxt(nSes))+' <span class="mtv-chev">⌄</span></span>'
+    + '</summary><div class="mtv-prev-body">'+cardsHTML+'</div></details>';
+}
+// [MOTIVOS v-C] Historial Firestore agrupado por motivo: el grupo MÁS RECIENTE (primero, lista en fecha
+// desc) va prominente (navy, abierto); los demás como motivos anteriores plegables. Solo agrupa si el
+// paciente tiene motivos anteriores; si no, lista idéntica a antes (cero cambio para 1 solo motivo).
 function _FST_listaPorMotivo(sorted, pid){
   var p = currentPatient;
   var _ma = Array.isArray(p && p.motivosAnteriores) ? p.motivosAnteriores : [];
   if(!_ma.length) return sorted.map(function(s){ return FST_renderCard(s, pid); }).join('');
-  var _cuenta = {};
-  sorted.forEach(function(s){ var k=(s&&typeof s.motivoIndex==='number')?s.motivoIndex:'_legacy'; _cuenta[k]=(_cuenta[k]||0)+1; });
-  var out='', prev;
+  var groups = [], byKey = {};
   sorted.forEach(function(s){
     var k = (s && typeof s.motivoIndex==='number') ? s.motivoIndex : '_legacy';
-    if(k !== prev){ out += _soapMotivoHeaderHTML(p, k, _cuenta[k]||0); prev = k; }
-    out += FST_renderCard(s, pid);
+    if(!byKey[k]){ byKey[k] = {k:k, items:[]}; groups.push(byKey[k]); }
+    byKey[k].items.push(s);
+  });
+  var out = '';
+  groups.forEach(function(g, gi){
+    var cards = g.items.map(function(s){ return FST_renderCard(s, pid); }).join('');
+    if(gi === 0){
+      out += '<div class="mtv-wrap">' + _soapMotivoHeaderHTML(p, g.k, g.items.length)
+           + '<div class="mtv-body">' + cards + '</div></div>';
+      if(groups.length > 1) out += '<div class="mtv-seclabel">Motivos anteriores</div>';
+    } else {
+      out += _FST_grupoPrevHTML(p, g.k, g.items.length, cards);
+    }
   });
   return out;
 }
@@ -1316,6 +1339,36 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Arial,sans-serif
 .soap-p{color:#4A148C;background:#F3E5F5;padding:2px 8px;border-radius:4px}
 .soap-sub{font-size:12px;font-weight:600;color:var(--gray-600);margin-bottom:3px;margin-top:6px}
 .soap-text{font-size:13px;color:var(--gray-800);line-height:1.5}
+
+/* [MOTIVOS v-C] Encabezado de motivo de consulta UNIFICADO (activo navy + anteriores neutros plegables).
+   Mismo look para paciente activo y migrado. Solo tokens reales (--navy/--green/--gray-*). No toca .soap-card. */
+.mtv-wrap{margin-bottom:14px}
+.mtv-head{background:var(--navy);color:#fff;border-radius:12px;padding:12px 15px}
+.mtv-head.mtv-open{border-radius:12px 12px 0 0}
+.mtv-head.mtv-click{cursor:pointer}
+.mtv-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.mtv-eye{font-size:10px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:#CFE0F5}
+.mtv-badge{background:var(--green-light);color:var(--green);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;padding:3px 9px;border-radius:20px;display:inline-flex;align-items:center;gap:5px}
+.mtv-badge .mtv-dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
+.mtv-title{font-size:17px;font-weight:800;line-height:1.25;margin:7px 0 2px;color:#fff}
+.mtv-sub{font-size:12.5px;color:#DCE8F5}
+.mtv-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.22);margin-top:10px;padding-top:9px;font-size:12px;color:#DCE8F5}
+.mtv-meta b{color:#fff}
+.mtv-arrow{font-size:14px;color:#fff;flex-shrink:0}
+.mtv-body{background:var(--gray-50);border:1px solid var(--gray-100);border-top:0;border-radius:0 0 12px 12px;padding:10px 11px 2px}
+.mtv-empty{padding:12px;text-align:center;color:var(--gray-400);font-size:12.5px}
+.mtv-seclabel{font-size:10.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--gray-400);margin:16px 0 8px}
+/* anterior: tarjeta neutra plegable (details en migrado; div+toggle en activo) */
+.mtv-prev{background:var(--white);border:1px solid var(--gray-200);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.mtv-sum{cursor:pointer;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--gray-50);list-style:none}
+.mtv-sum::-webkit-details-marker{display:none}
+.mtv-pv-eye{font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--gray-400)}
+.mtv-pv-title{font-size:14px;font-weight:700;color:var(--navy);margin-top:2px}
+.mtv-pv-range{font-size:11px;color:var(--gray-600);margin-top:2px}
+.mtv-pv-right{font-size:11.5px;color:var(--gray-600);white-space:nowrap;display:flex;align-items:center;gap:7px}
+.mtv-chev{font-size:13px;color:var(--gray-400);transition:transform .18s;flex-shrink:0}
+details.mtv-prev[open] .mtv-chev{transform:rotate(180deg)}
+.mtv-prev-body{padding:9px 11px 2px}
 
 /* FORM */
 .form-section{margin-bottom:16px}
@@ -13443,7 +13496,7 @@ function renderExpediente(tab='historia'){
   if(typeof p.sesiones!=='number') p.sesiones=(_sesVisibles==null?0:_sesVisibles);
   // FIX HISTORIA (Opción A): fuente única del episodio vigente para todos los tabs
   const mv=_motivoVigenteDe(p);
-  const _epSufijo=mv.tieneEps?(' · Episodio '+mv.epNum+' (actual)'):'';
+  const _epSufijo=mv.tieneEps?(' · Motivo '+mv.epNum+' (actual)'):'';
   const c=document.getElementById('content-expediente');
   const hasContra=p.contraindicaciones&&p.contraindicaciones!=='Ninguna';
   const hasAllergy=p.alergias&&p.alergias!=='Ninguna';
@@ -13496,7 +13549,7 @@ function renderExpediente(tab='historia'){
       <div style="padding:12px 14px">
         <div style="font-size:12px;color:var(--gray-400);font-weight:700;margin-bottom:4px">📋 MOTIVO DE CONSULTA ACTIVO${mv.tieneEps?' · EPISODIO '+mv.epNum:''}</div>
         <div style="font-size:15px;color:${_pendienteCaptura?'#92400E':'var(--navy)'};font-weight:600;margin-bottom:2px">${_pendienteCaptura?'⚠️ ':'"'}${escapeHTML(motivoActivo)}${_pendienteCaptura?'':'"'}</div>
-        ${_pendienteCaptura?`<div style="font-size:12px;color:#92400E;background:#FEF3C7;border-radius:8px;padding:6px 10px;margin-bottom:8px">Toca <b>✏️ Editar valoración completa</b> para capturar el motivo del Episodio ${mv.epNum}.</div>`:''}
+        ${_pendienteCaptura?`<div style="font-size:12px;color:#92400E;background:#FEF3C7;border-radius:8px;padding:6px 10px;margin-bottom:8px">Toca <b>✏️ Editar valoración completa</b> para capturar el Motivo ${mv.epNum}.</div>`:''}
         ${desdeFecha?`<div style="font-size:12px;color:var(--gray-400);margin-bottom:10px">Desde: ${_fmtFecha(desdeFecha)}</div>`:'<div style="margin-bottom:10px"></div>'}
         <button onclick="abrirEditarValoracion()" style="width:100%;background:linear-gradient(135deg,#1B3A6B,#2E5BBE);color:white;border:none;border-radius:var(--radius);padding:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:8px">✏️ Editar valoración completa</button>
         <button onclick="abrirNuevoMotivoConsulta()" style="width:100%;background:transparent;color:var(--navy);border:1.5px solid var(--navy);border-radius:var(--radius);padding:11px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">➕ Nuevo motivo de consulta</button>
@@ -13519,7 +13572,7 @@ function renderExpediente(tab='historia'){
               <div style="padding:9px 0;cursor:pointer" onclick="toggleMotivoEpisodio(${i})">
                 <span id="mep-arrow-${i}" style="font-size:11px">▶</span>
                 <span style="font-size:14px;color:var(--navy);font-weight:600">${escapeHTML(m.motivoConsulta||m.dx||'Motivo sin título')}</span>
-                <div style="font-size:11.5px;color:var(--gray-400);margin-top:2px">${_fmtFecha(m.fechaInicio)} → ${_fmtFecha(m.fechaCierre)}${m.creadoPor?' · '+escapeHTML(m.creadoPor):''}${epIdx!==undefined?' · Episodio '+(epIdx+1):''}${epSesiones.length?' · '+epSesiones.length+' sesión'+(epSesiones.length!==1?'es':''):''}</div>
+                <div style="font-size:11.5px;color:var(--gray-400);margin-top:2px">${_fmtFecha(m.fechaInicio)} → ${_fmtFecha(m.fechaCierre)}${m.creadoPor?' · '+escapeHTML(m.creadoPor):''}${epIdx!==undefined?' · Motivo '+(epIdx+1):''}${epSesiones.length?' · '+epSesiones.length+' sesión'+(epSesiones.length!==1?'es':''):''}</div>
               </div>
               <div id="mep-body-${i}" style="display:none;padding-bottom:8px">
                 ${epSesiones.length
@@ -13715,37 +13768,46 @@ function renderExpediente(tab='historia'){
     } else if(Array.isArray(p.motivosAnteriores)&&p.motivosAnteriores.length>0){
       const midxActual=p.motivoActualIndex||0;
       const soapsCurrent=soaps.filter(s=>typeof s.motivoIndex==='number'&&s.motivoIndex===midxActual);
-      const _mvTit=(function(){var mv=(typeof _motivoVigenteDe==='function')?_motivoVigenteDe(p):{};return mv.motivoConsulta||mv.dx||(mv.motivo&&mv.motivo.padecimiento)||'';})();
-      html+=`<div style="margin-bottom:12px">
-        <div style="background:var(--navy);color:white;border-radius:10px;padding:10px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center" onclick="toggleSoapEpisodio('act')">
-          <div>
-            <div style="font-size:13px;font-weight:700">Episodio ${midxActual+1}${_mvTit?' · '+escapeHTML(_mvTit):''} · ${soapsCurrent.length} sesión${soapsCurrent.length!==1?'es':''} · En curso</div>
-            <div style="font-size:11px;opacity:.8">${escapeHTML(p.fechaCreacion||'')} → Hoy</div>
+      // [MOTIVOS v-C] Mismo encabezado unificado que la ruta migrada. Se CONSERVA toggleSoapEpisodio
+      // y los IDs ep-'act'/ep-${i}/ep-legacy (-body/-arrow) y _renderSoapCard (tarjeta real completa).
+      const _infAct=(typeof _soapMotivoInfo==='function')?_soapMotivoInfo(p,midxActual):{titulo:'',zona:'',cuando:''};
+      const _mvTit=_infAct.titulo||((function(){var mv=(typeof _motivoVigenteDe==='function')?_motivoVigenteDe(p):{};return mv.motivoConsulta||mv.dx||(mv.motivo&&mv.motivo.padecimiento)||'Motivo actual';})());
+      const _mvZona=_infAct.zona||'';
+      const _mvDesde=_infAct.cuando?(_infAct.cuando.charAt(0).toUpperCase()+_infAct.cuando.slice(1)):(p.fechaCreacion?('Desde '+_fmtFecha(p.fechaCreacion)):'');
+      html+=`<div class="mtv-wrap">
+        <div class="mtv-head mtv-open mtv-click" onclick="toggleSoapEpisodio('act')">
+          <div class="mtv-row"><span class="mtv-eye">Motivo ${midxActual+1}</span>
+            <span style="display:flex;align-items:center;gap:8px"><span class="mtv-badge"><span class="mtv-dot"></span>En curso</span><span id="ep-act-arrow" class="mtv-arrow">▼</span></span>
           </div>
-          <span id="ep-act-arrow" style="font-size:16px">▼</span>
+          <div class="mtv-title">${escapeHTML(_mvTit)}</div>
+          ${_mvZona?`<div class="mtv-sub">${escapeHTML(_mvZona)}</div>`:''}
+          <div class="mtv-meta"><span>${escapeHTML(_mvDesde)}</span><span><b>${_mtvSesTxt(soapsCurrent.length)}</b></span></div>
         </div>
-        <div id="ep-act-body">`;
+        <div class="mtv-body" id="ep-act-body">`;
       if(!soapsCurrent.length){
-        html+=`<div style="padding:14px;color:var(--gray-400);font-size:13px;text-align:center">Sin sesiones en el episodio actual</div>`;
+        html+=`<div class="mtv-empty">Aún no hay sesiones en este motivo. Toca 📝 para la primera.</div>`;
       } else {
         soapsCurrent.forEach(s=>{ html+=_renderSoapCard(s,p,false); });
       }
       html+=`</div></div>`;
+      if(p.motivosAnteriores.length>0) html+=`<div class="mtv-seclabel">Motivos anteriores</div>`;
       for(let i=p.motivosAnteriores.length-1;i>=0;i--){
         const m=p.motivosAnteriores[i];
         const epIdx=(typeof m.motivoIndex==='number')?m.motivoIndex:i;
         const soapsEp=soaps.filter(s=>typeof s.motivoIndex==='number'&&s.motivoIndex===epIdx);
-        html+=`<div style="margin-bottom:8px">
-          <div style="background:var(--gray-100);border-radius:10px;padding:10px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center" onclick="toggleSoapEpisodio(${i})">
-            <div>
-              <div style="font-size:13px;font-weight:700;color:var(--navy)">Episodio ${epIdx+1} · ${escapeHTML(m.motivoConsulta||m.dx||'Sin título')} · ${soapsEp.length} sesión${soapsEp.length!==1?'es':''}</div>
-              <div style="font-size:11px;color:var(--gray-500)">${_fmtFecha(m.fechaInicio)} → ${_fmtFecha(m.fechaCierre)}</div>
+        const _infP=(typeof _soapMotivoInfo==='function')?_soapMotivoInfo(p,epIdx):{zona:'',cuando:''};
+        const _subP=[_infP.zona,_infP.cuando].filter(Boolean).join(' · ');
+        html+=`<div class="mtv-prev" style="margin-bottom:10px">
+          <div class="mtv-sum" onclick="toggleSoapEpisodio(${i})">
+            <div><span class="mtv-pv-eye">Motivo ${epIdx+1}</span>
+              <div class="mtv-pv-title">${escapeHTML(m.motivoConsulta||m.dx||'Sin título')}</div>
+              ${_subP?`<div class="mtv-pv-range">${escapeHTML(_subP)}</div>`:''}
             </div>
-            <span id="ep-${i}-arrow" style="font-size:16px;color:var(--navy)">▶</span>
+            <span class="mtv-pv-right">${_mtvSesTxt(soapsEp.length)} <span id="ep-${i}-arrow" class="mtv-chev">▶</span></span>
           </div>
-          <div id="ep-${i}-body" style="display:none">`;
+          <div class="mtv-prev-body" id="ep-${i}-body" style="display:none">`;
         if(!soapsEp.length){
-          html+=`<div style="padding:14px;color:var(--gray-400);font-size:13px;text-align:center">Sin sesiones registradas para este episodio</div>`;
+          html+=`<div class="mtv-empty">Sin sesiones registradas para este motivo</div>`;
         } else {
           soapsEp.forEach(s=>{ html+=_renderSoapCard(s,p,false); });
         }
@@ -13753,15 +13815,14 @@ function renderExpediente(tab='historia'){
       }
       const soapsLegacy=soaps.filter(s=>typeof s.motivoIndex!=='number');
       if(soapsLegacy.length){
-        html+=`<div style="margin-bottom:8px">
-          <div style="background:var(--gray-50);border:1px solid var(--gray-100);border-radius:10px;padding:10px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center" onclick="toggleSoapEpisodio('legacy')">
-            <div>
-              <div style="font-size:13px;font-weight:700;color:var(--gray-500)">Sesiones anteriores · ${soapsLegacy.length} sesión${soapsLegacy.length!==1?'es':''}</div>
-              <div style="font-size:11px;color:var(--gray-400)">Registradas antes de habilitar episodios</div>
+        html+=`<div class="mtv-prev" style="margin-bottom:10px">
+          <div class="mtv-sum" onclick="toggleSoapEpisodio('legacy')">
+            <div><span class="mtv-pv-eye">Sesiones anteriores</span>
+              <div class="mtv-pv-range">Registradas antes de habilitar los motivos de consulta</div>
             </div>
-            <span id="ep-legacy-arrow" style="font-size:16px;color:var(--gray-500)">▶</span>
+            <span class="mtv-pv-right">${_mtvSesTxt(soapsLegacy.length)} <span id="ep-legacy-arrow" class="mtv-chev">▶</span></span>
           </div>
-          <div id="ep-legacy-body" style="display:none">`;
+          <div class="mtv-prev-body" id="ep-legacy-body" style="display:none">`;
         soapsLegacy.forEach(s=>{ html+=_renderSoapCard(s,p,false); });
         html+=`</div></div>`;
       }
@@ -16162,7 +16223,7 @@ function _soapResumenClinicoHTML(p, ctx){
     if(tieneEps){
       var _epShow=(ctx.episodio!=null)?(Number(ctx.episodio)+1):((p.motivoActualIndex||0)+1);
       var _prevEp=_soapVivas(p).filter(function(s){ return ((typeof s.motivoIndex==='number')?s.motivoIndex:0)===(ctx.episodio!=null?Number(ctx.episodio):(p.motivoActualIndex||0)) && (!ctx.excluirId||s.id!==ctx.excluirId); }).length;
-      rows.push('<div style="margin-bottom:5px">📁 <b>Episodio '+_epShow+'</b> · '+_prevEp+' nota(s) en este motivo</div>');
+      rows.push('<div style="margin-bottom:5px">📁 <b>Motivo '+_epShow+'</b> · '+_prevEp+' nota(s) en este motivo</div>');
     }
     var objParts=[];
     if(cp) objParts.push('CP: '+escapeHTML(cp));
@@ -16507,7 +16568,7 @@ function renderSOAPForm(){
   if(_tbSoap){
     const _nom=String(p.name||'').split(' ')[0];
     _tbSoap.textContent=(_tieneEps&&!editingSoapId&&!editingSoapEsHistorico)
-      ? `${_nom} · Sesión ${(p.numSesionEpisodioActual||0)+1} · Ep ${(p.motivoActualIndex||0)+1} · ${totalPrevias+1}ª visita`
+      ? `${_nom} · Sesión ${(p.numSesionEpisodioActual||0)+1} · Motivo ${(p.motivoActualIndex||0)+1} · ${totalPrevias+1}ª visita`
       : `${_nom} · Sesión ${sesNum}`;
   }
   // 1C: atajo "sesión de descarga muscular" — SOLO nota nueva (al editar se ve el SOAP normal).
@@ -16540,7 +16601,7 @@ function renderSOAPForm(){
       <div class="form-field"><div class="form-label">Paciente</div><div style="font-size:15px;font-weight:700;color:var(--navy)">${escapeHTML(p.name)}</div></div>
       <div class="form-field"><div class="form-label">Sesión Nº</div><div style="font-size:15px;font-weight:700;color:var(--navy)">${
         (_tieneEps&&!editingSoapId&&!editingSoapEsHistorico)
-          ? `${(p.numSesionEpisodioActual||0)+1} <span style="font-size:11px;color:var(--gray-400);font-weight:400">· Episodio ${(p.motivoActualIndex||0)+1}</span>`
+          ? `${(p.numSesionEpisodioActual||0)+1} <span style="font-size:11px;color:var(--gray-400);font-weight:400">· Motivo ${(p.motivoActualIndex||0)+1}</span>`
           : `${sesNum}`
       }</div>${(_tieneEps&&!editingSoapId&&!editingSoapEsHistorico)?`<div style="font-size:10px;color:var(--gray-400);margin-top:1px">${totalPrevias+1}ª visita real · el Nº de sesión es un identificador fijo (no baja al borrar)</div>`:''}</div>
       <div class="form-field"><div class="form-label">Diagnóstico <span style="font-weight:400;color:var(--gray-400);font-size:11px">· para ubicar de qué va</span></div><div style="font-size:13.5px;font-weight:700;color:var(--navy);line-height:1.4">${(function(){
