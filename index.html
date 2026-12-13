@@ -1349,6 +1349,50 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Arial,sans-serif
 .tab{flex:0 0 auto;padding:9px 12px;border:none;background:none;font-size:12px;font-weight:600;color:var(--gray-400);border-radius:var(--radius-sm);cursor:pointer;white-space:nowrap}
 .tab.active{background:var(--navy);color:var(--white)}
 
+/* ===== EXP2 — pantalla principal del expediente (rediseño 2026-12, solo presentación) ===== */
+.exp2-top{--e2-navy:#1B3A6B;--e2-dark:#122950;--e2-gold:#C9A84C;--e2-line:#DDE1EA;--e2-muted:#5A6478;--e2-red:#B91C1C;--e2-amber:#92600F;--e2-green:#2E7D52}
+.exp2-hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--e2-navy) 0%,var(--e2-dark) 100%);color:#fff;padding:20px 16px 22px;margin:-16px -16px 2px;border-radius:0 0 18px 18px}
+.exp2-hero::after{content:"";position:absolute;top:-72px;right:-62px;width:196px;height:196px;border-radius:50%;background:radial-gradient(circle at 60% 40%,rgba(201,168,76,.32),rgba(201,168,76,0) 70%);pointer-events:none}
+.exp2-eyebrow{font-size:10.5px;font-weight:800;letter-spacing:.14em;color:var(--e2-gold);text-transform:uppercase;position:relative}
+.exp2-name{font-size:21px;font-weight:800;letter-spacing:-.3px;margin-top:3px;position:relative}
+.exp2-meta{font-size:13px;color:rgba(255,255,255,.72);margin-top:6px;display:flex;gap:10px;flex-wrap:wrap;position:relative}
+.exp2-chips{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap;position:relative}
+.exp2-chip{background:rgba(255,255,255,.15);border-radius:20px;padding:4px 11px;font-size:11.5px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exp2-chip.gold{background:var(--e2-gold);color:var(--e2-dark)}
+.exp2-chip.red{background:rgba(192,57,43,.4);color:#FFD2D2}
+.exp2-chip.derma{background:rgba(142,59,110,.42);color:#F7C8E0}
+.exp2-chip.alergia{background:rgba(173,20,87,.38);color:#FFC0D4}
+.exp2-chip.amber{background:rgba(183,121,31,.38);color:#FFD580}
+.exp2-nueva{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;gap:9px;border:none;border-radius:14px;background:var(--e2-gold);color:var(--e2-dark);font-size:16.5px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(201,168,76,.4);margin:14px 0 4px}
+.exp2-nueva svg{width:22px;height:22px;stroke:var(--e2-dark);stroke-width:2.4;fill:none}
+.exp2-nueva:active{transform:translateY(1px)}
+.exp2-sum{background:#fff;border:1px solid var(--e2-line);border-radius:14px;padding:13px 14px;margin:12px 0 14px;box-shadow:0 1px 3px rgba(18,41,80,.06)}
+.exp2-sum-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.exp2-sum-title{font-size:13.5px;font-weight:800;color:var(--e2-navy)}
+.exp2-sum-count{font-size:12.5px;font-weight:700;color:var(--e2-muted);white-space:nowrap}
+.exp2-bar{height:7px;background:#E7EAF1;border-radius:5px;overflow:hidden;margin:9px 0 2px}
+.exp2-bar span{display:block;height:100%;border-radius:5px}
+.exp2-pend{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.exp2-pend button{width:100%;display:flex;align-items:center;gap:9px;text-align:left;border:1px solid var(--e2-line);background:#FBFCFE;border-radius:11px;padding:9px 11px;font-size:13px;font-weight:600;color:var(--e2-dark);cursor:pointer}
+.exp2-pend button .e2-dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.exp2-pend button .e2-go{margin-left:auto;color:var(--e2-muted);font-weight:800}
+.exp2-pend button.bad{border-color:#F3C0C0;background:#FEF4F4}
+.exp2-aldia{font-size:12.5px;font-weight:700;color:var(--e2-green);background:#E7F4EC;border-radius:11px;padding:9px 12px;display:flex;align-items:center;gap:7px;margin-top:8px}
+.exp2-detalle{margin-top:10px;border-top:1px solid var(--e2-line);padding-top:4px}
+.exp2-detalle summary{list-style:none;cursor:pointer;text-align:center;font-size:12px;font-weight:700;color:var(--e2-navy);padding:6px}
+.exp2-detalle summary::-webkit-details-marker{display:none}
+.exp2-detalle-body{padding-top:4px}
+.exp2-mods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:4px 0 14px}
+.exp2-mod{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;border:1px solid var(--e2-line);background:#fff;border-radius:14px;padding:10px 6px;font-size:11.5px;font-weight:700;color:var(--e2-navy);cursor:pointer;box-shadow:0 1px 2px rgba(18,41,80,.05)}
+.exp2-mod svg{width:24px;height:24px;stroke:var(--e2-navy);stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.exp2-mod.sel{border:1.6px solid var(--e2-gold);background:#FBF7EC;box-shadow:0 2px 8px rgba(201,168,76,.22)}
+.exp2-mod .e2-alert{position:absolute;top:7px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--e2-amber)}
+.exp2-derma{margin:0 0 14px}
+.exp2-acts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.exp2-acts button{flex:1 1 auto;min-height:40px}
+@media(max-width:350px){.exp2-mods{gap:7px}.exp2-mod{min-height:70px;font-size:11px}.exp2-name{font-size:19px}}
+body:has(#screen-expediente.active .exp2-top) #fab-soap{display:none!important}
+
 /* SECTION CARD */
 .section-card{background:var(--white);border-radius:var(--radius);margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden}
 .hist-body.hist-open{display:block!important}
@@ -1732,7 +1776,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-13a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-13b';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -13600,6 +13644,150 @@ function _renderSoapCard(s,p,readOnly){
     </div>${botonesActivo}</div>`;
 }
 
+// ===== EXP2 — pantalla principal del expediente (rediseño 2026-12, SOLO presentación) =====
+// No toca saveDB, backend, reglas ni cálculos: reusa las funciones reales. Clases .exp2-* propias
+// (los reskins sinergia_v2/fidelidad no-opean sobre el expediente al no encontrar .exp-header/.tabs).
+// Modelo de completitud: misma lógica EXACTA que renderIndicadorCompletitud + key de navegación segura.
+function _expCompletitudModelo(p){
+  const hist=!!(p.motivoConsulta && p.alergias);
+  const val=!!(
+    (p.valoracion?.rom && p.valoracion.rom!=='[pendiente]') ||
+    (p.dxFuncional?.dxFuncional && p.dxFuncional.dxFuncional!=='[pendiente]' && p.dxFuncional.dxFuncional!=='Pendiente')
+  );
+  const cons=tieneConsentimientoFirmado(p);
+  const _ses=obtenerSesionesVisibles(p)||[];
+  const esPrimeraCita=_ses.length===0;
+  const datos=!!(p.consentimientoDatos && p.consentimientoDatos.aceptado);
+  const sexoOk=!!(p.sexo && p.sexo!=='No especificado');
+  const tieneRevalor=Array.isArray(p.revaloraciones) && p.revaloraciones.length>0;
+  const tieneAlta=!!(p.altaClinica?.activa);
+  const nEventos=(p.eventosAdversos||[]).length;
+  const muchasSesiones=_ses.length>5;
+  const segCapturada=!!(p.seguridadClinica &&
+    (Array.isArray(p.seguridadClinica.implantes) || Array.isArray(p.seguridadClinica.condiciones)));
+  const segTienePrecaucion=!!(p.seguridadClinica?.tienePrecaucion);
+  const nSoap=_ses.length;
+  const semanal=nSoap>0 && !necesitaAlertaSoapSemanal(p);
+  const items=[];
+  items.push({label:'Historia', estado:hist?'ok':'warn', key:'historia'});
+  items.push({label:'Valoración', estado:val?'ok':'warn', key:'valoracion'});
+  if(cons) items.push({label:'Consentimiento', estado:'ok', key:'consent'});
+  else if(esPrimeraCita) items.push({label:'Consentimiento previo', estado:'info', key:'consent'});
+  else items.push({label:'Consentimiento', estado:'bad', key:'consent'});
+  items.push({label:'Datos personales', estado:datos?'ok':'info', key:'edit'});
+  items.push({label:'Sexo', estado:sexoOk?'ok':'warn', key:'edit'});
+  items.push({label:'Revaloración', estado:tieneRevalor?'ok':'warn', key:'valoracion'});
+  if(muchasSesiones) items.push({label:'Alta clínica', estado:tieneAlta?'ok':'warn', key:''});
+  if(nEventos>0) items.push({label:`Eventos adversos: ${nEventos}`, estado:'info-red', key:''});
+  if(segCapturada) items.push({label:'Seguridad clínica'+(segTienePrecaucion?' · precaución':''), estado:segTienePrecaucion?'bad':'ok', key:''});
+  else items.push({label:'Seguridad clínica', estado:'info', key:''});
+  items.push({label:`SOAP: ${nSoap} ${nSoap===1?'sesión':'sesiones'}`, estado:'info', key:''});
+  if(nSoap>0) items.push({label:'SOAP semanal', estado:semanal?'ok':'warn', key:'soap'});
+  const evaluables=items.filter(it=>it.estado==='ok'||it.estado==='warn'||it.estado==='bad');
+  const okCount=evaluables.filter(it=>it.estado==='ok').length;
+  const total=evaluables.length;
+  const pct=total?Math.round(okCount/total*100):100;
+  return {items, evaluables, okCount, total, pct,
+    pendientes:items.filter(it=>it.estado==='warn'||it.estado==='bad'),
+    infos:items.filter(it=>it.estado==='info'||it.estado==='info-red'),
+    oks:items.filter(it=>it.estado==='ok')};
+}
+function _expHeroHTML(p,_sesVisibles,hasContra,hasAllergy,hasConsent){
+  const dx=typeof p.dx==='string'?p.dx:(p.dx?.dxClinico||p.dx?.dxMedico||'—');
+  const esDerma=!!(p.valoracion && p.valoracion.dermato && p.valoracion.dermato.es);
+  let chips='<span class="exp2-chip">'+escapeHTML(dx)+'</span>';
+  if(esDerma) chips+='<span class="exp2-chip derma">🧴 Dermato funcional</span>';
+  if(hasContra) chips+='<span class="exp2-chip red">⚠ Contraindicación</span>';
+  if(hasAllergy) chips+='<span class="exp2-chip alergia">🚫 Alergia</span>';
+  chips+= hasConsent?'<span class="exp2-chip gold">✅ Consentimiento</span>':'<span class="exp2-chip amber">📋 Sin consentimiento</span>';
+  return '<div class="exp2-hero">'+
+    '<div class="exp2-eyebrow">Clínica Sinergia</div>'+
+    '<div class="exp2-name">'+escapeHTML(p.name)+'</div>'+
+    '<div class="exp2-meta"><span>'+escapeHTML(p.age)+' años</span><span>'+escapeHTML(p.terapeuta)+'</span><span>Ses. '+(_sesVisibles==null?'—':_sesVisibles)+'</span></div>'+
+    '<div class="exp2-chips">'+chips+'</div></div>';
+}
+function _expNuevaSesionHTML(){
+  return '<button class="exp2-nueva" onclick="showNuevoSOAP()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nueva sesión</button>';
+}
+function _expResumenHTML(p){
+  const m=_expCompletitudModelo(p);
+  const barColor=m.pct>=100?'#2E7D52':m.pct>=60?'#C9A84C':'#B91C1C';
+  const pidA=escapeAttr_(p.id);
+  const navFor=key=>{
+    if(key==='historia') return "renderExpediente('historia')";
+    if(key==='valoracion') return "renderExpediente('valoracion')";
+    if(key==='consent') return "renderExpediente('consent')";
+    if(key==='soap') return "showNuevoSOAP()";
+    if(key==='edit') return "_abrirEditarPaciente('"+pidA+"')";
+    return '';
+  };
+  let pend;
+  if(m.pendientes.length){
+    pend='<ul class="exp2-pend">'+m.pendientes.map(it=>{
+      const bad=it.estado==='bad';
+      const nav=navFor(it.key);
+      const dot='<span class="e2-dot" style="background:'+(bad?'#B91C1C':'#C9A84C')+'"></span>';
+      const inner=dot+'<span>'+escapeHTML(it.label)+'</span>'+(nav?'<span class="e2-go">›</span>':'');
+      return nav
+        ? '<li><button type="button" class="'+(bad?'bad':'')+'" onclick="'+nav+'">'+inner+'</button></li>'
+        : '<li><button type="button" class="'+(bad?'bad':'')+'" style="cursor:default">'+inner+'</button></li>';
+    }).join('')+'</ul>';
+  } else {
+    pend='<div class="exp2-aldia">✅ Expediente al día</div>';
+  }
+  return '<div class="exp2-sum">'+
+    '<div class="exp2-sum-head"><span class="exp2-sum-title">Expediente clínico</span>'+
+    '<span class="exp2-sum-count">'+m.okCount+' de '+m.total+' al día</span></div>'+
+    '<div class="exp2-bar"><span style="width:'+m.pct+'%;background:'+barColor+'"></span></div>'+
+    pend+
+    '<details class="exp2-detalle"><summary>Ver expediente completo ▾</summary>'+
+    '<div class="exp2-detalle-body">'+renderIndicadorCompletitud(p)+'</div></details>'+
+    '</div>';
+}
+function _expModIcon(k){
+  const P={
+    historia:'<path d="M8 4h8a2 2 0 0 1 2 2v13a1 1 0 0 1-1.5.87L12 17l-4.5 2.87A1 1 0 0 1 6 19V6a2 2 0 0 1 2-2Z"/><path d="M9 8h6M9 11h4"/>',
+    valoracion:'<path d="M9 4h6a2 2 0 0 1 2 2v13a1 1 0 0 1-1.5.87L12 17l-3.5 2.87A1 1 0 0 1 7 19V6a2 2 0 0 1 2-2Z"/><path d="m9.3 10.6 1.7 1.7 3-3.4"/>',
+    soap:'<path d="M6 4h8l4 4v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z"/><path d="M14 4v4h4"/><path d="m8.5 16 2.2-.5 3.9-3.9a1.1 1.1 0 0 0-1.6-1.6L9.1 13.8 8.5 16Z"/>',
+    estudios:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 15.5l4-3 3 2 3.5-3.5L20 15"/><circle cx="9" cy="9" r="1.2"/>',
+    reporte:'<path d="M4 20V4M4 20h16"/><path d="M8 17v-5M13 17V8M17.5 17v-3"/>',
+    ejercicios:'<path d="M6.5 8v8M17.5 8v8M4 10.5v3M20 10.5v3M6.5 12h11"/>',
+    protocolo:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.6" cy="6" r="1.1"/><circle cx="4.6" cy="12" r="1.1"/><circle cx="4.6" cy="18" r="1.1"/>',
+    biomecanica:'<circle cx="13.5" cy="5" r="2"/><path d="M13 8l-2 4.5 3 1.5 1.3 5M11 12.5l-3 1M14 14l3-1.3"/>',
+    consent:'<path d="M7 4h7l4 4v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z"/><path d="M14 4v4h4"/><path d="m8.5 14.5 1.8 1.8 3.4-3.7"/>'
+  };
+  return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(P[k]||P.historia)+'</svg>';
+}
+function _expModulosHTML(p,tab){
+  const reporteAlert=(typeof _RPT_tieneSintesisValidada==='function' && !_RPT_tieneSintesisValidada(p));
+  const mods=[
+    {k:'historia',lbl:'Historia',on:"renderExpediente('historia')",sel:tab==='historia'},
+    {k:'valoracion',lbl:'Valoración',on:"renderExpediente('valoracion')",sel:tab==='valoracion'},
+    {k:'soap',lbl:'SOAP',on:"renderExpediente('soap')",sel:tab==='soap'},
+    {k:'estudios',lbl:'Estudios',on:"renderExpediente('estudios')",sel:tab==='estudios'},
+    {k:'reporte',lbl:'Reporte',on:"renderExpediente('reporte')",sel:tab==='reporte',alert:reporteAlert},
+    {k:'ejercicios',lbl:'Ejercicios',on:"showEjercicios()",sel:tab==='ejercicios'},
+    {k:'protocolo',lbl:'Protocolo',on:"showProtocolo()",sel:false},
+    {k:'biomecanica',lbl:'Biomecánica',on:"renderExpediente('biomecanica')",sel:tab==='biomecanica'},
+    {k:'consent',lbl:'Consentimiento',on:"renderExpediente('consent')",sel:tab==='consent'}
+  ];
+  return '<div class="exp2-mods">'+mods.map(m=>
+    '<button class="exp2-mod'+(m.sel?' sel':'')+'" onclick="'+m.on+'">'+
+    (m.alert?'<span class="e2-alert"></span>':'')+_expModIcon(m.k)+'<span>'+m.lbl+'</span></button>'
+  ).join('')+'</div>';
+}
+function _expAccionesHTML(p){
+  const pidA=escapeAttr_(p.id);
+  const puedeExport=currentUser&&(currentUser.role==='supervisor'||currentUser.name==='CARLOS'||p.terapeuta===currentUser.name||p.terapeutaSeguimiento===currentUser.name);
+  const sup=esSupervisorUI();
+  let h='<div class="exp2-acts">';
+  if(puedeExport) h+='<button data-pid="'+pidA+'" onclick="exportarExpedienteJSON(this.dataset.pid)" style="background:#fff;border:1px solid #DDE1EA;color:#122950;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer">📥 Exportar JSON</button>';
+  if(sup) h+='<button data-pid="'+pidA+'" onclick="_abrirEditarPaciente(this.dataset.pid)" style="background:#FBF3DC;border:1px solid #E4CE8E;color:#122950;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer">✏️ Editar datos</button>';
+  if(sup&&_puedeBorrar()) h+='<button onclick="_borrarPaciente()" style="background:#FEF2F2;border:1px solid #F3C0C0;color:#B91C1C;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer">🗑️ Mover a papelera</button>';
+  h+='</div>';
+  h+='<div style="margin:0 0 6px"><button data-pid="'+pidA+'" onclick="pedirRevaloracion(this.dataset.pid)" style="width:100%;background:#C0392B;border:none;color:#fff;border-radius:13px;padding:11px 18px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(192,57,43,.3)">🆘 Pedir valoración o apoyo de Carlos</button></div>';
+  return h;
+}
 function renderExpediente(tab='historia'){
   currentTab=tab;
   const p=currentPatient;
@@ -13638,32 +13826,14 @@ function renderExpediente(tab='historia'){
   const hasAllergy=p.alergias&&p.alergias!=='Ninguna';
   const hasConsent=tieneConsentimientoFirmado(p);   // [LOOP-D D1-a] helper único (array+legacy, exige firma real)
 
-  let html=`<div class="exp-header">
-    <div class="exp-name">${escapeHTML(p.name)}</div>
-    <div class="exp-meta"><span>👤 ${escapeHTML(p.age)} años</span><span>🩺 ${escapeHTML(p.terapeuta)}</span><span>Ses. ${_sesVisibles==null?'—':_sesVisibles}</span></div>
-    <div class="exp-pills">
-      <span class="exp-pill">${escapeHTML(typeof p.dx==='string'?p.dx:(p.dx?.dxClinico||p.dx?.dxMedico||'—'))}</span>
-      ${(p.valoracion&&p.valoracion.dermato&&p.valoracion.dermato.es)?'<span class="exp-pill" style="background:rgba(142,59,110,.35);color:#F7C8E0">🧴 Dermato funcional</span>':''}
-      ${hasContra?'<span class="exp-pill red">⚠ Contraindicación</span>':''}
-      ${hasAllergy?'<span class="exp-pill" style="background:rgba(173,20,87,.3);color:#FFC0D4;">🚫 Alergia</span>':''}
-      ${!hasConsent?'<span class="exp-pill" style="background:rgba(183,121,31,.3);color:#FFD580;">📋 Sin consentimiento</span>':'<span class="exp-pill gold">✅ Consentimiento</span>'}
-    </div></div>
-  ${_modalidadBarHTML(p)}
-  <div class="tabs">
-    <button class="tab ${tab==='historia'?'active':''}" onclick="renderExpediente('historia')">Historia</button>
-    <button class="tab ${tab==='valoracion'?'active':''}" onclick="renderExpediente('valoracion')">Valoración</button>
-    <button class="tab ${tab==='soap'?'active':''}" onclick="renderExpediente('soap')">SOAP</button>
-    <button class="tab ${tab==='estudios'?'active':''}" onclick="renderExpediente('estudios')">Estudios</button>
-    <button class="tab ${tab==='reporte'?'active':''}" onclick="renderExpediente('reporte')">📄 Reporte${(typeof _RPT_tieneSintesisValidada==='function' && !_RPT_tieneSintesisValidada(p))?' <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--amber);vertical-align:middle"></span>':''}</button>
-    <button class="tab ${tab==='ejercicios'?'active':''}" onclick="showEjercicios()">🏃 Ejercicios</button>
-    <button class="tab" onclick="showProtocolo()">📋 Protocolo</button>
-    <button class="tab ${tab==='biomecanica'?'active':''}" onclick="renderExpediente('biomecanica')">🦴 Biomecánica</button>
-    <button class="tab ${tab==='consent'?'active':''}" onclick="renderExpediente('consent')">Consentimiento</button>
-  </div>
-  ${(currentUser&&(currentUser.role==='supervisor'||currentUser.name==='CARLOS'||p.terapeuta===currentUser.name||p.terapeutaSeguimiento===currentUser.name))?`<div style="padding:4px 14px 0;text-align:right"><button data-pid="${escapeAttr_(p.id)}" onclick="exportarExpedienteJSON(this.dataset.pid)" style="background:transparent;border:1px solid rgba(255,255,255,.4);color:white;border-radius:16px;padding:4px 12px;font-size:11px;cursor:pointer;font-weight:600">📥 Exportar JSON</button></div>`:''}
-  ${(esSupervisorUI())?`<div style="padding:4px 14px 0;text-align:right;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap">${_puedeBorrar()?`<button onclick="_borrarPaciente()" style="background:#FEF2F2;border:1.5px solid #FCA5A5;color:#B91C1C;border-radius:16px;padding:5px 14px;font-size:12px;cursor:pointer;font-weight:700">🗑️ Mover a papelera</button>`:''}<button data-pid="${escapeAttr_(p.id)}" onclick="_abrirEditarPaciente(this.dataset.pid)" style="background:var(--gold);border:none;color:var(--navy-dark);border-radius:16px;padding:5px 14px;font-size:12px;cursor:pointer;font-weight:700">✏️ Editar datos</button></div>`:''}
-  <div style="padding:6px 14px 0;text-align:right"><button data-pid="${escapeAttr_(p.id)}" onclick="pedirRevaloracion(this.dataset.pid)" style="background:#C0392B;border:none;color:#fff;border-radius:14px;padding:10px 20px;font-size:14px;cursor:pointer;font-weight:800;box-shadow:0 2px 6px rgba(192,57,43,.35)">🆘 Pedir valoración o apoyo de Carlos</button></div>
-  ${renderIndicadorCompletitud(p)}`;
+  let html=`<div class="exp2-top">
+  ${_expHeroHTML(p,_sesVisibles,hasContra,hasAllergy,hasConsent)}
+  ${_expNuevaSesionHTML()}
+  ${_expResumenHTML(p)}
+  ${_expModulosHTML(p,tab)}
+  <div class="exp2-derma">${_modalidadBarHTML(p)}</div>
+  ${_expAccionesHTML(p)}
+  </div>`;
 
   // Alerta de seguridad clínica — visible en TODOS los tabs del expediente (incluida SOAP/notas).
   // Caja rica y específica (implantes, condiciones, contraindicaciones, banderas, alergias); roja si es grave.
