@@ -23567,20 +23567,30 @@ function _valStagePendDescripcion(){
   return faltan;
 }
 // CONFIRMAR el borrador en el expediente al GUARDAR: crea/actualiza h.reeval con el notaId REAL. Devuelve nº de cambios.
+function _valAhoraFmt(){ var d=new Date(); try{ return d.toLocaleDateString('es-MX')+' '+d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}); }catch(_e){ return d.toISOString().slice(0,16).replace('T',' '); } }
+// Quién REGISTRÓ esta reevaluación (prioriza quién atendió; si no, el usuario con sesión).
+function _valAutorNota(p,notaId){ var na=(Array.isArray(p&&p.soap)?p.soap.find(function(s){return s&&s.id===notaId;}):null); if(na){ if(Array.isArray(na.atendidoPor)&&na.atendidoPor.length) return na.atendidoPor.join(', '); if(na.terapeuta) return String(na.terapeuta); } return (typeof currentUser!=='undefined'&&currentUser&&currentUser.name)||''; }
 function _valStageApply(p, notaId){
   var st=window._valStg; if(!st)return 0; var S=_valSesion(); var n=0;
+  var _editor=(typeof currentUser!=='undefined'&&currentUser&&currentUser.name)||'';
   Object.keys(st).forEach(function(k){
     var m=st[k]; var h=_valH(p,m.hid); if(!h)return; h.reeval=h.reeval||[];
     var idx=-1; for(var i=0;i<h.reeval.length;i++){ if(h.reeval[i].notaId===notaId && _valMismaScope(h.reeval[i],m.estructura,m.tipo)){ idx=i; break; } }
     if(m._remove){ if(idx>=0){ h.reeval.splice(idx,1); n++; } return; }
-    var e = idx>=0 ? h.reeval[idx] : {notaId:notaId,pid:S.pid,episodio:S.episodio,fecha:S.fecha,estructura:m.estructura,tipo:m.tipo,ts:_valNextTs()};
-    if(idx<0) h.reeval.push(e);
+    var nueva = idx<0;
+    var e = nueva ? {notaId:notaId,pid:S.pid,episodio:S.episodio,fecha:S.fecha,estructura:m.estructura,tipo:m.tipo,ts:_valNextTs()} : h.reeval[idx];
+    if(nueva) h.reeval.push(e);
+    // detectar si una EDICIÓN cambia algún valor (para registrar la corrección sin duplicar la entrada)
+    var _cambio=false; if(!nueva){ ['estado','estadoActual','resultado','respuesta','nota'].forEach(function(c){ if(c in m && String(e[c]==null?'':e[c])!==String(m[c]==null?'':m[c])) _cambio=true; }); }
     e.fecha=S.fecha; e.episodio=S.episodio; e.pid=S.pid; e.notaId=notaId;
     if('estado' in m) e.estado=m.estado;
     if('estadoActual' in m) e.estadoActual=m.estadoActual;
     if('resultado' in m) e.resultado=m.resultado;
     if('respuesta' in m) e.respuesta=m.respuesta;
     if('nota' in m) e.nota=m.nota;
+    // Trazabilidad: quién la registró (una vez, en alta) y quién/ cuándo la corrigió (en edición real).
+    if(nueva){ if(!e.registradoPor) e.registradoPor=_valAutorNota(p,notaId); if(!e.registradoEn) e.registradoEn=_valAhoraFmt(); }
+    else if(_cambio){ e.editadoPor=_editor; e.editadoEn=_valAhoraFmt(); }
     n++;
   });
   return n;
@@ -23752,7 +23762,7 @@ function _valReporteClinico(p){
       var cuerpo=_rcStripZonaLado(h.texto, h.zona, h.lado);
       L2('  • '+etqOrigen+' ('+_rcFechaTag(h.fechaAlta,hoyISO)+')'+(pe?(' ['+pe+']'):'')+': '+cuerpo);
       var rs=(h.reeval||[]).slice().sort(function(a,b){ var fa=a.fecha||'',fb=b.fecha||''; if(fa!==fb)return fa<fb?-1:1; return (a.ts||0)-(b.ts||0); });
-      if(rs.length){ rs.forEach(function(r){ var info=notaInfo[String(r.notaId)]; var ses=(info&&info.num)?(' · sesión '+info.num):''; L2('      – '+_rcFechaTag(r.fecha,hoyISO)+ses+' · '+((typeof _valScopeLbl==='function')?_valScopeLbl(r):'')+': '+((typeof _valEntradaTxt==='function')?_valEntradaTxt(r):(r.estado||r.resultado||''))); }); }
+      if(rs.length){ rs.forEach(function(r){ var info=notaInfo[String(r.notaId)]; var ses=(info&&info.num)?(' · sesión '+info.num):''; var corr=(r.editadoPor&&r.editadoEn)?(' [corregido '+r.editadoEn+(r.editadoPor?(' por '+r.editadoPor):'')+']'):''; L2('      – '+_rcFechaTag(r.fecha,hoyISO)+ses+' · '+((typeof _valScopeLbl==='function')?_valScopeLbl(r):'')+': '+((typeof _valEntradaTxt==='function')?_valEntradaTxt(r):(r.estado||r.resultado||''))+corr); }); }
       else { L2('      – sin reevaluar (último registro: '+_rcFechaTag(h.fechaAlta,hoyISO)+')'); }
     });
   });
