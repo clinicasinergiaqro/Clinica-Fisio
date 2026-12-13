@@ -23647,6 +23647,139 @@ function _valReporteTexto(p){
   var res=out.join('\n').trim();
   return res || '(Sin datos de valoración.)';
 }
+// ───────────────────────────────────────────────────────────────────────────────────────────
+// REPORTE CLÍNICO DE 6 SECCIONES + resumen rápido de ~15s (continuidad entre terapeutas).
+// TODO proviene de información REALMENTE documentada (via _soapClinVal, que descarta placeholders):
+// NO inventa dx, tratamientos, mejorías ni indicaciones. Distingue "última medición disponible" de una
+// "medición de hoy" mostrando su fecha. §2: hallazgo nuevo = "Nuevo (fecha)"; agrupa por región+lado sin
+// repetir; sesiones del mismo día por número; conserva texto libre y procedencia.
+function _rcFechaTag(fecha, hoyISO){ var f=_soapClinVal(fecha); if(!f) return 's/fecha'; var corta=(typeof _vcapFechaCorta==='function')?_vcapFechaCorta(f):f; return corta+((f===hoyISO)?' · HOY':''); }
+function _rcEstadoLatest(h){ // estado más reciente del hallazgo (por fecha,ts) entre sus reevaluaciones de grupo/celda
+  var rs=(h.reeval||[]); if(!rs.length) return null;
+  var ord=rs.slice().sort(function(a,b){ var fa=a.fecha||'',fb=b.fecha||''; if(fa!==fb)return fa<fb?-1:1; return (a.ts||0)-(b.ts||0); });
+  var last=ord[ord.length-1]; return {estado:last.estado||'', resultado:last.resultado||'', fecha:last.fecha||'', estadoActual:last.estadoActual||''};
+}
+function _rcStripZonaLado(texto, zona, lado){ var t=String(texto||''); try{ var zl=(typeof _vcapZS==='function')?_vcapZS(zona):zona; if(zl) t=t.replace(' ('+zl+')',''); if(lado){ t=t.replace(new RegExp(',\\s*'+lado.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b'),''); } }catch(_){} return t.trim(); }
+function _valReporteClinico(p){
+  if(!p) return '(Sin paciente.)';
+  var V=(p.valoracion)||{}; var hoyISO=(typeof _vcapHoyISO==='function')?_vcapHoyISO():new Date().toISOString().slice(0,10);
+  var hs=_valHallazgos(p);
+  var epi=(typeof p.motivoActualIndex==='number')?p.motivoActualIndex:0;
+  var notas=((typeof _soapVivas==='function')?_soapVivas(p):(p.soap||[])).filter(function(s){ return s && ((typeof s.motivoIndex==='number')?s.motivoIndex:0)===epi; });
+  notas=notas.slice().sort(function(a,b){ var ta=(typeof _soapFechaATs==='function'?_soapFechaATs(a.fecha):0)||0, tb=(typeof _soapFechaATs==='function'?_soapFechaATs(b.fecha):0)||0; if(ta!==tb)return ta-tb; return (Number(a.num)||0)-(Number(b.num)||0); });
+  var notaInfo={}; notas.forEach(function(s){ if(s&&s.id!=null) notaInfo[String(s.id)]={num:(Number(s.num)||null), fecha:s.fecha}; });
+  // ---- datos honestos (nunca inventa) ----
+  var dxMed=_soapClinVal(p.motivo&&p.motivo.dxMedico) || _soapClinVal(p.dxFuncional&&p.dxFuncional.dxClinico) || (function(){ var d=p.dx; if(d&&typeof d==='object') d=d.principal||d.texto||d.dx||''; return /no cuenta con diagn/i.test(String(d||''))?'':_soapClinVal(d); })();
+  var dxFun=_soapClinVal(p.dxFuncional&&p.dxFuncional.dxFuncional);
+  var motivo=_soapClinVal(p.motivo&&p.motivo.padecimiento) || _soapClinVal(p.motivoConsulta);
+  // región + lado presentes (de los hallazgos; si no hay, del motivo)
+  var zlSet=[]; hs.forEach(function(h){ var z=h.zona||'', l=h.lado||''; var k=z+'|'+l; if(z&&zlSet.indexOf(k)<0) zlSet.push(k); });
+  if(!zlSet.length){ var zp=_soapClinVal(p.motivo&&p.motivo.zonaPrincipal), lp=_soapClinVal(p.motivo&&p.motivo.lado); if(zp) zlSet.push(zp+'|'+lp); }
+  var regionTxt=zlSet.map(function(k){ var pz=k.split('|'); var zl=(typeof _vcapZS==='function')?_vcapZS(pz[0]):pz[0]; return zl+(pz[1]?(' '+pz[1].toLowerCase()):''); }).join(' · ')||'no documentada';
+  // EVA inicial y última registrada (con fecha)
+  var evaIni=_soapClinVal(V.eva);
+  var evaUlt=null; for(var i=notas.length-1;i>=0;i--){ var n=notas[i]; var vf=(n.evaF!=null&&n.evaF!=='')?n.evaF:((n.evaI!=null&&n.evaI!=='')?n.evaI:null); if(vf!=null){ evaUlt={val:vf, fecha:n.fecha, num:(Number(n.num)||null)}; break; } }
+  // buckets de evolución (SOLO de reevaluaciones reales marcadas por el fisio)
+  var bMejoro=[],bResuelto=[],bPersiste=[],bEmpeoro=[],bSinReev=[];
+  hs.forEach(function(h){ var nombre=(h.estructuras&&h.estructuras.length)?h.estructuras.join(', '):(h.prueba||String(h.texto||'').split(' (')[0].split(' · ')[0]); var st=_rcEstadoLatest(h);
+    if(!st){ bSinReev.push(nombre); return; }
+    if(st.estado==='resuelto') bResuelto.push(nombre); else if(st.estado==='mejoro') bMejoro.push(nombre+(st.estadoActual?(' ('+st.estadoActual+')'):'')); else if(st.estado==='empeoro') bEmpeoro.push(nombre+(st.estadoActual?(' ('+st.estadoActual+')'):'')); else if(st.estado==='persiste') bPersiste.push(nombre);
+    else if(st.resultado){ /* prueba reevaluada */ (/(negativ|resuelt)/i.test(st.resultado)?bResuelto:bPersiste).push(nombre+' ['+st.resultado+']'); }
+    else bSinReev.push(nombre);
+  });
+  // restricciones vigentes (seguridadClinica + planTto.contraindicaciones), descartando negativos
+  var sc=p.seguridadClinica||{}; var restr=[];
+  function _pushNoNeg(arr){ (Array.isArray(arr)?arr:(arr?[arr]:[])).forEach(function(x){ var s=_soapClinVal(x); if(s && !(typeof _segNegDefault==='function'&&_segNegDefault(s)) && !/^sin\s|ningun|no\s+refier/i.test(s) && restr.indexOf(s)<0) restr.push(s); }); }
+  _pushNoNeg(sc.implantes); _pushNoNeg(sc.condiciones); _pushNoNeg(sc.banderasRojas); _pushNoNeg(sc.contraindicaciones); _pushNoNeg(p.planTto&&p.planTto.contraindicaciones);
+  var aler=_soapClinVal(p.alergias); if(aler && !/^sin\s|ningun/i.test(aler)) restr.push('Alergias: '+aler);
+  // apartados pendientes de explorar (sin registro)
+  var pend=[]; [['sig','Edema/signos','inflamacion'],['pal','Palpación','palpacion'],['prb','Pruebas especiales','pruebasEspeciales']].forEach(function(sx){ var g=hs.filter(function(h){return h.seccion===sx[0];}); var rem=(typeof _valRemanente==='function')?_valRemanente(V[sx[2]],g):''; if(!g.length && !rem) pend.push(sx[1]); });
+  // indicaciones / plan de la última sesión (documentado)
+  var ultNota=notas.length?notas[notas.length-1]:null;
+  var planProx=ultNota?(_soapClinVal(ultNota.objetivoSesion)||_soapClinVal(ultNota.p&&ultNota.p.indicaciones)):'';
+  var objCP=_soapClinVal(p.dxFuncional&&p.dxFuncional.objetivosCP), objMP=_soapClinVal(p.dxFuncional&&p.dxFuncional.objetivosMP), objLP=_soapClinVal(p.dxFuncional&&p.dxFuncional.objetivosLP);
+
+  var L=[];
+  var L2=function(s){ L.push(s); };
+  // ============ RESUMEN RÁPIDO (~15 s) ============
+  L2('╔═══ RESUMEN RÁPIDO (lectura ~15 s) ═══╗');
+  L2('• Dx / motivo: '+(dxMed||motivo||'no documentado'));
+  L2('• Región / lado: '+regionTxt);
+  L2('• Sesiones registradas: '+notas.length+(ultNota?(' · última '+_rcFechaTag(ultNota.fecha,hoyISO)):''));
+  L2('• EVA inicial: '+(evaIni?evaIni+'/10':'no documentada')+'  ·  EVA última registrada: '+(evaUlt?(evaUlt.val+'/10 ('+_rcFechaTag(evaUlt.fecha,hoyISO)+(evaUlt.num?(' · sesión '+evaUlt.num):'')+')'):'no registrada'));
+  L2('• Mejoró: '+(bMejoro.length?bMejoro.join('; '):'—'));
+  L2('• Resuelto: '+(bResuelto.length?bResuelto.join('; '):'—'));
+  L2('• Persiste: '+(bPersiste.length?bPersiste.join('; '):'—'));
+  L2('• Empeoró: '+(bEmpeoro.length?bEmpeoro.join('; '):'—'));
+  L2('• Sin reevaluar: '+(bSinReev.length?bSinReev.join('; '):'—'));
+  L2('• Restricciones vigentes: '+(restr.length?restr.join('; '):'ninguna documentada'));
+  L2('• Pendiente próxima sesión: '+((planProx?planProx:'')+(pend.length?((planProx?' · ':'')+'explorar: '+pend.join(', ')):''))||'no documentado');
+  L2('╚'+Array(42).join('═')+'╝');
+  L2('');
+  // ============ 1. RESUMEN CLÍNICO ============
+  L2('── 1. RESUMEN CLÍNICO ──');
+  L2('Diagnóstico médico: '+(dxMed||'no documentado')+(_procMedFuente(p)||''));
+  if(dxFun) L2('Diagnóstico funcional: '+dxFun);
+  if(motivo) L2('Motivo de consulta: '+motivo);
+  L2('Región / lateralidad: '+regionTxt);
+  L2('');
+  // ============ 2. SEGURIDAD, RESTRICCIONES Y PRECAUCIONES ============
+  L2('── 2. SEGURIDAD, RESTRICCIONES Y PRECAUCIONES ──');
+  if(restr.length){ restr.forEach(function(r){ L2('⚠️ '+r); }); } else { L2('Sin restricciones/contraindicaciones documentadas. (Verificar en el expediente antes de aplicar agentes físicos.)'); }
+  L2('');
+  // ============ 3. OBJETIVOS TERAPÉUTICOS ============
+  L2('── 3. OBJETIVOS TERAPÉUTICOS ──');
+  if(objCP) L2('Corto plazo: '+objCP);
+  if(objMP) L2('Mediano plazo: '+objMP);
+  if(objLP) L2('Largo plazo: '+objLP);
+  if(!objCP&&!objMP&&!objLP) L2('No documentados.');
+  L2('');
+  // ============ 4. EVOLUCIÓN CLÍNICA OBJETIVA Y SUBJETIVA ============
+  L2('── 4. EVOLUCIÓN CLÍNICA (objetiva y subjetiva) ──');
+  L2('Las mediciones muestran su fecha; «HOY» = medida en esta sesión. La valoración inicial se conserva.');
+  // EVA trayectoria por sesión
+  var evaSerie=notas.filter(function(n){return (n.evaI!=null&&n.evaI!=='')||(n.evaF!=null&&n.evaF!=='');}).map(function(n){ var a=(n.evaI!=null&&n.evaI!=='')?n.evaI:'?'; var b=(n.evaF!=null&&n.evaF!=='')?n.evaF:'?'; return _rcFechaTag(n.fecha,hoyISO)+(n.num?(' (s'+n.num+')'):'')+': '+a+'→'+b; });
+  L2('Dolor (EVA) inicial: '+(evaIni?evaIni+'/10':'no documentado'));
+  if(evaSerie.length) L2('Dolor (EVA) por sesión: '+evaSerie.join('  |  '));
+  // hallazgos agrupados por región+lado (§2), sin repetir zona/lado por línea
+  var grupos={}; hs.forEach(function(h){ var k=(h.zona||'')+'|'+(h.lado||''); (grupos[k]=grupos[k]||[]).push(h); });
+  Object.keys(grupos).forEach(function(k){
+    var pz=k.split('|'); var zl=(typeof _vcapZS==='function')?_vcapZS(pz[0]):pz[0]; var header=(zl?zl.toUpperCase():'(zona s/d)')+(pz[1]?(' — '+pz[1]):'');
+    if(zlSet.length>1 || Object.keys(grupos).length>1) L2('  ▸ '+header);
+    grupos[k].forEach(function(h){
+      var etqOrigen=(h.fuente==='soap')?'Nuevo':'Inicial';   // §2: hallazgo agregado desde SOAP = "Nuevo", nunca inicial
+      var pe=(typeof _procEtiqueta==='function')?_procEtiqueta(h.procedencia):'';
+      var cuerpo=_rcStripZonaLado(h.texto, h.zona, h.lado);
+      L2('  • '+etqOrigen+' ('+_rcFechaTag(h.fechaAlta,hoyISO)+')'+(pe?(' ['+pe+']'):'')+': '+cuerpo);
+      var rs=(h.reeval||[]).slice().sort(function(a,b){ var fa=a.fecha||'',fb=b.fecha||''; if(fa!==fb)return fa<fb?-1:1; return (a.ts||0)-(b.ts||0); });
+      if(rs.length){ rs.forEach(function(r){ var info=notaInfo[String(r.notaId)]; var ses=(info&&info.num)?(' · sesión '+info.num):''; L2('      – '+_rcFechaTag(r.fecha,hoyISO)+ses+' · '+((typeof _valScopeLbl==='function')?_valScopeLbl(r):'')+': '+((typeof _valEntradaTxt==='function')?_valEntradaTxt(r):(r.estado||r.resultado||''))); }); }
+      else { L2('      – sin reevaluar (último registro: '+_rcFechaTag(h.fechaAlta,hoyISO)+')'); }
+    });
+  });
+  // texto libre + "sin hallazgos / no evaluado" conservados
+  [['sig','Edema/signos','inflamacion'],['pal','Palpación','palpacion'],['prb','Pruebas especiales','pruebasEspeciales']].forEach(function(sx){ var g=hs.filter(function(h){return h.seccion===sx[0];}); var rem=(typeof _valRemanente==='function')?_valRemanente(V[sx[2]],g):''; if(rem) L2('  · '+sx[1]+' (texto): '+rem); });
+  // otras mediciones iniciales (marcha/rom/fuerza/flex) con su naturaleza "inicial"
+  [['Marcha/postura','marcha'],['ROM','rom'],['Fuerza','fuerza'],['Flexibilidad','flexibilidad']].forEach(function(e){ var val=_soapClinVal(V[e[1]]); if(val) L2('  · '+e[0]+' (inicial, valoración): '+val); });
+  if(pend.length) L2('  · Apartados sin explorar/registrar (PENDIENTE, no es "sin hallazgos"): '+pend.join(', '));
+  L2('');
+  // ============ 5. TRATAMIENTO APLICADO Y RESPUESTA ============
+  L2('── 5. TRATAMIENTO APLICADO Y RESPUESTA (lo documentado por sesión) ──');
+  if(notas.length){ notas.forEach(function(n){ var mods=(Array.isArray(n.modalidades)?n.modalidades.filter(Boolean):[]); var terap=_soapClinVal(n.terapeuta)||(Array.isArray(n.atendidoPor)&&n.atendidoPor.length?n.atendidoPor.join(', '):''); var resp=_soapClinVal(n.a&&n.a.respuesta); var ev=((n.evaI!=null&&n.evaI!=='')?('EVA '+n.evaI+((n.evaF!=null&&n.evaF!=='')?('→'+n.evaF):'')):'');
+      L2('  • '+_rcFechaTag(n.fecha,hoyISO)+(n.num?(' · sesión '+n.num):'')+(terap?(' · '+terap):'')+': '+(mods.length?mods.join(', '):'(sin modalidades documentadas)')+(ev?(' · '+ev):'')+(resp?(' · respuesta: '+resp):'')); }); }
+  else { L2('Sin sesiones de tratamiento registradas en este episodio.'); }
+  L2('');
+  // ============ 6. CONTINUIDAD TERAPÉUTICA Y PENDIENTES ============
+  L2('── 6. CONTINUIDAD TERAPÉUTICA Y PENDIENTES ──');
+  if(planProx) L2('Plan / indicaciones de la última sesión: '+planProx);
+  if(bSinReev.length) L2('Pendiente de reevaluar: '+bSinReev.join('; '));
+  if(pend.length) L2('Pendiente de explorar/registrar: '+pend.join(', '));
+  if(!planProx && !bSinReev.length && !pend.length) L2('Sin pendientes documentados. Continuar según objetivos.');
+  L2('');
+  L2('— Generado del expediente; solo información documentada. Mediciones con su fecha; «HOY» = medida en esta sesión. No se infieren diagnósticos ni mejorías.');
+  return L.join('\n').trim();
+}
+// fuente del dx médico (informe/fecha) si está documentada en motivo/estudios — honesto, sin inventar
+function _procMedFuente(p){ try{ var f=_soapClinVal(p.motivo&&p.motivo.fechaDxMedico); return f?(' (referido '+((typeof _vcapFechaCorta==='function')?_vcapFechaCorta(f):f)+')'):''; }catch(_){ return ''; } }
 // Resumen de las reevaluaciones hechas en ESTA sesión SOAP (por notaId) para reflejarlas en el cuerpo de la nota.
 function _valResumenSesionSOAP(p){
   var st=window._valStg; if(!st) return ''; var partes=[];
@@ -23768,12 +23901,24 @@ function _valReevalCampo(hid,estr,tipo,campo,val){ if(!currentPatient)return; va
 async function _valPersistReeval(p){
   if(!p) return {ok:false};
   p.fechaActualizacion=new Date().toISOString();
+  var _campos=['valoracion','historialCambios','fechaActualizacion','ultimoUsuario'];
+  // [§3 INTEGRIDAD] respaldo local durable INMEDIATO del expediente (con la reevaluación ya confirmada en p)
+  // antes de intentar la nube: así, aunque el guardado remoto falle o el equipo se cierre, un activo conserva
+  // la reevaluación en localStorage/IDB (no depende del respaldo coalescido de ~800ms). Migrado no entra aquí
+  // (se excluye de patientsDB) → su durabilidad es la cola COLA_SYNC_HIST_DOC de abajo.
+  try{ if(typeof _flushGuardadoLocalPts==='function') _flushGuardadoLocalPts(); }catch(_fl){}
   try{
-    var res=await saveDB('pts',[p],{camposHist:['valoracion','historialCambios','fechaActualizacion','ultimoUsuario']});
+    var res=await saveDB('pts',[p],{camposHist:_campos});
     if(res&&res.ok&&res.guardados!==0){ return {ok:true}; }
     if(res&&res.pendiente){ return {ok:true,pendiente:true}; }
-    return {ok:false};
-  }catch(e){ return {ok:false,error:(e&&e.message)||''}; }
+    // [§3] fallo CONFIRMADO del servidor → encolar el diff de valoración a la cola durable, explícito e
+    // independiente de las redes internas de saveDB, para que la reevaluación NUNCA se pierda en silencio.
+    try{ if(typeof _encolarHistDoc==='function') _encolarHistDoc(p, _campos, true); }catch(_e){}
+    return {ok:false, encolado:true};
+  }catch(e){
+    try{ if(typeof _encolarHistDoc==='function') _encolarHistDoc(p, _campos, true); }catch(_e2){}
+    return {ok:false, encolado:true, error:(e&&e.message)||''};
+  }
 }
 /* ---- render / init ---- */
 function _vcapRenderSec(sec){var cont=document.getElementById('vcap-'+sec);if(!cont)return;var html='<div class="vcap-est-row">'+_vcapEstadoHTML(sec)+'</div>';
@@ -33847,7 +33992,7 @@ async function guardarPDFScannerMultipagina(){
   function verReportePrueba(){
     var p=(typeof currentPatient!=='undefined')?currentPatient:null;
     var txt='';
-    try{ txt=(p&&typeof _valReporteTexto==='function')?_valReporteTexto(p):'(Sin datos)'; }catch(e){ txt='(No se pudo generar el reporte: '+(e&&e.message)+')'; }
+    try{ txt=(p&&typeof _valReporteClinico==='function')?_valReporteClinico(p):'(Sin datos)'; }catch(e){ txt='(No se pudo generar el reporte: '+(e&&e.message)+')'; }
     var ov=document.getElementById('__prueba_rep'); if(ov) ov.remove();
     ov=document.createElement('div'); ov.id='__prueba_rep';
     ov.setAttribute('style','position:fixed;inset:0;z-index:2147483647;background:rgba(10,20,40,.78);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px 12px;font-family:-apple-system,system-ui,sans-serif');
