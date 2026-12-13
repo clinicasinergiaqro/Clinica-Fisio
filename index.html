@@ -4957,6 +4957,7 @@ document.addEventListener('change', function(e){
   }
   // Medicamento por condición (ALTA): al marcar/desmarcar una condición, re-pinta los campos de medicamento
   if(cls==='sc-condicion' && typeof _renderMedPorCond==='function'){ try{ _renderMedPorCond(); }catch(_){} }
+  if(typeof _triSync==='function'){ try{ _triSync(); }catch(_){} }  // tri-estado de revisión se recalcula al marcar
 });
 // Auto-crecer un textarea para que SIEMPRE se vea todo el texto (pedido de Carlos: el motivo de consulta
 // se "desaparecía" al escribir porque el textarea tenía altura fija y hacía scroll interno). Crece con el
@@ -5101,6 +5102,56 @@ function setCampoRapido(id, texto){
   // borrador (se perdía el valor al recargar), ni marcaban dirty, ni limpiaban el resaltado rojo del campo.
 }
 
+/* ===== TRI-ESTADO de revisión (seguridadClinica.revisado): Pendiente de revisar · Revisado sin hallazgos ·
+   Presente. Aditivo: sub-objeto DENTRO de seguridadClinica (ya whitelisteada → persiste sin tocar backend/reglas).
+   Históricos sin el campo → "Sin información registrada" (salvo info positiva real, que se muestra). El estado se
+   INFIERE de lo capturado (dato positivo = Presente, el fisio NO re-confirma); el chip solo marca "revisado sin
+   hallazgos" cuando no hay datos → 1 chip por grupo, sin volver pesado el formulario. */
+var _TRI_GRUPOS=[
+  {k:'antecedentes',label:'Antecedentes heredofamiliares',tipo:'text',id:'n-patologicos'},
+  {k:'condiciones',label:'Condiciones médicas',tipo:'cb',cls:'sc-condicion',obs:'sc-condiciones-obs'},
+  {k:'cirugias',label:'Cirugías previas',tipo:'text',id:'n-cirugias'},
+  {k:'medicamentos',label:'Medicamentos',tipo:'text',id:'n-medicamentos'},
+  {k:'implantes',label:'Implantes / material (restricciones)',tipo:'cb',cls:'sc-implante',obs:'sc-implantes-detalle'},
+  {k:'banderasRojas',label:'Banderas rojas',tipo:'cb',cls:'sc-bandera',obs:'sc-banderas-detalle'}
+];
+var _TRI_LBL={pendiente:'Pendiente de revisar',sin_hallazgos:'Revisado, sin hallazgos',presente:'Presente',sin_info:'Sin información registrada'};
+function _triEsNegativo(t){ return /^\s*(ningun|sin\b|no\b|no\s+toma|no\s+practica|no\s+aplica)/i.test(String(t||'').trim()); }
+function _triG(k){ for(var i=0;i<_TRI_GRUPOS.length;i++) if(_TRI_GRUPOS[i].k===k) return _TRI_GRUPOS[i]; return null; }
+function _triInferForm(g){
+  if(g.tipo==='text'){ var el=document.getElementById(g.id); var t=((el&&el.value)||'').trim(); if(!t) return 'pendiente'; return _triEsNegativo(t)?'sin_hallazgos':'presente'; }
+  var real=Array.prototype.slice.call(document.querySelectorAll('.'+g.cls+':checked')).map(function(c){return c.value;}).filter(function(v){return v!=='Ninguna referida';});
+  var obsEl=g.obs?document.getElementById(g.obs):null; var obs=((obsEl&&obsEl.value)||'').trim();
+  if(real.length || (obs && !_triEsNegativo(obs))) return 'presente';
+  var ning=Array.prototype.slice.call(document.querySelectorAll('.'+g.cls)).some(function(c){return c.value==='Ninguna referida'&&c.checked;});
+  return ning?'sin_hallazgos':'pendiente';
+}
+function _triEstadoForm(g){ var inf=_triInferForm(g); if(inf!=='pendiente') return inf; return ((window._triRev||{})[g.k]==='sin_hallazgos')?'sin_hallazgos':'pendiente'; }
+function _triPintarChip(g){ var m=document.getElementById('tri-'+g.k); if(!m) return; var st=_triEstadoForm(g);
+  var col={pendiente:['#6B7280','#F3F4F6','⚪'],sin_hallazgos:['#15803D','#DCFCE7','✓'],presente:['#B45309','#FEF3C7','●']}[st]||['#6B7280','#F3F4F6','⚪'];
+  var hint=st==='pendiente'?'Revisado y sin hallazgos: toca para marcarlo':(st==='sin_hallazgos'?'Toca para volver a Pendiente':'Hay hallazgos registrados');
+  m.innerHTML='<button type="button" onclick="_triTap(\''+g.k+'\')" style="font-size:10px;font-weight:700;color:'+col[0]+';background:'+col[1]+';border:1px solid '+col[0]+'44;border-radius:999px;padding:2px 9px;margin-left:6px;cursor:pointer;vertical-align:middle" title="'+hint+'">'+col[2]+' '+_TRI_LBL[st]+'</button>';
+}
+function _triSync(){ window._triRev=window._triRev||{}; _TRI_GRUPOS.forEach(function(g){ var inf=_triInferForm(g); if(inf!=='pendiente') window._triRev[g.k]=inf; else if(window._triRev[g.k]!=='sin_hallazgos') window._triRev[g.k]='pendiente'; _triPintarChip(g); }); }
+function _triTap(k){ var g=_triG(k); if(!g) return; window._triRev=window._triRev||{}; var st=_triEstadoForm(g);
+  if(st==='presente') return;
+  if(st==='pendiente'){ window._triRev[k]='sin_hallazgos'; if(g.tipo==='cb'){ Array.prototype.forEach.call(document.querySelectorAll('.'+g.cls),function(c){ c.checked=(c.value==='Ninguna referida'); }); } }
+  else { window._triRev[k]='pendiente'; if(g.tipo==='cb'){ Array.prototype.forEach.call(document.querySelectorAll('.'+g.cls),function(c){ if(c.value==='Ninguna referida') c.checked=false; }); } }
+  _triSync();
+}
+function _triInit(prev){ window._triRev={}; if(prev&&typeof prev==='object'){ Object.keys(prev).forEach(function(k){ window._triRev[k]=prev[k]; }); }
+  _TRI_GRUPOS.forEach(function(g){ var el=g.tipo==='text'?document.getElementById(g.id):null; if(el&&!el._triHook){ el._triHook=1; el.addEventListener('input',function(){ _triSync(); }); } if(g.obs){ var o=document.getElementById(g.obs); if(o&&!o._triHook){ o._triHook=1; o.addEventListener('input',function(){ _triSync(); }); } } });
+  _triSync();
+}
+function _triRecolectar(){ window._triRev=window._triRev||{}; var out={}; _TRI_GRUPOS.forEach(function(g){ out[g.k]=_triEstadoForm(g); }); return out; }
+// Estado para DISPLAY (expediente/reporte) desde lo GUARDADO; histórico sin el campo → "Sin información
+// registrada", salvo que tenga info positiva real (entonces 'presente', para no esconderla).
+function _triEstadoDeDatos(p,k){ try{ var sc=(p&&p.seguridadClinica)||{}; var rev=sc.revisado||null; if(rev&&rev[k]) return rev[k];
+  var g=_triG(k); if(!g) return 'sin_info';
+  if(g.tipo==='text'){ var an=(p&&p.antecedentes)||{}; var mapT={antecedentes:an.patologicos,cirugias:an.cirugias,medicamentos:an.medicamentos}; var t=String(mapT[k]||'').trim(); return (t && !_triEsNegativo(t))?'presente':'sin_info'; }
+  var arrMap={condiciones:sc.condiciones,implantes:sc.implantes,banderasRojas:sc.banderasRojas}; var arr=arrMap[k]||[]; var real=(Array.isArray(arr)?arr:[]).filter(function(x){return x&&x!=='Ninguna referida'&&x!=='Ninguna';}); return real.length?'presente':'sin_info';
+}catch(_){ return 'sin_info'; } }
+function _triResumenSeguridad(p){ return _TRI_GRUPOS.map(function(g){ return {k:g.k,label:g.label,estado:_triEstadoDeDatos(p,g.k)}; }); }
 var _segOpen=false;
 function toggleSeguridad(){
   _segOpen=!_segOpen;
@@ -15183,7 +15234,8 @@ function _soapSeguridadHTML(p){
   if(!_segNegDefault(sc.condicionesObs)) cond.push(String(sc.condicionesObs).trim());
   impl=dedup(impl); cond=dedup(cond);
   var precaucion=!!sc.tienePrecaucion;
-  if(!alergias && !contra && !banderas.length && !impl.length && !cond.length && !precaucion) return '';
+  var triPend=[]; try{ if(sc.revisado&&Array.isArray(_TRI_GRUPOS)) _TRI_GRUPOS.forEach(function(g){ if(sc.revisado[g.k]==='pendiente') triPend.push(g.label); }); }catch(_){}
+  if(!alergias && !contra && !banderas.length && !impl.length && !cond.length && !precaucion && !triPend.length) return '';
   var blob=(contra+' '+banderas.join(' ')+' '+impl.join(' ')+' '+cond.join(' ')).toLowerCase();
   try{ blob=blob.normalize('NFD').replace(/[̀-ͯ]/g,''); }catch(_){}
   var rojo=/marcapaso|desfibrilador|\bdai\b|anticoagul|cancer|oncolog|tumor|linfoma|leucemia|metastas|osteosintesis|protesis|\bmetal|\bplaca\b|\bclavo|tornillo|embaraz|trombos|\btvp\b/.test(blob);
@@ -15202,6 +15254,7 @@ function _soapSeguridadHTML(p){
   return '<div style="margin:0 14px 12px;background:'+bg+';border:1.5px solid '+bd+';border-left:6px solid '+bd+';border-radius:12px;padding:11px 14px">'
     +'<div style="font-size:12px;font-weight:800;color:'+col+';text-transform:uppercase;letter-spacing:.4px">'+titulo+'</div>'
     +filas
+    +(triPend.length?'<div style="font-size:11px;color:#6B7280;margin-top:7px">⚪ Pendiente de revisar (confirmar con el paciente): '+escapeHTML(triPend.join(', '))+'</div>':'')
     +(metalImpl?'<div style="font-size:11px;color:#B91C1C;margin-top:7px;font-weight:700">⚡ Metal / osteosíntesis / implante: NO aplicar radiofrecuencia (tecar) ni electroterapia sobre la zona.</div>':'')
     +'<div style="font-size:11px;color:#8A6D1A;margin-top:7px;font-weight:600">Verifica antes de aplicar agentes físicos (tecar, US, ondas, electro, termo, láser) o ejercicio de carga.</div>'
     +'</div>';
@@ -22451,6 +22504,24 @@ var _VCAP_MAPA={
   dorsal:{sitio:['Paravertebrales dorsales','Interescapular','Articulaciones costovertebrales'],musc:['Romboides','Trapecio medio','Paravertebrales dorsales','Elevador de la escápula'],prueba:['Adams (escoliosis)','Compresión costal']},
   _general:{sitio:['Punto doloroso','Inserción tendinosa','Articulación'],musc:['Músculo afectado','Grupo agonista','Grupo antagonista'],prueba:['Resistencia isométrica','Estiramiento provocativo']}
 };
+/* ===== FAVORITOS DE CAPTURA (Ronda 4, §4 doc 36): contextuales por zona, 1 toque, en los cubos ya
+   existentes (sitio / prueba) para mantener diferenciados "sitios anatómicos" vs "pruebas especiales".
+   Mediciones (goniometría→medidor, dinamometría→fuerza), edema (godete/perímetros→derma) se REUSAN donde
+   ya viven; reglas de decisión / tamiz neurológico van en el cubo aparte `otros` (no son prueba provocativa). */
+(function(){ try{
+  // ⭐ transversal: cicatriz / herida quirúrgica en TODAS las zonas (sitio de palpación)
+  Object.keys(_VCAP_MAPA).forEach(function(z){ var s=_VCAP_MAPA[z].sitio; if(s && s.indexOf('Cicatriz / herida quirúrgica')<0) s.unshift('Cicatriz / herida quirúrgica'); });
+  var add=function(z,cubo,items){ var a=_VCAP_MAPA[z]&&_VCAP_MAPA[z][cubo]; if(!a){ if(_VCAP_MAPA[z]) _VCAP_MAPA[z][cubo]=items.slice(); return; } items.forEach(function(it){ if(a.indexOf(it)<0) a.push(it); }); };
+  // sitios específicos
+  add('hombro','sitio',['Bursa subacromial']); add('cadera','sitio',['Bursa trocantérea']); add('muneca_mano','sitio',['Tabaquera anatómica']);
+  // pruebas especiales (provocativas) específicas
+  add('hombro','prueba',['Speed','Cross-body (aducción horizontal)']); add('rodilla','prueba',['Pivot shift']);
+  add('tobillo_pie','prueba',['Elevación de talón (apoyo monopodal)']); add('cadera','prueba',['Scour (cuadrante)']);
+  // cubo APARTE `otros`: reglas de decisión / tamiz neurológico / mediciones de función (NO prueba provocativa)
+  add('tobillo_pie','otros',['🧭 Reglas de Ottawa (tobillo/pie)']); add('rodilla','otros',['🧭 Reglas de Ottawa (rodilla)','🏃 Hop test / LSI (función)']);
+  add('lumbar','otros',['↔️ Centralización (McKenzie)','🧠 Tamiz neurológico por raíz']); add('cuello','otros',['🧠 ULTT (tensión neural MMSS)','🧠 Hoffmann (tamiz mielopatía)']);
+  add('codo','otros',['🧠 Tinel cubital']); add('dorsal','otros',['📏 Expansión torácica (cm)']);
+}catch(_){} })();
 var _VCAP_ZN={hombro:'del hombro',rodilla:'de la rodilla',tobillo_pie:'del tobillo',lumbar:'de la zona lumbar',cuello:'del cuello',codo:'del codo',muneca_mano:'de la muñeca / mano',cadera:'de la cadera',dorsal:'de la zona dorsal'};
 var _VCAP_ZS={hombro:'hombro',rodilla:'rodilla',tobillo_pie:'tobillo/pie',lumbar:'lumbar',cuello:'cervical',codo:'codo',muneca_mano:'muñeca/mano',cadera:'cadera',dorsal:'dorsal'};
 var _VCAP_IN={sig:'n-inflamacion',pal:'n-palpacion',prb:'n-pruebas'};
@@ -22565,7 +22636,7 @@ function _vcapSigB(k,v){var b=_VCAP.sig.build;b[k]=(b[k]===v?'':v);_vcapRenderSe
 function _vcapSigExtra(v){var b=_VCAP.sig.build,i=b.extra.indexOf(v);if(i<0)b.extra.push(v);else b.extra.splice(i,1);_vcapRenderSec('sig');}
 // Concordancia de género: signos femeninos y zonas femeninas (por el artículo de _VCAP_ZN "de la…")
 var _SIG_FEM={'Equimosis':1};
-var _ZN_FEM={rodilla:1,lumbar:1,muneca_mano:1,cadera:1,dorsal:1};
+var _ZN_FEM={rodilla:1,lumbar:1,muneca_mano:1,cadera:1,dorsal:1,cuello:1}; // cuello→display "cervical" (región cervical, femenina) → "cervical derecha"
 function _vcapAdjGrado(base,masc){var low=String(base||'').toLowerCase();return masc?low.replace(/ada$/,'ado'):low;} // Moderada→moderado (masc); Leve invariante
 function _vcapLadoConc(lado,masc){var l=String(lado||'').toLowerCase();if(!l||l==='bilateral')return l;return masc?l:l.replace(/o$/,'a');} // izquierdo→izquierda si zona femenina
 function _vcapRegConc(r){var s=String(r||'');if(/^regi/i.test(s)||/^difus/i.test(s))return s.toLowerCase();return 'región '+s.toLowerCase();} // Anteromedial→región anteromedial
@@ -22610,7 +22681,8 @@ function _vcapPalAdd(){var b=_VCAP.pal.build;if(_vcapFaltanPal(b).length)return;
   _vcapAppend('pal',_vcapCap(line));_VCAP.pal.estado='con';_VCAP.pal.build=null;_vcapRenderSec('pal');}
 /* ---- PRUEBAS ---- */
 function _vcapBodyPrb(S){ if(S.estado!=='real'){ return S.estado==='noeval'?_vcapMotivoHTML('prb'):''; }
-  var m=_vcapCat(_vcapSecZona('prb')), html=_vcapZonaPickerHTML('prb')+'<div class="vcap-gl">Prueba de esta zona</div><div class="vcap-chips">'+m.prueba.map(function(s){return '<button type="button" class="vcap-chip" onclick="_vcapPrbOpen(\''+_vcapEsc(s)+'\')">'+_vcapHt(s)+'</button>';}).join('')+'<button type="button" class="vcap-chip add" onclick="_vcapPrbOpen(\'Otra\')">Otra…</button></div>';
+  var m=_vcapCat(_vcapSecZona('prb')), html=_vcapZonaPickerHTML('prb')+'<div class="vcap-gl">Prueba de esta zona</div><div class="vcap-chips">'+m.prueba.map(function(s){return '<button type="button" class="vcap-chip" onclick="_vcapPrbOpen(\''+_vcapEsc(s)+'\')">'+_vcapHt(s)+'</button>';}).join('')+'<button type="button" class="vcap-chip add" onclick="_vcapPrbOpen(\'Otra\')">Otra…</button></div>'
+    + ((m.otros&&m.otros.length)?('<div class="vcap-gl">Reglas / tamiz / neurológico <span style="font-weight:400;color:#8a93a3">· no es prueba provocativa</span></div><div class="vcap-chips">'+m.otros.map(function(s){return '<button type="button" class="vcap-chip" onclick="_vcapPrbOpen(\''+_vcapEsc(s)+'\',1)">'+_vcapHt(s)+'</button>';}).join('')+'</div>'):'');
   var b=S.build; if(b){ var motLbl=b.res==='No realizada'?'Motivo (por qué no se realizó)':'Respuesta observada (opcional)';
     html+='<div class="vcap-builder"><div class="vcap-bn">🧪 '+(b.name==='Otra'?'Otra prueba':_vcapHt(b.name))+'<span class="vcap-breg">'+_vcapHt(_vcapZS(b.zona))+'</span></div>'+
       (b.name==='Otra'?'<div class="vcap-sl">Nombre</div><input class="vcap-in" value="'+_vcapHt(b.custom||'')+'" oninput="_vcapField(\'prb\',\'custom\',this.value)" placeholder="Nombre de la prueba">':'')+
@@ -22620,9 +22692,9 @@ function _vcapBodyPrb(S){ if(S.estado!=='real'){ return S.estado==='noeval'?_vca
       _vcapAddBtn('prb',_vcapFaltanPrb(b),'_vcapPrbAdd()','Agregar prueba')+'</div>'; }
   return html;
 }
-function _vcapPrbOpen(name){_VCAP.prb.build={name:name,custom:'',res:'',lado:'',resp:'',zona:_vcapSecZona('prb')};_vcapRenderSec('prb');}
+function _vcapPrbOpen(name,cat){_VCAP.prb.build={name:name,custom:'',res:'',lado:'',resp:'',zona:_vcapSecZona('prb'),categoria:cat?'otros':''};_vcapRenderSec('prb');}
 function _vcapPrbB(k,v){var b=_VCAP.prb.build;b[k]=(b[k]===v?'':v);_vcapRenderSec('prb');}
-function _vcapPrbAdd(){var b=_VCAP.prb.build;if(_vcapFaltanPrb(b).length)return;var name=b.name==='Otra'?b.custom.trim():b.name,zs=_vcapZS(b.zona);var line=name+(zs?' ('+zs+')':'')+' '+b.lado.toLowerCase()+': '+b.res.toLowerCase();if(b.resp)line+=' — '+b.resp;_vcapPushEst('prb',{prueba:name,resultado:b.res,respuesta:(b.resp||''),lado:b.lado,zona:b.zona,texto:line});_vcapAppend('prb',line);_VCAP.prb.estado='real';_VCAP.prb.build=null;_vcapRenderSec('prb');}
+function _vcapPrbAdd(){var b=_VCAP.prb.build;if(_vcapFaltanPrb(b).length)return;var name=b.name==='Otra'?b.custom.trim():b.name,zs=_vcapZS(b.zona);var line=name+(zs?' ('+zs+')':'')+' '+b.lado.toLowerCase()+': '+b.res.toLowerCase();if(b.resp)line+=' — '+b.resp;_vcapPushEst('prb',{prueba:name,resultado:b.res,respuesta:(b.resp||''),lado:b.lado,zona:b.zona,categoria:(b.categoria||''),texto:line});_vcapAppend('prb',line);_VCAP.prb.estado='real';_VCAP.prb.build=null;_vcapRenderSec('prb');}
 /* ---- CAPA ESTRUCTURADA: valoracion.hallazgos[] (conecta alta → SOAP → reporte) ---- */
 var _VCAP_EST={sig:[],pal:[],prb:[]};
 function _vcapHoyISO(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
@@ -22684,8 +22756,10 @@ function _valStagePendDescripcion(){
 }
 // CONFIRMAR el borrador en el expediente al GUARDAR: crea/actualiza h.reeval con el notaId REAL. Devuelve nº de cambios.
 function _valAhoraFmt(){ var d=new Date(); try{ return d.toLocaleDateString('es-MX')+' '+d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}); }catch(_e){ return d.toISOString().slice(0,16).replace('T',' '); } }
-// Quién REGISTRÓ esta reevaluación (prioriza quién atendió; si no, el usuario con sesión).
-function _valAutorNota(p,notaId){ var na=(Array.isArray(p&&p.soap)?p.soap.find(function(s){return s&&s.id===notaId;}):null); if(na){ if(Array.isArray(na.atendidoPor)&&na.atendidoPor.length) return na.atendidoPor.join(', '); if(na.terapeuta) return String(na.terapeuta); } return (typeof currentUser!=='undefined'&&currentUser&&currentUser.name)||''; }
+// Trazabilidad de la nota en 3 roles distintos (pueden ser 3 personas):
+//   ATENDIÓ  = quién vio al paciente (nota.atendidoPor)   REGISTRÓ = autor de la nota (nota.terapeuta)   MODIFICÓ = quién corrige ahora
+function _valQuienAtendio(p,notaId){ var na=(Array.isArray(p&&p.soap)?p.soap.find(function(s){return s&&s.id===notaId;}):null); if(na&&Array.isArray(na.atendidoPor)&&na.atendidoPor.length) return (typeof _rcNombresProf==='function')?_rcNombresProf(na.atendidoPor):na.atendidoPor.join(', '); return ''; }
+function _valQuienRegistro(p,notaId){ var na=(Array.isArray(p&&p.soap)?p.soap.find(function(s){return s&&s.id===notaId;}):null); if(na&&na.terapeuta) return (typeof _rcNombreProf==='function')?_rcNombreProf(na.terapeuta):String(na.terapeuta); return (typeof currentUser!=='undefined'&&currentUser&&currentUser.name)||''; }
 function _valStageApply(p, notaId){
   var st=window._valStg; if(!st)return 0; var S=_valSesion(); var n=0;
   var _editor=(typeof currentUser!=='undefined'&&currentUser&&currentUser.name)||'';
@@ -22704,9 +22778,10 @@ function _valStageApply(p, notaId){
     if('resultado' in m) e.resultado=m.resultado;
     if('respuesta' in m) e.respuesta=m.respuesta;
     if('nota' in m) e.nota=m.nota;
-    // Trazabilidad: quién la registró (una vez, en alta) y quién/ cuándo la corrigió (en edición real).
-    if(nueva){ if(!e.registradoPor) e.registradoPor=_valAutorNota(p,notaId); if(!e.registradoEn) e.registradoEn=_valAhoraFmt(); }
-    else if(_cambio){ e.editadoPor=_editor; e.editadoEn=_valAhoraFmt(); }
+    // Trazabilidad SIN sobrescribir ni duplicar — 3 roles posibles: ATENDIÓ (atendidoPor de la nota) ·
+    // REGISTRÓ (autor/terapeuta) · MODIFICÓ (quién corrige ahora). La fecha clínica (e.fecha) nunca se toca aquí.
+    if(nueva){ if(!e.atendioPor) e.atendioPor=_valQuienAtendio(p,notaId); if(!e.registradoPor) e.registradoPor=_valQuienRegistro(p,notaId); if(!e.registradoEn) e.registradoEn=_valAhoraFmt(); }
+    else if(_cambio){ e.editadoPor=_rcNombreProf(_editor); e.editadoEn=_valAhoraFmt(); }
     n++;
   });
   return n;
@@ -22786,6 +22861,13 @@ function _rcEstadoLatest(h){ // estado más reciente del hallazgo (por fecha,ts)
   var last=ord[ord.length-1]; return {estado:last.estado||'', resultado:last.resultado||'', fecha:last.fecha||'', estadoActual:last.estadoActual||''};
 }
 function _rcStripZonaLado(texto, zona, lado){ var t=String(texto||''); try{ var zl=(typeof _vcapZS==='function')?_vcapZS(zona):zona; if(zl) t=t.replace(' ('+zl+')',''); if(lado){ t=t.replace(new RegExp(',\\s*'+lado.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b'),''); } }catch(_){} return t.trim(); }
+// Concordancia anatómica para el reporte: ¿la región mostrada es femenina? (→ "derecha/izquierda")
+function _rcRegFem(disp){ var d=String(disp||'').toLowerCase().trim(); if(!d) return false; if(/(^|[\s\/])(cervical|lumbar|dorsal|sacr|sacroil|col(u)?mna|regi[oó]n|cabeza|pierna|mano|mu[ñn]eca|rodilla|cadera|r[oó]tula|esc[aá]pula|clav[ií]cula|pelvis|cresta|espina|fosa|articulaci[oó]n|zona)/.test(d)) return true; var last=d.split('/')[0].trim(); if(/a$/.test(last)) return true; return false; }
+// Código de profesional ('DAF') → nombre legible ('Dafne'); nombre ya legible pasa igual. Sin duplicar.
+function _rcNombreProf(x){ var s=String(x||'').trim(); if(!s) return ''; var u=s.toUpperCase(); if(typeof TERAPEUTA_COD2CAL!=='undefined'&&TERAPEUTA_COD2CAL[u]) return TERAPEUTA_COD2CAL[u]; return s; }
+function _rcNombresProf(arr){ var a=Array.isArray(arr)?arr:(arr?[arr]:[]); var seen={},out=[]; a.forEach(function(x){ var n=_rcNombreProf(x); if(n&&!seen[n.toLowerCase()]){seen[n.toLowerCase()]=1;out.push(n);} }); return out.join(', '); }
+// ¿El texto es una indicación REAL para la próxima sesión, o un token trivial ("ok", "sí") sin valor clínico?
+function _rcIndicReal(txt){ var s=String(txt||'').trim(); if(!s) return ''; var low=s.toLowerCase().replace(/[.\s]+$/,''); var trivial={'ok':1,'okay':1,'sí':1,'si':1,'no':1,'n/a':1,'na':1,'bien':1,'ninguno':1,'ninguna':1,'nada':1,'-':1,'—':1,'x':1,'listo':1,'todo bien':1,'sin':1}; if(trivial[low]) return ''; if(low.length<3) return ''; return s; }
 function _valReporteClinico(p){
   if(!p) return '(Sin paciente.)';
   var V=(p.valoracion)||{}; var hoyISO=(typeof _vcapHoyISO==='function')?_vcapHoyISO():new Date().toISOString().slice(0,10);
@@ -22801,10 +22883,10 @@ function _valReporteClinico(p){
   // región + lado presentes (de los hallazgos; si no hay, del motivo)
   var zlSet=[]; hs.forEach(function(h){ var z=h.zona||'', l=h.lado||''; var k=z+'|'+l; if(z&&zlSet.indexOf(k)<0) zlSet.push(k); });
   if(!zlSet.length){ var zp=_soapClinVal(p.motivo&&p.motivo.zonaPrincipal), lp=_soapClinVal(p.motivo&&p.motivo.lado); if(zp) zlSet.push(zp+'|'+lp); }
-  var regionTxt=zlSet.map(function(k){ var pz=k.split('|'); var zl=(typeof _vcapZS==='function')?_vcapZS(pz[0]):pz[0]; return zl+(pz[1]?(' '+pz[1].toLowerCase()):''); }).join(' · ')||'no documentada';
+  var regionTxt=zlSet.map(function(k){ var pz=k.split('|'); var zl=(typeof _vcapZS==='function')?_vcapZS(pz[0]):pz[0]; var ld=pz[1]?_vcapLadoConc(pz[1], !_rcRegFem(zl)):''; return zl+(ld?(' '+ld):''); }).join(' · ')||'no documentada'; // concordancia: "cervical derecha", "hombro derecho"
   // EVA inicial y última registrada (con fecha)
   var evaIni=_soapClinVal(V.eva);
-  var evaUlt=null; for(var i=notas.length-1;i>=0;i--){ var n=notas[i]; var vf=(n.evaF!=null&&n.evaF!=='')?n.evaF:((n.evaI!=null&&n.evaI!=='')?n.evaI:null); if(vf!=null){ evaUlt={val:vf, fecha:n.fecha, num:(Number(n.num)||null)}; break; } }
+  var evaUlt=null; for(var i=notas.length-1;i>=0;i--){ var n=notas[i]; var hasI=(n.evaI!=null&&n.evaI!==''), hasF=(n.evaF!=null&&n.evaF!==''); if(hasI||hasF){ evaUlt={entrada:(hasI?n.evaI:null), salida:(hasF?n.evaF:null), fecha:n.fecha, num:(Number(n.num)||null)}; break; } }
   // buckets de evolución (SOLO de reevaluaciones reales marcadas por el fisio)
   var bMejoro=[],bResuelto=[],bPersiste=[],bEmpeoro=[],bSinReev=[];
   hs.forEach(function(h){ var nombre=(h.estructuras&&h.estructuras.length)?h.estructuras.join(', '):(h.prueba||String(h.texto||'').split(' (')[0].split(' · ')[0]); var st=_rcEstadoLatest(h);
@@ -22813,6 +22895,10 @@ function _valReporteClinico(p){
     else if(st.resultado){ /* prueba reevaluada */ (/(negativ|resuelt)/i.test(st.resultado)?bResuelto:bPersiste).push(nombre+' ['+st.resultado+']'); }
     else bSinReev.push(nombre);
   });
+  // Empeoramientos intermedios DOCUMENTADOS (marca 'empeoro' en algún momento) aunque el estado actual sea mejor.
+  // Factual; NO se llama "recaída" (esa palabra se reserva para cuando el fisio la escriba explícitamente).
+  var empeoroHist=[];
+  hs.forEach(function(h){ var rs=(h.reeval||[]); var evs=rs.filter(function(r){return r.estado==='empeoro';}); if(!evs.length)return; var st=_rcEstadoLatest(h); if(st&&st.estado==='empeoro')return; var nom=(h.estructuras&&h.estructuras.length)?h.estructuras.join(', '):(h.prueba||String(h.texto||'').split(' (')[0].split(' · ')[0]); var fch=evs.map(function(r){return _rcFechaTag(r.fecha,hoyISO);}).join(', '); empeoroHist.push(nom+' (empeoró '+fch+(st&&st.estado?('; luego '+_valEstadoLabel(st.estado).toLowerCase()):'')+')'); });
   // restricciones vigentes (seguridadClinica + planTto.contraindicaciones), descartando negativos
   var sc=p.seguridadClinica||{}; var restr=[];
   function _pushNoNeg(arr){ (Array.isArray(arr)?arr:(arr?[arr]:[])).forEach(function(x){ var s=_soapClinVal(x); if(s && !(typeof _segNegDefault==='function'&&_segNegDefault(s)) && !/^sin\s|ningun|no\s+refier/i.test(s) && restr.indexOf(s)<0) restr.push(s); }); }
@@ -22831,15 +22917,22 @@ function _valReporteClinico(p){
   L2('╔═══ RESUMEN RÁPIDO (lectura ~15 s) ═══╗');
   L2('• Dx / motivo: '+(dxMed||motivo||'no documentado'));
   L2('• Región / lado: '+regionTxt);
+  var _posR=(typeof _rcPostopResumen==='function')?_rcPostopResumen(p):''; if(_posR) L2('• 🩹 Post-op: '+_posR);
   L2('• Sesiones registradas: '+notas.length+(ultNota?(' · última '+_rcFechaTag(ultNota.fecha,hoyISO)):''));
-  L2('• EVA inicial: '+(evaIni?evaIni+'/10':'no documentada')+'  ·  EVA última registrada: '+(evaUlt?(evaUlt.val+'/10 ('+_rcFechaTag(evaUlt.fecha,hoyISO)+(evaUlt.num?(' · sesión '+evaUlt.num):'')+')'):'no registrada'));
+  L2('• EVA inicial: '+(evaIni?evaIni+'/10':'no documentada'));
+  L2('• EVA última sesión'+(evaUlt?(' ('+_rcFechaTag(evaUlt.fecha,hoyISO)+(evaUlt.num?(' · sesión '+evaUlt.num):'')+')'):'')+': '+(evaUlt?('entrada '+(evaUlt.entrada!=null?evaUlt.entrada+'/10':'sin registrar')+' → salida '+(evaUlt.salida!=null?evaUlt.salida+'/10':'sin registrar')):'sin registrar'));
   L2('• Mejoró: '+(bMejoro.length?bMejoro.join('; '):'—'));
   L2('• Resuelto: '+(bResuelto.length?bResuelto.join('; '):'—'));
   L2('• Persiste: '+(bPersiste.length?bPersiste.join('; '):'—'));
   L2('• Empeoró: '+(bEmpeoro.length?bEmpeoro.join('; '):'—'));
+  if(empeoroHist.length) L2('• ⚠ Empeoramiento documentado (intermedio): '+empeoroHist.join('; '));
   L2('• Sin reevaluar: '+(bSinReev.length?bSinReev.join('; '):'—'));
   L2('• Restricciones vigentes: '+(restr.length?restr.join('; '):'ninguna documentada'));
-  L2('• Pendiente próxima sesión: '+((planProx?planProx:'')+(pend.length?((planProx?' · ':'')+'explorar: '+pend.join(', ')):''))||'no documentado');
+  var _trevS=(typeof _triResumenSeguridad==='function')?_triResumenSeguridad(p):[]; var _pendS=_trevS.filter(function(x){return x.estado==='pendiente'||x.estado==='sin_info';});
+  if(_pendS.length) L2('• ⚠ Seguridad/antecedentes SIN revisar o sin información: '+_pendS.map(function(x){return x.label;}).join(', '));
+  var indicProx=_rcIndicReal(planProx);
+  L2('• Indicación próxima sesión: '+(indicProx||'sin indicación documentada'));
+  if(pend.length) L2('• Por explorar/registrar (no evaluado aún): '+pend.join(', '));
   L2('╚'+Array(42).join('═')+'╝');
   L2('');
   // ============ 1. RESUMEN CLÍNICO ============
@@ -22852,7 +22945,12 @@ function _valReporteClinico(p){
   // ============ 2. SEGURIDAD, RESTRICCIONES Y PRECAUCIONES ============
   L2('── 2. SEGURIDAD, RESTRICCIONES Y PRECAUCIONES ──');
   if(restr.length){ restr.forEach(function(r){ L2('⚠️ '+r); }); } else { L2('Sin restricciones/contraindicaciones documentadas. (Verificar en el expediente antes de aplicar agentes físicos.)'); }
+  var trev=(typeof _triResumenSeguridad==='function')?_triResumenSeguridad(p):[];
+  if(trev.length){ L2('Estado de revisión: '+trev.map(function(x){return x.label+' — '+(_TRI_LBL[x.estado]||x.estado);}).join(' · ')); var pR=trev.filter(function(x){return x.estado==='pendiente'||x.estado==='sin_info';}); if(pR.length) L2('⚠️ Confirmar con el paciente (sin revisar / sin información): '+pR.map(function(x){return x.label;}).join(', ')); }
   L2('');
+  // ============ 2b. SEGUIMIENTO POSOPERATORIO (contextual) ============
+  var _posL=(typeof _rcPostopLineas==='function')?_rcPostopLineas(p):[];
+  if(_posL.length){ L2('── 2b. SEGUIMIENTO POSOPERATORIO ──'); _posL.forEach(function(l){ L2(l); }); L2('⚠️ La fase y los criterios los fija el profesional/cirujano; el tiempo transcurrido es informativo, no autoriza progresar.'); L2(''); }
   // ============ 3. OBJETIVOS TERAPÉUTICOS ============
   L2('── 3. OBJETIVOS TERAPÉUTICOS ──');
   if(objCP) L2('Corto plazo: '+objCP);
@@ -22864,13 +22962,13 @@ function _valReporteClinico(p){
   L2('── 4. EVOLUCIÓN CLÍNICA (objetiva y subjetiva) ──');
   L2('Las mediciones muestran su fecha; «HOY» = medida en esta sesión. La valoración inicial se conserva.');
   // EVA trayectoria por sesión
-  var evaSerie=notas.filter(function(n){return (n.evaI!=null&&n.evaI!=='')||(n.evaF!=null&&n.evaF!=='');}).map(function(n){ var a=(n.evaI!=null&&n.evaI!=='')?n.evaI:'?'; var b=(n.evaF!=null&&n.evaF!=='')?n.evaF:'?'; return _rcFechaTag(n.fecha,hoyISO)+(n.num?(' (s'+n.num+')'):'')+': '+a+'→'+b; });
+  var evaSerie=notas.filter(function(n){return (n.evaI!=null&&n.evaI!=='')||(n.evaF!=null&&n.evaF!=='');}).map(function(n){ var a=(n.evaI!=null&&n.evaI!=='')?n.evaI:'sin registrar'; var b=(n.evaF!=null&&n.evaF!=='')?n.evaF:'sin registrar'; return _rcFechaTag(n.fecha,hoyISO)+(n.num?(' (s'+n.num+')'):'')+': '+a+'→'+b; });
   L2('Dolor (EVA) inicial: '+(evaIni?evaIni+'/10':'no documentado'));
   if(evaSerie.length) L2('Dolor (EVA) por sesión: '+evaSerie.join('  |  '));
   // hallazgos agrupados por región+lado (§2), sin repetir zona/lado por línea
   var grupos={}; hs.forEach(function(h){ var k=(h.zona||'')+'|'+(h.lado||''); (grupos[k]=grupos[k]||[]).push(h); });
   Object.keys(grupos).forEach(function(k){
-    var pz=k.split('|'); var zl=(typeof _vcapZS==='function')?_vcapZS(pz[0]):pz[0]; var header=(zl?zl.toUpperCase():'(zona s/d)')+(pz[1]?(' — '+pz[1]):'');
+    var pz=k.split('|'); var zl=(typeof _vcapZS==='function')?_vcapZS(pz[0]):pz[0]; var ldH=pz[1]?_vcapLadoConc(pz[1], !_rcRegFem(zl)):''; var header=(zl?zl.toUpperCase():'(zona s/d)')+(ldH?(' — '+ldH):'');
     if(zlSet.length>1 || Object.keys(grupos).length>1) L2('  ▸ '+header);
     grupos[k].forEach(function(h){
       var etqOrigen=(h.fuente==='soap')?'Nuevo':'Inicial';   // §2: hallazgo agregado desde SOAP = "Nuevo", nunca inicial
@@ -22878,7 +22976,7 @@ function _valReporteClinico(p){
       var cuerpo=_rcStripZonaLado(h.texto, h.zona, h.lado);
       L2('  • '+etqOrigen+' ('+_rcFechaTag(h.fechaAlta,hoyISO)+')'+(pe?(' ['+pe+']'):'')+': '+cuerpo);
       var rs=(h.reeval||[]).slice().sort(function(a,b){ var fa=a.fecha||'',fb=b.fecha||''; if(fa!==fb)return fa<fb?-1:1; return (a.ts||0)-(b.ts||0); });
-      if(rs.length){ rs.forEach(function(r){ var info=notaInfo[String(r.notaId)]; var ses=(info&&info.num)?(' · sesión '+info.num):''; var corr=(r.editadoPor&&r.editadoEn)?(' [corregido '+r.editadoEn+(r.editadoPor?(' por '+r.editadoPor):'')+']'):''; L2('      – '+_rcFechaTag(r.fecha,hoyISO)+ses+' · '+((typeof _valScopeLbl==='function')?_valScopeLbl(r):'')+': '+((typeof _valEntradaTxt==='function')?_valEntradaTxt(r):(r.estado||r.resultado||''))+corr); }); }
+      if(rs.length){ rs.forEach(function(r){ var info=notaInfo[String(r.notaId)]; var ses=(info&&info.num)?(' · sesión '+info.num):''; var corr=(r.editadoPor&&r.editadoEn)?(' [corregido '+r.editadoEn+(r.editadoPor?(' por '+_rcNombreProf(r.editadoPor)):'')+']'):''; L2('      – '+_rcFechaTag(r.fecha,hoyISO)+ses+' · '+((typeof _valScopeLbl==='function')?_valScopeLbl(r):'')+': '+((typeof _valEntradaTxt==='function')?_valEntradaTxt(r):(r.estado||r.resultado||''))+corr); }); }
       else { L2('      – sin reevaluar (último registro: '+_rcFechaTag(h.fechaAlta,hoyISO)+')'); }
     });
   });
@@ -22890,16 +22988,16 @@ function _valReporteClinico(p){
   L2('');
   // ============ 5. TRATAMIENTO APLICADO Y RESPUESTA ============
   L2('── 5. TRATAMIENTO APLICADO Y RESPUESTA (lo documentado por sesión) ──');
-  if(notas.length){ notas.forEach(function(n){ var mods=(Array.isArray(n.modalidades)?n.modalidades.filter(Boolean):[]); var terap=(Array.isArray(n.atendidoPor)&&n.atendidoPor.length?n.atendidoPor.join(', '):'')||_soapClinVal(n.terapeuta); /* quién ATENDIÓ la sesión (continuidad/cambio de fisio), no el autor logueado */ var resp=_soapClinVal(n.a&&n.a.respuesta); var ev=((n.evaI!=null&&n.evaI!=='')?('EVA '+n.evaI+((n.evaF!=null&&n.evaF!=='')?('→'+n.evaF):'')):'');
-      L2('  • '+_rcFechaTag(n.fecha,hoyISO)+(n.num?(' · sesión '+n.num):'')+(terap?(' · '+terap):'')+': '+(mods.length?mods.join(', '):'(sin modalidades documentadas)')+(ev?(' · '+ev):'')+(resp?(' · respuesta: '+resp):'')); }); }
+  if(notas.length){ notas.forEach(function(n){ var mods=(Array.isArray(n.modalidades)?n.modalidades.filter(Boolean):[]); var atend=_rcNombresProf(n.atendidoPor); var autor=_soapClinVal(n.terapeuta); var quien=atend||_rcNombreProf(autor); /* ATENDIÓ (atendidoPor); si el autor difiere, se muestra REGISTRÓ aparte */ var regTag=(autor&&atend&&_rcNombreProf(autor).toLowerCase()!==atend.toLowerCase())?(' · registró: '+_rcNombreProf(autor)):''; var resp=_soapClinVal(n.a&&n.a.respuesta); var ev=((n.evaI!=null&&n.evaI!=='')?('EVA '+n.evaI+((n.evaF!=null&&n.evaF!=='')?('→'+n.evaF):'')):'');
+      L2('  • '+_rcFechaTag(n.fecha,hoyISO)+(n.num?(' · sesión '+n.num):'')+(quien?(' · atendió: '+quien):'')+regTag+': '+(mods.length?mods.join(', '):'(sin modalidades documentadas)')+(ev?(' · '+ev):'')+(resp?(' · respuesta: '+resp):'')); }); }
   else { L2('Sin sesiones de tratamiento registradas en este episodio.'); }
   L2('');
   // ============ 6. CONTINUIDAD TERAPÉUTICA Y PENDIENTES ============
   L2('── 6. CONTINUIDAD TERAPÉUTICA Y PENDIENTES ──');
-  if(planProx) L2('Plan / indicaciones de la última sesión: '+planProx);
-  if(bSinReev.length) L2('Pendiente de reevaluar: '+bSinReev.join('; '));
-  if(pend.length) L2('Pendiente de explorar/registrar: '+pend.join(', '));
-  if(!planProx && !bSinReev.length && !pend.length) L2('Sin pendientes documentados. Continuar según objetivos.');
+  if(indicProx) L2('Indicación documentada para la próxima sesión: '+indicProx);
+  else L2('Sin indicación explícita documentada para la próxima sesión (apartado no evaluado ≠ tarea pendiente).');
+  if(bSinReev.length) L2('Pendiente de reevaluar (medido antes, no reevaluado): '+bSinReev.join('; '));
+  if(pend.length) L2('Por explorar/registrar (no se exploró aún; no es "sin hallazgos"): '+pend.join(', '));
   L2('');
   L2('— Generado del expediente; solo información documentada. Mediciones con su fecha; «HOY» = medida en esta sesión. No se infieren diagnósticos ni mejorías.');
   return L.join('\n').trim();
@@ -23200,7 +23298,7 @@ function renderNuevoPaciente(){
   <div class="form-section">
     <div class="form-section-title">🏥 Antecedentes</div>
     <div class="form-group" style="margin-bottom:10px">
-      <div class="form-field"><div class="form-label">Antecedentes heredofamiliares</div><input class="form-input" id="n-patologicos" type="text" placeholder="Ej. diabetes, hipertensión, cáncer, cardiopatías u otros antecedentes familiares relevantes"><div class="chip-row"><button type="button" class="chip-quick" onclick="setCampoRapido('n-patologicos','Sin antecedentes heredofamiliares relevantes')">Sin antecedentes heredofamiliares relevantes</button></div></div>
+      <div class="form-field"><div class="form-label">Antecedentes heredofamiliares<span class="tri-chip-mount" id="tri-antecedentes"></span></div><input class="form-input" id="n-patologicos" type="text" placeholder="Ej. diabetes, hipertensión, cáncer, cardiopatías u otros antecedentes familiares relevantes"><div class="chip-row"><button type="button" class="chip-quick" onclick="setCampoRapido('n-patologicos','Sin antecedentes heredofamiliares relevantes')">Sin antecedentes heredofamiliares relevantes</button></div></div>
     </div>
     <!-- LIVE: caja de seguridad que se actualiza al marcar condiciones/implantes/banderas/contraindicaciones. -->
     <div id="seg-live-alert"></div>
@@ -23208,14 +23306,14 @@ function renderNuevoPaciente(){
          Mismas clases sc-condicion / sc-condiciones-obs → siguen guardando en seguridadClinica. -->
     <div class="form-group" style="margin-bottom:10px">
       <div class="form-field">
-        <div class="form-label">Condiciones médicas <span style="color:var(--gray-400);font-weight:400">(personales patológicos)</span></div>
-        <div class="checkbox-grid" id="sc-condiciones-grid">${['Cáncer activo','Antecedente de cáncer','Hemofilia / trastorno de coagulación','Anticoagulantes','Diabetes','Hipertensión','Osteoporosis','Embarazo','Epilepsia','Alteración de sensibilidad','Alteración vascular','Infección activa','Herida abierta','Otro','Ninguna referida'].map(o=>`<label class="checkbox-item"><input type="checkbox" class="sc-condicion" value="${o}" ${o==='Ninguna referida'?'checked':''} style="width:16px;height:16px"> <span class="cb-label">${o}</span></label>`).join('')}</div>
+        <div class="form-label">Condiciones médicas <span style="color:var(--gray-400);font-weight:400">(personales patológicos)</span><span class="tri-chip-mount" id="tri-condiciones"></span></div>
+        <div class="checkbox-grid" id="sc-condiciones-grid">${['Cáncer activo','Antecedente de cáncer','Hemofilia / trastorno de coagulación','Anticoagulantes','Diabetes','Hipertensión','Osteoporosis','Embarazo','Epilepsia','Alteración de sensibilidad','Alteración vascular','Infección activa','Herida abierta','Otro','Ninguna referida'].map(o=>`<label class="checkbox-item"><input type="checkbox" class="sc-condicion" value="${o}" style="width:16px;height:16px"> <span class="cb-label">${o}</span></label>`).join('')}</div>
         <input class="form-input" id="sc-condiciones-obs" type="text" placeholder="Si marcaste 'Otro': especifica la condición aquí" style="margin-top:8px;font-size:15px;padding:14px;border:2px dashed var(--gray-300)">
       </div>
     </div>
     <div class="form-group">
-      <div class="form-field"><div class="form-label">Cirugías previas</div><input class="form-input" id="n-cirugias" type="text" placeholder="Ej: Apendicectomía 2018"><div class="chip-row"><button type="button" class="chip-oneshot" onclick="setCampoRapido('n-cirugias','Ninguna')">Sin cirugías previas relevantes</button></div></div>
-      <div class="form-field"><div class="form-label">Medicamentos actuales</div><div id="n-med-cond" style="display:none;margin-bottom:6px"></div><input class="form-input" id="n-medicamentos" type="text" placeholder="Otros medicamentos (o todos, si no los separas)"><div class="chip-row"><button type="button" class="chip-oneshot" onclick="setCampoRapido('n-medicamentos','Ninguno')">No toma medicamentos</button></div></div>
+      <div class="form-field"><div class="form-label">Cirugías previas<span class="tri-chip-mount" id="tri-cirugias"></span></div><input class="form-input" id="n-cirugias" type="text" placeholder="Ej: Apendicectomía 2018"><div class="chip-row"><button type="button" class="chip-oneshot" onclick="setCampoRapido('n-cirugias','Ninguna')">Sin cirugías previas relevantes</button></div></div>
+      <div class="form-field"><div class="form-label">Medicamentos actuales<span class="tri-chip-mount" id="tri-medicamentos"></span></div><div id="n-med-cond" style="display:none;margin-bottom:6px"></div><input class="form-input" id="n-medicamentos" type="text" placeholder="Otros medicamentos (o todos, si no los separas)"><div class="chip-row"><button type="button" class="chip-oneshot" onclick="setCampoRapido('n-medicamentos','Ninguno')">No toma medicamentos</button></div></div>
       <div class="form-field"><div class="form-label">🚫 Alergias <span class="req">*</span></div><input class="form-input" id="n-alergias" type="text" placeholder="Ej: Penicilina, AINES, látex. O escribir 'Ninguna'"><div class="chip-row"><button type="button" class="chip-oneshot" onclick="setCampoRapido('n-alergias','Ninguna')">Sin alergias conocidas</button></div></div>
       <div class="form-field"><div class="form-label" id="n-depo-label">Antecedentes deportivos</div><input class="form-input" id="n-deportivos" type="text" placeholder="Ej: Crossfit, natación..."><div class="chip-row"><button type="button" class="chip-quick" onclick="setCampoRapido('n-deportivos','No practica actividad deportiva')">No practica</button></div></div>
       <div class="form-field"><div class="form-label">Deporte y frecuencia</div><input class="form-input" id="n-deporte-freq" type="text" placeholder="Ej: Crossfit 4x semana"><div class="chip-row"><button type="button" class="chip-quick" onclick="setCampoRapido('n-deporte-freq','No aplica')">No aplica</button></div></div>
@@ -23242,7 +23340,7 @@ function renderNuevoPaciente(){
 
         <!-- BLOQUE 1 — Implantes (IDs idénticos para guardar/restaurar) -->
         <div class="seg-block">
-          <div class="seg-block-title">Aparatos / implantes</div>
+          <div class="seg-block-title">Aparatos / implantes<span class="tri-chip-mount" id="tri-implantes"></span></div>
           <div class="checkbox-grid" id="sc-implantes-grid">${['Marcapasos','Prótesis articular','Prótesis metálica','Material de osteosíntesis','Implante electrónico','Otro'].map(o=>`<label class="checkbox-item"><input type="checkbox" class="sc-implante" value="${o}" onchange="updateSegSummary()" style="width:16px;height:16px"> <span class="cb-label">${o}</span></label>`).join('')}</div>
           <input class="form-input" id="sc-implantes-detalle" type="text" placeholder="Si marcaste 'Otro': especifica ubicación / tipo" style="margin-top:8px;font-size:15px;padding:14px;border:2px dashed var(--gray-300)">
         </div>
@@ -23250,8 +23348,8 @@ function renderNuevoPaciente(){
         <!-- BLOQUE 2 — Banderas rojas (checkboxes): FUENTE ÚNICA desde fase 2 del reacomodo
              (valoracion.banderasRojas se deriva de aquí). -->
         <div class="seg-block">
-          <div class="seg-block-title">🚩 Banderas rojas</div>
-          <div class="checkbox-grid" id="sc-banderas-grid">${['Fiebre','Pérdida de peso inexplicable','Dolor nocturno severo no mecánico','Trauma importante reciente','Alteración neurológica progresiva','Pérdida de control de esfínteres','Sospecha de TVP','Dolor torácico','Disnea','Sangrado anormal','Ninguna referida'].map(o=>`<label class="checkbox-item"><input type="checkbox" class="sc-bandera" value="${o}" ${o==='Ninguna referida'?'checked':''} onchange="updateSegSummary()" style="width:16px;height:16px"> <span class="cb-label">${o}</span></label>`).join('')}</div>
+          <div class="seg-block-title">🚩 Banderas rojas<span class="tri-chip-mount" id="tri-banderasRojas"></span></div>
+          <div class="checkbox-grid" id="sc-banderas-grid">${['Fiebre','Pérdida de peso inexplicable','Dolor nocturno severo no mecánico','Trauma importante reciente','Alteración neurológica progresiva','Pérdida de control de esfínteres','Sospecha de TVP','Dolor torácico','Disnea','Sangrado anormal','Ninguna referida'].map(o=>`<label class="checkbox-item"><input type="checkbox" class="sc-bandera" value="${o}" onchange="updateSegSummary()" style="width:16px;height:16px"> <span class="cb-label">${o}</span></label>`).join('')}</div>
           <input class="form-input" id="sc-banderas-detalle" type="text" placeholder="Detalle / conducta tomada" style="margin-top:8px">
         </div>
 
@@ -23263,6 +23361,56 @@ function renderNuevoPaciente(){
           <textarea class="form-input" id="n-contra" placeholder="Marcapasos, bypass, anticoagulantes..."></textarea>
         </div>
 
+      </div>
+    </div>
+  </div>
+  <!-- 🩹 SEGUIMIENTO POSOPERATORIO (contextual): colapsado; se activa cuando el caso es post-quirúrgico.
+       Reúsa el cálculo de tiempo transcurrido y enlaza con 📋 Protocolo (protocolo de referencia + criterios).
+       NO infiere fases por el tiempo ni autoriza progresar: la fase y los criterios los pone el profesional. -->
+  <div class="form-section" id="n-posop-card" style="display:none">
+    <div class="form-section-title">🩹 Seguimiento posoperatorio</div>
+    <div class="seg-toggle" id="posop-toggle" onclick="_posopToggle()" style="background:#EAF2FB;border-color:#6BA3E0;box-shadow:none">
+      <div class="seg-toggle-row">
+        <span class="seg-toggle-icon">🩹</span>
+        <div class="seg-toggle-text">
+          <div class="seg-toggle-label" style="color:#1B3A6B">¿Es un caso postquirúrgico?</div>
+          <div class="seg-toggle-sub">Cirugía reciente con protocolo/fases y restricciones del cirujano</div>
+        </div>
+        <span class="seg-toggle-arrow" id="posop-arrow" style="background:#2A6BB8">›</span>
+      </div>
+    </div>
+    <div class="seg-detail" id="posop-detail">
+      <div class="seg-detail-inner" style="padding-top:10px">
+        <div class="form-field"><div class="form-label">Procedimiento quirúrgico</div>
+          <input class="form-input" id="n-posop-proc" type="text" placeholder="Ej: Reconstrucción de LCA con injerto HTG, rodilla derecha">
+          <div class="chip-row">${['Reconstrucción LCA','Meniscectomía','Reparación meniscal','Prótesis de rodilla','Prótesis de cadera','Reparación de manguito','Osteosíntesis / placa','Artroscopia','Reparación de Aquiles','Broström tobillo'].map(function(x){return '<button type="button" class="chip-quick" onclick="document.getElementById(\'n-posop-proc\').value=\''+x+'\'">'+x+'</button>';}).join('')}</div>
+        </div>
+        <div class="form-group">
+          <div class="form-field"><div class="form-label">Fecha de cirugía</div><input class="form-input" id="n-posop-fecha" type="date" max="" oninput="_posopDiasLive()"><div id="n-posop-dias" style="font-size:12px;color:#2A6BB8;font-weight:700;margin-top:4px"></div></div>
+          <div class="form-field"><div class="form-label">Cirujano</div><input class="form-input" id="n-posop-cirujano" type="text" placeholder="Nombre del cirujano / hospital"></div>
+        </div>
+        <div class="form-field"><div class="form-label">Fase de rehabilitación <span style="color:var(--gray-400);font-weight:400">(la elige el profesional — no se infiere por el tiempo)</span></div>
+          <select class="form-input" id="n-posop-fase"><option value="">— Elegir fase —</option><option>Protección máxima / cicatrización</option><option>Movilidad temprana / ROM</option><option>Fuerza progresiva</option><option>Readaptación funcional</option><option>Retorno a actividad / deporte</option></select>
+        </div>
+        <div class="form-field"><div class="form-label">Indicaciones y restricciones del cirujano</div>
+          <textarea class="form-input" id="n-posop-indic" placeholder="Ej: carga parcial 6 sem, ROM 0–90° las primeras 4 sem, no rotación, usar inmovilizador…" style="min-height:52px"></textarea>
+        </div>
+        <div class="form-group">
+          <div class="form-field"><div class="form-label">Procedencia de las indicaciones</div><select class="form-input" id="n-posop-proc-fuente"><option value="">— Fuente —</option><option>Informe / nota quirúrgica</option><option>Indicación verbal del cirujano</option><option>Carnet / receta</option><option>Referidas por el paciente</option></select></div>
+          <div class="form-field"><div class="form-label">Fecha de esas indicaciones</div><input class="form-input" id="n-posop-fecha-indic" type="date" max=""></div>
+        </div>
+        <div class="form-field"><div class="form-label">Protocolo de referencia</div>
+          <input class="form-input" id="n-posop-protocolo" type="text" placeholder="Ej: Protocolo LCA (ver pestaña 📋 Protocolo del expediente)">
+          <div style="font-size:11px;color:var(--gray-500);margin-top:3px">La periodización (macro/meso/micro + agentes) vive en la pestaña 📋 Protocolo; aquí solo la referencia.</div>
+        </div>
+        <div class="form-field"><div class="form-label">Criterios documentados de progresión</div>
+          <textarea class="form-input" id="n-posop-criterios" placeholder="Ej: avanzar a carga total cuando ROM ≥110° y sin derrame; correr cuando fuerza ≥90% del lado sano (criterios del cirujano/protocolo, NO por calendario)" style="min-height:48px"></textarea>
+        </div>
+        <div class="form-group">
+          <div class="form-field"><div class="form-label">Exploración de cicatriz / herida</div><select class="form-input" id="n-posop-cicatriz"><option value="">No valorada</option><option>Cerrada, sin complicación</option><option>Suturas / grapas in situ</option><option>Adherida a planos profundos</option><option>Hipertrófica / queloide</option><option>Dehiscencia parcial</option><option>Signos de infección</option></select><input class="form-input" id="n-posop-cicatrizdet" type="text" style="margin-top:7px" placeholder="Ubicación / detalle"></div>
+          <div class="form-field"><div class="form-label">Próxima revisión médica</div><input class="form-input" id="n-posop-revision" type="date" min=""></div>
+        </div>
+        <div style="background:#FEF2F2;border:1px solid #FCA5A5;border-radius:10px;padding:9px 12px;font-size:11.5px;color:#991B1B;line-height:1.6;margin-top:6px">⚡ Material de osteosíntesis / prótesis metálica → <b>NO</b> radiofrecuencia (tecar) · US térmico · electroterapia sobre el material. Márcalo también en 🛡️ Seguridad. Banderas post-qx (TVP/TEP, infección, necrosis) → derivar con el cirujano.</div>
       </div>
     </div>
   </div>
@@ -23767,6 +23915,8 @@ function renderNuevoPaciente(){
     }
     _hcInit();   // pinta los chips dinámicos del Motivo (zonas, irradiación según zona, otras zonas)
     if(typeof _vcapInit==='function'){ try{ _vcapInit(); }catch(_e){ console.warn('[VCAP] init',_e&&_e.message); } }   // captura por región de la valoración (corre tras el prefill)
+    if(typeof _triInit==='function'){ try{ _triInit(_edP2&&_edP2.seguridadClinica&&_edP2.seguridadClinica.revisado); }catch(_e){ console.warn('[TRI] init',_e&&_e.message); } }  // tri-estado de revisión (restaura en edición)
+    if(typeof _posopInit==='function'){ try{ _posopInit(_edP2&&_edP2.valoracion&&_edP2.valoracion.postop); }catch(_e){ console.warn('[POSOP] init',_e&&_e.message); } }  // seguimiento posoperatorio (contextual; restaura en edición)
     // EDICIÓN: re-marcar zona/lado/irradiación ya con _HC precargado (los de lado son inline).
     if(_edP2 && typeof _hcRemarcarChips==='function') _hcRemarcarChips();
     // AUDITORÍA C1: tras el prefill, ofrecer recuperar una edición a medio hacer (bloqueo/cierre previo).
@@ -24088,6 +24238,33 @@ function _dermaPrefill(d){
 function _dermaDiasPostQx(f){
   try{ if(!f) return ''; var d=Math.floor((Date.now()-new Date(String(f)+'T12:00:00').getTime())/864e5); return (isNaN(d)||d<0)?'':(' · '+d+' días post-qx'); }catch(_e){ return ''; }
 }
+/* ===== SEGUIMIENTO POSOPERATORIO (MSK/ortopedia) — apartado contextual. valoracion.postop (sub-objeto ya
+   persistido). Tiempo transcurrido AUTO (display); fase y criterios los pone el profesional (no se infiere por
+   el tiempo ni se autoriza progresar). Reúsa el estilo del toggle de seguridad y enlaza con 📋 Protocolo. ===== */
+function _posopHoyISO(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+function _posopTiempo(f){ try{ if(!f) return ''; var d=Math.floor((Date.now()-new Date(String(f).slice(0,10)+'T12:00:00').getTime())/864e5); if(isNaN(d)||d<0) return ''; var s=Math.floor(d/7); return d+' días post-op'+(s>0?(' (≈ '+s+' semana'+(s===1?'':'s')+')'):''); }catch(_){ return ''; } }
+function _posopDiasLive(){ var el=document.getElementById('n-posop-fecha'); var out=document.getElementById('n-posop-dias'); if(!out) return; var t=_posopTiempo(el&&el.value); out.textContent=t?('⏱ '+t):''; }
+function _posopToggle(forzar){ var on=(forzar===true)?true:(forzar===false?false:!window._posopOn); window._posopOn=on; var t=document.getElementById('posop-toggle'),d=document.getElementById('posop-detail'); if(t)t.classList.toggle('open',on); if(d)d.classList.toggle('open',on); }
+function _posopInit(prev){ var card=document.getElementById('n-posop-card'); if(!card) return; if(window._nuevoModoDerma){ card.style.display='none'; return; } card.style.display='';
+  var hoy=_posopHoyISO(); ['n-posop-fecha','n-posop-fecha-indic'].forEach(function(id){ var e=document.getElementById(id); if(e) e.max=hoy; }); var rev=document.getElementById('n-posop-revision'); if(rev) rev.min=hoy;
+  window._posopOn=false; if(prev&&prev.es){ _posopPrefill(prev); _posopToggle(true); } _posopDiasLive(); }
+function _posopPrefill(o){ if(!o) return; var S=function(id,val){ var e=document.getElementById(id); if(e) e.value=val||''; }; S('n-posop-proc',o.procedimiento);S('n-posop-fecha',o.fechaCirugia);S('n-posop-cirujano',o.cirujano);S('n-posop-fase',o.fase);S('n-posop-indic',o.indicacionesCirujano);S('n-posop-proc-fuente',o.procedenciaIndic);S('n-posop-fecha-indic',o.fechaIndic);S('n-posop-protocolo',o.protocoloRef);S('n-posop-criterios',o.criteriosProgresion);S('n-posop-cicatriz',o.cicatriz);S('n-posop-cicatrizdet',o.cicatrizDet);S('n-posop-revision',o.proximaRevision); }
+function _posopCollect(){ if(!window._posopOn) return null; var v=function(id){ var e=document.getElementById(id); return e?String(e.value||'').trim():''; };
+  var o={es:true,procedimiento:v('n-posop-proc'),fechaCirugia:v('n-posop-fecha'),cirujano:v('n-posop-cirujano'),fase:v('n-posop-fase'),indicacionesCirujano:v('n-posop-indic'),procedenciaIndic:v('n-posop-proc-fuente'),fechaIndic:v('n-posop-fecha-indic'),protocoloRef:v('n-posop-protocolo'),criteriosProgresion:v('n-posop-criterios'),cicatriz:v('n-posop-cicatriz'),cicatrizDet:v('n-posop-cicatrizdet'),proximaRevision:v('n-posop-revision'),version:1};
+  if(!o.procedimiento&&!o.fechaCirugia&&!o.fase&&!o.indicacionesCirujano&&!o.protocoloRef&&!o.criteriosProgresion&&!o.cicatriz&&!o.proximaRevision) return null; return o; }
+// Bloque del reporte clínico (continuidad): procedimiento, tiempo post-op, fase, restricciones del cirujano,
+// criterios de progresión, próxima revisión, cicatriz. Devuelve [] si el caso no es postquirúrgico.
+function _rcPostopLineas(p){ try{ var o=(p&&p.valoracion&&p.valoracion.postop)||null; if(!o||!o.es) return []; var L=[]; var fc=(typeof _vcapFechaCorta==='function'&&o.fechaCirugia)?_vcapFechaCorta(o.fechaCirugia):o.fechaCirugia; var t=_posopTiempo(o.fechaCirugia);
+  L.push('Procedimiento: '+(o.procedimiento||'no especificado')+(fc?(' · cirugía '+fc):'')+(t?(' · '+t):''));
+  if(o.cirujano) L.push('Cirujano: '+o.cirujano);
+  L.push('Fase de rehabilitación (elegida por el profesional): '+(o.fase||'no especificada'));
+  if(o.indicacionesCirujano){ var pr=o.procedenciaIndic?(' ['+o.procedenciaIndic+(o.fechaIndic?(', '+((typeof _vcapFechaCorta==='function')?_vcapFechaCorta(o.fechaIndic):o.fechaIndic)):'')+']'):''; L.push('Restricciones del cirujano: '+o.indicacionesCirujano+pr); }
+  if(o.protocoloRef) L.push('Protocolo de referencia: '+o.protocoloRef+' (periodización en la pestaña 📋 Protocolo)');
+  if(o.criteriosProgresion) L.push('Criterios de progresión (documentados; no por calendario): '+o.criteriosProgresion);
+  if(o.cicatriz) L.push('Cicatriz / herida: '+o.cicatriz+(o.cicatrizDet?(' — '+o.cicatrizDet):''));
+  if(o.proximaRevision) L.push('Próxima revisión médica: '+((typeof _vcapFechaCorta==='function')?_vcapFechaCorta(o.proximaRevision):o.proximaRevision));
+  return L; }catch(_){ return []; } }
+function _rcPostopResumen(p){ try{ var o=(p&&p.valoracion&&p.valoracion.postop)||null; if(!o||!o.es) return ''; var t=_posopTiempo(o.fechaCirugia); return (o.procedimiento||'postquirúrgico')+(t?(' · '+t):'')+(o.fase?(' · fase: '+o.fase):''); }catch(_){ return ''; } }
 // Tarjeta de lectura en el expediente (tab Valoración). Devuelve '' si el paciente no es dermato.
 function _dermaCardHTML(v){
   try{
@@ -24300,6 +24477,7 @@ async function guardarNuevoPaciente(){
   // [I2] Aviso si quedó un hallazgo a medio capturar (constructor abierto, sin tocar "Agregar"): no se guardaría.
   try{ if(typeof _VCAP==='object' && _VCAP){ var _lblM={sig:'Edema/signos',pal:'Palpación',prb:'Pruebas especiales'}; var _pend=['sig','pal','prb'].filter(function(s){return _VCAP[s]&&_VCAP[s].build;}).map(function(s){return _lblM[s];}); if(_pend.length && !confirm('Tienes un hallazgo a medio capturar en: '+_pend.join(', ')+'. No se guardará si no tocas "Agregar". ¿Crear el expediente de todos modos?')) return; } }catch(_eI2){}
   const evaVal=_nEvaVal;
+  const _triRevFinal=(typeof _triRecolectar==='function')?_triRecolectar():{};  // tri-estado de revisión por grupo
   const nuevo={
     id:(window._altaPid||generarIdSeguro_('p')), name:nombre, age:edadFinal,
     // ETAPA 2: estudios/recetas capturados en la valoración inicial → mismo almacén durable
@@ -24316,8 +24494,8 @@ async function guardarNuevoPaciente(){
     dx:dxmedicoFinal,
     contraindicaciones:v('n-contra','Ninguna'),
     alergias,
-    antecedentes:{patologicos:v('n-patologicos','Ninguno'),deportivos:v('n-deportivos','Ninguno'),
-      deporteFrecuencia:v('n-deporte-freq','No aplica'),cirugias:v('n-cirugias','Ninguna'),medicamentos:_medAltaCombinar()},
+    antecedentes:{patologicos:(_triRevFinal.antecedentes==='pendiente'?'':v('n-patologicos','Ninguno')),deportivos:v('n-deportivos','Ninguno'),
+      deporteFrecuencia:v('n-deporte-freq','No aplica'),cirugias:(_triRevFinal.cirugias==='pendiente'?'':v('n-cirugias','Ninguna')),medicamentos:(_triRevFinal.medicamentos==='pendiente'?'':_medAltaCombinar())},
     motivo:{dxMedico:dxmedicoFinal, padecimiento, mecanismo:v('n-mecanismo','No especificado'),
       evolucion:v('n-evolucion','No especificado'),estudios:v('n-estudios','Pendiente'),hallazgos:'',
       // RED DE SEGURIDAD: espejo de la estructura del motivo DENTRO de motivo (que nunca se pierde en
@@ -24352,6 +24530,8 @@ async function guardarNuevoPaciente(){
       // (viaja dentro de valoracion, ya permitido en reglas/Sheet/FS). El texto de arriba se conserva.
       hallazgos:(typeof _vcapHallazgos==='function'?_vcapHallazgos():[]),
       mediaBaseline:(Array.isArray(window._altaMediaAntes)?window._altaMediaAntes.map(function(x){return Object.assign({},x);}):[]),
+      // SEGUIMIENTO POSOPERATORIO: null si el toggle está OFF (caso no quirúrgico). Viaja dentro de valoracion.
+      postop:(typeof _posopCollect==='function'?_posopCollect():null),
       // DERMATO FUNCIONAL: null si el toggle está OFF (paciente MSK normal, sin campo nuevo efectivo)
       dermato:(typeof _dermaCollectAlta==='function'?_dermaCollectAlta():null),
       banderasRojas:(()=>{const b=Array.from(document.querySelectorAll('.sc-bandera:checked')).map(c=>c.value).filter(x=>x!=='Ninguna referida');return b.length?b.join(', '):'Ninguna';})()},
@@ -24384,6 +24564,7 @@ async function guardarNuevoPaciente(){
         condicionesObs:v('sc-condiciones-obs'),
         banderasRojas:get('sc-bandera'),
         banderasDetalle:v('sc-banderas-detalle'),
+        revisado:_triRevFinal,
         tienePrecaucion:false
       };
       sc.tienePrecaucion=calcularTienePrecaucion(sc);
@@ -25691,6 +25872,10 @@ function guardarValoracionCompleta(){
     p.seguridadClinica.tienePrecaucion = calcularTienePrecaucion(p.seguridadClinica);
   } else {
     sc.tienePrecaucion = calcularTienePrecaucion(sc);
+    // conservar/recomputar el tri-estado de revisión (este modal no tiene los chips; no re-captura texto)
+    var _priorRev=(p.seguridadClinica&&p.seguridadClinica.revisado)||{};
+    var _rg=function(a,pv){ return ((a||[]).length)?'presente':(pv||'pendiente'); };
+    sc.revisado=Object.assign({},_priorRev,{ condiciones:_rg(sc.condiciones,_priorRev.condiciones), implantes:_rg(sc.implantes,_priorRev.implantes), banderasRojas:_rg(sc.banderasRojas,_priorRev.banderasRojas) });
     p.seguridadClinica = sc;
   }
 
