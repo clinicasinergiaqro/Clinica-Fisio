@@ -22880,7 +22880,7 @@ function _valReporteClinico(p){
   L2('');
   // ============ 5. TRATAMIENTO APLICADO Y RESPUESTA ============
   L2('── 5. TRATAMIENTO APLICADO Y RESPUESTA (lo documentado por sesión) ──');
-  if(notas.length){ notas.forEach(function(n){ var mods=(Array.isArray(n.modalidades)?n.modalidades.filter(Boolean):[]); var terap=_soapClinVal(n.terapeuta)||(Array.isArray(n.atendidoPor)&&n.atendidoPor.length?n.atendidoPor.join(', '):''); var resp=_soapClinVal(n.a&&n.a.respuesta); var ev=((n.evaI!=null&&n.evaI!=='')?('EVA '+n.evaI+((n.evaF!=null&&n.evaF!=='')?('→'+n.evaF):'')):'');
+  if(notas.length){ notas.forEach(function(n){ var mods=(Array.isArray(n.modalidades)?n.modalidades.filter(Boolean):[]); var terap=(Array.isArray(n.atendidoPor)&&n.atendidoPor.length?n.atendidoPor.join(', '):'')||_soapClinVal(n.terapeuta); /* quién ATENDIÓ la sesión (continuidad/cambio de fisio), no el autor logueado */ var resp=_soapClinVal(n.a&&n.a.respuesta); var ev=((n.evaI!=null&&n.evaI!=='')?('EVA '+n.evaI+((n.evaF!=null&&n.evaF!=='')?('→'+n.evaF):'')):'');
       L2('  • '+_rcFechaTag(n.fecha,hoyISO)+(n.num?(' · sesión '+n.num):'')+(terap?(' · '+terap):'')+': '+(mods.length?mods.join(', '):'(sin modalidades documentadas)')+(ev?(' · '+ev):'')+(resp?(' · respuesta: '+resp):'')); }); }
   else { L2('Sin sesiones de tratamiento registradas en este episodio.'); }
   L2('');
@@ -24485,6 +24485,11 @@ async function guardarNuevoPaciente(){
     return;
   }
   patientsDB.push(nuevo);
+  // [INTEGRIDAD] limpiar el buffer de captura por región TRAS crear el alta (los hallazgos ya viven en
+  // `nuevo.valoracion.hallazgos`). Así un alta siguiente no hereda hallazgos del paciente anterior aunque
+  // el formulario no se re-inicialice (_vcapInit). En el flujo normal showNuevoPaciente ya re-inicia; esto
+  // es cinturón-y-tirantes contra fuga de estado entre pacientes.
+  try{ _VCAP_EST={sig:[],pal:[],prb:[]}; ['sig','pal','prb'].forEach(function(s){ if(_VCAP[s]){ _VCAP[s].estado='pendiente'; _VCAP[s].build=null; _VCAP[s].zona=null; _VCAP[s].motivo=''; _VCAP[s].proc={tipo:'fisio',fecha:''}; } }); }catch(_eVE){}
   if(typeof _sinRespaldoAdd==='function') _sinRespaldoAdd(nuevo.id);   // [RESPALDO] nace "sin respaldo" hasta que la nube confirme
   // [RESPALDO IDB] Volcado DURABLE INMEDIATO (localStorage + IndexedDB) al crear: no esperar el
   // guardado coalescido de ~800ms ni depender de que la subida a la nube tenga señal. Así un alta
