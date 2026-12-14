@@ -5648,9 +5648,10 @@ function _renderMedPorCond(){
         var ce=escapeHTML(c).replace(/"/g,'&quot;');
         return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'+
           '<span style="flex:0 0 40%;font-size:13px;font-weight:600;color:var(--navy)">'+escapeHTML(c)+'</span>'+
-          '<textarea class="form-input" data-cond="'+ce+'" data-label="'+ce+'" rows="1" oninput="_autoGrowTA(this,42)" onfocus="_autoGrowTA(this,42)" placeholder="Medicamento y dosis" style="flex:1;font-size:14px;padding:10px;min-height:42px;overflow:hidden;resize:none">'+escapeHTML(val)+'</textarea></div>';
+          '<textarea class="form-input" data-cond="'+ce+'" data-label="'+ce+'" rows="1" oninput="_autoGrowTA(this,42);try{_triSync&&_triSync()}catch(_){}" onfocus="_autoGrowTA(this,42)" placeholder="Medicamento y dosis" style="flex:1;font-size:14px;padding:10px;min-height:42px;overflow:hidden;resize:none">'+escapeHTML(val)+'</textarea></div>';
       }).join('');
     try{ cont.querySelectorAll('[data-cond]').forEach(function(t){ _autoGrowTA(t,42); }); }catch(_){}
+    try{ if(typeof _triSync==='function') _triSync(); }catch(_){}   // #1 refinado: refresca el chip de medicamentos al pintar las filas por condición
   }catch(e){}
 }
 // Combina los medicamentos por condición + "otros" en el string único que se guarda (antecedentes.medicamentos).
@@ -5667,6 +5668,11 @@ function _medAltaCombinar(){
     return otros||'Ninguno';
   }catch(e){ return ((document.getElementById('n-medicamentos')||{}).value||'').trim()||'Ninguno'; }
 }
+// #1 refinado (auditoría 2026-12-14b): ¿hay medicamento capturado POR CONDICIÓN? (el campo general
+// puede ir vacío). Sirve para que el tri-estado de medicamentos infiera "presente" sin pedir doble captura.
+function _medCondTieneTexto(){ try{ var c=document.getElementById('n-med-cond'); if(!c) return false;
+  return Array.prototype.some.call(c.querySelectorAll('[data-cond]'),function(i){ return String(i.value||'').trim()!==''; });
+}catch(_){ return false; } }
 // Post-saneado: recalcular age si hay fechaNacimiento válida
 function sanearYRecalcularEdad(p){
   const s = sanearPaciente(p);
@@ -5814,7 +5820,11 @@ function _triClasifTexto(t){ var s=String(t||'').trim(); if(!s) return 'pendient
 function _triEsNegativo(t){ return _triClasifTexto(t)==='sin_hallazgos'; }
 function _triG(k){ for(var i=0;i<_TRI_GRUPOS.length;i++) if(_TRI_GRUPOS[i].k===k) return _TRI_GRUPOS[i]; return null; }
 function _triInferForm(g){
-  if(g.tipo==='text'){ var el=document.getElementById(g.id); return _triClasifTexto((el&&el.value)||''); }
+  if(g.tipo==='text'){
+    // #1 refinado: un medicamento por CONDICIÓN es información positiva aunque el campo general esté vacío
+    // → "presente", sin exigir re-escribirlo en el campo general (sin doble captura).
+    if(g.k==='medicamentos' && typeof _medCondTieneTexto==='function' && _medCondTieneTexto()) return 'presente';
+    var el=document.getElementById(g.id); return _triClasifTexto((el&&el.value)||''); }
   var real=Array.prototype.slice.call(document.querySelectorAll('.'+g.cls+':checked')).map(function(c){return c.value;}).filter(function(v){return v!=='Ninguna referida';});
   var obsEl=g.obs?document.getElementById(g.obs):null; var obs=((obsEl&&obsEl.value)||'').trim();
   if(real.length || (obs && _triClasifTexto(obs)==='presente')) return 'presente';
@@ -14129,7 +14139,7 @@ function renderExpediente(tab='historia'){
       <div class="field-row"><div class="field-label">Flexibilidad</div><div class="field-value">${valorSeguroHTML(v.flexibilidad)}</div></div>
       <div class="field-row"><div class="field-label">Pruebas especiales</div><div class="field-value">${valorSeguroHTML(v.pruebasEspeciales)}</div></div>
       <div class="field-row"><div class="field-label">Palpación</div><div class="field-value">${valorSeguroHTML(v.palpacion)}</div></div>
-      <div class="field-row"><div class="field-label">🚩 Banderas rojas</div><div class="field-value" style="color:${v.banderasRojas&&v.banderasRojas!=='Ninguna'?'var(--red)':'var(--green)'};font-weight:600;">${valorSeguroHTML(v.banderasRojas,'Ninguna')}</div></div>
+      <div class="field-row"><div class="field-label">🚩 Banderas rojas</div><div class="field-value" style="color:${!v.banderasRojas?'var(--gray-400)':(v.banderasRojas!=='Ninguna'?'var(--red)':'var(--green)')};font-weight:600;">${v.banderasRojas?valorSeguroHTML(v.banderasRojas,'Ninguna'):'Sin evaluar'}</div></div>
       ${(Array.isArray(v.mediaBaseline)&&v.mediaBaseline.length)?`<div class="field-row"><div class="field-label">📷 Antes (cómo llegó)</div><div class="field-value"><div style="display:flex;flex-wrap:wrap;gap:8px">${v.mediaBaseline.map(function(m){var src=m.url||'',t=String(m.type||'');var inner=(t.indexOf('video')===0)?'<video src="'+escapeAttr_(src)+'" preload="metadata" muted playsinline style="width:100%;height:100%;object-fit:cover"></video><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)">▶</div>':'<img src="'+escapeAttr_(src)+'" loading="lazy" style="width:100%;height:100%;object-fit:cover">';var verArgs=JSON.stringify(src).replace(/"/g,'&quot;')+','+JSON.stringify(t).replace(/"/g,'&quot;')+','+JSON.stringify('Antes · cómo llegó').replace(/"/g,'&quot;');return '<div onclick="_verMediaSesion('+verArgs+')" style="width:76px;height:76px;border-radius:10px;overflow:hidden;position:relative;background:#0E1622;cursor:pointer">'+inner+'</div>';}).join('')}</div></div></div>`:''}
     </div>`;
     html+=(_dmV && typeof _dermaCardHTML==='function')?_dermaCardHTML(v):'';
@@ -25570,7 +25580,10 @@ async function guardarNuevoPaciente(){
       postop:(typeof _posopCollect==='function'?_posopCollect():null),
       // DERMATO FUNCIONAL: null si el toggle está OFF (paciente MSK normal, sin campo nuevo efectivo)
       dermato:(typeof _dermaCollectAlta==='function'?_dermaCollectAlta():null),
-      banderasRojas:(()=>{const b=Array.from(document.querySelectorAll('.sc-bandera:checked')).map(c=>c.value).filter(x=>x!=='Ninguna referida');return b.length?b.join(', '):'Ninguna';})()},
+      // #2 refinado (auditoría 2026-12-14b): sin banderas marcadas, distinguir "no revisado" de "ausencia
+      // confirmada". pendiente → '' (no es una negación confirmada); sólo tras revisar (sin_hallazgos,
+      // p. ej. "Ninguna referida") se guarda 'Ninguna'. Así ningún consumidor lo lee como ausencia confirmada.
+      banderasRojas:(()=>{const b=Array.from(document.querySelectorAll('.sc-bandera:checked')).map(c=>c.value).filter(x=>x!=='Ninguna referida');if(b.length)return b.join(', ');return (_triRevFinal.banderasRojas==='pendiente')?'':'Ninguna';})()},
     dxFuncional:{dxClinico:dxmedicoFinal,dxFuncional:v('n-dxfuncional','Pendiente'),
       limitaciones:v('n-limitaciones','Pendiente'),objetivosCP:v('n-objcp','Pendiente'),
       objetivosLP:'',pronostico:v('n-pronostico','Pendiente')},
