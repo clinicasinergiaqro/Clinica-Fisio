@@ -6041,6 +6041,14 @@ function _triInit(prev){ window._triRev={}; if(prev&&typeof prev==='object'){ Ob
   _triSync();
 }
 function _triRecolectar(){ window._triRev=window._triRev||{}; var out={}; _TRI_GRUPOS.forEach(function(g){ out[g.k]=_triEstadoForm(g); }); return out; }
+// #1 auditoría 2026-12-14: el estado de revisión "pendiente" sólo debe OMITIR el placeholder por
+// defecto de un campo VACÍO ("Ninguno"/"Ninguna"/"No aplica"/"—"), NUNCA borrar texto que el usuario
+// escribió — incluido un "no recuerda qué toma" (que _triClasifTexto marca pendiente pero SÍ es dato).
+// Así un medicamento capturado por condición (campo general vacío) o un "sin dato" escrito se conservan.
+function _triTextoFinal(real, estado){ var s=String(real==null?'':real).trim();
+  if(estado!=='pendiente') return real;                                   // sin_hallazgos/presente → tal cual (incl. "Ninguno" confirmado)
+  return /^(ningun[oa]s?|no\s+aplica|—|-|)$/i.test(s) ? '' : real;        // pendiente: sólo vacío/placeholder → ''; texto real se conserva
+}
 // Estado para DISPLAY (expediente/reporte) desde lo GUARDADO; histórico sin el campo → "Sin información
 // registrada", salvo que tenga info positiva real (entonces 'presente', para no esconderla).
 function _triEstadoDeDatos(p,k){ try{ var sc=(p&&p.seguridadClinica)||{}; var rev=sc.revisado||null; if(rev&&rev[k]) return rev[k];
@@ -25444,8 +25452,8 @@ async function guardarNuevoPaciente(){
     dx:dxmedicoFinal,
     contraindicaciones:v('n-contra','Ninguna'),
     alergias,
-    antecedentes:{patologicos:(_triRevFinal.antecedentes==='pendiente'?'':v('n-patologicos','Ninguno')),deportivos:v('n-deportivos','Ninguno'),
-      deporteFrecuencia:v('n-deporte-freq','No aplica'),cirugias:(_triRevFinal.cirugias==='pendiente'?'':v('n-cirugias','Ninguna')),medicamentos:(_triRevFinal.medicamentos==='pendiente'?'':_medAltaCombinar())},
+    antecedentes:{patologicos:_triTextoFinal(v('n-patologicos','Ninguno'),_triRevFinal.antecedentes),deportivos:v('n-deportivos',''),
+      deporteFrecuencia:v('n-deporte-freq','No aplica'),cirugias:_triTextoFinal(v('n-cirugias','Ninguna'),_triRevFinal.cirugias),medicamentos:_triTextoFinal(_medAltaCombinar(),_triRevFinal.medicamentos)},
     motivo:{dxMedico:dxmedicoFinal, padecimiento, mecanismo:v('n-mecanismo','No especificado'),
       evolucion:v('n-evolucion','No especificado'),estudios:v('n-estudios','Pendiente'),hallazgos:'',
       // RED DE SEGURIDAD: espejo de la estructura del motivo DENTRO de motivo (que nunca se pierde en
@@ -27593,7 +27601,9 @@ async function RPT_imprimirReporte(pid){
       while(restante>0){
         doc.addImage(img,'JPEG', m, m - sy, iw, ih, '', 'FAST');   // desplaza la imagen; la página recorta
         restante-=pageContent; sy+=pageContent;
-        if(restante>0) doc.addPage();
+        // #4 auditoría 2026-12-14: un sobrante despreciable (< 3 mm, redondeo sub-píxel del escalado)
+        // NO justifica otra página — evita una hoja final casi vacía (sólo el pie). Un sobrante real sí.
+        if(restante>3) doc.addPage();
       }
     }
     var p=(typeof _resolverPaciente==='function')?_resolverPaciente(pid):currentPatient;
@@ -27765,6 +27775,10 @@ function _RPT_htmlResumenRapido(p, sesiones){ try{
   var tL=(typeof _rcTiemposLineas==='function')?_rcTiemposLineas(p,sesiones,hoyISO):[];
   if(tL.length) h+=li('🕒 Tiempos clínicos',tL.map(function(x){return x[0]+': '+x[1];}).join(' · '));
   h+=li('EVA inicial',(evaIniNum!=null?evaIniNum+'/10':'Sin registrar'));
+  // #3 auditoría 2026-12-14: mostrar también ENTRADA y SALIDA de la última sesión con su fecha/nº
+  // (la gráfica de evolución se conserva aparte). Se toma la sesión más reciente con EVA real.
+  var evaUlt=null; (sesiones||[]).forEach(function(n){ if(!n) return; var hasI=(n.evaI!=null&&n.evaI!==''), hasF=(n.evaF!=null&&n.evaF!==''); if(!(hasI||hasF)) return; if(typeof _RPT_esSentinelEva==='function'&&_RPT_esSentinelEva(n)) return; var ts=(typeof _soapFechaATs==='function'?_soapFechaATs(n.fecha):0)||0; if(!evaUlt||ts>=evaUlt._ts){ evaUlt={entrada:(hasI?n.evaI:null),salida:(hasF?n.evaF:null),fecha:n.fecha,num:(Number(n.num)||null),_ts:ts}; } });
+  if(evaUlt){ var _et=(typeof _rcFechaTag==='function')?_rcFechaTag(evaUlt.fecha,hoyISO):(evaUlt.fecha||''); h+=li('EVA última sesión'+(_et?(' ('+(evaUlt.num?('sesión '+evaUlt.num+', '):'')+_et+')'):''),'entrada '+(evaUlt.entrada!=null?evaUlt.entrada+'/10':'sin registrar')+' → salida '+(evaUlt.salida!=null?evaUlt.salida+'/10':'sin registrar')); }
   if(bk.bMejoro.length) h+=li('Mejoró',bk.bMejoro.join('; '),'#15803D');
   if(bk.bResuelto.length) h+=li('Resuelto',bk.bResuelto.join('; '),'#15803D');
   if(bk.bPersiste.length) h+=li('Persiste',bk.bPersiste.join('; '),'#B45309');
@@ -27820,7 +27834,10 @@ function _RPT_htmlValoracion(p, sesiones){
     + row('Palpación', v.palpacion)
     + row('ROM', v.rom)
     + row('Fuerza', v.fuerza)
-    + row('Neurológico', v.neurologico||v.banderasRojas, true)
+    // #2 auditoría 2026-12-14: el neurológico NO se sustituye con las banderas rojas (campo de
+    // seguridad aparte, ya en la sección 2). Sólo usa un hallazgo neuro real; sin registro → "No registrado"
+    // en vez de un falso "Ninguna". Legacy: banderas con texto real (no el default 'Ninguna') sí se muestran.
+    + row('Neurológico', (v.neurologico||((v.banderasRojas&&String(v.banderasRojas).trim()&&v.banderasRojas!=='Ninguna')?v.banderasRojas:null)), true)
     + '</table>';
 }
 function _RPT_htmlBanderas(p, sesiones){
@@ -34372,7 +34389,7 @@ async function guardarPDFScannerMultipagina(){
     cont.innerHTML=FISIOS.map(function(f){return '<button data-k="'+f[0]+'" style="border:1.5px solid #1B3A6B;background:#fff;color:#1B3A6B;border-radius:12px;padding:11px 15px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer">'+f[1]+'</button>';}).join('');
     cont.onclick=function(e){ var btn=e.target.closest('button[data-k]'); if(!btn)return; var k=btn.getAttribute('data-k'); var f=FISIOS.filter(function(x){return x[0]===k;})[0]; arrancar(f); };
   }
-  var __PROTO_REV='Prototipo valoración · rev. 2026-12-14a (cierre)';
+  var __PROTO_REV='Prototipo valoración · rev. 2026-12-14b (correcciones auditoría)';
   function sello(){ try{ if(document.getElementById('__proto_rev'))return; var s=document.createElement('div'); s.id='__proto_rev'; s.textContent=__PROTO_REV; s.setAttribute('style','position:fixed;left:6px;bottom:4px;z-index:2147483645;background:rgba(27,58,107,.92);color:#fff;font:600 10px -apple-system,system-ui,sans-serif;padding:3px 8px;border-radius:8px;pointer-events:none;opacity:.9'); document.body.appendChild(s); }catch(e){} }
   function boot(){ try{ neutralizarRed(); }catch(e){} intro(); sello(); }
   if(document.readyState==='complete'||document.readyState==='interactive'){ setTimeout(boot,350); }
