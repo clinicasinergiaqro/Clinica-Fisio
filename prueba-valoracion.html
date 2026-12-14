@@ -2671,7 +2671,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-14d';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-14e';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -14260,6 +14260,37 @@ function _motivoVigenteDe(p){
   return out;
 }
 // ── EXPEDIENTE ─────────────────────────────────────────────────────────────
+// [TRI-FS · ítem 59] El Sheet (origen de patientsDB para un activo) NO almacena el sub-objeto
+// seguridadClinica.revisado (tri-estado de revisión), pero el espejo de Firestore SÍ. Al abrir el
+// expediente, si `revisado` está AUSENTE localmente, lo recupera del doc FS y lo AÑADE — NO reemplaza
+// condiciones/implantes/banderas/etc. Protege ediciones locales no sincronizadas: si ya hay un `revisado`
+// local (aunque sea parcial) gana el local y NO se toca. No infiere ni reescribe estados; una sola
+// lectura por apertura, solo cuando falta. En el próximo guardado, p.seguridadClinica (ya con `revisado`)
+// se re-escribe al Sheet → el cache local se auto-sana. Activo y migrado.
+async function _hidratarTriRevisadoFS(pRef, pid){
+  try{
+    if(!pRef || !pid || !navigator.onLine) return;
+    var _sc=pRef.seguridadClinica;
+    if(_sc && _sc.revisado && typeof _sc.revisado==='object' && Object.keys(_sc.revisado).length) return;   // ya está → local gana, no tocar
+    if(!window._fstDb && typeof FST_init==='function'){ try{ await FST_init(); }catch(_){ return; } }
+    if(!window._fstDb) return;
+    var snap=await Promise.race([
+      window._fstDb.collection('pacientes').doc(pid).get(),
+      new Promise(function(_,rej){ setTimeout(function(){ rej(new Error('timeout-tri')); },6000); })
+    ]);
+    if(!snap || !snap.exists) return;
+    var d=snap.data()||{};
+    if(typeof _fstDocVivo==='function' && !_fstDocVivo(d)) return;   // no hidratar un doc tombstoneado
+    var rev=d.seguridadClinica && d.seguridadClinica.revisado;
+    if(!rev || typeof rev!=='object' || !Object.keys(rev).length) return;
+    var sc2=pRef.seguridadClinica;   // re-chequear: una edición local pudo entrar durante la lectura
+    if(sc2 && sc2.revisado && typeof sc2.revisado==='object' && Object.keys(sc2.revisado).length) return;
+    if(!pRef.seguridadClinica || typeof pRef.seguridadClinica!=='object' || Array.isArray(pRef.seguridadClinica)) pRef.seguridadClinica={};
+    pRef.seguridadClinica.revisado=rev;   // AÑADE el sub-objeto ausente; no pisa el resto de seguridadClinica
+    try{ saveLocal('pts', patientsDB); }catch(_){}   // self-heal del cache local (evento raro)
+    if(currentPatient===pRef && document.getElementById('content-expediente')){ try{ renderExpediente(currentTab||'historia'); }catch(_){} }
+  }catch(_){}
+}
 function openExpediente(pid){
   // [BORRADO] Bloqueo único de apertura (cubre TODA entrada, incl. L5096): un paciente en Papelera
   // no se abre — simetría con históricos (que el índice ya excluye). Restaurar es la única vía.
@@ -14275,6 +14306,9 @@ function openExpediente(pid){
   document.getElementById('exp-avatar').textContent=initials(currentPatient.name);
   screenStack.push('screen-expediente');showScreen('screen-expediente',false);
   renderExpediente('historia');
+  // [TRI-FS · ítem 59] recuperar seguridadClinica.revisado desde FS si el Sheet no lo trajo (el activo
+  // normal NO pasa por la rama Fase-2 porque no está clínicamente vacío). Fire-and-forget, no clobbera.
+  try{ _hidratarTriRevisadoFS(currentPatient, pid); }catch(_){}
   // Restaurar fotos/docs desde IndexedDB en segundo plano
   restaurarMedia(currentPatient).then(()=>{
     if(document.getElementById('content-expediente')) renderExpediente(currentTab||'historia');
@@ -18606,12 +18640,13 @@ async function cargarBorradorSoapSiExiste(){
     try{ if(rawI) dI=JSON.parse(rawI); }catch(_){}
     var draft=(dI && (!dLS || (dI.updatedAt||0)>=(dLS.updatedAt||0)))?dI:dLS;   // el más reciente gana
     if(!draft||!draft.campos) return;
-    // #5 auditoría 2026-12-14: si esta key se limpió al guardar y el borrador es ANTERIOR (≤ +1.5 s) a esa
-    // limpieza, es el sobrante de la nota recién guardada (carrera del espejo IndexedDB) → descartar, no ofrecer.
-    // Un borrador escrito DESPUÉS (nota nueva legítima) tiene updatedAt mayor y se ofrece normal (no se borran
-    // borradores legítimos).
-    var _clrAt=(window._soapDraftClearedAt||{})[key]||0;
-    if(_clrAt && (draft.updatedAt||0) <= _clrAt+1500){ _borrarBorradorSoapPorKey(key); return; }
+    // #5 ítem 60 (2026-12-14): descartar el sobrante de la nota recién guardada SOLO por HUELLA DE CONTENIDO,
+    // nunca por proximidad temporal. Al CONFIRMAR la nota se sella la huella del borrador que se guardó; aquí se
+    // descarta un borrador SOLO si su contenido es EXACTAMENTE ese (el sobrante del espejo IndexedDB). Una edición
+    // de contenido DISTINTO —aunque llegue inmediatamente después— tiene otra huella → se ofrece y NO se pierde.
+    // El sello es persistente (sobrevive la recarga de versión). Prioridad: jamás perder una edición legítima.
+    var _sello=_soapDraftSello(key);
+    if(_sello && _sello.sig && _sello.sig===_soapDraftFirma(draft)){ _borrarBorradorSoapPorKey(key); return; }
     var firma=key+'@'+(draft.updatedAt||0);              // no re-ofrecer el mismo borrador en la misma apertura
     if(window._ultimoBorradorSoapOfrecido===firma) return;
     window._ultimoBorradorSoapOfrecido=firma;
@@ -18622,6 +18657,54 @@ async function cargarBorradorSoapSiExiste(){
   }catch(e){ console.warn('[borrador-soap] cargar:', e&&e.message); }
 }
 function _borrarBorradorSoapPorKey(key){ try{ if(key) localStorage.removeItem(key); }catch(e){} try{ if(key && typeof idbSet==='function') idbSet('__draft__'+key, ''); }catch(_){} }
+// #5 (ítems 59/60): sello de "borrador ya guardado". Vivía solo en memoria (se perdía en la recarga) y luego
+// comparaba por PROXIMIDAD TEMPORAL (±1.5 s) → una edición NUEVA y distinta hecha justo después de guardar se
+// descartaba por error, y el sello premarcaba limpio ANTES de confirmar la nota (si el guardado abortaba —p.ej.
+// motivo vacío— se perdía el borrador). Ahora: (a) se PERSISTE en localStorage (sobrevive la recarga); (b) el
+// sobrante se identifica por HUELLA DE CONTENIDO, no por tiempo; (c) se sella SOLO al CONFIRMAR la nota (en el
+// commit, junto al borrado), nunca antes. Prioridad: jamás perder una edición legítima por quitar un aviso.
+var _SOAP_CLR_KEY='sinergia_soap_draft_cleared';
+function _soapDraftClrMap(){ try{ return JSON.parse(localStorage.getItem(_SOAP_CLR_KEY)||'{}')||{}; }catch(_){ return {}; } }
+function _soapStableStr(x){   // serialización estable (claves ordenadas) para una huella reproducible
+  if(x===null||typeof x!=='object') return JSON.stringify(x);
+  if(Array.isArray(x)) return '['+x.map(_soapStableStr).join(',')+']';
+  var ks=Object.keys(x).sort();
+  return '{'+ks.map(function(k){ return JSON.stringify(k)+':'+_soapStableStr(x[k]); }).join(',')+'}';
+}
+function _soapDraftFirma(d){   // huella estable del CONTENIDO del borrador (ignora la hora updatedAt)
+  try{
+    if(!d||typeof d!=='object') return '';
+    var o={}; Object.keys(d).forEach(function(k){ if(k!=='updatedAt') o[k]=d[k]; });
+    var s=_soapStableStr(o), h=0;
+    for(var i=0;i<s.length;i++){ h=((h<<5)-h)+s.charCodeAt(i); h|=0; }
+    return (h>>>0).toString(36)+':'+s.length;   // hash + longitud (descarta colisiones de contenidos distintos)
+  }catch(_){ return ''; }
+}
+function _soapDraftSello(key){   // {ts,sig}; tolera el formato viejo (número = ts, sin huella)
+  var mem=null, ls=null;
+  try{ var m=(window._soapDraftClearedAt||{})[key]; if(m!=null) mem=(typeof m==='object')?m:{ts:m,sig:''}; }catch(_){}
+  try{ var p=_soapDraftClrMap()[key]; if(p!=null) ls=(typeof p==='object')?p:{ts:p,sig:''}; }catch(_){}
+  if(mem&&ls) return (mem.ts||0)>=(ls.ts||0)?mem:ls;
+  return mem||ls||null;
+}
+function _soapDraftSellar(key, sig){   // registra la HUELLA del borrador recién CONFIRMADO; persiste + acota a 14 días
+  if(!key) return;
+  var now=Date.now(), rec={ts:now, sig:sig||''};
+  try{ window._soapDraftClearedAt=window._soapDraftClearedAt||{}; window._soapDraftClearedAt[key]=rec; }catch(_){}
+  try{
+    var m=_soapDraftClrMap(); m[key]=rec;
+    var LIM=14*24*60*60*1000;   // olvida sellos de >14 días para acotar tamaño
+    Object.keys(m).forEach(function(k){ var r=m[k], t=(r&&typeof r==='object')?r.ts:r; if(!t || (now-t)>LIM) delete m[k]; });
+    localStorage.setItem(_SOAP_CLR_KEY, JSON.stringify(m));
+  }catch(_){}
+}
+function _soapDraftConfirmar(key){   // llamar SOLO al CONFIRMAR la nota: sella la huella del borrador guardado y lo borra
+  if(!key) return;
+  var sig='';
+  try{ var raw=localStorage.getItem(key); if(raw){ sig=_soapDraftFirma(JSON.parse(raw)); } }catch(_){}
+  _soapDraftSellar(key, sig);   // sig='' si el borrador no estaba en localStorage → el loader OFRECE (no pierde)
+  _borrarBorradorSoapPorKey(key);
+}
 function _purgarBorradoresSoapViejos(){   // req #5: purga borradores SOAP de >14 días para respetar la cuota
   try{
     var LIMITE=14*24*60*60*1000, ahora=Date.now();
@@ -20070,11 +20153,9 @@ async function guardarSOAP(){
 
   var _draftKeySoap=_soapDraftKey(); // [BORRADOR-SOAP] capturar la key AHORA (editingSoapId aún válido); se limpia tras el commit
   clearTimeout(_timerBorradorSoap); // [BORRADOR-SOAP] cancelar autosave pendiente → evita que el borrador resucite tras guardar (nota fantasma/duplicada)
-  // #5 auditoría 2026-12-14: sellar el instante de limpieza de ESTA key. Un autosave/espejo-IDB en vuelo puede
-  // re-escribir el borrador DESPUÉS del borrado (carrera asíncrona) → al abrir la siguiente nota (misma key
-  // "__nueva") saldría el aviso de borrador de la nota recién guardada. El loader descarta cualquier borrador
-  // cuyo contenido sea anterior (≤) a este sello; un borrador NUEVO y legítimo (posterior) sí se ofrece.
-  try{ window._soapDraftClearedAt=window._soapDraftClearedAt||{}; if(_draftKeySoap) window._soapDraftClearedAt[_draftKeySoap]=Date.now(); }catch(_){}
+  // #5 ítem 60: el sellado "borrador ya guardado" se DIFIERE al COMMIT de la nota (abajo, vía _soapDraftConfirmar,
+  // junto al borrado del borrador). ANTES se sellaba AQUÍ —tras validar pero antes de confirmar— y una salida
+  // posterior (p.ej. nuevo motivo vacío) abortaba el guardado dejando el borrador marcado limpio → se perdía.
   limpiarDirty(); // pasó validación: los cambios se persistirán
   // [FIX MEDIA-OBJ] re-subir a Storage cualquier foto/video de valoración que quedó pendiente en IDB
   // (subida falló durante la captura) ANTES de armar la nota, para que persista con url y se vea/abra.
@@ -20295,7 +20376,7 @@ async function guardarSOAP(){
         const ci=cacheList.findIndex(s=>s.id===sidH);
         if(ci>=0) _fstSesionesCache[pidH][ci]={...notaH,...payloadH,id:sidH,historialEdiciones:histH};
       }
-      _borrarBorradorSoapPorKey(_draftKeySoap); // [BORRADOR-SOAP] edición-histórico commit → limpiar borrador (req #3)
+      _soapDraftConfirmar(_draftKeySoap); // [BORRADOR-SOAP] edición-histórico CONFIRMADA → sella huella + limpia (ítem 60)
       editingSoapId=null; editingSoapPid=null; editingSoapEsHistorico=false; _editingSoapHistoricoNota=null;
       tempEvolMedia=[];
       // FIX media-edición: espejar a Estudios y persistir estudiosDocs. Esta rama NO llama saveDB
@@ -20384,7 +20465,7 @@ async function guardarSOAP(){
     if(terapeutaFmt) datosNota.terapeuta = terapeutaFmt;
     p.soap[idx]={...notaAnterior, ...datosNota, historialEdiciones:notaAnterior.historialEdiciones};
     p.soap[idx].fecha = fechaConsultaFmt; // FECHA EDITABLE: usar la fecha del campo (puede corregirse al editar)
-    _borrarBorradorSoapPorKey(_draftKeySoap); // [BORRADOR-SOAP] edición-activo commit → limpiar borrador (req #3)
+    _soapDraftConfirmar(_draftKeySoap); // [BORRADOR-SOAP] edición-activo CONFIRMADA → sella huella + limpia (ítem 60)
     // MIGRACIÓN: al estructurar una nota importada, queda revisada y completa
     if(p.soap[idx].importado){ p.soap[idx].revisionPendiente=false; p.soap[idx].completa=true; p.soap[idx].formatoOriginal='soap'; }
     editingSoapId=null;
@@ -20539,7 +20620,7 @@ async function guardarSOAP(){
     } }catch(_){}
     // [REEVAL · valoración] Vincular las reevaluaciones (draft) al id REAL de la nota recién creada y persistir.
     try{ if(window._valReevalDirty && typeof _valStageApply==='function'){ if(typeof _valCommitNuevos==='function') _valCommitNuevos(p); _valStageApply(p, nuevaSOAP.id); if(typeof _valPersistReeval==='function'){ _valPersistReeval(p).then(function(){}).catch(function(){}); } _valStageClear(); } }catch(_vre){}
-    _borrarBorradorSoapPorKey(_draftKeySoap); // [BORRADOR-SOAP] nota nueva commit → limpiar borrador (req #3)
+    _soapDraftConfirmar(_draftKeySoap); // [BORRADOR-SOAP] nota nueva CONFIRMADA → sella huella + limpia (ítem 60)
     p.sesiones=sesNum;
     if(Array.isArray(p.motivosAnteriores)&&p.motivosAnteriores.length>0 && nuevaSOAP.motivoIndex===(p.motivoActualIndex||0)){
       p.numSesionEpisodioActual=(p.numSesionEpisodioActual||0)+1; // el contador del episodio ACTUAL no avanza al insertar en otro
