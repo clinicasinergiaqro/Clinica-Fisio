@@ -2671,7 +2671,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-14c';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-14d';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -20503,6 +20503,12 @@ async function guardarSOAP(){
       // (currentUser). Inmutable: sesionUpdateOK NO permite creadoPor, así que editar la nota o el
       // campo "terapeuta" jamás cambia al autor. Se muestra siempre en la tarjeta (_autorNotaHTML).
       creadoPor:ter,
+      // #2 auditoría 2026-12-14 (EVA 5→3 en memoria): sellar la PROCEDENCIA de la nota desde su construcción
+      // (igual que ya lo reciben la copia de Sheet y el doc de Firestore). Sin esto, la nota recién guardada que
+      // vive en currentPatient.soap NO traía importado/origen hasta recargar → _esEvaSentinela la tomaba como
+      // histórica y suprimía un 5/3 EXPLÍCITO en el reporte inmediato. Es metadato de origen, NO un control de
+      // captura. Compat: el loader de activos/migrados ya fija estos mismos valores al releer.
+      importado:false, origen:'app_live', formatoOriginal:'soap',
       semana, totalSesiones:parseInt(p.planTto?.sesiones)||10,
       ...datosNota
     };

@@ -19619,6 +19619,12 @@ async function guardarSOAP(){
       // (currentUser). Inmutable: sesionUpdateOK NO permite creadoPor, así que editar la nota o el
       // campo "terapeuta" jamás cambia al autor. Se muestra siempre en la tarjeta (_autorNotaHTML).
       creadoPor:ter,
+      // #2 auditoría 2026-12-14 (EVA 5→3 en memoria): sellar la PROCEDENCIA de la nota desde su construcción
+      // (igual que ya lo reciben la copia de Sheet y el doc de Firestore). Sin esto, la nota recién guardada que
+      // vive en currentPatient.soap NO traía importado/origen hasta recargar → _esEvaSentinela la tomaba como
+      // histórica y suprimía un 5/3 EXPLÍCITO en el reporte inmediato. Es metadato de origen, NO un control de
+      // captura. Compat: el loader de activos/migrados ya fija estos mismos valores al releer.
+      importado:false, origen:'app_live', formatoOriginal:'soap',
       semana, totalSesiones:parseInt(p.planTto?.sesiones)||10,
       ...datosNota
     };
