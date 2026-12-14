@@ -17775,34 +17775,95 @@ function aplicarBorradorSoap(d){
     marcarDirty();
   }catch(e){ console.warn('[borrador-soap] aplicar:', e&&e.message); }
 }
+// [ítem 64 #B · clasificación individual de localStorage e IndexedDB] lee una copia cruda de un store y la parsea.
+function _soapLeerLS(key){ try{ var r=localStorage.getItem(key); return r?JSON.parse(r):null; }catch(_){ return null; } }
+async function _soapLeerIDB(key){ try{ if(typeof idbGet!=='function') return null; var r=await idbGet('__draft__'+key); return r?JSON.parse(r):null; }catch(_){ return null; } }
+// Clasifica UNA copia de borrador por sí sola (NUNCA se elige por hora antes de clasificar):
+//   ausente  = no hay objeto / sin .campos
+//   vacio    = abrir y salir sin escribir (solo fecha/terapeuta pre-llenados) → sobrante descartable
+//   sellado  = su huella == la de la nota recién guardada (sobrante del espejo IDB) → descartable
+//   legit    = contenido que NO se debe perder
+function _soapClasifCopia(d, sello){
+  if(!d||!d.campos) return { d:null, estado:'ausente', firma:'' };
+  if(_soapDraftVacio(d)) return { d:d, estado:'vacio', firma:'' };
+  var f=_soapDraftFirma(d);
+  if(sello && sello.sig && f && sello.sig===f) return { d:d, estado:'sellado', firma:f };
+  return { d:d, estado:'legit', firma:f };
+}
+// [ítem 64 #5 — verificar que no llegó una edición durante la lectura asíncrona ANTES de borrar]
+// Re-lee el store JUSTO antes de borrar; borra SOLO si sigue siendo sobrante (ausente/vacío/sellado) o si su
+// huella coincide con `firmaOk` (lo que se ofreció/descartó explícitamente). Si ahora trae contenido legítimo
+// DISTINTO (un autosave aterrizó durante el await/confirm) → NO borra (conservar). firmaOk='' → solo sobrantes.
+async function _soapBorrarStoreSeguro(key, store, sello, firmaOk){
+  try{
+    var d = store==='ls' ? _soapLeerLS(key) : await _soapLeerIDB(key);
+    var c = _soapClasifCopia(d, sello);
+    var puede = (c.estado==='ausente'||c.estado==='vacio'||c.estado==='sellado') || (c.estado==='legit' && firmaOk && c.firma===firmaOk);
+    if(!puede) return false;   // llegó una edición legítima distinta → conservar
+    if(store==='ls'){ try{ localStorage.removeItem(key); }catch(_){} }
+    else { try{ if(typeof idbSet==='function') idbSet('__draft__'+key, ''); }catch(_){} }
+    return true;
+  }catch(_){ return false; }
+}
+function _soapFechaDraft(d){ try{ return new Date((d&&d.updatedAt)||Date.now()).toLocaleString('es-MX'); }catch(_){ return ''; } }
 async function cargarBorradorSoapSiExiste(){
   try{
     var key=_soapDraftKey(); if(!key) return;
-    var raw=null; try{ raw=localStorage.getItem(key); }catch(_){}
-    // [DURABLE] si localStorage fue desalojado (iOS) o quedó sin espacio (Android), recuperar del espejo IndexedDB.
-    var rawI=null; try{ if(typeof idbGet==='function') rawI=await idbGet('__draft__'+key); }catch(_){}
-    var dLS=null, dI=null;
-    try{ if(raw) dLS=JSON.parse(raw); }catch(_){}
-    try{ if(rawI) dI=JSON.parse(rawI); }catch(_){}
-    var draft=(dI && (!dLS || (dI.updatedAt||0)>=(dLS.updatedAt||0)))?dI:dLS;   // el más reciente gana
-    if(!draft||!draft.campos) return;
-    // [ítem 61 #1] borrador VACÍO (abrir y salir del editor sin escribir → solo fecha/terapeuta pre-llenados):
-    // descartar en SILENCIO (sin aviso) y limpiar el sobrante. NUNCA toca un borrador con contenido legítimo.
-    if(_soapDraftVacio(draft)){ _borrarBorradorSoapPorKey(key); return; }
-    // #5 ítem 60 (2026-12-14): descartar el sobrante de la nota recién guardada SOLO por HUELLA DE CONTENIDO,
-    // nunca por proximidad temporal. Al CONFIRMAR la nota se sella la huella del borrador que se guardó; aquí se
-    // descarta un borrador SOLO si su contenido es EXACTAMENTE ese (el sobrante del espejo IndexedDB). Una edición
-    // de contenido DISTINTO —aunque llegue inmediatamente después— tiene otra huella → se ofrece y NO se pierde.
-    // El sello es persistente (sobrevive la recarga de versión). Prioridad: jamás perder una edición legítima.
+    var dLS=_soapLeerLS(key);
+    // [DURABLE] si localStorage fue desalojado (iOS) o quedó sin espacio (Android), el espejo IndexedDB conserva la copia.
+    var dI=await _soapLeerIDB(key);
     var _sello=_soapDraftSello(key);
-    if(_sello && _sello.sig && _sello.sig===_soapDraftFirma(draft)){ _borrarBorradorSoapPorKey(key); return; }
-    var firma=key+'@'+(draft.updatedAt||0);              // no re-ofrecer el mismo borrador en la misma apertura
-    if(window._ultimoBorradorSoapOfrecido===firma) return;
-    window._ultimoBorradorSoapOfrecido=firma;
-    var fecha=new Date(draft.updatedAt||Date.now()).toLocaleString('es-MX');
-    var ok=confirm('Hay un borrador SIN GUARDAR de esta nota'+(draft.patientName?(' ('+draft.patientName+')'):'')+'.\n\nÚltima edición: '+fecha+'\n\n¿Recuperarlo?');   // req #2: ofrecer, no sobrescribir a ciegas
-    if(ok){ aplicarBorradorSoap(draft); showToast('⚠️ Borrador recuperado. Revísalo y toca Guardar nota SOAP.','success'); }
-    else if(confirm('¿Descartar este borrador?')){ _borrarBorradorSoapPorKey(key); showToast('Borrador descartado','warning'); }
+    // [ítem 64 #B] CLASIFICAR cada almacén por SEPARADO antes de decidir (no elegir "el más reciente" a ciegas:
+    // ese era el bug — la copia más nueva podía ser vacía/sellada y la otra tener una edición legítima → se perdía).
+    var cLS=_soapClasifCopia(dLS,_sello), cI=_soapClasifCopia(dI,_sello);
+    var legits=[];
+    if(cLS.estado==='legit') legits.push({store:'ls',  c:cLS});
+    if(cI.estado ==='legit') legits.push({store:'idb', c:cI});
+    // dedup: si LS e IDB traen EL MISMO contenido legítimo (misma huella) es UN solo borrador lógico → ofrecer una vez.
+    if(legits.length===2 && cLS.firma && cLS.firma===cI.firma) legits=[legits[0]];
+
+    if(legits.length===0){
+      // No hay nada legítimo que conservar. Si alguna copia era vacía/sellada (sobrante de "abrir y salir" o de la
+      // nota recién guardada), limpiarla EN SILENCIO — pero re-verificando cada store por si llegó una edición.
+      if(cLS.estado==='vacio'||cLS.estado==='sellado') await _soapBorrarStoreSeguro(key,'ls',_sello,'');
+      if(cI.estado ==='vacio'||cI.estado ==='sellado') await _soapBorrarStoreSeguro(key,'idb',_sello,'');
+      return;
+    }
+
+    if(legits.length===1){
+      var L=legits[0];
+      // Limpiar SOLO el store hermano si es un sobrante vacío/sellado (nunca el que trae el contenido legítimo),
+      // para que una copia vacía MÁS NUEVA no vuelva a ganar la próxima apertura. Re-verifica antes de borrar.
+      var hermano = L.store==='ls' ? {s:'idb',c:cI} : {s:'ls',c:cLS};
+      if(hermano.c.estado==='vacio'||hermano.c.estado==='sellado') await _soapBorrarStoreSeguro(key,hermano.s,_sello,'');
+      var firmaOf=key+'@'+((L.c.d.updatedAt)||0);        // no re-ofrecer el mismo borrador en la misma apertura
+      if(window._ultimoBorradorSoapOfrecido===firmaOf) return;
+      window._ultimoBorradorSoapOfrecido=firmaOf;
+      var ok=confirm('Hay un borrador SIN GUARDAR de esta nota'+(L.c.d.patientName?(' ('+L.c.d.patientName+')'):'')+'.\n\nÚltima edición: '+_soapFechaDraft(L.c.d)+'\n\n¿Recuperarlo?');   // req #2: ofrecer, no sobrescribir a ciegas
+      if(ok){ aplicarBorradorSoap(L.c.d); showToast('⚠️ Borrador recuperado. Revísalo y toca Guardar nota SOAP.','success'); }
+      else if(confirm('¿Descartar este borrador?')){
+        // Borrado EXPLÍCITO: borra ambos store PERO solo lo que sigue siendo ESTE borrador (firmaOf del contenido) o
+        // un sobrante; si durante el confirm llegó una edición DISTINTA a un store, ese se conserva (ítem 64 #5).
+        await _soapBorrarStoreSeguro(key,'ls',_sello,L.c.firma);
+        await _soapBorrarStoreSeguro(key,'idb',_sello,L.c.firma);
+        showToast('Borrador descartado','warning');
+      }
+      return;
+    }
+
+    // [ítem 64] DOS contenidos legítimos DISTINTOS (localStorage e IndexedDB difieren): PROTEGER AMBOS.
+    // Ofrecer elegir cuál recuperar (más reciente primero, luego el otro); NUNCA borrar a ciegas aquí.
+    var masNuevo = ((cLS.d.updatedAt)||0) >= ((cI.d.updatedAt)||0) ? cLS : cI;
+    var otro = (masNuevo===cLS) ? cI : cLS;
+    var tag=key+'@2@'+cLS.firma+'@'+cI.firma;            // guard de re-oferta por apertura (par específico)
+    if(window._ultimoBorradorSoapOfrecido===tag) return;
+    window._ultimoBorradorSoapOfrecido=tag;
+    if(confirm('Hay DOS borradores DISTINTOS sin guardar de esta nota.\n\nAceptar = recuperar el más reciente ('+_soapFechaDraft(masNuevo.d)+').\nCancelar = ver el otro.')){
+      aplicarBorradorSoap(masNuevo.d); showToast('⚠️ Borrador (el más reciente) recuperado. Revísalo y toca Guardar.','success');
+    } else if(confirm('¿Recuperar el OTRO borrador ('+_soapFechaDraft(otro.d)+')?')){
+      aplicarBorradorSoap(otro.d); showToast('⚠️ Borrador recuperado. Revísalo y toca Guardar.','success');
+    }
+    // Si declina ambos: NO se borra nada → los dos se conservan hasta resolver (se re-ofrecen en la próxima apertura).
   }catch(e){ console.warn('[borrador-soap] cargar:', e&&e.message); }
 }
 function _borrarBorradorSoapPorKey(key){ try{ if(key) localStorage.removeItem(key); }catch(e){} try{ if(key && typeof idbSet==='function') idbSet('__draft__'+key, ''); }catch(_){} }
@@ -27243,21 +27304,62 @@ function guardarBorradorValoracion(){
   }catch(e){ console.warn('borrador valoración:',e); }
 }
 
+// [ítem 64] mismo blindaje que el borrador SOAP: la valoración también se espeja a localStorage + IndexedDB y el
+// loader elegía "el más reciente" ANTES de clasificar → si la copia nueva venía incompleta y la otra tenía una
+// edición legítima, borrarBorradorValoracion (que limpia AMBOS store) la perdía. Aquí se clasifica cada store por
+// separado; "legit" = trae .data. Sin noción de vacío/sellado (la valoración no se pre-llena como el SOAP).
+function _valLeerLS(k){ try{ var r=localStorage.getItem(k); return r?JSON.parse(r):null; }catch(_){ return null; } }
+async function _valLeerIDB(k){ try{ if(typeof idbGet!=='function') return null; var r=await idbGet('__draft__'+k); return r?JSON.parse(r):null; }catch(_){ return null; } }
+function _valFirma(d){ try{ if(!d||!d.data) return ''; return JSON.stringify({d:d.data,n:d.patientName||''}); }catch(_){ return String(Math.random()); } }
+function _valEsLegit(d){ return !!(d&&d.data); }
+function _valFechaDraft(d){ try{ return new Date((d&&d.updatedAt)||Date.now()).toLocaleString('es-MX'); }catch(_){ return ''; } }
+// Re-lee el store justo antes de borrar; borra SOLO si ya NO es legítimo o si su huella coincide con `firmaOk`
+// (lo que se descartó explícitamente). Si durante el await/confirm aterrizó una edición DISTINTA → NO borra.
+async function _valBorrarStoreSeguro(k, store, firmaOk){
+  try{
+    var d = store==='ls' ? _valLeerLS(k) : await _valLeerIDB(k);
+    if(_valEsLegit(d) && !(firmaOk && _valFirma(d)===firmaOk)) return false;   // llegó edición legítima distinta → conservar
+    if(store==='ls'){ try{ localStorage.removeItem(k); }catch(_){} }
+    else { try{ if(typeof idbSet==='function') idbSet('__draft__'+k, ''); }catch(_){} }
+    return true;
+  }catch(_){ return false; }
+}
 async function cargarBorradorValoracionSiExiste(){
   try{
     if(!currentPatient||!currentPatient.id) return;
-    const _k=draftKeyValoracion(currentPatient.id);
-    let raw=null; try{ raw=localStorage.getItem(_k); }catch(_){}
-    let rawI=null; try{ if(typeof idbGet==='function') rawI=await idbGet('__draft__'+_k); }catch(_){}   // [DURABLE] fallback IDB
-    let dLS=null, dI=null;
-    try{ if(raw) dLS=JSON.parse(raw); }catch(_){}
-    try{ if(rawI) dI=JSON.parse(rawI); }catch(_){}
-    let draft=(dI && (!dLS || (dI.updatedAt||0)>=(dLS.updatedAt||0)))?dI:dLS;   // el más reciente gana
-    if(!draft||!draft.data) return;
-    const fecha=new Date(draft.updatedAt||Date.now()).toLocaleString('es-MX');
-    const ok=confirm(`Hay un borrador de valoración sin guardar para ${draft.patientName||'este paciente'}.\n\nÚltima edición: ${fecha}\n\n¿Deseas recuperarlo?`);
-    if(ok){ aplicarBorradorValoracion(draft.data); showToast('⚠️ Borrador recuperado. Toca Guardar valoración para subirlo a Google Sheets.','success'); }
-    else { if(confirm('¿Deseas descartar este borrador?')){ borrarBorradorValoracion(currentPatient.id); showToast('Borrador descartado','warning'); } }
+    var _k=draftKeyValoracion(currentPatient.id);
+    var dLS=_valLeerLS(_k);
+    var dI=await _valLeerIDB(_k);   // [DURABLE] fallback IDB (iOS desaloja localStorage)
+    var legLS=_valEsLegit(dLS), legI=_valEsLegit(dI);
+    var fLS=_valFirma(dLS), fI=_valFirma(dI);
+    var legits=[];
+    if(legLS) legits.push({store:'ls',  d:dLS, f:fLS});
+    if(legI)  legits.push({store:'idb', d:dI,  f:fI});
+    if(legits.length===2 && fLS && fLS===fI) legits=[legits[0]];   // mismo contenido → un solo borrador lógico
+
+    if(legits.length===0) return;   // nada legítimo
+
+    if(legits.length===1){
+      var L=legits[0];
+      var ok=confirm(`Hay un borrador de valoración sin guardar para ${L.d.patientName||'este paciente'}.\n\nÚltima edición: ${_valFechaDraft(L.d)}\n\n¿Deseas recuperarlo?`);
+      if(ok){ aplicarBorradorValoracion(L.d.data); showToast('⚠️ Borrador recuperado. Toca Guardar valoración para subirlo a Google Sheets.','success'); }
+      else if(confirm('¿Deseas descartar este borrador?')){
+        await _valBorrarStoreSeguro(_k,'ls',L.f);
+        await _valBorrarStoreSeguro(_k,'idb',L.f);
+        showToast('Borrador descartado','warning');
+      }
+      return;
+    }
+
+    // DOS borradores de valoración DISTINTOS: proteger AMBOS, ofrecer elegir, nunca borrar a ciegas.
+    var masNuevo = ((dLS.updatedAt)||0) >= ((dI.updatedAt)||0) ? dLS : dI;
+    var otro = (masNuevo===dLS) ? dI : dLS;
+    if(confirm(`Hay DOS borradores de valoración DISTINTOS sin guardar.\n\nAceptar = recuperar el más reciente (${_valFechaDraft(masNuevo)}).\nCancelar = ver el otro.`)){
+      aplicarBorradorValoracion(masNuevo.data); showToast('⚠️ Borrador (el más reciente) recuperado. Toca Guardar.','success');
+    } else if(confirm(`¿Recuperar el OTRO borrador (${_valFechaDraft(otro)})?`)){
+      aplicarBorradorValoracion(otro.data); showToast('⚠️ Borrador recuperado. Toca Guardar.','success');
+    }
+    // Declina ambos → no se borra nada: se conservan hasta resolver.
   }catch(e){ console.warn('cargar borrador:',e); }
 }
 
