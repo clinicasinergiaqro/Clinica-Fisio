@@ -1297,7 +1297,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Arial,sans-serif
 .login-error{background:var(--red-light);color:var(--red);border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;margin-bottom:16px;display:none}
 
 /* TOPBAR */
-.topbar{background:var(--navy);color:var(--white);padding:0 16px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(27,58,107,.25)}
+.topbar{background:var(--navy);color:var(--white);padding:0 16px;padding-top:env(safe-area-inset-top,0px);box-sizing:border-box;min-height:calc(56px + env(safe-area-inset-top,0px));display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(27,58,107,.25)}
 .topbar-left{display:flex;align-items:center;gap:10px}
 .topbar-title{font-size:16px;font-weight:700}
 .topbar-sub{font-size:11px;color:rgba(255,255,255,.55);margin-top:1px}
@@ -1351,50 +1351,57 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Arial,sans-serif
 
 /* ===== EXP2 — pantalla principal del expediente (rediseño 2026-12, solo presentación) ===== */
 .exp2-top{--e2-navy:#1B3A6B;--e2-dark:#122950;--e2-gold:#C9A84C;--e2-line:#DDE1EA;--e2-muted:#5A6478;--e2-red:#B91C1C;--e2-amber:#92600F;--e2-green:#2E7D52}
-.exp2-hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--e2-navy) 0%,var(--e2-dark) 100%);color:#fff;padding:20px 16px 22px;margin:-16px -16px 2px;border-radius:0 0 18px 18px}
-.exp2-hero::after{content:"";position:absolute;top:-72px;right:-62px;width:196px;height:196px;border-radius:50%;background:radial-gradient(circle at 60% 40%,rgba(201,168,76,.32),rgba(201,168,76,0) 70%);pointer-events:none}
+.exp2-hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--e2-navy) 0%,var(--e2-dark) 100%);color:#fff;padding:18px 16px 20px;margin:-16px -16px 2px;border-radius:0 0 18px 18px}
+.exp2-hero::after{content:"";position:absolute;top:-80px;right:-66px;width:184px;height:184px;border-radius:50%;background:radial-gradient(circle at 60% 40%,rgba(201,168,76,.20),rgba(201,168,76,0) 70%);pointer-events:none}
 .exp2-eyebrow{font-size:10.5px;font-weight:800;letter-spacing:.14em;color:var(--e2-gold);text-transform:uppercase;position:relative}
-.exp2-name{font-size:21px;font-weight:800;letter-spacing:-.3px;margin-top:3px;position:relative}
-.exp2-dx{position:relative;margin-top:5px;font-size:13.5px;font-weight:600;color:#EAD9A8;line-height:1.35;max-width:46ch}
-.exp2-meta{font-size:13px;color:rgba(255,255,255,.72);margin-top:6px;display:flex;gap:10px;flex-wrap:wrap;position:relative}
-.exp2-chips{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap;position:relative}
-.exp2-chip{background:rgba(255,255,255,.15);border-radius:20px;padding:4px 11px;font-size:11.5px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.exp2-chip.gold{background:var(--e2-gold);color:var(--e2-dark)}
-.exp2-chip.red{background:rgba(192,57,43,.4);color:#FFD2D2}
-.exp2-chip.derma{background:rgba(142,59,110,.42);color:#F7C8E0}
-.exp2-chip.alergia{background:rgba(173,20,87,.38);color:#FFC0D4}
-.exp2-chip.amber{background:rgba(183,121,31,.38);color:#FFD580}
-.exp2-nueva{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;gap:9px;border:none;border-radius:14px;background:var(--e2-gold);color:var(--e2-dark);font-size:16.5px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(201,168,76,.4);margin:14px 0 4px}
-.exp2-nueva svg{width:22px;height:22px;stroke:var(--e2-dark);stroke-width:2.4;fill:none;flex:0 0 auto}
-.exp2-nueva-lbl{display:flex;flex-direction:column;align-items:flex-start;line-height:1.08}
-.exp2-nueva-lbl small{font-size:11.5px;font-weight:700;opacity:.72;margin-top:2px;letter-spacing:.01em}
+.exp2-name{font-size:21px;font-weight:800;letter-spacing:-.3px;margin-top:3px;position:relative;line-height:1.15}
+.exp2-dx{position:relative;margin-top:4px;font-size:14.5px;font-weight:700;color:#EAD9A8;line-height:1.32;max-width:46ch}
+.exp2-meta{font-size:13px;color:rgba(255,255,255,.74);margin-top:7px;position:relative}
+.exp2-nueva{width:100%;min-height:56px;display:flex;align-items:center;justify-content:center;gap:11px;border:none;border-radius:14px;background:var(--e2-gold);color:var(--e2-dark);font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(201,168,76,.4);margin:14px 0 4px}
+.exp2-nueva svg{width:24px;height:24px;stroke:var(--e2-dark);stroke-width:2.2;fill:none;stroke-linecap:round;flex:0 0 auto}
 .exp2-nueva:active{transform:translateY(1px)}
-.exp2-sum{background:#fff;border:1px solid var(--e2-line);border-radius:14px;padding:13px 14px;margin:12px 0 14px;box-shadow:0 1px 3px rgba(18,41,80,.06)}
+.exp2-sum{background:#fff;border:1px solid var(--e2-line);border-radius:14px;padding:14px 15px 10px;margin:12px 0 14px;box-shadow:0 1px 3px rgba(18,41,80,.06)}
 .exp2-sum-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.exp2-sum-title{font-size:13.5px;font-weight:800;color:var(--e2-navy)}
-.exp2-sum-count{font-size:12.5px;font-weight:700;color:var(--e2-muted);white-space:nowrap}
-.exp2-bar{height:7px;background:#E7EAF1;border-radius:5px;overflow:hidden;margin:9px 0 2px}
+.exp2-sum-title{font-size:14.5px;font-weight:800;color:var(--e2-navy)}
+.exp2-sum-count{font-size:13px;font-weight:700;color:var(--e2-muted);white-space:nowrap}
+.exp2-bar{height:7px;background:#E7EAF1;border-radius:5px;overflow:hidden;margin:11px 0 4px}
 .exp2-bar span{display:block;height:100%;border-radius:5px}
-.exp2-pend{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
-.exp2-pend button{width:100%;display:flex;align-items:center;gap:9px;text-align:left;border:1px solid var(--e2-line);background:#FBFCFE;border-radius:11px;padding:9px 11px;font-size:13px;font-weight:600;color:var(--e2-dark);cursor:pointer}
-.exp2-pend button .e2-dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
-.exp2-pend button .e2-go{margin-left:auto;color:var(--e2-muted);font-weight:800}
-.exp2-pend button.bad{border-color:#F3C0C0;background:#FEF4F4}
-.exp2-aldia{font-size:12.5px;font-weight:700;color:var(--e2-green);background:#E7F4EC;border-radius:11px;padding:9px 12px;display:flex;align-items:center;gap:7px;margin-top:8px}
-.exp2-detalle{margin-top:10px;border-top:1px solid var(--e2-line);padding-top:4px}
-.exp2-detalle summary{list-style:none;cursor:pointer;text-align:center;font-size:12px;font-weight:700;color:var(--e2-navy);padding:6px}
+.exp2-pend{list-style:none;margin:4px 0 0;padding:0}
+.exp2-pend li+li button{border-top:1px solid var(--e2-line)}
+.exp2-pend button{width:100%;display:flex;align-items:center;gap:11px;text-align:left;border:0;background:none;padding:11px 2px;font-size:14.5px;font-weight:700;color:var(--e2-dark);cursor:pointer}
+.exp2-pend button .e2-ic{width:21px;height:21px;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+.exp2-pend button .e2-ic svg{width:21px;height:21px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.exp2-pend button.bad .e2-ic svg{stroke:var(--e2-red)}
+.exp2-pend button.warn .e2-ic svg{stroke:var(--e2-amber)}
+.exp2-pend button.bad{color:var(--e2-red)}
+.exp2-pend button .e2-go{margin-left:auto;color:var(--e2-muted);font-weight:800;font-size:18px;line-height:1}
+.exp2-aldia{font-size:13px;font-weight:700;color:var(--e2-green);background:#E7F4EC;border-radius:11px;padding:10px 12px;display:flex;align-items:center;gap:7px;margin-top:6px}
+.exp2-detalle{margin-top:6px;border-top:1px solid var(--e2-line);padding-top:2px}
+.exp2-detalle summary{list-style:none;cursor:pointer;text-align:center;font-size:13px;font-weight:700;color:var(--e2-navy);padding:9px 6px}
 .exp2-detalle summary::-webkit-details-marker{display:none}
 .exp2-detalle-body{padding-top:4px}
 .exp2-mods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:4px 0 14px}
-.exp2-mod{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;border:1px solid var(--e2-line);background:#fff;border-radius:14px;padding:10px 6px;font-size:11.5px;font-weight:700;color:var(--e2-navy);cursor:pointer;box-shadow:0 1px 2px rgba(18,41,80,.05)}
-.exp2-mod svg{width:24px;height:24px;stroke:var(--e2-navy);stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.exp2-mod{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:80px;border:1px solid var(--e2-line);background:#fff;border-radius:14px;padding:11px 6px;font-size:12px;font-weight:700;color:var(--e2-navy);cursor:pointer;box-shadow:0 1px 2px rgba(18,41,80,.05)}
+.exp2-mod svg{width:25px;height:25px;stroke:var(--e2-navy);stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .exp2-mod:active{transform:translateY(1px);box-shadow:0 1px 1px rgba(18,41,80,.06)}
-.exp2-mod.sel{border:1.6px solid var(--e2-gold);background:#FBF7EC;box-shadow:0 2px 8px rgba(201,168,76,.22)}
+.exp2-mod.sel{border:1.6px solid var(--e2-gold);background:#fff;box-shadow:inset 0 -2.6px 0 var(--e2-gold),0 2px 8px rgba(201,168,76,.18)}
 .exp2-mod .e2-alert{position:absolute;top:7px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--e2-amber)}
+.exp2-apoyo{width:100%;background:#fff;border:1.5px solid var(--e2-red);color:var(--e2-red);border-radius:13px;padding:12px 16px;font-size:14px;font-weight:800;cursor:pointer;margin:0 0 12px}
+.exp2-apoyo:active{background:#FEF4F4}
+.exp2-admin{background:#fff;border:1px solid var(--e2-line);border-radius:14px;margin:0 0 10px;box-shadow:0 1px 3px rgba(18,41,80,.06);overflow:hidden}
+.exp2-admin summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;font-size:14px;font-weight:800;color:var(--e2-navy)}
+.exp2-admin summary::-webkit-details-marker{display:none}
+.exp2-admin summary::after{content:"⌄";font-size:17px;color:var(--e2-muted);transition:transform .2s}
+.exp2-admin[open] summary::after{transform:rotate(180deg)}
+.exp2-admin-body{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:2px 15px 15px}
+.exp2-admin-body button{min-height:44px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid var(--e2-line);background:#fff;color:#122950;padding:9px 12px}
+.exp2-admin-body button:active{transform:translateY(1px)}
+.exp2-admin-body .ea-full{grid-column:1 / -1}
+.exp2-admin-body .ea-derma{color:#8E3B6E;border-color:#E3C4D6;font-weight:800}
+.exp2-admin-body .ea-edit{background:#FBF3DC;border-color:#E4CE8E}
+.exp2-admin-body .ea-danger{color:var(--e2-red);border-color:#F3C0C0;font-weight:800}
 .exp2-derma{margin:0 0 14px}
-.exp2-acts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
-.exp2-acts button{flex:1 1 auto;min-height:40px}
-@media(max-width:350px){.exp2-mods{gap:7px}.exp2-mod{min-height:70px;font-size:11px}.exp2-name{font-size:19px}}
+@media(max-width:350px){.exp2-mods{gap:7px}.exp2-mod{min-height:72px;font-size:11px}.exp2-name{font-size:19px}.exp2-nueva{font-size:16.5px}}
 body:has(#screen-expediente.active .exp2-top) #fab-soap{display:none!important}
 
 /* SECTION CARD */
@@ -1780,7 +1787,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-14a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-14b';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -5741,6 +5748,22 @@ function showToastCritico_(msg){
   t.className='toast error show';
 }
 function getEvaClass(n){return n<=3?'eva-low':n<=6?'eva-mid':'eva-high'}
+// EVA canónica de una sesión (fuente ÚNICA para la tarjeta): evaI (slider estructurado) como fuente
+// PRINCIPAL cuando es un valor válido y registrado (0–10), EXCLUYENDO el par centinela evaI=5 & evaF=3
+// (sliders no tocados). Respaldo: SOLO el entero inequívoco 0–10 al inicio del texto libre de Dolor.
+// Distingue CERO (válido, devuelve 0) de AUSENCIA de registro (devuelve null) y del CENTINELA.
+// Solo lectura: NO modifica ningún registro histórico.
+function _evaCanonica(s){
+  if(!s) return null;
+  var num=function(v){ var n=Number(v); return isNaN(n)?null:n; };
+  var ei=num(s.evaI!=null?s.evaI:((s.eva&&s.eva.inicial!=null)?s.eva.inicial:s.evaInicial));
+  var sentinel=(Number(s.evaI)===5 && Number(s.evaF)===3);
+  if(ei!=null && ei>=0 && ei<=10 && !sentinel) return Math.round(ei);   // evaI válido y registrado (incluye 0)
+  var d=(s.s&&s.s.dolor)?String(s.s.dolor).trim():'';
+  var m=d.match(/^(10|[0-9])(?:\D|$)/);                                  // respaldo: entero inequívoco al inicio del texto
+  if(m) return parseInt(m[1],10);
+  return null;                                                          // sin registro
+}
 // Sanea valores clínicos corruptos ("{", "—", "[object Object]", etc.)
 function limpiarTextoClinico(valor, fallback=''){
   if(valor===null||valor===undefined) return fallback;
@@ -13542,11 +13565,11 @@ function _renderSoapCard(s,p,readOnly){
   if(_faltCard.aplica && _faltCard.incompleta) _badges+=` <span style="background:#FDECEA;color:#C0392B;font-size:10px;font-weight:800;padding:2px 8px;border-radius:9px">⚠ Incompleta: ${escapeHTML(_faltantesSoapLabel(_faltCard))}</span>`;
   // [SOAP EDITORIAL] campo etiqueta|valor (short = corto, inline en móvil; vacío = muted "—").
   function _f(label,val,short){ var h=val&&String(val).trim(); return `<div class="soap-field${short?' short':''}${h?'':' empty'}"><div class="soap-sub">${label}</div><div class="soap-text">${h?escapeHTML(val):'—'}</div></div>`; }
-  // EVA: SOLO desde entero 0–10 validado al inicio del campo dolor; nunca inventar (sin número → "—").
-  var _dolor0=(s.s&&s.s.dolor)?String(s.s.dolor).trim():'';
-  var _evaM=_dolor0.match(/^(10|[0-9])(?:\D|$)/);
-  var _evaCls=_evaM?getEvaClass(parseInt(_evaM[1],10)):'eva-na';
-  var _evaChip=`<div class="eva-num ${_evaCls}"><small>EVA</small><b>${_evaM?_evaM[1]:'—'}</b>${_evaM?'<span>/10</span>':''}</div>`;
+  // EVA canónica: evaI (slider) como fuente PRINCIPAL si es válido y registrado; respaldo = entero
+  // inequívoco al inicio del texto de Dolor. Distingue 0 (válido) de ausencia ("—") y del centinela.
+  var _evaV=_evaCanonica(s);
+  var _evaCls=(_evaV!=null)?getEvaClass(_evaV):'eva-na';
+  var _evaChip=`<div class="eva-num ${_evaCls}"><small>EVA</small><b>${_evaV!=null?_evaV:'—'}</b>${_evaV!=null?'<span>/10</span>':''}</div>`;
   // Valoración visual (media del O) — se preserva el markup/onclick existente.
   var _mediaObj=(Array.isArray(s.mediaObjetivo)&&s.mediaObjetivo.length)?`<div class="soap-field wide"><div class="soap-sub">📐 Valoración visual</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:2px">${s.mediaObjetivo.map(function(m){
           var src=m.url||m.data||''; var t=String(m.type||''); var etq=String(m.etiqueta||'');
@@ -13698,26 +13721,26 @@ function _expCompletitudModelo(p){
 }
 function _expHeroHTML(p,_sesVisibles,hasContra,hasAllergy,hasConsent){
   const dx=typeof p.dx==='string'?p.dx:(p.dx?.dxClinico||p.dx?.dxMedico||'');
-  // Dx como línea de subtítulo (jerarquía): completo, sin truncar, no comprimido en un chip de 1 renglón.
+  // Dx como LÍNEA de subtítulo (jerarquía): completo, sin truncar. Encabezado limpio (sin chips): las
+  // banderas clínicas se conservan en sus superficies dedicadas — derma en la barra de modalidad,
+  // alergias/contraindicaciones en la caja de seguridad (_soapSeguridadHTML, en TODOS los tabs) y en la
+  // pestaña Historia, consentimiento como fila pendiente del resumen. Así no se duplica ninguna alerta.
   const dxOk=dx && !/^\s*(—|-|n\/?a|sin diagn|sin dx|pendiente|no cuenta|no refer)/i.test(dx);
-  const esDerma=!!(p.valoracion && p.valoracion.dermato && p.valoracion.dermato.es);
-  let chips='';
-  if(esDerma) chips+='<span class="exp2-chip derma">🧴 Dermato funcional</span>';
-  if(hasContra) chips+='<span class="exp2-chip red">⚠ Contraindicación</span>';
-  if(hasAllergy) chips+='<span class="exp2-chip alergia">🚫 Alergia</span>';
-  chips+= hasConsent?'<span class="exp2-chip gold">✅ Consentimiento</span>':'<span class="exp2-chip amber">📋 Sin consentimiento</span>';
+  const meta=[escapeHTML(p.age)+' años'];
+  if(p.terapeuta) meta.push(escapeHTML(p.terapeuta));
+  meta.push('Ses. '+(_sesVisibles==null?'—':_sesVisibles));
   return '<div class="exp2-hero">'+
     '<div class="exp2-eyebrow">Clínica Sinergia</div>'+
     '<div class="exp2-name">'+escapeHTML(p.name)+'</div>'+
     (dxOk?'<div class="exp2-dx">'+escapeHTML(dx)+'</div>':'')+
-    '<div class="exp2-meta"><span>'+escapeHTML(p.age)+' años</span><span>'+escapeHTML(p.terapeuta)+'</span><span>Ses. '+(_sesVisibles==null?'—':_sesVisibles)+'</span></div>'+
-    '<div class="exp2-chips">'+chips+'</div></div>';
+    '<div class="exp2-meta"><span>'+meta.join(' · ')+'</span></div></div>';
 }
 function _expNuevaSesionHTML(_sesVisibles){
-  // Botón protagonista: dice la sesión que iniciará (N+1) para que la acción sea inequívoca.
+  // Botón protagonista en UNA línea: "Nueva sesión · N" (N = sesión que iniciará = sesiones+1), solo
+  // cuando la numeración es dato real conocido; desconocido → "Nueva sesión" a secas (nunca un número falso).
   const n=(typeof _sesVisibles==='number'&&_sesVisibles>=0)?(_sesVisibles+1):null;
-  const sub=n!=null?'<small>Iniciar sesión '+n+'</small>':'';
-  return '<button class="exp2-nueva" onclick="showNuevoSOAP()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="exp2-nueva-lbl">Nueva sesión'+sub+'</span></button>';
+  const suf=n!=null?' · '+n:'';
+  return '<button class="exp2-nueva" onclick="showNuevoSOAP()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8.5v7M8.5 12h7"/></svg><span>Nueva sesión'+suf+'</span></button>';
 }
 function _expResumenHTML(p){
   const m=_expCompletitudModelo(p);
@@ -13731,26 +13754,35 @@ function _expResumenHTML(p){
     if(key==='edit') return "_abrirEditarPaciente('"+pidA+"')";
     return '';
   };
+  // Iconos de estado en las filas de pendientes: círculo "!" (bad/rojo) y reloj (warn/ámbar). Acción
+  // independiente por fila (navega a su apartado) sin alterar ningún guard.
+  const icAlert='<span class="e2-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.6v5M12 16h.01"/></svg></span>';
+  const icClock='<span class="e2-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.8V12l3 1.8"/></svg></span>';
   let pend;
   if(m.pendientes.length){
-    pend='<ul class="exp2-pend">'+m.pendientes.map(it=>{
+    // Orden: los pendientes CRÍTICOS (bad/rojo, p.ej. consentimiento) primero; luego warn. Orden estable
+    // dentro de cada grupo (sin alterar el modelo ni los datos).
+    const _pend=m.pendientes.slice().sort((a,b)=>(a.estado==='bad'?0:1)-(b.estado==='bad'?0:1));
+    pend='<ul class="exp2-pend">'+_pend.map(it=>{
       const bad=it.estado==='bad';
       const nav=navFor(it.key);
-      const dot='<span class="e2-dot" style="background:'+(bad?'#B91C1C':'#C9A84C')+'"></span>';
-      const inner=dot+'<span>'+escapeHTML(it.label)+'</span>'+(nav?'<span class="e2-go">›</span>':'');
+      const ic=bad?icAlert:icClock;
+      const inner=ic+'<span>'+escapeHTML(it.label)+'</span>'+(nav?'<span class="e2-go">›</span>':'');
       return nav
-        ? '<li><button type="button" class="'+(bad?'bad':'')+'" onclick="'+nav+'">'+inner+'</button></li>'
-        : '<li><button type="button" class="'+(bad?'bad':'')+'" style="cursor:default">'+inner+'</button></li>';
+        ? '<li><button type="button" class="'+(bad?'bad':'warn')+'" onclick="'+nav+'">'+inner+'</button></li>'
+        : '<li><button type="button" class="'+(bad?'bad':'warn')+'" style="cursor:default">'+inner+'</button></li>';
     }).join('')+'</ul>';
   } else {
     pend='<div class="exp2-aldia">✅ Expediente al día</div>';
   }
+  const np=m.pendientes.length;
+  const detLbl=np?('Ver detalle · '+np+' '+(np===1?'pendiente':'pendientes')):'Ver expediente completo';
   return '<div class="exp2-sum">'+
     '<div class="exp2-sum-head"><span class="exp2-sum-title">Expediente clínico</span>'+
     '<span class="exp2-sum-count">'+m.okCount+' de '+m.total+' al día</span></div>'+
     '<div class="exp2-bar"><span style="width:'+m.pct+'%;background:'+barColor+'"></span></div>'+
     pend+
-    '<details class="exp2-detalle"><summary>Ver expediente completo ▾</summary>'+
+    '<details class="exp2-detalle"><summary>'+detLbl+' ▾</summary>'+
     '<div class="exp2-detalle-body">'+renderIndicadorCompletitud(p)+'</div></details>'+
     '</div>';
 }
@@ -13788,14 +13820,24 @@ function _expModulosHTML(p,tab){
 }
 function _expAccionesHTML(p){
   const pidA=escapeAttr_(p.id);
+  // Permisos EXACTOS conservados (sin relajar ningún guard):
   const puedeExport=currentUser&&(currentUser.role==='supervisor'||currentUser.name==='CARLOS'||p.terapeuta===currentUser.name||p.terapeutaSeguimiento===currentUser.name);
   const sup=esSupervisorUI();
-  let h='<div class="exp2-acts">';
-  if(puedeExport) h+='<button data-pid="'+pidA+'" onclick="exportarExpedienteJSON(this.dataset.pid)" style="background:#fff;border:1px solid #DDE1EA;color:#122950;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer">📥 Exportar JSON</button>';
-  if(sup) h+='<button data-pid="'+pidA+'" onclick="_abrirEditarPaciente(this.dataset.pid)" style="background:#FBF3DC;border:1px solid #E4CE8E;color:#122950;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer">✏️ Editar datos</button>';
-  if(sup&&_puedeBorrar()) h+='<button onclick="_borrarPaciente()" style="background:#FEF2F2;border:1px solid #F3C0C0;color:#B91C1C;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer">🗑️ Mover a papelera</button>';
-  h+='</div>';
-  h+='<div style="margin:0 0 6px"><button data-pid="'+pidA+'" onclick="pedirRevaloracion(this.dataset.pid)" style="width:100%;background:#C0392B;border:none;color:#fff;border-radius:13px;padding:11px 18px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(192,57,43,.3)">🆘 Pedir valoración o apoyo de Carlos</button></div>';
+  // "Agregar dermatofuncional" (acción de ALTA de modalidad) solo cuando el paciente NO tiene derma; si
+  // ya la tiene, lo que aplica es el SWITCH de lente, que vive visible en la barra de modalidad. Mismo
+  // permiso que _modalidadBarHTML (cualquier usuario autenticado).
+  const puedeDerma=!!currentUser && (typeof _tieneDerma!=='function' || !_tieneDerma(p));
+  // Apoyo / valoración de Carlos — SIEMPRE visible, bajo los módulos (outline, menos agresivo que el filled).
+  let h='<button class="exp2-apoyo" data-pid="'+pidA+'" onclick="pedirRevaloracion(this.dataset.pid)">Solicitar valoración o apoyo de Carlos</button>';
+  // Administrar expediente — plegado por defecto. NO esconde ninguna alerta clínica (las alertas viven en
+  // la caja de seguridad y en las filas del resumen); aquí solo van acciones administrativas, con sus
+  // guards y confirmaciones intactos (exportarExpedienteJSON, _abrirEditarPaciente, _borrarPaciente).
+  let adm='';
+  if(puedeDerma) adm+='<button class="ea-full ea-derma" data-pid="'+pidA+'" onclick="_agregarModalidad(this.dataset.pid,\'derma\')">＋ Agregar dermatofuncional</button>';
+  if(puedeExport) adm+='<button class="ea-btn" data-pid="'+pidA+'" onclick="exportarExpedienteJSON(this.dataset.pid)">Exportar JSON</button>';
+  if(sup) adm+='<button class="ea-edit" data-pid="'+pidA+'" onclick="_abrirEditarPaciente(this.dataset.pid)">Editar datos</button>';
+  if(sup&&_puedeBorrar()) adm+='<button class="ea-full ea-danger" onclick="_borrarPaciente()">Mover a papelera</button>';
+  if(adm) h+='<details class="exp2-admin"><summary>Administrar expediente</summary><div class="exp2-admin-body">'+adm+'</div></details>';
   return h;
 }
 function renderExpediente(tab='historia'){
@@ -13841,13 +13883,16 @@ function renderExpediente(tab='historia'){
   ${_expNuevaSesionHTML(_sesVisibles)}
   ${_expResumenHTML(p)}
   ${_expModulosHTML(p,tab)}
-  <div class="exp2-derma">${_modalidadBarHTML(p)}</div>
+  ${(typeof _tieneDerma==='function'&&_tieneDerma(p))?('<div class="exp2-derma">'+_modalidadBarHTML(p)+'</div>'):''}
   ${_expAccionesHTML(p)}
   </div>`;
 
   // Alerta de seguridad clínica — visible en TODOS los tabs del expediente (incluida SOAP/notas).
   // Caja rica y específica (implantes, condiciones, contraindicaciones, banderas, alergias); roja si es grave.
   html+=_soapSeguridadHTML(p);
+  // 47c — estado de contraindicaciones (verde/gris/ámbar; el rojo lo cubre la caja de seguridad de arriba).
+  // Visible en todos los tabs del expediente → el estado de restricciones se ve ANTES de iniciar la sesión.
+  html+=_contraEstadoHTML(p);
   // Revisión diaria de contraindicaciones: propone marcar enfermedades/implantes detectados en el expediente
   // (del propio paciente) que aún no tienen alerta. Se confirma con 1 toque. Vacío si no hay nada por revisar.
   html+='<div id="contra-exp-wrap">'+_contraBannerExpediente(p)+'</div>';
@@ -16031,6 +16076,56 @@ function _soapSeguridadHTML(p){
     +(metalImpl?'<div style="font-size:11px;color:#B91C1C;margin-top:7px;font-weight:700">⚡ Metal / osteosíntesis / implante: NO aplicar radiofrecuencia (tecar) ni electroterapia sobre la zona.</div>':'')
     +'<div style="font-size:11px;color:#8A6D1A;margin-top:7px;font-weight:600">Verifica antes de aplicar agentes físicos (tecar, US, ondas, electro, termo, láser) o ejercicio de carga.</div>'
     +'</div>';
+}
+// 47c — ESTADO DE CONTRAINDICACIONES en 4 estados visuales, SIN generar nunca un falso estado de
+// seguridad. Clasifica el campo de contraindicaciones por el DATO (no por subcadena laxa):
+//   ROJO  = restricción identificada (ya la muestra, prominente, la caja de seguridad → aquí no se
+//           duplica; _contraEstadoHTML devuelve '' en ese caso).
+//   VERDE = SOLO negación explícita e inequívoca ("sin restricciones vigentes") Y sin ninguna otra
+//           restricción de seguridad (implantes/condiciones/banderas/alergias). Jamás verde si coexiste
+//           una restricción.
+//   GRIS  = información NO registrada → "Sin registrar" (invita a capturar).
+//   ÁMBAR = texto ambiguo ("según tolerancia", "a criterio") → "revisar", sin inferir seguridad.
+// Solo lectura: no toca datos ni la caja de seguridad existente.
+function _contraEstado(p){
+  if(!p) return {estado:'gris'};
+  var sc=p.seguridadClinica||{};
+  // Texto crudo del campo de contraindicaciones (planTto tiene prioridad, igual que _soapSeguridadHTML).
+  var crudo=String((p.planTto&&p.planTto.contraindicaciones)||p.contraindicaciones||'').trim();
+  // ¿Hay OTRAS restricciones de seguridad presentes? (GUARD anti-falso-verde: jamás verde si coexiste una).
+  var otras=false;
+  (Array.isArray(sc.implantes)?sc.implantes:[]).forEach(function(x){ if(x&&x!=='Otro') otras=true; });
+  if(!_segNegDefault(sc.implantesDetalle)) otras=true;
+  (Array.isArray(sc.condiciones)?sc.condiciones:[]).forEach(function(x){ if(x&&x!=='Otro') otras=true; });
+  if(!_segNegDefault(sc.condicionesObs)) otras=true;
+  if(Array.isArray(sc.banderasRojas)&&sc.banderasRojas.filter(Boolean).length) otras=true;
+  if(_segClinLleno(p.alergias)) otras=true;
+  // Clasificar POR EL TEXTO crudo (no por _segClinLleno, que confunde "No aplicar tecar…" con "no aplica").
+  var tc=crudo.toLowerCase(); try{ tc=tc.normalize('NFD').replace(/[̀-ͯ]/g,''); }catch(_){}
+  var placeholder=/^(pendiente|\[pendiente\]|no evaluad[oa]?|no realizad[oa]?|sin evaluar|por evaluar|n\/?a|-|—|\.)\.?$/.test(tc);
+  if(!crudo || placeholder) return otras?{estado:'oculto'}:{estado:'gris',texto:'Sin registrar'};   // sin registro
+  // negación EXPLÍCITA e inequívoca de restricciones:
+  var negacion=/^(sin (contraindicacion(es)?|restriccion(es)?)( vigentes| para (los )?agentes( fisicos)?)?|ningun[ao]s?( (contraindicacion|restriccion)[es]*)?|no (hay|se|existen|presenta|refiere)( ninguna)? ?(contraindicacion|restriccion)[es]*|sin restricciones vigentes)\.?$/.test(tc);
+  if(negacion) return otras?{estado:'oculto'}:{estado:'verde',texto:'Sin restricciones vigentes'};   // VERDE solo sin otras
+  // texto ambiguo (vago, sin inferir seguridad) → ÁMBAR:
+  var ambiguo=/^(segun tolerancia|a criterio( medico)?|por valorar|a valorar|valorar|evaluar|revisar|pendiente de valorar|\?)\.?$/.test(tc)
+    || (/(segun tolerancia|a criterio|por valorar)/.test(tc) && !/(no |evitar|contraindicad|prohib|sin carga|no aplicar|suspend)/.test(tc));
+  if(ambiguo) return {estado:'ambar',texto:crudo};
+  // resto = restricción identificada con contenido real → ROJO (conservador: lo desconocido es restricción).
+  return {estado:'rojo',texto:crudo};
+}
+function _contraEstadoHTML(p){
+  var e=_contraEstado(p);
+  if(!e || e.estado==='rojo' || e.estado==='oculto') return '';   // el rojo lo muestra la caja de seguridad; 'oculto' = coexiste otra restricción (no afirmar seguridad aquí)
+  var M={
+    verde:{bd:'#2E7D52',bg:'#ECF6F0',col:'#2E7D52',t:'Sin restricciones vigentes'},
+    gris :{bd:'#C7CDDA',bg:'#F4F6FA',col:'#5A6478',t:'Contraindicaciones'},
+    ambar:{bd:'#E0B000',bg:'#FFF7E6',col:'#92600F',t:'Contraindicaciones · revisar'}
+  };
+  var m=M[e.estado]; if(!m) return '';
+  var sub=(e.texto&&e.estado!=='verde')?'<div style="color:var(--gray-700);font-size:12.5px;margin-top:2px">'+escapeHTML(e.texto)+'</div>':'';
+  return '<div style="margin:0 14px 12px;background:'+m.bg+';border-left:5px solid '+m.bd+';border-radius:10px;padding:9px 12px">'
+    +'<div style="font-size:12.5px;font-weight:800;color:'+m.col+'">'+m.t+'</div>'+sub+'</div>';
 }
 // ══════════════════════════════════════════════════════════════════════════════
 // REVISIÓN DIARIA DE CONTRAINDICACIONES (2026-11-11) — "propone y confirma".
@@ -31518,7 +31613,7 @@ function generarGraficaEVA(p){
     ei: (Number(s.evaI)===5&&Number(s.evaF)===3)?null:toNum(s.evaI ?? s.eva?.inicial ?? s.evaInicial)
   })).filter(s=>s.ei!==null);
   if(sesiones.length<2) return '';
-  const W=320,H=160,padL=28,padB=24,padT=12,padR=12;
+  const W=320,H=112,padL=26,padB=20,padT=10,padR=12;   // 47c: gráfica más baja (~112px) conservando valores/ejes/leyenda
   const plotW=W-padL-padR, plotH=H-padT-padB;
   const xFor=i=>padL+(sesiones.length===1?plotW/2:(i/(sesiones.length-1))*plotW);
   const yFor=v=>padT+(1-v/10)*plotH;
@@ -31527,7 +31622,7 @@ function generarGraficaEVA(p){
     return pts?`<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round"/>`+
       sesiones.map((s,i)=>s[key]!==null?`<circle cx="${xFor(i)}" cy="${yFor(s[key])}" r="3.5" fill="${color}"/>`:'').join(''):'';
   };
-  const ejeY=[0,2,4,6,8,10].map(v=>`<line x1="${padL}" y1="${yFor(v)}" x2="${W-padR}" y2="${yFor(v)}" stroke="#EEF1F5" stroke-width="1"/><text x="${padL-6}" y="${yFor(v)+3}" font-size="8" fill="#9BA3B5" text-anchor="end">${v}</text>`).join('');
+  const ejeY=[0,5,10].map(v=>`<line x1="${padL}" y1="${yFor(v)}" x2="${W-padR}" y2="${yFor(v)}" stroke="#EEF1F5" stroke-width="1"/><text x="${padL-6}" y="${yFor(v)+3}" font-size="8" fill="#9BA3B5" text-anchor="end">${v}</text>`).join('');
   const ejeX=sesiones.map((s,i)=>`<text x="${xFor(i)}" y="${H-padB+14}" font-size="8" fill="#9BA3B5" text-anchor="middle">S${s.num}</text>`).join('');
   return `<div class="section-card" style="margin-bottom:12px">
     <div class="section-title">📉 Evolución del dolor (EVA)</div>
