@@ -2671,7 +2671,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-14c';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-14d';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -6440,7 +6440,11 @@ function sanearPaciente(p){
     // Seguridad clínica — objeto estructurado, compatible con pacientes viejos
     seguridadClinica: (()=>{
       const sc = (p.seguridadClinica && typeof p.seguridadClinica==='object') ? p.seguridadClinica : {};
-      const obj = {
+      // #1 auditoría 2026-12-14 (persistencia tri-estado): PRESERVAR el sub-objeto `revisado` (Estado de
+      // revisión) y cualquier otra sub-clave. Antes se reconstruía SÓLO con las arrays conocidas → `revisado`
+      // se PERDÍA al sanear en cada carga (la nube sí lo conservaba) y "Estado de revisión" desaparecía del
+      // reporte y dejaba de distinguirse "ausencia confirmada" de "pendiente". Spread primero, normalizar después.
+      const obj = Object.assign({}, sc, {
         implantes:       Array.isArray(sc.implantes)?sc.implantes:[],
         implantesDetalle: toStr(sc.implantesDetalle),
         condiciones:     Array.isArray(sc.condiciones)?sc.condiciones:[],
@@ -6448,7 +6452,7 @@ function sanearPaciente(p){
         banderasRojas:   Array.isArray(sc.banderasRojas)?sc.banderasRojas:[],
         banderasDetalle: toStr(sc.banderasDetalle),
         tienePrecaucion: false
-      };
+      });
       obj.tienePrecaucion = calcularTienePrecaucion(obj);
       return obj;
     })(),
@@ -6644,11 +6648,21 @@ function getEvaClass(n){return n<=3?'eva-low':n<=6?'eva-mid':'eva-high'}
 // (sliders no tocados). Respaldo: SOLO el entero inequívoco 0–10 al inicio del texto libre de Dolor.
 // Distingue CERO (válido, devuelve 0) de AUSENCIA de registro (devuelve null) y del CENTINELA.
 // Solo lectura: NO modifica ningún registro histórico.
+// #2 auditoría 2026-12-14 (EVA 5→3): el par evaI=5 & evaF=3 sólo es "sliders en su posición por defecto"
+// en notas IMPORTADAS/legacy. Una nota creada en la app EXIGE EVA inicial (no se puede guardar sin tocarlo)
+// → su 5/3 es una elección EXPLÍCITA del fisioterapeuta y NUNCA es centinela. Discriminador por campo YA
+// persistido en la nota (importado:false / origen:'app_live'); sin campo nuevo, sin cambio de captura, sin
+// tocar reglas de Firestore. Fuente ÚNICA para resumen, gráfica, métricas, tabla SOAP, tendencia IA y PDF.
+function _esEvaSentinela(s){
+  if(!s) return false;
+  if(s.importado===false || s.origen==='app_live') return false;   // nota de la app → EVA explícito
+  return Number(s.evaI)===5 && Number(s.evaF)===3;                  // sólo histórico/importado sin confirmar
+}
 function _evaCanonica(s){
   if(!s) return null;
   var num=function(v){ var n=Number(v); return isNaN(n)?null:n; };
   var ei=num(s.evaI!=null?s.evaI:((s.eva&&s.eva.inicial!=null)?s.eva.inicial:s.evaInicial));
-  var sentinel=(Number(s.evaI)===5 && Number(s.evaF)===3);
+  var sentinel=_esEvaSentinela(s);
   if(ei!=null && ei>=0 && ei<=10 && !sentinel) return Math.round(ei);   // evaI válido y registrado (incluye 0)
   var d=(s.s&&s.s.dolor)?String(s.s.dolor).trim():'';
   var m=d.match(/^(10|[0-9])(?:\D|$)/);                                  // respaldo: entero inequívoco al inicio del texto
@@ -6691,16 +6705,48 @@ var _TRI_LBL={pendiente:'Pendiente de revisar',sin_hallazgos:'Revisado, sin hall
 // Clasificación HONESTA de un texto: 'sin_hallazgos' SOLO con negación INEQUÍVOCA; 'pendiente' si la info es
 // desconocida ("no recuerda", "sin dato"); 'presente' ante cualquier información positiva (se conserva).
 // Precedencia: contenido positivo FUERTE (dosis/fármaco/frecuencia) gana → desconocido → negación limpia.
-function _triDesconocido(t){ return /\bno\s+(recuerd|sabe?\b|especific|precis|conoce|identific|determin)|sin\s+(dato|especific|precis|informaci|determin|confirmar|preguntar)|desconoc|no\s+se\s+sabe|por\s+confirmar|pendiente\s+de\b/i.test(String(t||'').toLowerCase()); }
-// Contenido positivo FUERTE = dosis / nombre de fármaco / frecuencia (NO palabras de condición como "diabetes",
-// que podrían ir negadas "no tiene diabetes"; eso se decide por la negación limpia).
-function _triPositivoFuerte(t){ return /\d|\bmg\b|\bml\b|\bmcg\b|\bui\b|diari|cada\s+\d|insulina|metformin|losart|warfarin|aspirin|omeprazol|antiagreg|anticoagul|clopidogrel|enalapril|atorvastat/i.test(String(t||'').toLowerCase()); }
+// #3 auditoría 2026-12-14 (clasificación de frases): NO inferir ausencia por el prefijo No/Sin/Niega, NI
+// presencia por un nombre de fármaco que está siendo NEGADO. El texto se parte en CLÁUSULAS (coma/;/. y los
+// conectores salvo/excepto/pero/aunque/además) y cada una se clasifica; cualquier cláusula con dato POSITIVO
+// real (dosis/frecuencia/fármaco/evento afirmado) → presente; si no hay positiva pero sí incertidumbre
+// ("no recuerda", "no sé", "sin dato") → pendiente; si sólo hay negación limpia → sin_hallazgos. Conserva el
+// texto (sólo clasifica) y ante ambigüedad deja pendiente (facilita confirmación). Verificado vs matriz ítem 54.
+function _triDesconocido(t){ var s=String(t||'').toLowerCase(); return /\bno\s+(recuerd|sabe\b|especific|precis|conoce|identific|determin)|\bno\s+sé(?![a-z])|sin\s+(dato|especific|precis|informaci|determin|confirmar|preguntar)|desconoc|no\s+se\s+sabe|por\s+confirmar|pendiente\s+de\b/i.test(s); }
+// Dosis / frecuencia / número = positivo FUERTE (no un nombre de fármaco suelto, que puede ir negado).
+function _triDosisNum(t){ return /\d|\bmg\b|\bml\b|\bmcg\b|\bui\b|diari|cada\s+\d|semanal|quincenal|mensual/i.test(String(t||'').toLowerCase()); }
+// Nombre de fármaco (señal DÉBIL: sólo cuenta como "presente" si NO está negado dentro de su cláusula).
+function _triFarmaco(t){ return /insulina|metformin|losart|warfarin|aspirin|omeprazol|paracetamol|ibuprofen|naproxen|diclofenac|clopidogrel|enalapril|atorvastat|antiagreg|anticoagul|prednison|levotiroxin/i.test(String(t||'').toLowerCase()); }
+// Evento/condición AFIRMABLE (cirugía concreta, patología nombrada). Débil: negada en su cláusula → ausencia.
+function _triEventoAfirm(t){ return /cirug|operaci|ectom[ií]a|plastia|artroscop|reemplazo|pr[óo]tesis|osteos[ií]ntesis|fractura|hipertensi|hipertenso|diabet|asma|epilepsia|c[áa]ncer|oncol|tiroid|artritis|artrosis|hernia|lupus/i.test(String(t||'').toLowerCase()); }
+function _triPositivoFuerte(t){ return _triDosisNum(t)||_triFarmaco(t); }   // compat: por si algún otro punto lo llama
 function _triNegacionLimpia(t){ var s=String(t||'').trim().toLowerCase(); return /^(no\b|sin\b|ningun|nada\b|niega\b)/.test(s); }
-function _triClasifTexto(t){ var s=String(t||'').trim(); if(!s) return 'pendiente';
-  if(_triPositivoFuerte(s)) return 'presente';            // dosis/fármaco/frecuencia → hay información positiva
-  if(_triDesconocido(s)) return 'pendiente';              // "no recuerda", "sin dato" → sigue pendiente
-  if(_triNegacionLimpia(s)) return 'sin_hallazgos';       // "ninguno", "no toma", "no operado", "sin antecedentes"
-  return 'presente'; }
+// Clasifica UNA cláusula: 'pos' | 'neg' | 'inc' (incierto) | 'neu' (neutro/sin señal).
+function _triClausula(c){
+  var s=String(c||'').trim(); if(!s) return 'neu';
+  var low=s.toLowerCase();
+  var negCl=_triNegacionLimpia(low), desc=_triDesconocido(low);
+  var dosis=_triDosisNum(low), far=_triFarmaco(low), evt=_triEventoAfirm(low);
+  if(desc){
+    // Incierto. Es POSITIVO sólo si afirma un EVENTO concreto cuyo DETALLE (fecha/nombre/dosis) es lo que no se
+    // recuerda ("no recuerda la fecha de la cirugía de rodilla" → la cirugía SÍ existe). El desconocimiento de
+    // EXISTENCIA ("no recuerda si tuvo…") sigue incierto.
+    var detalle=/(recuerd\w*|sabe|desconoce)\s+(la\s+|el\s+|los\s+|las\s+|de\s+)?(fecha|nombre|dosis|cu[áa]ndo|d[íi]a|hora|lugar|a[ñn]o|cantidad)/i.test(low);
+    var condicional=/\bsi\s+(tuvo|se\s+oper|hubo|tiene|padece|le\b)/i.test(low);
+    if(evt && detalle && !condicional) return 'pos';
+    return 'inc';
+  }
+  if(negCl) return 'neg';                 // negación limpia: el fármaco/evento de ESTA cláusula es el objeto negado
+  if(dosis||far||evt) return 'pos';       // dosis/frecuencia/fármaco/evento afirmado → presente
+  return 'pos';                           // texto afirmativo libre ("Apendicectomía", "Hipertensión") → presente
+}
+function _triClasifTexto(t){
+  var s=String(t||'').trim(); if(!s) return 'pendiente';
+  var tags=s.split(/[,;.]|\bsalvo\b|\bexcepto\b|\bpero\b|\baunque\b|\bsin embargo\b|\bademás\b/i).map(_triClausula);
+  if(tags.indexOf('pos')>=0) return 'presente';       // cualquier dato positivo real manda
+  if(tags.indexOf('inc')>=0) return 'pendiente';      // incertidumbre sin dato positivo → confirmar
+  if(tags.indexOf('neg')>=0) return 'sin_hallazgos';  // sólo negación limpia → ausencia
+  return 'pendiente';                                  // sin señal → ambiguo → pendiente
+}
 function _triEsNegativo(t){ return _triClasifTexto(t)==='sin_hallazgos'; }
 function _triG(k){ for(var i=0;i<_TRI_GRUPOS.length;i++) if(_TRI_GRUPOS[i].k===k) return _TRI_GRUPOS[i]; return null; }
 function _triInferForm(g){
@@ -10376,7 +10422,7 @@ function _scoreSoapCalidad(s){
   if(lleno(oo.rom)) pts+=7; if(lleno(oo.fuerza)) pts+=6; if(lleno(oo.hallazgos)) pts+=7;
   if(lleno(aa.evolucion)) pts+=7; if(lleno(aa.respuesta)) pts+=6; if(lleno(aa.analisis)) pts+=7;
   if(lleno(pp.tratamiento)) pts+=8; if(lleno(pp.indicaciones)) pts+=7;
-  var evaReal = s.evaI!=null && !isNaN(Number(s.evaI)) && !(Number(s.evaI)===5 && Number(s.evaF)===3);
+  var evaReal = s.evaI!=null && !isNaN(Number(s.evaI)) && !_esEvaSentinela(s);
   // [CIERRE SOAP] el dolor cuenta como DOCUMENTADO también cuando se evaluó por otro método válido:
   // escala observacional (con resultado) o "no evaluable hoy" (con motivo). Antes estas notas perdían los
   // 15 pts por tener evaI null → se penalizaba una nota correcta como si faltara el EVA (null ≠ cero).
@@ -10407,7 +10453,7 @@ function _faltantesSoap(s){
   // [CIERRE SOAP] el dolor se considera documentado también por escala observacional (con resultado) o
   // "no evaluable hoy" (con motivo): así una nota correcta por otro método NO recibe el aviso suave de
   // "revisar EVA" (null ≠ falta; no se exige número cuando el método quedó bien documentado).
-  var evaOK=(s.evaI!=null && !isNaN(Number(s.evaI)) && !(Number(s.evaI)===5 && Number(s.evaF)===3))
+  var evaOK=(s.evaI!=null && !isNaN(Number(s.evaI)) && !_esEvaSentinela(s))
     || (s.evaModo==='observacional' && s.evaObs && (String((s.evaObs.puntaje||'')).trim() || String((s.evaObs.escala||'')).trim()))
     || (s.evaModo==='no_evaluable' && String(s.evaMotivo||'').trim());
   if(!sOK) out.faltan.push('S'); if(!aOK) out.faltan.push('A'); if(!pOK) out.faltan.push('P');
@@ -18560,6 +18606,12 @@ async function cargarBorradorSoapSiExiste(){
     try{ if(rawI) dI=JSON.parse(rawI); }catch(_){}
     var draft=(dI && (!dLS || (dI.updatedAt||0)>=(dLS.updatedAt||0)))?dI:dLS;   // el más reciente gana
     if(!draft||!draft.campos) return;
+    // #5 auditoría 2026-12-14: si esta key se limpió al guardar y el borrador es ANTERIOR (≤ +1.5 s) a esa
+    // limpieza, es el sobrante de la nota recién guardada (carrera del espejo IndexedDB) → descartar, no ofrecer.
+    // Un borrador escrito DESPUÉS (nota nueva legítima) tiene updatedAt mayor y se ofrece normal (no se borran
+    // borradores legítimos).
+    var _clrAt=(window._soapDraftClearedAt||{})[key]||0;
+    if(_clrAt && (draft.updatedAt||0) <= _clrAt+1500){ _borrarBorradorSoapPorKey(key); return; }
     var firma=key+'@'+(draft.updatedAt||0);              // no re-ofrecer el mismo borrador en la misma apertura
     if(window._ultimoBorradorSoapOfrecido===firma) return;
     window._ultimoBorradorSoapOfrecido=firma;
@@ -20018,6 +20070,11 @@ async function guardarSOAP(){
 
   var _draftKeySoap=_soapDraftKey(); // [BORRADOR-SOAP] capturar la key AHORA (editingSoapId aún válido); se limpia tras el commit
   clearTimeout(_timerBorradorSoap); // [BORRADOR-SOAP] cancelar autosave pendiente → evita que el borrador resucite tras guardar (nota fantasma/duplicada)
+  // #5 auditoría 2026-12-14: sellar el instante de limpieza de ESTA key. Un autosave/espejo-IDB en vuelo puede
+  // re-escribir el borrador DESPUÉS del borrado (carrera asíncrona) → al abrir la siguiente nota (misma key
+  // "__nueva") saldría el aviso de borrador de la nota recién guardada. El loader descarta cualquier borrador
+  // cuyo contenido sea anterior (≤) a este sello; un borrador NUEVO y legítimo (posterior) sí se ofrece.
+  try{ window._soapDraftClearedAt=window._soapDraftClearedAt||{}; if(_draftKeySoap) window._soapDraftClearedAt[_draftKeySoap]=Date.now(); }catch(_){}
   limpiarDirty(); // pasó validación: los cambios se persistirán
   // [FIX MEDIA-OBJ] re-subir a Storage cualquier foto/video de valoración que quedó pendiente en IDB
   // (subida falló durante la captura) ANTES de armar la nota, para que persista con url y se vea/abra.
@@ -20446,6 +20503,12 @@ async function guardarSOAP(){
       // (currentUser). Inmutable: sesionUpdateOK NO permite creadoPor, así que editar la nota o el
       // campo "terapeuta" jamás cambia al autor. Se muestra siempre en la tarjeta (_autorNotaHTML).
       creadoPor:ter,
+      // #2 auditoría 2026-12-14 (EVA 5→3 en memoria): sellar la PROCEDENCIA de la nota desde su construcción
+      // (igual que ya lo reciben la copia de Sheet y el doc de Firestore). Sin esto, la nota recién guardada que
+      // vive en currentPatient.soap NO traía importado/origen hasta recargar → _esEvaSentinela la tomaba como
+      // histórica y suprimía un 5/3 EXPLÍCITO en el reporte inmediato. Es metadato de origen, NO un control de
+      // captura. Compat: el loader de activos/migrados ya fija estos mismos valores al releer.
+      importado:false, origen:'app_live', formatoOriginal:'soap',
       semana, totalSesiones:parseInt(p.planTto?.sesiones)||10,
       ...datosNota
     };
@@ -20867,7 +20930,7 @@ async function generarSoapConIA(){
       // sesionAnterior: última sesión VIVA del episodio actual (EVA suprimida si es sentinela 5/3)
       const _antP1 = _ordEpP1Vis[_ordEpP1Vis.length-1];
       if(_antP1){
-        const _evaAnt = (_antP1.evaI!=null && !(Number(_antP1.evaI)===5 && Number(_antP1.evaF)===3))
+        const _evaAnt = (_antP1.evaI!=null && !_esEvaSentinela(_antP1))
           ? 'EVA '+_antP1.evaI+(_antP1.evaF!=null?'→'+_antP1.evaF:'') : '';
         const _antTxt = [
           _antP1.s?.dolor && ('Dolor: '+_antP1.s.dolor),
@@ -20880,7 +20943,7 @@ async function generarSoapConIA(){
 
       // tendenciaEVA: serie sobre evaI, excluyendo null Y el sentinela default 5/3 (A4)
       const _serieP1 = _ordEpP1Vis
-        .filter(s=> s.evaI!=null && !(Number(s.evaI)===5 && Number(s.evaF)===3))
+        .filter(s=> s.evaI!=null && !_esEvaSentinela(s))
         .map(s=>Number(s.evaI)).filter(n=>!isNaN(n));
       if(_serieP1.length>=2){
         const _diffP1 = _serieP1[0]-_serieP1[_serieP1.length-1];   // baja EVA = mejora; umbral MCID >=2
@@ -28395,7 +28458,7 @@ function _RPT_numEva(v){
 }
 // FIX EVA (A1): par sentinel evaI=5 & evaF=3 simultáneos = sliders NO tocados (defaults del
 // formulario) → NO es dato clínico. Mismo criterio que la tendencia IA (serie P1).
-function _RPT_esSentinelEva(s){ return !!s && Number(s.evaI)===5 && Number(s.evaF)===3; }
+function _RPT_esSentinelEva(s){ return _esEvaSentinela(s); }
 function _RPT_evaDeSesion(s){
   if(!s) return null;
   // FIX EVA (A1 · decisión Carlos): el valor de la sesión es el EVA INICIAL (evaI = dolor con el
@@ -28746,6 +28809,10 @@ function _RPT_htmlSeguridad(p){
 // ── Secciones del reporte del EXPEDIENTE que integran la capa estructurada (fuente única _rc*/_val*) ──
 function _RPT_subHead(titulo){ return '<div class="rc-sec-head" style="margin:16px 0 8px;background:#1B3A6B;border-radius:7px;padding:7px 12px"><span style="font-size:11.5px;font-weight:700;color:#fff;letter-spacing:1px;text-transform:uppercase">'+escapeHTML(titulo)+'</span></div>'; }
 function _RPT_htmlResumenRapido(p, sesiones){ try{
+  // #4 auditoría 2026-12-14 (orden de sesiones): trabajar sobre una COPIA ordenada por orden clínico estable
+  // (fecha → ISO → createdAt → nº de sesión) → dos sesiones del MISMO día en orden de entrada inverso ya no
+  // eligen la anterior como última. No muta el arreglo del llamador.
+  sesiones=(Array.isArray(sesiones)?sesiones.slice():[]).sort(typeof _cmpSesionFecha==='function'?_cmpSesionFecha:function(){return 0;});
   var hoyISO=(typeof _vcapHoyISO==='function')?_vcapHoyISO():new Date().toISOString().slice(0,10);
   var hs=(typeof _valHallazgos==='function')?_valHallazgos(p):[];
   var tienePost=!!(p.valoracion&&p.valoracion.postop&&p.valoracion.postop.es);
@@ -28763,7 +28830,7 @@ function _RPT_htmlResumenRapido(p, sesiones){ try{
   h+=li('EVA inicial',(evaIniNum!=null?evaIniNum+'/10':'Sin registrar'));
   // #3 auditoría 2026-12-14: mostrar también ENTRADA y SALIDA de la última sesión con su fecha/nº
   // (la gráfica de evolución se conserva aparte). Se toma la sesión más reciente con EVA real.
-  var evaUlt=null; (sesiones||[]).forEach(function(n){ if(!n) return; var hasI=(n.evaI!=null&&n.evaI!==''), hasF=(n.evaF!=null&&n.evaF!==''); if(!(hasI||hasF)) return; if(typeof _RPT_esSentinelEva==='function'&&_RPT_esSentinelEva(n)) return; var ts=(typeof _soapFechaATs==='function'?_soapFechaATs(n.fecha):0)||0; if(!evaUlt||ts>=evaUlt._ts){ evaUlt={entrada:(hasI?n.evaI:null),salida:(hasF?n.evaF:null),fecha:n.fecha,num:(Number(n.num)||null),_ts:ts}; } });
+  var evaUlt=null; (sesiones||[]).forEach(function(n){ if(!n) return; var hasI=(n.evaI!=null&&n.evaI!==''), hasF=(n.evaF!=null&&n.evaF!==''); if(!(hasI||hasF)) return; if(typeof _RPT_esSentinelEva==='function'&&_RPT_esSentinelEva(n)) return; var ts=(typeof _soapFechaATs==='function'?_soapFechaATs(n.fecha):0)||0; var nn=(Number(n.num)||0); if(!evaUlt||ts>evaUlt._ts||(ts===evaUlt._ts&&nn>=(evaUlt.num||0))){ evaUlt={entrada:(hasI?n.evaI:null),salida:(hasF?n.evaF:null),fecha:n.fecha,num:(Number(n.num)||null),_ts:ts}; } });
   if(evaUlt){ var _et=(typeof _rcFechaTag==='function')?_rcFechaTag(evaUlt.fecha,hoyISO):(evaUlt.fecha||''); h+=li('EVA última sesión'+(_et?(' ('+(evaUlt.num?('sesión '+evaUlt.num+', '):'')+_et+')'):''),'entrada '+(evaUlt.entrada!=null?evaUlt.entrada+'/10':'sin registrar')+' → salida '+(evaUlt.salida!=null?evaUlt.salida+'/10':'sin registrar')); }
   if(bk.bMejoro.length) h+=li('Mejoró',bk.bMejoro.join('; '),'#15803D');
   if(bk.bResuelto.length) h+=li('Resuelto',bk.bResuelto.join('; '),'#15803D');
@@ -33515,7 +33582,7 @@ function generarGraficaEVA(p){
     // FIX EVA (A3 + decisión Carlos): UNA sola serie = EVA INICIAL (evaI, dolor con el que llega
     // el paciente a cada sesión) → muestra la evolución ENTRE sesiones. Excluye el par sentinel
     // evaI=5 & evaF=3 (sliders no tocados), mismo criterio que la tendencia IA.
-    ei: (Number(s.evaI)===5&&Number(s.evaF)===3)?null:toNum(s.evaI ?? s.eva?.inicial ?? s.evaInicial)
+    ei: _esEvaSentinela(s)?null:toNum(s.evaI ?? s.eva?.inicial ?? s.evaInicial)
   })).filter(s=>s.ei!==null);
   if(sesiones.length<2) return '';
   const W=320,H=112,padL=26,padB=20,padT=10,padR=12;   // 47c: gráfica más baja (~112px) conservando valores/ejes/leyenda
@@ -35415,7 +35482,7 @@ async function guardarPDFScannerMultipagina(){
     cont.innerHTML=FISIOS.map(function(f){return '<button data-k="'+f[0]+'" style="border:1.5px solid #1B3A6B;background:#fff;color:#1B3A6B;border-radius:12px;padding:11px 15px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer">'+f[1]+'</button>';}).join('');
     cont.onclick=function(e){ var btn=e.target.closest('button[data-k]'); if(!btn)return; var k=btn.getAttribute('data-k'); var f=FISIOS.filter(function(x){return x[0]===k;})[0]; arrancar(f); };
   }
-  var __PROTO_REV='Prototipo valoración · rev. 2026-12-14c (correcciones auditoría 2)';
+  var __PROTO_REV='Prototipo valoración · rev. 2026-12-14d (auditoría ítem 54)';
   function sello(){ try{ if(document.getElementById('__proto_rev'))return; var s=document.createElement('div'); s.id='__proto_rev'; s.textContent=__PROTO_REV; s.setAttribute('style','position:fixed;left:6px;bottom:4px;z-index:2147483645;background:rgba(27,58,107,.92);color:#fff;font:600 10px -apple-system,system-ui,sans-serif;padding:3px 8px;border-radius:8px;pointer-events:none;opacity:.9'); document.body.appendChild(s); }catch(e){} }
   function boot(){ try{ neutralizarRed(); }catch(e){} intro(); sello(); }
   if(document.readyState==='complete'||document.readyState==='interactive'){ setTimeout(boot,350); }
