@@ -17628,6 +17628,10 @@ function renderSOAPForm(){
 // 1A: f-respuesta-tto y f-indicaciones-dom fuera de la lista (campos duplicados eliminados del
 // form; los borradores viejos que los traigan simplemente ignoran esos IDs al restaurar).
 const CAMPOS_SOAP_TEXTO=['f-sdolor','f-scambios','f-sactfisica','f-orom','f-ofuerza','f-ohallazgos','f-aevolucion','f-arespuesta','f-aanalisis','f-ptratamiento','f-pindicaciones','f-pcontra','f-objetivo-sesion','dictado-textarea','f-fecha-consulta','f-soap-terapeuta','f-soap-textoriginal','nm-motivo','nm-dx'];
+// [ítem 61 #1] campos que la app PRE-LLENA sola al abrir el editor (fecha de hoy, terapeuta logueado, texto
+// original de la nota migrada). NO son contenido escrito por el fisio → no deben disparar un borrador recuperable
+// por sí solos. Cualquier otro campo (S/O/A/P, dictado, motivo nuevo) sí cuenta como contenido legítimo.
+const _SOAP_CAMPOS_AUTO=['f-fecha-consulta','f-soap-terapeuta','f-soap-textoriginal'];
 function _soapDraftKey(){
   var pid=(currentPatient&&currentPatient.id)?String(currentPatient.id):'';
   if(!pid) return '';
@@ -17635,6 +17639,7 @@ function _soapDraftKey(){
 }
 function _soapFormTieneTexto(){
   for(var i=0;i<CAMPOS_SOAP_TEXTO.length;i++){
+    if(_SOAP_CAMPOS_AUTO.indexOf(CAMPOS_SOAP_TEXTO[i])!==-1) continue;   // [ítem 61 #1] fecha/terapeuta/texto-original pre-llenados no cuentan
     var el=document.getElementById(CAMPOS_SOAP_TEXTO[i]);
     if(el && String(el.value||'').trim()) return true;
   }
@@ -17648,6 +17653,31 @@ function _soapFormTieneTexto(){
   if(Array.isArray(tempMods)&&tempMods.length) return true;
   if((window._soapEvaModo||'autoreporte')!=='autoreporte') return true;   // [D3] modo observacional/no-evaluable = hay algo que no perder
   return false;
+}
+// [ítem 61 #1] ¿este PAYLOAD de borrador está vacío? = solo fecha/terapeuta/texto-original pre-llenados, sin
+// NADA que el fisio haya escrito ni EVA/modalidades/media/ejercicios/fuerza/modo observacional. Espejo inverso de
+// _soapFormTieneTexto pero leyendo el objeto guardado. Conservador: ante CUALQUIER contenido legítimo → NO vacío.
+function _soapDraftVacio(d){
+  try{
+    if(!d||typeof d!=='object') return true;
+    var c=d.campos||{};
+    for(var i=0;i<CAMPOS_SOAP_TEXTO.length;i++){
+      var id=CAMPOS_SOAP_TEXTO[i];
+      if(_SOAP_CAMPOS_AUTO.indexOf(id)!==-1) continue;
+      if(c[id]!=null && String(c[id]).trim()) return false;
+    }
+    if(Array.isArray(d.mediaObj)&&d.mediaObj.length) return false;
+    if(Array.isArray(d.evolMedia)&&d.evolMedia.length) return false;
+    if(Array.isArray(d.ejSesion)&&d.ejSesion.length) return false;
+    if(d.evaI!=null) return false;
+    if(d.evaF!=null) return false;
+    if(Array.isArray(d.mods)&&d.mods.length) return false;
+    if(d.evaModo && d.evaModo!=='autoreporte') return false;
+    if(String(d.evaObsEsc||'').trim() || String(d.evaObsPunt||'').trim() || String(d.evaMot||'').trim()) return false;
+    if(Array.isArray(d.fzEval)&&d.fzEval.length) return false;
+    if(d.nuevoMotivoOn) return false;
+    return true;
+  }catch(_){ return false; }   // ante duda, NO vacío → se conserva
 }
 function guardarBorradorSoap(){
   try{
@@ -17756,6 +17786,9 @@ async function cargarBorradorSoapSiExiste(){
     try{ if(rawI) dI=JSON.parse(rawI); }catch(_){}
     var draft=(dI && (!dLS || (dI.updatedAt||0)>=(dLS.updatedAt||0)))?dI:dLS;   // el más reciente gana
     if(!draft||!draft.campos) return;
+    // [ítem 61 #1] borrador VACÍO (abrir y salir del editor sin escribir → solo fecha/terapeuta pre-llenados):
+    // descartar en SILENCIO (sin aviso) y limpiar el sobrante. NUNCA toca un borrador con contenido legítimo.
+    if(_soapDraftVacio(draft)){ _borrarBorradorSoapPorKey(key); return; }
     // #5 ítem 60 (2026-12-14): descartar el sobrante de la nota recién guardada SOLO por HUELLA DE CONTENIDO,
     // nunca por proximidad temporal. Al CONFIRMAR la nota se sella la huella del borrador que se guardó; aquí se
     // descarta un borrador SOLO si su contenido es EXACTAMENTE ese (el sobrante del espejo IndexedDB). Una edición
@@ -17787,13 +17820,69 @@ function _soapStableStr(x){   // serialización estable (claves ordenadas) para 
   var ks=Object.keys(x).sort();
   return '{'+ks.map(function(k){ return JSON.stringify(k)+':'+_soapStableStr(x[k]); }).join(',')+'}';
 }
-function _soapDraftFirma(d){   // huella estable del CONTENIDO del borrador (ignora la hora updatedAt)
+// [ítem 62 #2] SHA-256 SÍNCRONO en JS puro (determinista, resistente a colisiones). Reemplaza el hash djb2 de
+// 32 bits que colisionaba contenidos distintos (ChatGPT: "Aa" y "BB" daban la misma huella → una edición nueva
+// legítima podía descartarse por error). Sin dependencias ni SubtleCrypto (que es async) → el sellado al CONFIRMAR
+// y la comparación en el loader quedan SÍNCRONOS, sin cambiar nada más. UTF-8 primero; ante error → '' (conservar).
+function _sha256Hex(str){
+  try{
+    var ascii=unescape(encodeURIComponent(String(str)));
+    function rr(v,a){ return (v>>>a)|(v<<(32-a)); }
+    var mp=Math.pow, maxW=mp(2,32), result='', words=[], bitLen=ascii.length*8;
+    var hash=[], k=[], pc=0, comp={};
+    for(var cand=2; pc<64; cand++){
+      if(!comp[cand]){
+        for(var ii=0; ii<313; ii+=cand){ comp[ii]=cand; }
+        hash[pc]=(mp(cand,.5)*maxW)|0;
+        k[pc++]=(mp(cand,1/3)*maxW)|0;
+      }
+    }
+    ascii+='\x80';
+    while(ascii.length%64-56) ascii+='\x00';
+    for(var i=0;i<ascii.length;i++){
+      var j=ascii.charCodeAt(i);
+      if(j>>8) return '';   // tras el UTF-8 todo es <256; por si acaso, incertidumbre → ''
+      words[i>>2]|=j<<((3-i)%4)*8;
+    }
+    words[words.length]=(bitLen/maxW)|0;
+    words[words.length]=bitLen;
+    for(var j2=0;j2<words.length;){
+      var w=words.slice(j2, j2+=16), oldHash=hash;
+      hash=hash.slice(0,8);
+      for(var i2=0;i2<64;i2++){
+        var w15=w[i2-15], w2=w[i2-2], a=hash[0], e=hash[4];
+        var t1=hash[7]
+          +(rr(e,6)^rr(e,11)^rr(e,25))
+          +((e&hash[5])^((~e)&hash[6]))
+          +k[i2]
+          +(w[i2]=(i2<16)?w[i2]:(
+            w[i2-16]
+            +(rr(w15,7)^rr(w15,18)^(w15>>>3))
+            +w[i2-7]
+            +(rr(w2,17)^rr(w2,19)^(w2>>>10))
+          )|0);
+        var t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+        hash=[(t1+t2)|0].concat(hash);
+        hash[4]=(hash[4]+t1)|0;
+      }
+      for(var i3=0;i3<8;i3++){ hash[i3]=(hash[i3]+oldHash[i3])|0; }
+    }
+    for(var i4=0;i4<8;i4++){
+      for(var j3=3;j3+1;j3--){
+        var b=(hash[i4]>>(j3*8))&255;
+        result+=((b<16)?'0':'')+b.toString(16);
+      }
+    }
+    return result;
+  }catch(_){ return ''; }
+}
+function _soapDraftFirma(d){   // huella robusta del CONTENIDO del borrador (ignora la hora updatedAt) — SHA-256
   try{
     if(!d||typeof d!=='object') return '';
     var o={}; Object.keys(d).forEach(function(k){ if(k!=='updatedAt') o[k]=d[k]; });
-    var s=_soapStableStr(o), h=0;
-    for(var i=0;i<s.length;i++){ h=((h<<5)-h)+s.charCodeAt(i); h|=0; }
-    return (h>>>0).toString(36)+':'+s.length;   // hash + longitud (descarta colisiones de contenidos distintos)
+    var hex=_sha256Hex(_soapStableStr(o));
+    if(!hex) return '';            // ante incertidumbre → '' → el loader NO borra (conserva el borrador)
+    return 's2:'+hex;              // prefijo 's2:' → un sello VIEJO (hash36:len) jamás empata por accidente → conserva
   }catch(_){ return ''; }
 }
 function _soapDraftSello(key){   // {ts,sig}; tolera el formato viejo (número = ts, sin huella)
