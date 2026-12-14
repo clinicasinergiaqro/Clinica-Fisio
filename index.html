@@ -5116,13 +5116,26 @@ var _TRI_GRUPOS=[
   {k:'banderasRojas',label:'Banderas rojas',tipo:'cb',cls:'sc-bandera',obs:'sc-banderas-detalle'}
 ];
 var _TRI_LBL={pendiente:'Pendiente de revisar',sin_hallazgos:'Revisado, sin hallazgos',presente:'Presente',sin_info:'Sin información registrada'};
-function _triEsNegativo(t){ return /^\s*(ningun|sin\b|no\b|no\s+toma|no\s+practica|no\s+aplica)/i.test(String(t||'').trim()); }
+// Clasificación HONESTA de un texto: 'sin_hallazgos' SOLO con negación INEQUÍVOCA; 'pendiente' si la info es
+// desconocida ("no recuerda", "sin dato"); 'presente' ante cualquier información positiva (se conserva).
+// Precedencia: contenido positivo FUERTE (dosis/fármaco/frecuencia) gana → desconocido → negación limpia.
+function _triDesconocido(t){ return /\bno\s+(recuerd|sabe?\b|especific|precis|conoce|identific|determin)|sin\s+(dato|especific|precis|informaci|determin|confirmar|preguntar)|desconoc|no\s+se\s+sabe|por\s+confirmar|pendiente\s+de\b/i.test(String(t||'').toLowerCase()); }
+// Contenido positivo FUERTE = dosis / nombre de fármaco / frecuencia (NO palabras de condición como "diabetes",
+// que podrían ir negadas "no tiene diabetes"; eso se decide por la negación limpia).
+function _triPositivoFuerte(t){ return /\d|\bmg\b|\bml\b|\bmcg\b|\bui\b|diari|cada\s+\d|insulina|metformin|losart|warfarin|aspirin|omeprazol|antiagreg|anticoagul|clopidogrel|enalapril|atorvastat/i.test(String(t||'').toLowerCase()); }
+function _triNegacionLimpia(t){ var s=String(t||'').trim().toLowerCase(); return /^(no\b|sin\b|ningun|nada\b|niega\b)/.test(s); }
+function _triClasifTexto(t){ var s=String(t||'').trim(); if(!s) return 'pendiente';
+  if(_triPositivoFuerte(s)) return 'presente';            // dosis/fármaco/frecuencia → hay información positiva
+  if(_triDesconocido(s)) return 'pendiente';              // "no recuerda", "sin dato" → sigue pendiente
+  if(_triNegacionLimpia(s)) return 'sin_hallazgos';       // "ninguno", "no toma", "no operado", "sin antecedentes"
+  return 'presente'; }
+function _triEsNegativo(t){ return _triClasifTexto(t)==='sin_hallazgos'; }
 function _triG(k){ for(var i=0;i<_TRI_GRUPOS.length;i++) if(_TRI_GRUPOS[i].k===k) return _TRI_GRUPOS[i]; return null; }
 function _triInferForm(g){
-  if(g.tipo==='text'){ var el=document.getElementById(g.id); var t=((el&&el.value)||'').trim(); if(!t) return 'pendiente'; return _triEsNegativo(t)?'sin_hallazgos':'presente'; }
+  if(g.tipo==='text'){ var el=document.getElementById(g.id); return _triClasifTexto((el&&el.value)||''); }
   var real=Array.prototype.slice.call(document.querySelectorAll('.'+g.cls+':checked')).map(function(c){return c.value;}).filter(function(v){return v!=='Ninguna referida';});
   var obsEl=g.obs?document.getElementById(g.obs):null; var obs=((obsEl&&obsEl.value)||'').trim();
-  if(real.length || (obs && !_triEsNegativo(obs))) return 'presente';
+  if(real.length || (obs && _triClasifTexto(obs)==='presente')) return 'presente';
   var ning=Array.prototype.slice.call(document.querySelectorAll('.'+g.cls)).some(function(c){return c.value==='Ninguna referida'&&c.checked;});
   return ning?'sin_hallazgos':'pendiente';
 }
@@ -5148,7 +5161,7 @@ function _triRecolectar(){ window._triRev=window._triRev||{}; var out={}; _TRI_G
 // registrada", salvo que tenga info positiva real (entonces 'presente', para no esconderla).
 function _triEstadoDeDatos(p,k){ try{ var sc=(p&&p.seguridadClinica)||{}; var rev=sc.revisado||null; if(rev&&rev[k]) return rev[k];
   var g=_triG(k); if(!g) return 'sin_info';
-  if(g.tipo==='text'){ var an=(p&&p.antecedentes)||{}; var mapT={antecedentes:an.patologicos,cirugias:an.cirugias,medicamentos:an.medicamentos}; var t=String(mapT[k]||'').trim(); return (t && !_triEsNegativo(t))?'presente':'sin_info'; }
+  if(g.tipo==='text'){ var an=(p&&p.antecedentes)||{}; var mapT={antecedentes:an.patologicos,cirugias:an.cirugias,medicamentos:an.medicamentos}; return (_triClasifTexto(mapT[k]||'')==='presente')?'presente':'sin_info'; }
   var arrMap={condiciones:sc.condiciones,implantes:sc.implantes,banderasRojas:sc.banderasRojas}; var arr=arrMap[k]||[]; var real=(Array.isArray(arr)?arr:[]).filter(function(x){return x&&x!=='Ninguna referida'&&x!=='Ninguna';}); return real.length?'presente':'sin_info';
 }catch(_){ return 'sin_info'; } }
 function _triResumenSeguridad(p){ return _TRI_GRUPOS.map(function(g){ return {k:g.k,label:g.label,estado:_triEstadoDeDatos(p,g.k)}; }); }
@@ -22868,6 +22881,68 @@ function _rcNombreProf(x){ var s=String(x||'').trim(); if(!s) return ''; var u=s
 function _rcNombresProf(arr){ var a=Array.isArray(arr)?arr:(arr?[arr]:[]); var seen={},out=[]; a.forEach(function(x){ var n=_rcNombreProf(x); if(n&&!seen[n.toLowerCase()]){seen[n.toLowerCase()]=1;out.push(n);} }); return out.join(', '); }
 // ¿El texto es una indicación REAL para la próxima sesión, o un token trivial ("ok", "sí") sin valor clínico?
 function _rcIndicReal(txt){ var s=String(txt||'').trim(); if(!s) return ''; var low=s.toLowerCase().replace(/[.\s]+$/,''); var trivial={'ok':1,'okay':1,'sí':1,'si':1,'no':1,'n/a':1,'na':1,'bien':1,'ninguno':1,'ninguna':1,'nada':1,'-':1,'—':1,'x':1,'listo':1,'todo bien':1,'sin':1}; if(trivial[low]) return ''; if(low.length<3) return ''; return s; }
+// ─── FUENTE ÚNICA de datos del reporte (compartida por el reporte de prueba y el del expediente `_RPT_*`) ───
+function _rcBuckets(p, hoyISO){
+  hoyISO = hoyISO || (typeof _vcapHoyISO==='function'?_vcapHoyISO():new Date().toISOString().slice(0,10));
+  var hs=(typeof _valHallazgos==='function')?_valHallazgos(p):[];
+  var bMejoro=[],bResuelto=[],bPersiste=[],bEmpeoro=[],bSinReev=[],bPruebas=[],empeoroHist=[];
+  hs.forEach(function(h){
+    if(h.seccion==='prb'){ var nmP=(h.prueba||String(h.texto||'').split(' (')[0].split(' · ')[0]); var rp=(typeof _valResolverCell==='function')?_valResolverCell(h,'',''):null;
+      // resultado DOCUMENTADO: la reevaluación si la hay, si no el resultado INICIAL del hallazgo.
+      var resD=(rp&&rp.resultado)?rp.resultado:(h.resultado||''); var respD=(rp&&rp.resultado)?rp.respuesta:(h.respuesta||'');
+      bPruebas.push(nmP+(resD?(': '+resD+(respD?(' ('+respD+')'):'')):': sin resultado documentado')); return; }
+    var celdas=(typeof _valCeldas==='function')?_valCeldas(h):[{estr:'',tipo:''}];
+    celdas.forEach(function(c){
+      var etq=(c.estr||c.tipo)?[c.estr,c.tipo].filter(Boolean).join(' · '):((h.estructuras&&h.estructuras.length)?h.estructuras.join(', '):String(h.texto||'').split(' (')[0].split(' · ')[0]);
+      var r=(typeof _valResolverCell==='function')?_valResolverCell(h,c.estr,c.tipo):(typeof _rcEstadoLatest==='function'?_rcEstadoLatest(h):null);
+      if(!r||!r.estado){ bSinReev.push(etq); return; }
+      if(r.estado==='resuelto') bResuelto.push(etq); else if(r.estado==='mejoro') bMejoro.push(etq+(r.estadoActual?(' ('+r.estadoActual+')'):'')); else if(r.estado==='empeoro') bEmpeoro.push(etq+(r.estadoActual?(' ('+r.estadoActual+')'):'')); else if(r.estado==='persiste') bPersiste.push(etq); else bSinReev.push(etq);
+      var evs=(h.reeval||[]).filter(function(x){ return x.estado==='empeoro' && (typeof _valAplica==='function'?_valAplica(x,c.estr,c.tipo):true); });
+      if(evs.length && r.estado!=='empeoro'){ var fch=evs.map(function(x){return _rcFechaTag(x.fecha,hoyISO);}).join(', '); empeoroHist.push(etq+' (empeoró '+fch+'; luego '+((typeof _valEstadoLabel==='function')?_valEstadoLabel(r.estado).toLowerCase():r.estado)+')'); }
+    });
+  });
+  return {bMejoro:bMejoro,bResuelto:bResuelto,bPersiste:bPersiste,bEmpeoro:bEmpeoro,bSinReev:bSinReev,bPruebas:bPruebas,empeoroHist:empeoroHist};
+}
+function _rcRestricciones(p){
+  var sc=(p&&p.seguridadClinica)||{}; var restr=[];
+  function _pushNoNeg(arr){ (Array.isArray(arr)?arr:(arr?[arr]:[])).forEach(function(x){ var s=_soapClinVal(x); if(s && !(typeof _segNegDefault==='function'&&_segNegDefault(s)) && !/^sin\s|ningun|no\s+refier/i.test(s) && restr.indexOf(s)<0) restr.push(s); }); }
+  _pushNoNeg(sc.implantes); _pushNoNeg(sc.condiciones); _pushNoNeg(sc.banderasRojas); _pushNoNeg(sc.contraindicaciones); _pushNoNeg(p&&p.planTto&&p.planTto.contraindicaciones);
+  var aler=_soapClinVal(p&&p.alergias); if(aler && !/^sin\s|ningun/i.test(aler)) restr.push('Alergias: '+aler);
+  return restr;
+}
+function _rcRegionLado(p){
+  var hs=(typeof _valHallazgos==='function')?_valHallazgos(p):[]; var zlSet=[];
+  hs.forEach(function(h){ var k=(h.zona||'')+'|'+(h.lado||''); if(h.zona&&zlSet.indexOf(k)<0) zlSet.push(k); });
+  if(!zlSet.length){ var mo=(p&&p.motivo)||{}; var zp=_soapClinVal(mo.zonaPrincipal), lp=_soapClinVal(mo.lado); if(zp) zlSet.push(zp+'|'+(lp||'')); }
+  return zlSet.map(function(k){ var pz=k.split('|'); var zl=(typeof _vcapZS==='function')?_vcapZS(pz[0]):pz[0]; var ld=pz[1]?_vcapLadoConc(pz[1], !_rcRegFem(zl)):''; return zl+(ld?(' '+ld):''); }).join(' · ')||'no documentada';
+}
+// Tiempos clínicos (FUENTE ÚNICA, compartida por ambos reportes) — SOLO datos existentes, nunca inventa.
+function _rcTiemposClinicos(p, notas, hoyISO){
+  hoyISO = hoyISO || (typeof _vcapHoyISO==='function'?_vcapHoyISO():new Date().toISOString().slice(0,10));
+  function toISO(f){ try{ if(!f) return ''; var ts=(typeof _soapFechaATs==='function')?_soapFechaATs(f):0; if(ts){ var d=new Date(ts); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); } var s=String(f).slice(0,10); return /^\d{4}-\d{2}-\d{2}$/.test(s)?s:''; }catch(_){ return ''; } }
+  function dias(a,b){ if(!a||!b) return null; var pa=a.split('-'),pb=b.split('-'); var da=new Date(+pa[0],+pa[1]-1,+pa[2],12), db=new Date(+pb[0],+pb[1]-1,+pb[2],12); var n=Math.round((db-da)/864e5); return isNaN(n)?null:n; }
+  notas=(notas||[]).slice().sort(function(a,b){ var fa=toISO(a&&a.fecha),fb=toISO(b&&b.fecha); if(fa!==fb) return fa<fb?-1:1; return (Number(a&&a.num)||0)-(Number(b&&b.num)||0); });
+  var val1=null; for(var i=0;i<notas.length;i++){ if((Number(notas[i].num)||0)===1){ val1=notas[i]; break; } }
+  var primera=notas.length?notas[0]:null;
+  var fVal=toISO((val1&&val1.fecha)||(primera&&primera.fecha)||(p&&p.fechaCreacion)||'');
+  var fUlt=toISO(notas.length?notas[notas.length-1].fecha:'');
+  var hs=(typeof _valHallazgos==='function')?_valHallazgos(p):[]; var fReev='';
+  hs.forEach(function(h){ (h.reeval||[]).forEach(function(r){ var f=toISO(r.fecha); if(f && f>fReev) fReev=f; }); });
+  var finTrat=fUlt||hoyISO; var dTrat=dias(fVal,finTrat);
+  var postop=(p&&p.valoracion&&p.valoracion.postop&&p.valoracion.postop.es)?p.valoracion.postop:null;
+  return { fVal:fVal, fUlt:fUlt, fReev:fReev, sesiones:notas.length, diasTrat:dTrat, postopTiempo:(postop?((typeof _posopTiempo==='function')?_posopTiempo(postop.fechaCirugia):''):'') };
+}
+function _rcDurTxt(d){ if(d==null||d<0) return ''; if(d===0) return 'mismo día'; var s=Math.floor(d/7); if(s<1) return d+' día'+(d===1?'':'s'); return '≈ '+s+' semana'+(s===1?'':'s'); }
+// Líneas [etiqueta,valor] de "Tiempos clínicos" para el reporte (texto o HTML). [] si no hay datos.
+function _rcTiemposLineas(p, notas, hoyISO){
+  var t=_rcTiemposClinicos(p,notas,hoyISO); var L=[];
+  if(t.fVal) L.push(['Fecha de valoración', _vcapFechaCorta(t.fVal)]);
+  L.push(['Sesiones realizadas', String(t.sesiones)]);
+  if(t.diasTrat!=null && t.sesiones>0){ var dur=_rcDurTxt(t.diasTrat); L.push(['Tiempo de tratamiento', (dur||'—')+((t.fVal&&t.fUlt)?(' ('+_vcapFechaCorta(t.fVal)+' → '+_vcapFechaCorta(t.fUlt)+')'):'')]); }
+  if(t.postopTiempo) L.push(['Tiempo posoperatorio', t.postopTiempo]);
+  if(t.fReev) L.push(['Última reevaluación', _vcapFechaCorta(t.fReev)]);
+  return L;
+}
 function _valReporteClinico(p){
   if(!p) return '(Sin paciente.)';
   var V=(p.valoracion)||{}; var hoyISO=(typeof _vcapHoyISO==='function')?_vcapHoyISO():new Date().toISOString().slice(0,10);
@@ -22887,23 +22962,11 @@ function _valReporteClinico(p){
   // EVA inicial y última registrada (con fecha)
   var evaIni=_soapClinVal(V.eva);
   var evaUlt=null; for(var i=notas.length-1;i>=0;i--){ var n=notas[i]; var hasI=(n.evaI!=null&&n.evaI!==''), hasF=(n.evaF!=null&&n.evaF!==''); if(hasI||hasF){ evaUlt={entrada:(hasI?n.evaI:null), salida:(hasF?n.evaF:null), fecha:n.fecha, num:(Number(n.num)||null)}; break; } }
-  // buckets de evolución (SOLO de reevaluaciones reales marcadas por el fisio)
-  var bMejoro=[],bResuelto=[],bPersiste=[],bEmpeoro=[],bSinReev=[];
-  hs.forEach(function(h){ var nombre=(h.estructuras&&h.estructuras.length)?h.estructuras.join(', '):(h.prueba||String(h.texto||'').split(' (')[0].split(' · ')[0]); var st=_rcEstadoLatest(h);
-    if(!st){ bSinReev.push(nombre); return; }
-    if(st.estado==='resuelto') bResuelto.push(nombre); else if(st.estado==='mejoro') bMejoro.push(nombre+(st.estadoActual?(' ('+st.estadoActual+')'):'')); else if(st.estado==='empeoro') bEmpeoro.push(nombre+(st.estadoActual?(' ('+st.estadoActual+')'):'')); else if(st.estado==='persiste') bPersiste.push(nombre);
-    else if(st.resultado){ /* prueba reevaluada */ (/(negativ|resuelt)/i.test(st.resultado)?bResuelto:bPersiste).push(nombre+' ['+st.resultado+']'); }
-    else bSinReev.push(nombre);
-  });
-  // Empeoramientos intermedios DOCUMENTADOS (marca 'empeoro' en algún momento) aunque el estado actual sea mejor.
-  // Factual; NO se llama "recaída" (esa palabra se reserva para cuando el fisio la escriba explícitamente).
-  var empeoroHist=[];
-  hs.forEach(function(h){ var rs=(h.reeval||[]); var evs=rs.filter(function(r){return r.estado==='empeoro';}); if(!evs.length)return; var st=_rcEstadoLatest(h); if(st&&st.estado==='empeoro')return; var nom=(h.estructuras&&h.estructuras.length)?h.estructuras.join(', '):(h.prueba||String(h.texto||'').split(' (')[0].split(' · ')[0]); var fch=evs.map(function(r){return _rcFechaTag(r.fecha,hoyISO);}).join(', '); empeoroHist.push(nom+' (empeoró '+fch+(st&&st.estado?('; luego '+_valEstadoLabel(st.estado).toLowerCase()):'')+')'); });
+  // buckets de evolución POR ESTRUCTURA (FUENTE ÚNICA `_rcBuckets`, compartida con el reporte del expediente).
+  var _bk=(typeof _rcBuckets==='function')?_rcBuckets(p,hoyISO):{bMejoro:[],bResuelto:[],bPersiste:[],bEmpeoro:[],bSinReev:[],bPruebas:[],empeoroHist:[]};
+  var bMejoro=_bk.bMejoro,bResuelto=_bk.bResuelto,bPersiste=_bk.bPersiste,bEmpeoro=_bk.bEmpeoro,bSinReev=_bk.bSinReev,bPruebas=_bk.bPruebas,empeoroHist=_bk.empeoroHist;
   // restricciones vigentes (seguridadClinica + planTto.contraindicaciones), descartando negativos
-  var sc=p.seguridadClinica||{}; var restr=[];
-  function _pushNoNeg(arr){ (Array.isArray(arr)?arr:(arr?[arr]:[])).forEach(function(x){ var s=_soapClinVal(x); if(s && !(typeof _segNegDefault==='function'&&_segNegDefault(s)) && !/^sin\s|ningun|no\s+refier/i.test(s) && restr.indexOf(s)<0) restr.push(s); }); }
-  _pushNoNeg(sc.implantes); _pushNoNeg(sc.condiciones); _pushNoNeg(sc.banderasRojas); _pushNoNeg(sc.contraindicaciones); _pushNoNeg(p.planTto&&p.planTto.contraindicaciones);
-  var aler=_soapClinVal(p.alergias); if(aler && !/^sin\s|ningun/i.test(aler)) restr.push('Alergias: '+aler);
+  var restr=(typeof _rcRestricciones==='function')?_rcRestricciones(p):[];
   // apartados pendientes de explorar (sin registro)
   var pend=[]; [['sig','Edema/signos','inflamacion'],['pal','Palpación','palpacion'],['prb','Pruebas especiales','pruebasEspeciales']].forEach(function(sx){ var g=hs.filter(function(h){return h.seccion===sx[0];}); var rem=(typeof _valRemanente==='function')?_valRemanente(V[sx[2]],g):''; if(!g.length && !rem) pend.push(sx[1]); });
   // indicaciones / plan de la última sesión (documentado)
@@ -22919,6 +22982,8 @@ function _valReporteClinico(p){
   L2('• Región / lado: '+regionTxt);
   var _posR=(typeof _rcPostopResumen==='function')?_rcPostopResumen(p):''; if(_posR) L2('• 🩹 Post-op: '+_posR);
   L2('• Sesiones registradas: '+notas.length+(ultNota?(' · última '+_rcFechaTag(ultNota.fecha,hoyISO)):''));
+  var _tc=(typeof _rcTiemposClinicos==='function')?_rcTiemposClinicos(p,notas,hoyISO):null;
+  if(_tc){ var _tp=[]; if(_tc.fVal) _tp.push('valoración '+_vcapFechaCorta(_tc.fVal)); if(_tc.diasTrat!=null&&_tc.sesiones>0){ var _du=_rcDurTxt(_tc.diasTrat); if(_du) _tp.push('tratamiento '+_du); } if(_tc.postopTiempo) _tp.push('post-op '+_tc.postopTiempo); if(_tc.fReev) _tp.push('última reeval '+_vcapFechaCorta(_tc.fReev)); if(_tp.length) L2('• 🕒 Tiempos clínicos: '+_tp.join(' · ')); }
   L2('• EVA inicial: '+(evaIni?evaIni+'/10':'no documentada'));
   L2('• EVA última sesión'+(evaUlt?(' ('+_rcFechaTag(evaUlt.fecha,hoyISO)+(evaUlt.num?(' · sesión '+evaUlt.num):'')+')'):'')+': '+(evaUlt?('entrada '+(evaUlt.entrada!=null?evaUlt.entrada+'/10':'sin registrar')+' → salida '+(evaUlt.salida!=null?evaUlt.salida+'/10':'sin registrar')):'sin registrar'));
   L2('• Mejoró: '+(bMejoro.length?bMejoro.join('; '):'—'));
@@ -22927,6 +22992,7 @@ function _valReporteClinico(p){
   L2('• Empeoró: '+(bEmpeoro.length?bEmpeoro.join('; '):'—'));
   if(empeoroHist.length) L2('• ⚠ Empeoramiento documentado (intermedio): '+empeoroHist.join('; '));
   L2('• Sin reevaluar: '+(bSinReev.length?bSinReev.join('; '):'—'));
+  if(bPruebas.length) L2('• Pruebas especiales (resultado documentado): '+bPruebas.join('; '));
   L2('• Restricciones vigentes: '+(restr.length?restr.join('; '):'ninguna documentada'));
   var _trevS=(typeof _triResumenSeguridad==='function')?_triResumenSeguridad(p):[]; var _pendS=_trevS.filter(function(x){return x.estado==='pendiente'||x.estado==='sin_info';});
   if(_pendS.length) L2('• ⚠ Seguridad/antecedentes SIN revisar o sin información: '+_pendS.map(function(x){return x.label;}).join(', '));
@@ -26792,18 +26858,80 @@ function _RPT_htmlSeguridad(p){
   if(rojas.length){ inner+=_segGrupo('#FCEBEB','#E7B8B8','#A32D2D','🚩 Banderas rojas · Contraindicaciones',rojas,''); inner+='<div style="height:8px"></div>'; }
   // Grupo ámbar: siempre presente (con fallback) mientras la sección no esté vacía.
   inner+=_segGrupo('#FBF3E4','#E8D4A8','#8A5A0B','⚠️ Precauciones',prec,'Sin precauciones registradas');
-  return head+'<div class="rc-avoid" style="border:0.5px solid #E2E4E0;border-radius:6px;padding:12px 14px;margin-bottom:12px">'+inner+'</div>';
+  // Tri-estado de revisión (solo expedientes capturados con el flujo nuevo; no spamea históricos)
+  var _triHTML='';
+  try{ if(typeof _triResumenSeguridad==='function' && p.seguridadClinica && p.seguridadClinica.revisado){ var tr=_triResumenSeguridad(p); var pend=tr.filter(function(x){return x.estado==='pendiente'||x.estado==='sin_info';}); _triHTML='<div style="margin-top:8px;padding-top:8px;border-top:0.5px dashed #D8DACF;font-size:10.5px;color:#55617a"><b style="color:#1B3A6B">Estado de revisión:</b> '+tr.map(function(x){return escapeHTML(x.label+' — '+((typeof _TRI_LBL!=='undefined'&&_TRI_LBL[x.estado])||x.estado));}).join(' · ')+(pend.length?('<div style="color:#B45309;margin-top:3px">⚠️ Confirmar con el paciente: '+escapeHTML(pend.map(function(x){return x.label;}).join(', '))+'</div>'):'')+'</div>'; } }catch(e){}
+  return head+'<div class="rc-avoid" style="border:0.5px solid #E2E4E0;border-radius:6px;padding:12px 14px;margin-bottom:12px">'+inner+_triHTML+'</div>';
 }
+// ── Secciones del reporte del EXPEDIENTE que integran la capa estructurada (fuente única _rc*/_val*) ──
+function _RPT_subHead(titulo){ return '<div class="rc-sec-head" style="margin:16px 0 8px;background:#1B3A6B;border-radius:7px;padding:7px 12px"><span style="font-size:11.5px;font-weight:700;color:#fff;letter-spacing:1px;text-transform:uppercase">'+escapeHTML(titulo)+'</span></div>'; }
+function _RPT_htmlResumenRapido(p, sesiones){ try{
+  var hoyISO=(typeof _vcapHoyISO==='function')?_vcapHoyISO():new Date().toISOString().slice(0,10);
+  var hs=(typeof _valHallazgos==='function')?_valHallazgos(p):[];
+  var tienePost=!!(p.valoracion&&p.valoracion.postop&&p.valoracion.postop.es);
+  if(!hs.length && !tienePost) return '';   // sin capa estructurada ni posop → no agrega ruido (compat histórica)
+  var bk=_rcBuckets(p,hoyISO), region=_rcRegionLado(p), restr=_rcRestricciones(p);
+  var dx=_soapClinVal(p.motivo&&p.motivo.dxMedico)||_soapClinVal(p.motivo&&p.motivo.padecimiento)||'no documentado';
+  var evaIniNum=_RPT_numEva((p.valoracion&&p.valoracion.eva!=null&&p.valoracion.eva!=='')?p.valoracion.eva:null);
+  var postR=(typeof _rcPostopResumen==='function')?_rcPostopResumen(p):'';
+  var V=p.valoracion||{}, pend=[]; [['sig','Edema/signos','inflamacion'],['pal','Palpación','palpacion'],['prb','Pruebas especiales','pruebasEspeciales']].forEach(function(sx){ var g=hs.filter(function(h){return h.seccion===sx[0];}); var rem=(typeof _valRemanente==='function')?_valRemanente(V[sx[2]],g):''; if(!g.length && !rem) pend.push(sx[1]); });
+  function li(lbl,val,col){ return '<div style="display:flex;gap:6px;margin:2px 0;font-size:11px"><span style="font-weight:800;color:#1B3A6B;min-width:124px">'+lbl+':</span><span style="color:'+(col||'#333')+'">'+escapeHTML(val)+'</span></div>'; }
+  var h=li('Dx / motivo',dx)+li('Región / lado',region);
+  if(postR) h+=li('🩹 Post-op',postR,'#1F6FB8');
+  var tL=(typeof _rcTiemposLineas==='function')?_rcTiemposLineas(p,sesiones,hoyISO):[];
+  if(tL.length) h+=li('🕒 Tiempos clínicos',tL.map(function(x){return x[0]+': '+x[1];}).join(' · '));
+  h+=li('EVA inicial',(evaIniNum!=null?evaIniNum+'/10':'Sin registrar'));
+  if(bk.bMejoro.length) h+=li('Mejoró',bk.bMejoro.join('; '),'#15803D');
+  if(bk.bResuelto.length) h+=li('Resuelto',bk.bResuelto.join('; '),'#15803D');
+  if(bk.bPersiste.length) h+=li('Persiste',bk.bPersiste.join('; '),'#B45309');
+  if(bk.bEmpeoro.length) h+=li('Empeoró',bk.bEmpeoro.join('; '),'#B91C1C');
+  if(bk.empeoroHist.length) h+=li('⚠ Empeoramiento doc.',bk.empeoroHist.join('; '),'#B91C1C');
+  if(bk.bSinReev.length) h+=li('Sin reevaluar',bk.bSinReev.join('; '),'#6B7280');
+  if(bk.bPruebas.length) h+=li('Pruebas (resultado doc.)',bk.bPruebas.join('; '));
+  h+=li('Restricciones',(restr.length?restr.join('; '):'ninguna documentada'),restr.length?'#B91C1C':'#333');
+  if(pend.length) h+=li('Por explorar/registrar',pend.join(', '),'#6B7280');
+  return '<div class="rc-avoid" style="border:1px solid #C8A24B;border-left:5px solid #C8A24B;border-radius:8px;padding:10px 12px;margin:8px 0;background:#FFFDF7;-webkit-print-color-adjust:exact;print-color-adjust:exact"><div style="font-weight:800;color:#1B3A6B;font-size:12px;margin-bottom:5px">⚡ Resumen rápido (lectura ~15 s)</div>'+h+'</div>';
+}catch(e){ return ''; } }
+function _RPT_htmlPostop(p){ try{ var LL=(typeof _rcPostopLineas==='function')?_rcPostopLineas(p):[]; if(!LL.length) return '';
+  var rows=LL.map(function(x){ return '<div style="font-size:11px;margin:3px 0;color:#333">'+escapeHTML(x)+'</div>'; }).join('');
+  return _RPT_subHead('🩹 Seguimiento posoperatorio')+'<div class="rc-avoid" style="border:0.5px solid #E2E4E0;border-radius:6px;padding:12px">'+rows+'<div style="font-size:10px;color:#8A6D1A;margin-top:6px">La fase y los criterios los fija el profesional/cirujano; el tiempo transcurrido es informativo, no autoriza progresar.</div></div>';
+}catch(e){ return ''; } }
+function _RPT_htmlEvolucionEstructuras(p){ try{
+  var hs=(typeof _valHallazgos==='function')?_valHallazgos(p):[]; if(!hs.length) return '';
+  var hoyISO=(typeof _vcapHoyISO==='function')?_vcapHoyISO():new Date().toISOString().slice(0,10);
+  var grupos={}; hs.forEach(function(h){ var k=(h.zona||'')+'|'+(h.lado||''); (grupos[k]=grupos[k]||[]).push(h); });
+  var out='';
+  Object.keys(grupos).forEach(function(k){
+    var pz=k.split('|'); var zl=(typeof _vcapZS==='function')?_vcapZS(pz[0]):pz[0]; var ld=pz[1]?_vcapLadoConc(pz[1], !_rcRegFem(zl)):'';
+    out+='<div style="font-weight:800;color:#1B3A6B;font-size:11px;margin:8px 0 3px">▸ '+escapeHTML((zl?zl.toUpperCase():'(zona s/d)')+(ld?(' — '+ld):''))+'</div>';
+    grupos[k].forEach(function(h){
+      var pe=(typeof _procEtiqueta==='function')?_procEtiqueta(h.procedencia):'';
+      var etqOrigen=(h.fuente==='soap')?'Nuevo':'Inicial';
+      var cuerpo=(typeof _rcStripZonaLado==='function')?_rcStripZonaLado(h.texto,h.zona,h.lado):(h.texto||'');
+      out+='<div style="font-size:11px;margin:2px 0;color:#333">• <b>'+etqOrigen+'</b> ('+escapeHTML(_rcFechaTag(h.fechaAlta,hoyISO))+')'+(pe?(' <span style="color:#55617a">['+escapeHTML(pe)+']</span>'):'')+': '+escapeHTML(cuerpo)+'</div>';
+      var rs=(h.reeval||[]).slice().sort(function(a,b){ var fa=a.fecha||'',fb=b.fecha||''; if(fa!==fb)return fa<fb?-1:1; return (a.ts||0)-(b.ts||0); });
+      if(rs.length){ rs.forEach(function(r){ var corr=(r.editadoPor&&r.editadoEn)?(' [corregido '+r.editadoEn+' por '+((typeof _rcNombreProf==='function')?_rcNombreProf(r.editadoPor):r.editadoPor)+']'):''; out+='<div style="font-size:10.5px;margin:1px 0 1px 14px;color:#4A4B48">– '+escapeHTML(_rcFechaTag(r.fecha,hoyISO))+' · '+escapeHTML((typeof _valScopeLbl==='function')?_valScopeLbl(r):'')+': '+escapeHTML((typeof _valEntradaTxt==='function')?_valEntradaTxt(r):(r.estado||r.resultado||''))+corr+'</div>'; }); }
+      else { out+='<div style="font-size:10.5px;margin:1px 0 1px 14px;color:#8a93a3">– sin reevaluar (último registro: '+escapeHTML(_rcFechaTag(h.fechaAlta,hoyISO))+')</div>'; }
+    });
+  });
+  return _RPT_subHead('✚ Evolución por estructura')+'<div class="rc-avoid" style="border:0.5px solid #E2E4E0;border-radius:6px;padding:12px">'+out+'</div>';
+}catch(e){ return ''; } }
 // Valoración funcional inicial — campos estructurados del expediente (sin IA).
 function _RPT_htmlValoracion(p, sesiones){
   var v=p.valoracion||{}, mo=p.motivo||{};
-  var dolorIni=v.dolor||v.eva||'';
-  if(!String(dolorIni).trim()){ for(var i=0;i<sesiones.length;i++){ var e=_RPT_evaDeSesion(sesiones[i]); if(e!=null){ dolorIni=e+'/10'; break; } } }
+  // #3 EVA honesto: distingue CERO (dato válido), AUSENCIA ("Sin registrar") y una medición POSTERIOR
+  // (se muestra aparte, con fecha/sesión, nunca como "valoración inicial"). _RPT_numEva(0)=0, (''|null)=null.
+  var _rawIni=(v.eva!=null&&v.eva!=='')?v.eva:((v.dolor!=null&&String(v.dolor).trim()!=='')?v.dolor:null);
+  var evaIniNum=_RPT_numEva(_rawIni);
+  var evaIniStr=(evaIniNum!=null)?(evaIniNum+'/10'):'Sin registrar';
+  var primeraPost=null;
+  if(evaIniNum==null){ for(var i=0;i<(sesiones||[]).length;i++){ var e=_RPT_evaDeSesion(sesiones[i]); if(e!=null){ primeraPost={val:e,fecha:sesiones[i].fecha,num:(Number(sesiones[i].num)||null)}; break; } } }
   function row(k,val,last){ return '<tr'+(last?'':' style="border-bottom:0.5px solid #EEEFEC"')+'><td style="padding:7px 10px;font-weight:700;color:#3A3B38;font-size:10.5px;width:160px;vertical-align:top">'+k+'</td><td style="padding:7px 10px;color:#4A4B48;font-size:11px">'+_RPT_val(val)+'</td></tr>'; }
   return _RPT_secHead(3,'Valoración funcional inicial')
     + '<table style="width:100%;border-collapse:collapse">'
     + row('Mecanismo de lesión', mo.mecanismo)
-    + row('EVA en valoración inicial', dolorIni)
+    + row('EVA en valoración inicial', evaIniStr)
+    + (primeraPost?row('Primera EVA registrada', primeraPost.val+'/10 ('+(primeraPost.num?('sesión '+primeraPost.num+', '):'')+_RPT_fechaCorta((typeof _valFechaISO==='function')?_valFechaISO(primeraPost.fecha):primeraPost.fecha)+') — medición posterior, no es la valoración inicial'):'')
     + row('Irradiación', v.irradiacion)
     + row('Palpación', v.palpacion)
     + row('ROM', v.rom)
@@ -27233,13 +27361,16 @@ async function RPT_pintarPestanaReporte(pid, filtroEpisodio){
       + (_filt.etiqueta?'<div class="rc-avoid" style="font-size:14px;font-weight:800;color:#1B3A6B;margin:0 0 8px;padding:6px 0;border-bottom:2px solid #1B3A6B">📄 Reporte del '+escapeHTML(_filt.etiqueta)+'</div>':'')
       + _RPT_htmlCabecera(p, sesionesFiltradas)
       + _RPT_htmlFranjaPaciente(p, sesionesFiltradas)
+      + _RPT_htmlResumenRapido(pCtx, sesionesFiltradas)
       + _RPT_htmlResumen(pCtx)
       + _RPT_htmlAntecedentes(p)
       + _RPT_htmlSeguridad(p)
+      + _RPT_htmlPostop(pCtx)
       + _RPT_htmlValoracion(pCtx, sesionesFiltradas)
       + _RPT_secHead(4,'Evolución del dolor')
       + '<div class="rc-avoid" style="border:0.5px solid #E2E4E0;border-radius:6px;padding:14px"><div id="rpt-grafica-'+escapeAttr_(pid)+'">…</div></div>'
       + _RPT_htmlLineaVisual(p, sesionesFiltradas)
+      + _RPT_htmlEvolucionEstructuras(pCtx)
       + _RPT_htmlSoap(sesionesFiltradas)
       + _RPT_htmlMetricas(pCtx, sesionesFiltradas)
       + _RPT_htmlFirmas(p)
