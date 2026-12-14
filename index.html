@@ -1351,50 +1351,57 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Arial,sans-serif
 
 /* ===== EXP2 — pantalla principal del expediente (rediseño 2026-12, solo presentación) ===== */
 .exp2-top{--e2-navy:#1B3A6B;--e2-dark:#122950;--e2-gold:#C9A84C;--e2-line:#DDE1EA;--e2-muted:#5A6478;--e2-red:#B91C1C;--e2-amber:#92600F;--e2-green:#2E7D52}
-.exp2-hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--e2-navy) 0%,var(--e2-dark) 100%);color:#fff;padding:20px 16px 22px;margin:-16px -16px 2px;border-radius:0 0 18px 18px}
-.exp2-hero::after{content:"";position:absolute;top:-72px;right:-62px;width:196px;height:196px;border-radius:50%;background:radial-gradient(circle at 60% 40%,rgba(201,168,76,.32),rgba(201,168,76,0) 70%);pointer-events:none}
+.exp2-hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--e2-navy) 0%,var(--e2-dark) 100%);color:#fff;padding:18px 16px 20px;margin:-16px -16px 2px;border-radius:0 0 18px 18px}
+.exp2-hero::after{content:"";position:absolute;top:-80px;right:-66px;width:184px;height:184px;border-radius:50%;background:radial-gradient(circle at 60% 40%,rgba(201,168,76,.20),rgba(201,168,76,0) 70%);pointer-events:none}
 .exp2-eyebrow{font-size:10.5px;font-weight:800;letter-spacing:.14em;color:var(--e2-gold);text-transform:uppercase;position:relative}
-.exp2-name{font-size:21px;font-weight:800;letter-spacing:-.3px;margin-top:3px;position:relative}
-.exp2-dx{position:relative;margin-top:5px;font-size:13.5px;font-weight:600;color:#EAD9A8;line-height:1.35;max-width:46ch}
-.exp2-meta{font-size:13px;color:rgba(255,255,255,.72);margin-top:6px;display:flex;gap:10px;flex-wrap:wrap;position:relative}
-.exp2-chips{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap;position:relative}
-.exp2-chip{background:rgba(255,255,255,.15);border-radius:20px;padding:4px 11px;font-size:11.5px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.exp2-chip.gold{background:var(--e2-gold);color:var(--e2-dark)}
-.exp2-chip.red{background:rgba(192,57,43,.4);color:#FFD2D2}
-.exp2-chip.derma{background:rgba(142,59,110,.42);color:#F7C8E0}
-.exp2-chip.alergia{background:rgba(173,20,87,.38);color:#FFC0D4}
-.exp2-chip.amber{background:rgba(183,121,31,.38);color:#FFD580}
-.exp2-nueva{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;gap:9px;border:none;border-radius:14px;background:var(--e2-gold);color:var(--e2-dark);font-size:16.5px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(201,168,76,.4);margin:14px 0 4px}
-.exp2-nueva svg{width:22px;height:22px;stroke:var(--e2-dark);stroke-width:2.4;fill:none;flex:0 0 auto}
-.exp2-nueva-lbl{display:flex;flex-direction:column;align-items:flex-start;line-height:1.08}
-.exp2-nueva-lbl small{font-size:11.5px;font-weight:700;opacity:.72;margin-top:2px;letter-spacing:.01em}
+.exp2-name{font-size:21px;font-weight:800;letter-spacing:-.3px;margin-top:3px;position:relative;line-height:1.15}
+.exp2-dx{position:relative;margin-top:4px;font-size:14.5px;font-weight:700;color:#EAD9A8;line-height:1.32;max-width:46ch}
+.exp2-meta{font-size:13px;color:rgba(255,255,255,.74);margin-top:7px;position:relative}
+.exp2-nueva{width:100%;min-height:56px;display:flex;align-items:center;justify-content:center;gap:11px;border:none;border-radius:14px;background:var(--e2-gold);color:var(--e2-dark);font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(201,168,76,.4);margin:14px 0 4px}
+.exp2-nueva svg{width:24px;height:24px;stroke:var(--e2-dark);stroke-width:2.2;fill:none;stroke-linecap:round;flex:0 0 auto}
 .exp2-nueva:active{transform:translateY(1px)}
-.exp2-sum{background:#fff;border:1px solid var(--e2-line);border-radius:14px;padding:13px 14px;margin:12px 0 14px;box-shadow:0 1px 3px rgba(18,41,80,.06)}
+.exp2-sum{background:#fff;border:1px solid var(--e2-line);border-radius:14px;padding:14px 15px 10px;margin:12px 0 14px;box-shadow:0 1px 3px rgba(18,41,80,.06)}
 .exp2-sum-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.exp2-sum-title{font-size:13.5px;font-weight:800;color:var(--e2-navy)}
-.exp2-sum-count{font-size:12.5px;font-weight:700;color:var(--e2-muted);white-space:nowrap}
-.exp2-bar{height:7px;background:#E7EAF1;border-radius:5px;overflow:hidden;margin:9px 0 2px}
+.exp2-sum-title{font-size:14.5px;font-weight:800;color:var(--e2-navy)}
+.exp2-sum-count{font-size:13px;font-weight:700;color:var(--e2-muted);white-space:nowrap}
+.exp2-bar{height:7px;background:#E7EAF1;border-radius:5px;overflow:hidden;margin:11px 0 4px}
 .exp2-bar span{display:block;height:100%;border-radius:5px}
-.exp2-pend{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
-.exp2-pend button{width:100%;display:flex;align-items:center;gap:9px;text-align:left;border:1px solid var(--e2-line);background:#FBFCFE;border-radius:11px;padding:9px 11px;font-size:13px;font-weight:600;color:var(--e2-dark);cursor:pointer}
-.exp2-pend button .e2-dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
-.exp2-pend button .e2-go{margin-left:auto;color:var(--e2-muted);font-weight:800}
-.exp2-pend button.bad{border-color:#F3C0C0;background:#FEF4F4}
-.exp2-aldia{font-size:12.5px;font-weight:700;color:var(--e2-green);background:#E7F4EC;border-radius:11px;padding:9px 12px;display:flex;align-items:center;gap:7px;margin-top:8px}
-.exp2-detalle{margin-top:10px;border-top:1px solid var(--e2-line);padding-top:4px}
-.exp2-detalle summary{list-style:none;cursor:pointer;text-align:center;font-size:12px;font-weight:700;color:var(--e2-navy);padding:6px}
+.exp2-pend{list-style:none;margin:4px 0 0;padding:0}
+.exp2-pend li+li button{border-top:1px solid var(--e2-line)}
+.exp2-pend button{width:100%;display:flex;align-items:center;gap:11px;text-align:left;border:0;background:none;padding:11px 2px;font-size:14.5px;font-weight:700;color:var(--e2-dark);cursor:pointer}
+.exp2-pend button .e2-ic{width:21px;height:21px;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+.exp2-pend button .e2-ic svg{width:21px;height:21px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.exp2-pend button.bad .e2-ic svg{stroke:var(--e2-red)}
+.exp2-pend button.warn .e2-ic svg{stroke:var(--e2-amber)}
+.exp2-pend button.bad{color:var(--e2-red)}
+.exp2-pend button .e2-go{margin-left:auto;color:var(--e2-muted);font-weight:800;font-size:18px;line-height:1}
+.exp2-aldia{font-size:13px;font-weight:700;color:var(--e2-green);background:#E7F4EC;border-radius:11px;padding:10px 12px;display:flex;align-items:center;gap:7px;margin-top:6px}
+.exp2-detalle{margin-top:6px;border-top:1px solid var(--e2-line);padding-top:2px}
+.exp2-detalle summary{list-style:none;cursor:pointer;text-align:center;font-size:13px;font-weight:700;color:var(--e2-navy);padding:9px 6px}
 .exp2-detalle summary::-webkit-details-marker{display:none}
 .exp2-detalle-body{padding-top:4px}
 .exp2-mods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:4px 0 14px}
-.exp2-mod{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;border:1px solid var(--e2-line);background:#fff;border-radius:14px;padding:10px 6px;font-size:11.5px;font-weight:700;color:var(--e2-navy);cursor:pointer;box-shadow:0 1px 2px rgba(18,41,80,.05)}
-.exp2-mod svg{width:24px;height:24px;stroke:var(--e2-navy);stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.exp2-mod{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:80px;border:1px solid var(--e2-line);background:#fff;border-radius:14px;padding:11px 6px;font-size:12px;font-weight:700;color:var(--e2-navy);cursor:pointer;box-shadow:0 1px 2px rgba(18,41,80,.05)}
+.exp2-mod svg{width:25px;height:25px;stroke:var(--e2-navy);stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .exp2-mod:active{transform:translateY(1px);box-shadow:0 1px 1px rgba(18,41,80,.06)}
-.exp2-mod.sel{border:1.6px solid var(--e2-gold);background:#FBF7EC;box-shadow:0 2px 8px rgba(201,168,76,.22)}
+.exp2-mod.sel{border:1.6px solid var(--e2-gold);background:#fff;box-shadow:inset 0 -2.6px 0 var(--e2-gold),0 2px 8px rgba(201,168,76,.18)}
 .exp2-mod .e2-alert{position:absolute;top:7px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--e2-amber)}
+.exp2-apoyo{width:100%;background:#fff;border:1.5px solid var(--e2-red);color:var(--e2-red);border-radius:13px;padding:12px 16px;font-size:14px;font-weight:800;cursor:pointer;margin:0 0 12px}
+.exp2-apoyo:active{background:#FEF4F4}
+.exp2-admin{background:#fff;border:1px solid var(--e2-line);border-radius:14px;margin:0 0 10px;box-shadow:0 1px 3px rgba(18,41,80,.06);overflow:hidden}
+.exp2-admin summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;font-size:14px;font-weight:800;color:var(--e2-navy)}
+.exp2-admin summary::-webkit-details-marker{display:none}
+.exp2-admin summary::after{content:"⌄";font-size:17px;color:var(--e2-muted);transition:transform .2s}
+.exp2-admin[open] summary::after{transform:rotate(180deg)}
+.exp2-admin-body{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:2px 15px 15px}
+.exp2-admin-body button{min-height:44px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid var(--e2-line);background:#fff;color:#122950;padding:9px 12px}
+.exp2-admin-body button:active{transform:translateY(1px)}
+.exp2-admin-body .ea-full{grid-column:1 / -1}
+.exp2-admin-body .ea-derma{color:#8E3B6E;border-color:#E3C4D6;font-weight:800}
+.exp2-admin-body .ea-edit{background:#FBF3DC;border-color:#E4CE8E}
+.exp2-admin-body .ea-danger{color:var(--e2-red);border-color:#F3C0C0;font-weight:800}
 .exp2-derma{margin:0 0 14px}
-.exp2-acts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
-.exp2-acts button{flex:1 1 auto;min-height:40px}
-@media(max-width:350px){.exp2-mods{gap:7px}.exp2-mod{min-height:70px;font-size:11px}.exp2-name{font-size:19px}}
+@media(max-width:350px){.exp2-mods{gap:7px}.exp2-mod{min-height:72px;font-size:11px}.exp2-name{font-size:19px}.exp2-nueva{font-size:16.5px}}
 body:has(#screen-expediente.active .exp2-top) #fab-soap{display:none!important}
 
 /* SECTION CARD */
@@ -13698,26 +13705,26 @@ function _expCompletitudModelo(p){
 }
 function _expHeroHTML(p,_sesVisibles,hasContra,hasAllergy,hasConsent){
   const dx=typeof p.dx==='string'?p.dx:(p.dx?.dxClinico||p.dx?.dxMedico||'');
-  // Dx como línea de subtítulo (jerarquía): completo, sin truncar, no comprimido en un chip de 1 renglón.
+  // Dx como LÍNEA de subtítulo (jerarquía): completo, sin truncar. Encabezado limpio (sin chips): las
+  // banderas clínicas se conservan en sus superficies dedicadas — derma en la barra de modalidad,
+  // alergias/contraindicaciones en la caja de seguridad (_soapSeguridadHTML, en TODOS los tabs) y en la
+  // pestaña Historia, consentimiento como fila pendiente del resumen. Así no se duplica ninguna alerta.
   const dxOk=dx && !/^\s*(—|-|n\/?a|sin diagn|sin dx|pendiente|no cuenta|no refer)/i.test(dx);
-  const esDerma=!!(p.valoracion && p.valoracion.dermato && p.valoracion.dermato.es);
-  let chips='';
-  if(esDerma) chips+='<span class="exp2-chip derma">🧴 Dermato funcional</span>';
-  if(hasContra) chips+='<span class="exp2-chip red">⚠ Contraindicación</span>';
-  if(hasAllergy) chips+='<span class="exp2-chip alergia">🚫 Alergia</span>';
-  chips+= hasConsent?'<span class="exp2-chip gold">✅ Consentimiento</span>':'<span class="exp2-chip amber">📋 Sin consentimiento</span>';
+  const meta=[escapeHTML(p.age)+' años'];
+  if(p.terapeuta) meta.push(escapeHTML(p.terapeuta));
+  meta.push('Ses. '+(_sesVisibles==null?'—':_sesVisibles));
   return '<div class="exp2-hero">'+
     '<div class="exp2-eyebrow">Clínica Sinergia</div>'+
     '<div class="exp2-name">'+escapeHTML(p.name)+'</div>'+
     (dxOk?'<div class="exp2-dx">'+escapeHTML(dx)+'</div>':'')+
-    '<div class="exp2-meta"><span>'+escapeHTML(p.age)+' años</span><span>'+escapeHTML(p.terapeuta)+'</span><span>Ses. '+(_sesVisibles==null?'—':_sesVisibles)+'</span></div>'+
-    '<div class="exp2-chips">'+chips+'</div></div>';
+    '<div class="exp2-meta"><span>'+meta.join(' · ')+'</span></div></div>';
 }
 function _expNuevaSesionHTML(_sesVisibles){
-  // Botón protagonista: dice la sesión que iniciará (N+1) para que la acción sea inequívoca.
+  // Botón protagonista en UNA línea: "Nueva sesión · N" (N = sesión que iniciará = sesiones+1), solo
+  // cuando la numeración es dato real conocido; desconocido → "Nueva sesión" a secas (nunca un número falso).
   const n=(typeof _sesVisibles==='number'&&_sesVisibles>=0)?(_sesVisibles+1):null;
-  const sub=n!=null?'<small>Iniciar sesión '+n+'</small>':'';
-  return '<button class="exp2-nueva" onclick="showNuevoSOAP()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="exp2-nueva-lbl">Nueva sesión'+sub+'</span></button>';
+  const suf=n!=null?' · '+n:'';
+  return '<button class="exp2-nueva" onclick="showNuevoSOAP()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8.5v7M8.5 12h7"/></svg><span>Nueva sesión'+suf+'</span></button>';
 }
 function _expResumenHTML(p){
   const m=_expCompletitudModelo(p);
@@ -13731,26 +13738,35 @@ function _expResumenHTML(p){
     if(key==='edit') return "_abrirEditarPaciente('"+pidA+"')";
     return '';
   };
+  // Iconos de estado en las filas de pendientes: círculo "!" (bad/rojo) y reloj (warn/ámbar). Acción
+  // independiente por fila (navega a su apartado) sin alterar ningún guard.
+  const icAlert='<span class="e2-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.6v5M12 16h.01"/></svg></span>';
+  const icClock='<span class="e2-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.8V12l3 1.8"/></svg></span>';
   let pend;
   if(m.pendientes.length){
-    pend='<ul class="exp2-pend">'+m.pendientes.map(it=>{
+    // Orden: los pendientes CRÍTICOS (bad/rojo, p.ej. consentimiento) primero; luego warn. Orden estable
+    // dentro de cada grupo (sin alterar el modelo ni los datos).
+    const _pend=m.pendientes.slice().sort((a,b)=>(a.estado==='bad'?0:1)-(b.estado==='bad'?0:1));
+    pend='<ul class="exp2-pend">'+_pend.map(it=>{
       const bad=it.estado==='bad';
       const nav=navFor(it.key);
-      const dot='<span class="e2-dot" style="background:'+(bad?'#B91C1C':'#C9A84C')+'"></span>';
-      const inner=dot+'<span>'+escapeHTML(it.label)+'</span>'+(nav?'<span class="e2-go">›</span>':'');
+      const ic=bad?icAlert:icClock;
+      const inner=ic+'<span>'+escapeHTML(it.label)+'</span>'+(nav?'<span class="e2-go">›</span>':'');
       return nav
-        ? '<li><button type="button" class="'+(bad?'bad':'')+'" onclick="'+nav+'">'+inner+'</button></li>'
-        : '<li><button type="button" class="'+(bad?'bad':'')+'" style="cursor:default">'+inner+'</button></li>';
+        ? '<li><button type="button" class="'+(bad?'bad':'warn')+'" onclick="'+nav+'">'+inner+'</button></li>'
+        : '<li><button type="button" class="'+(bad?'bad':'warn')+'" style="cursor:default">'+inner+'</button></li>';
     }).join('')+'</ul>';
   } else {
     pend='<div class="exp2-aldia">✅ Expediente al día</div>';
   }
+  const np=m.pendientes.length;
+  const detLbl=np?('Ver detalle · '+np+' '+(np===1?'pendiente':'pendientes')):'Ver expediente completo';
   return '<div class="exp2-sum">'+
     '<div class="exp2-sum-head"><span class="exp2-sum-title">Expediente clínico</span>'+
     '<span class="exp2-sum-count">'+m.okCount+' de '+m.total+' al día</span></div>'+
     '<div class="exp2-bar"><span style="width:'+m.pct+'%;background:'+barColor+'"></span></div>'+
     pend+
-    '<details class="exp2-detalle"><summary>Ver expediente completo ▾</summary>'+
+    '<details class="exp2-detalle"><summary>'+detLbl+' ▾</summary>'+
     '<div class="exp2-detalle-body">'+renderIndicadorCompletitud(p)+'</div></details>'+
     '</div>';
 }
@@ -13788,14 +13804,24 @@ function _expModulosHTML(p,tab){
 }
 function _expAccionesHTML(p){
   const pidA=escapeAttr_(p.id);
+  // Permisos EXACTOS conservados (sin relajar ningún guard):
   const puedeExport=currentUser&&(currentUser.role==='supervisor'||currentUser.name==='CARLOS'||p.terapeuta===currentUser.name||p.terapeutaSeguimiento===currentUser.name);
   const sup=esSupervisorUI();
-  let h='<div class="exp2-acts">';
-  if(puedeExport) h+='<button data-pid="'+pidA+'" onclick="exportarExpedienteJSON(this.dataset.pid)" style="background:#fff;border:1px solid #DDE1EA;color:#122950;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer">📥 Exportar JSON</button>';
-  if(sup) h+='<button data-pid="'+pidA+'" onclick="_abrirEditarPaciente(this.dataset.pid)" style="background:#FBF3DC;border:1px solid #E4CE8E;color:#122950;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer">✏️ Editar datos</button>';
-  if(sup&&_puedeBorrar()) h+='<button onclick="_borrarPaciente()" style="background:#FEF2F2;border:1px solid #F3C0C0;color:#B91C1C;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer">🗑️ Mover a papelera</button>';
-  h+='</div>';
-  h+='<div style="margin:0 0 6px"><button data-pid="'+pidA+'" onclick="pedirRevaloracion(this.dataset.pid)" style="width:100%;background:#C0392B;border:none;color:#fff;border-radius:13px;padding:11px 18px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(192,57,43,.3)">🆘 Pedir valoración o apoyo de Carlos</button></div>';
+  // "Agregar dermatofuncional" (acción de ALTA de modalidad) solo cuando el paciente NO tiene derma; si
+  // ya la tiene, lo que aplica es el SWITCH de lente, que vive visible en la barra de modalidad. Mismo
+  // permiso que _modalidadBarHTML (cualquier usuario autenticado).
+  const puedeDerma=!!currentUser && (typeof _tieneDerma!=='function' || !_tieneDerma(p));
+  // Apoyo / valoración de Carlos — SIEMPRE visible, bajo los módulos (outline, menos agresivo que el filled).
+  let h='<button class="exp2-apoyo" data-pid="'+pidA+'" onclick="pedirRevaloracion(this.dataset.pid)">Solicitar valoración o apoyo de Carlos</button>';
+  // Administrar expediente — plegado por defecto. NO esconde ninguna alerta clínica (las alertas viven en
+  // la caja de seguridad y en las filas del resumen); aquí solo van acciones administrativas, con sus
+  // guards y confirmaciones intactos (exportarExpedienteJSON, _abrirEditarPaciente, _borrarPaciente).
+  let adm='';
+  if(puedeDerma) adm+='<button class="ea-full ea-derma" data-pid="'+pidA+'" onclick="_agregarModalidad(this.dataset.pid,\'derma\')">＋ Agregar dermatofuncional</button>';
+  if(puedeExport) adm+='<button class="ea-btn" data-pid="'+pidA+'" onclick="exportarExpedienteJSON(this.dataset.pid)">Exportar JSON</button>';
+  if(sup) adm+='<button class="ea-edit" data-pid="'+pidA+'" onclick="_abrirEditarPaciente(this.dataset.pid)">Editar datos</button>';
+  if(sup&&_puedeBorrar()) adm+='<button class="ea-full ea-danger" onclick="_borrarPaciente()">Mover a papelera</button>';
+  if(adm) h+='<details class="exp2-admin"><summary>Administrar expediente</summary><div class="exp2-admin-body">'+adm+'</div></details>';
   return h;
 }
 function renderExpediente(tab='historia'){
@@ -13841,7 +13867,7 @@ function renderExpediente(tab='historia'){
   ${_expNuevaSesionHTML(_sesVisibles)}
   ${_expResumenHTML(p)}
   ${_expModulosHTML(p,tab)}
-  <div class="exp2-derma">${_modalidadBarHTML(p)}</div>
+  ${(typeof _tieneDerma==='function'&&_tieneDerma(p))?('<div class="exp2-derma">'+_modalidadBarHTML(p)+'</div>'):''}
   ${_expAccionesHTML(p)}
   </div>`;
 
