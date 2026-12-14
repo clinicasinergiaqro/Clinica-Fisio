@@ -1355,6 +1355,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Arial,sans-serif
 .exp2-hero::after{content:"";position:absolute;top:-72px;right:-62px;width:196px;height:196px;border-radius:50%;background:radial-gradient(circle at 60% 40%,rgba(201,168,76,.32),rgba(201,168,76,0) 70%);pointer-events:none}
 .exp2-eyebrow{font-size:10.5px;font-weight:800;letter-spacing:.14em;color:var(--e2-gold);text-transform:uppercase;position:relative}
 .exp2-name{font-size:21px;font-weight:800;letter-spacing:-.3px;margin-top:3px;position:relative}
+.exp2-dx{position:relative;margin-top:5px;font-size:13.5px;font-weight:600;color:#EAD9A8;line-height:1.35;max-width:46ch}
 .exp2-meta{font-size:13px;color:rgba(255,255,255,.72);margin-top:6px;display:flex;gap:10px;flex-wrap:wrap;position:relative}
 .exp2-chips{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap;position:relative}
 .exp2-chip{background:rgba(255,255,255,.15);border-radius:20px;padding:4px 11px;font-size:11.5px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1364,7 +1365,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Arial,sans-serif
 .exp2-chip.alergia{background:rgba(173,20,87,.38);color:#FFC0D4}
 .exp2-chip.amber{background:rgba(183,121,31,.38);color:#FFD580}
 .exp2-nueva{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;gap:9px;border:none;border-radius:14px;background:var(--e2-gold);color:var(--e2-dark);font-size:16.5px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(201,168,76,.4);margin:14px 0 4px}
-.exp2-nueva svg{width:22px;height:22px;stroke:var(--e2-dark);stroke-width:2.4;fill:none}
+.exp2-nueva svg{width:22px;height:22px;stroke:var(--e2-dark);stroke-width:2.4;fill:none;flex:0 0 auto}
+.exp2-nueva-lbl{display:flex;flex-direction:column;align-items:flex-start;line-height:1.08}
+.exp2-nueva-lbl small{font-size:11.5px;font-weight:700;opacity:.72;margin-top:2px;letter-spacing:.01em}
 .exp2-nueva:active{transform:translateY(1px)}
 .exp2-sum{background:#fff;border:1px solid var(--e2-line);border-radius:14px;padding:13px 14px;margin:12px 0 14px;box-shadow:0 1px 3px rgba(18,41,80,.06)}
 .exp2-sum-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -1385,6 +1388,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Arial,sans-serif
 .exp2-mods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:4px 0 14px}
 .exp2-mod{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;border:1px solid var(--e2-line);background:#fff;border-radius:14px;padding:10px 6px;font-size:11.5px;font-weight:700;color:var(--e2-navy);cursor:pointer;box-shadow:0 1px 2px rgba(18,41,80,.05)}
 .exp2-mod svg{width:24px;height:24px;stroke:var(--e2-navy);stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.exp2-mod:active{transform:translateY(1px);box-shadow:0 1px 1px rgba(18,41,80,.06)}
 .exp2-mod.sel{border:1.6px solid var(--e2-gold);background:#FBF7EC;box-shadow:0 2px 8px rgba(201,168,76,.22)}
 .exp2-mod .e2-alert{position:absolute;top:7px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--e2-amber)}
 .exp2-derma{margin:0 0 14px}
@@ -1776,7 +1780,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-13b';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-14a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -13693,9 +13697,11 @@ function _expCompletitudModelo(p){
     oks:items.filter(it=>it.estado==='ok')};
 }
 function _expHeroHTML(p,_sesVisibles,hasContra,hasAllergy,hasConsent){
-  const dx=typeof p.dx==='string'?p.dx:(p.dx?.dxClinico||p.dx?.dxMedico||'—');
+  const dx=typeof p.dx==='string'?p.dx:(p.dx?.dxClinico||p.dx?.dxMedico||'');
+  // Dx como línea de subtítulo (jerarquía): completo, sin truncar, no comprimido en un chip de 1 renglón.
+  const dxOk=dx && !/^\s*(—|-|n\/?a|sin diagn|sin dx|pendiente|no cuenta|no refer)/i.test(dx);
   const esDerma=!!(p.valoracion && p.valoracion.dermato && p.valoracion.dermato.es);
-  let chips='<span class="exp2-chip">'+escapeHTML(dx)+'</span>';
+  let chips='';
   if(esDerma) chips+='<span class="exp2-chip derma">🧴 Dermato funcional</span>';
   if(hasContra) chips+='<span class="exp2-chip red">⚠ Contraindicación</span>';
   if(hasAllergy) chips+='<span class="exp2-chip alergia">🚫 Alergia</span>';
@@ -13703,11 +13709,15 @@ function _expHeroHTML(p,_sesVisibles,hasContra,hasAllergy,hasConsent){
   return '<div class="exp2-hero">'+
     '<div class="exp2-eyebrow">Clínica Sinergia</div>'+
     '<div class="exp2-name">'+escapeHTML(p.name)+'</div>'+
+    (dxOk?'<div class="exp2-dx">'+escapeHTML(dx)+'</div>':'')+
     '<div class="exp2-meta"><span>'+escapeHTML(p.age)+' años</span><span>'+escapeHTML(p.terapeuta)+'</span><span>Ses. '+(_sesVisibles==null?'—':_sesVisibles)+'</span></div>'+
     '<div class="exp2-chips">'+chips+'</div></div>';
 }
-function _expNuevaSesionHTML(){
-  return '<button class="exp2-nueva" onclick="showNuevoSOAP()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nueva sesión</button>';
+function _expNuevaSesionHTML(_sesVisibles){
+  // Botón protagonista: dice la sesión que iniciará (N+1) para que la acción sea inequívoca.
+  const n=(typeof _sesVisibles==='number'&&_sesVisibles>=0)?(_sesVisibles+1):null;
+  const sub=n!=null?'<small>Iniciar sesión '+n+'</small>':'';
+  return '<button class="exp2-nueva" onclick="showNuevoSOAP()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="exp2-nueva-lbl">Nueva sesión'+sub+'</span></button>';
 }
 function _expResumenHTML(p){
   const m=_expCompletitudModelo(p);
@@ -13828,7 +13838,7 @@ function renderExpediente(tab='historia'){
 
   let html=`<div class="exp2-top">
   ${_expHeroHTML(p,_sesVisibles,hasContra,hasAllergy,hasConsent)}
-  ${_expNuevaSesionHTML()}
+  ${_expNuevaSesionHTML(_sesVisibles)}
   ${_expResumenHTML(p)}
   ${_expModulosHTML(p,tab)}
   <div class="exp2-derma">${_modalidadBarHTML(p)}</div>
