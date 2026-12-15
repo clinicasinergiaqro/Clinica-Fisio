@@ -1787,7 +1787,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-15b';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-15c';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -3679,6 +3679,28 @@ function _programarBorradorNotaServidor(rowId, pid, name, ter, dataObj){
     }, 4500);
   }catch(_){}
 }
+// [RESPALDO biomecánica] rastro de servidor de UNA medición biomecánica (fire-and-forget, keepalive).
+// La sesión YA vive durable en local+IndexedDB y se sincroniza a Firestore (_syncBiomecanicaFS); esto es el
+// respaldo a prueba del desalojo de iOS (equipo borrado ANTES de que la sync a FS aterrice). Va por el canal de
+// la clínica (sin depender de la sesión Firebase). Refs (url/fbPath), sin base64. Order-independent: si el backend
+// aún no tiene la acción, el POST falla callado. Global para que medidor-biomecanico.js lo llame.
+window._borradorBiomecanicaServidor=function(p, sesion){
+  try{
+    if(!p||!p.id||!sesion||!sesion.id) return;
+    var pid=String(p.id);
+    if(!(/^p[0-9a-f-]{8,}$/i.test(pid) || pid.indexOf('mig_pac_')===0)) return;
+    if(typeof APPS_SCRIPT_URL==='undefined' || !APPS_SCRIPT_URL) return;
+    var js=''; try{ js=JSON.stringify(sesion); }catch(_){ js=''; }
+    // Sin base64 ni payloads enormes (el video/imagen ya está en Storage; aquí solo refs). Si no cabe, resumen mínimo.
+    if(!js || js.length>44000){ try{ js=JSON.stringify({id:sesion.id,tipo:sesion.tipo,fecha:sesion.fecha,fuente:sesion.fuente,terapeuta:sesion.terapeuta,_truncado:true}); }catch(_){ js=''; } }
+    var payload={ action:'registrarBiomecanicaIntento', biomecanicaKey:'sinergia-biomecanica-v1',
+      pid:pid, sid:String(sesion.id), tipo:String(sesion.tipo||''), fecha:String(sesion.fecha||''),
+      name:String(p.name||'').slice(0,80), ter:String(sesion.terapeuta||'').slice(0,40),
+      device:(typeof _deviceId==='function'?_deviceId():''), json:js };
+    fetch(APPS_SCRIPT_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify(payload), keepalive:true }).catch(function(){});
+  }catch(_){}
+};
 function _vigilarAltasSinSubir(){
   try{
     var m=JSON.parse(localStorage.getItem('ALTAS_SIN_SUBIR')||'{}')||{};
@@ -17674,6 +17696,10 @@ function _soapFormTieneTexto(){
   if(typeof tempEvaF!=='undefined' && tempEvaF!=null) return true;
   if(Array.isArray(tempMods)&&tempMods.length) return true;
   if((window._soapEvaModo||'autoreporte')!=='autoreporte') return true;   // [D3] modo observacional/no-evaluable = hay algo que no perder
+  // [RESPALDO] reevaluaciones EN PROCESO (staging) de la valoración: marcas que aún no se guardan al
+  // expediente también son "algo que no perder" aunque no haya texto escrito → se respaldan igual.
+  try{ if(window._valStg && typeof window._valStg==='object' && Object.keys(window._valStg).length) return true; }catch(_){}
+  try{ if(Array.isArray(window._valStgNuevos) && window._valStgNuevos.length) return true; }catch(_){}
   return false;
 }
 // [ítem 61 #1] ¿este PAYLOAD de borrador está vacío? = solo fecha/terapeuta/texto-original pre-llenados, sin
@@ -17698,6 +17724,8 @@ function _soapDraftVacio(d){
     if(String(d.evaObsEsc||'').trim() || String(d.evaObsPunt||'').trim() || String(d.evaMot||'').trim()) return false;
     if(Array.isArray(d.fzEval)&&d.fzEval.length) return false;
     if(d.nuevoMotivoOn) return false;
+    if(d.reevalStg && typeof d.reevalStg==='object' && Object.keys(d.reevalStg).length) return false;   // [RESPALDO] reevaluación en proceso = NO vacío
+    if(Array.isArray(d.reevalNuevos) && d.reevalNuevos.length) return false;
     return true;
   }catch(_){ return false; }   // ante duda, NO vacío → se conserva
 }
@@ -17707,6 +17735,9 @@ function guardarBorradorSoap(){
     if(!_soapFormTieneTexto()) return;   // no guardar borradores vacíos
     var campos={};
     CAMPOS_SOAP_TEXTO.forEach(function(id){ var el=document.getElementById(id); if(el) campos[id]=el.value; });
+    // [RESPALDO] copia segura de la reevaluación EN PROCESO (staging) — objetos planos, sin base64.
+    var _reevalStg=null; try{ if(window._valStg&&typeof window._valStg==='object') _reevalStg=JSON.parse(JSON.stringify(window._valStg)); }catch(_){}
+    var _reevalNuevos=[]; try{ if(Array.isArray(window._valStgNuevos)) _reevalNuevos=window._valStgNuevos.map(function(x){return Object.assign({},x);}); }catch(_){}
     var data={ updatedAt:Date.now(), patientName:(currentPatient&&currentPatient.name)||'',
       esEdicion:!!editingSoapId, modoNota:(typeof modoNotaActual!=='undefined'?modoNotaActual:''), campos:campos,
       evaI:tempEvaI, evaF:tempEvaF,
@@ -17727,7 +17758,10 @@ function guardarBorradorSoap(){
       // [CIERRE SOAP] fuerza estructurada (buffer ya capturado) + selecciones pendientes del picker →
       // una recarga a media nota no pierde la fuerza ni lo que estaba por agregar.
       fzEval:Array.isArray(window._fzEvalBuffer)?window._fzEvalBuffer.map(function(x){return Object.assign({},x);}):[],
-      fzPend:(window._fzPend&&typeof window._fzPend==='object')?Object.assign({},window._fzPend):{} };
+      fzPend:(window._fzPend&&typeof window._fzPend==='object')?Object.assign({},window._fzPend):{},
+      // [RESPALDO] reevaluaciones EN PROCESO: viajan al borrador local, IndexedDB y servidor → sobreviven
+      // una recarga/cierre a media nota. Se confirman al expediente SOLO al Guardar (_valStageApply).
+      reevalStg:_reevalStg, reevalNuevos:_reevalNuevos, reevalDirty:!!window._valReevalDirty };
     _purgarBorradoresSoapViejos();   // req #5: liberar espacio ANTES de escribir (purga >14 días)
     var payload=JSON.stringify(data);
     // [DURABLE] espejo en IndexedDB (cuota grande): sobrevive el desalojo de iOS (ITP) y la cuota llena de
@@ -17794,6 +17828,10 @@ function aplicarBorradorSoap(d){
     if(Array.isArray(d.atendido)&&d.atendido.length){ tempAtendio=d.atendido.slice(); if(typeof _renderAtendioGrid==='function') _renderAtendioGrid(); }
     if(typeof d.motivoIndex==='number') tempMotivoIndex=d.motivoIndex;
     if(typeof d.modoNota==='string' && d.modoNota && typeof seleccionarModoNota==='function'){ try{ seleccionarModoNota(d.modoNota); }catch(_){} } // [BORRADOR-SOAP] restaurar modo clínico → re-muestra la sección opcional y su metadato
+    // [RESPALDO] restaurar la reevaluación EN PROCESO (staging) + re-render del panel de reevaluación.
+    try{ if(d.reevalStg && typeof d.reevalStg==='object'){ try{ window._valStg=JSON.parse(JSON.stringify(d.reevalStg)); }catch(_){ window._valStg=d.reevalStg; } } }catch(_){}
+    try{ if(Array.isArray(d.reevalNuevos) && d.reevalNuevos.length){ window._valStgNuevos=d.reevalNuevos.map(function(x){return Object.assign({},x);}); } }catch(_){}
+    try{ if(d.reevalDirty || (d.reevalStg&&typeof d.reevalStg==='object'&&Object.keys(d.reevalStg).length) || (Array.isArray(d.reevalNuevos)&&d.reevalNuevos.length)){ window._valReevalDirty=true; if(typeof _valReRender==='function') _valReRender(); } }catch(_){}
     marcarDirty();
   }catch(e){ console.warn('[borrador-soap] aplicar:', e&&e.message); }
 }
