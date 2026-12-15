@@ -1718,6 +1718,9 @@
       if(sesion._estadoSync==null){ sesion._estadoSync='local'; sesion._estadoSyncFecha=null; }   // P1-10: estado real de sync; _syncBiomecanicaFS lo pone 'sincronizada' al confirmar la nube
     }catch(_s){}
     p.biomecanica.push(sesion);
+    // [RESPALDO] rastro de servidor de la medición (fire-and-forget, keepalive): es el 1.er y más chico toque
+    // al servidor → el más probable de aterrizar aunque el equipo se cierre antes de sincronizar a Firestore.
+    try{ if(typeof window!=='undefined' && typeof window._borradorBiomecanicaServidor==='function'){ window._borradorBiomecanicaServidor(p, sesion); } }catch(_b){}
     if(!Array.isArray(p.historialCambios)) p.historialCambios=[];
     p.historialCambios.push({ usuario:usuarioActual(), seccion:'biomecanica', fecha:sesion.fecha+' '+sesion.horaCreacion, accion:accionTxt, antes:'', despues:accionTxt });
     p.fechaActualizacion=fechaHoy(); p.ultimoUsuario=usuarioActual();
