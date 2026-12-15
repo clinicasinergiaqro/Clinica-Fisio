@@ -17872,17 +17872,20 @@ async function cargarBorradorSoapSiExiste(){
       // para que una copia vacía MÁS NUEVA no vuelva a ganar la próxima apertura. Re-verifica antes de borrar.
       var hermano = L.store==='ls' ? {s:'idb',c:cI} : {s:'ls',c:cLS};
       if(hermano.c.estado==='vacio'||hermano.c.estado==='sellado') await _soapBorrarStoreSeguro(key,hermano.s,_sello,'');
+      if(!_soapCtxVigente(key)) return;   // [ítem 68] re-verificar tras la 2a espera (limpieza del hermano) ANTES de registrar/ofrecer el aviso
       var firmaOf=key+'@'+((L.c.d.updatedAt)||0);        // no re-ofrecer el mismo borrador en la misma apertura
       if(window._ultimoBorradorSoapOfrecido===firmaOf) return;
       window._ultimoBorradorSoapOfrecido=firmaOf;
       var ok=confirm('Hay un borrador SIN GUARDAR de esta nota'+(L.c.d.patientName?(' ('+L.c.d.patientName+')'):'')+'.\n\nÚltima edición: '+_soapFechaDraft(L.c.d)+'\n\n¿Recuperarlo?');   // req #2: ofrecer, no sobrescribir a ciegas
       if(ok){ if(!_soapCtxVigente(key)) return; aplicarBorradorSoap(L.c.d); showToast('⚠️ Borrador recuperado. Revísalo y toca Guardar nota SOAP.','success'); }   // [ítem 67 #1] re-verificar antes de aplicar
-      else if(confirm('¿Descartar este borrador?')){
-        // Borrado EXPLÍCITO: borra ambos store PERO solo lo que sigue siendo ESTE borrador (firmaOf del contenido) o
-        // un sobrante; si durante el confirm llegó una edición DISTINTA a un store, ese se conserva (ítem 64 #5).
-        await _soapBorrarStoreSeguro(key,'ls',_sello,L.c.firma);
-        await _soapBorrarStoreSeguro(key,'idb',_sello,L.c.firma);
-        showToast('Borrador descartado','warning');
+      else { if(!_soapCtxVigente(key)) return;   // [ítem 68] re-verificar ANTES de entrar al descarte (el contexto pudo cambiar en la 2a espera)
+        if(confirm('¿Descartar este borrador?')){
+          // Borrado EXPLÍCITO: borra ambos store PERO solo lo que sigue siendo ESTE borrador (firmaOf del contenido) o
+          // un sobrante; si durante el confirm llegó una edición DISTINTA a un store, ese se conserva (ítem 64 #5).
+          await _soapBorrarStoreSeguro(key,'ls',_sello,L.c.firma);
+          await _soapBorrarStoreSeguro(key,'idb',_sello,L.c.firma);
+          showToast('Borrador descartado','warning');
+        }
       }
       return;
     }
@@ -27395,10 +27398,12 @@ async function cargarBorradorValoracionSiExiste(){
       var L=legits[0];
       var ok=confirm(`Hay un borrador de valoración sin guardar para ${L.d.patientName||'este paciente'}.\n\nÚltima edición: ${_valFechaDraft(L.d)}\n\n¿Deseas recuperarlo?`);
       if(ok){ if(!_valCtxVigente(_pid)) return; aplicarBorradorValoracion(L.d.data); showToast('⚠️ Borrador recuperado. Toca Guardar valoración para subirlo a Google Sheets.','success'); }   // [ítem 67 #1]
-      else if(confirm('¿Deseas descartar este borrador?')){
-        await _valBorrarStoreSeguro(_k,'ls',L.f);
-        await _valBorrarStoreSeguro(_k,'idb',L.f);
-        showToast('Borrador descartado','warning');
+      else { if(!_valCtxVigente(_pid)) return;   // [ítem 68] re-verificar ANTES de entrar al descarte
+        if(confirm('¿Deseas descartar este borrador?')){
+          await _valBorrarStoreSeguro(_k,'ls',L.f);
+          await _valBorrarStoreSeguro(_k,'idb',L.f);
+          showToast('Borrador descartado','warning');
+        }
       }
       return;
     }
