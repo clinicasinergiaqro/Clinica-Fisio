@@ -1787,7 +1787,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-14f';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-15a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -3603,7 +3603,23 @@ function _borradorAltaAutoguardar(){
           if(val==null || val==='') continue;
           snap.campos[el.id]=String(val).slice(0,2000); algo=true;
         }
-        if(!algo) return;                                   // nada tecleado aún → no manda
+        // [ANTI-PÉRDIDA 2026-12-15] TOQUES que no son inputs (viven en estado JS) → al respaldo del
+        // servidor también, para que un alta que NO se complete (caso Valentina) conserve EVA, zona/lado
+        // y los chips de valoración. Las casillas de seguridad ya entran arriba como campos (checked).
+        try{
+          var _est={
+            eva:(typeof _nEvaVal!=='undefined'?_nEvaVal:null),
+            hc:(window._HC&&typeof window._HC==='object')?window._HC:null,
+            implantes:(typeof getChecks==='function'?getChecks('sc-implante'):[]),
+            condiciones:(typeof getChecks==='function'?getChecks('sc-condicion'):[]),
+            banderas:(typeof getChecks==='function'?getChecks('sc-bandera'):[]),
+            vcap:(typeof window._altaVcapSnap==='function'?window._altaVcapSnap():null),
+            medCond:(window._medCondVals&&typeof window._medCondVals==='object')?window._medCondVals:null
+          };
+          snap._estado=_est;
+          if(_est.eva!=null || (_est.hc&&(_est.hc.zona||_est.hc.lado)) || (typeof window._altaVcapTiene==='function'&&window._altaVcapTiene(_est.vcap))) algo=true;
+        }catch(_){}
+        if(!algo) return;                                   // nada tecleado ni tocado aún → no manda
         var nombre=snap.campos['n-nombre']||'', ter=snap.campos['n-terapeuta']||'';
         var js=JSON.stringify(snap); if(js.length>44000) js='';   // demasiado grande (raro): marca el rastro sin JSON
         _borradorAltaServidor(id, nombre, ter, js, 'escribiendo');
@@ -24025,6 +24041,15 @@ var _VCAP_EST={sig:[],pal:[],prb:[]};
 function _vcapHoyISO(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function _vcapPushEst(sec,o){o.seccion=sec;o.id='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(!o.procedencia){var _pp=_vcapProc(sec);o.procedencia={tipo:_pp.tipo||'fisio',fecha:_pp.fecha||''};}_VCAP_EST[sec].push(o);}
 function _vcapHallazgos(){var hoy=_vcapHoyISO(),out=[];['sig','pal','prb'].forEach(function(s){(_VCAP_EST[s]||[]).forEach(function(o){var c=Object.assign({},o);c.fechaAlta=hoy;c.fuente='valoracion';c.reeval=[];out.push(c);});});return out;}
+// [ANTI-PÉRDIDA] Serializar/restaurar los CHIPS de valoración (_VCAP) para que entren al borrador
+// local Y al respaldo del servidor. Carlos 2026-12-15: "los chips no se pueden perder". Los hallazgos
+// ya "Agregados" viven en _VCAP_EST (buffer JS, NO en inputs) → sin esto se perdían si el alta no se
+// completaba (caso Valentina). Captura el buffer + estado/motivo/zona/proc por sección; el build a
+// medio escribir (transitorio) NO se guarda a propósito.
+function _altaVcapSnap(){try{if(typeof _VCAP_EST==='undefined')return null;var sec={};['sig','pal','prb'].forEach(function(s){if(_VCAP[s])sec[s]={estado:_VCAP[s].estado,motivo:_VCAP[s].motivo,zona:_VCAP[s].zona,proc:_VCAP[s].proc};});return{est:JSON.parse(JSON.stringify(_VCAP_EST||{})),sec:sec};}catch(_){return null;}}
+function _altaVcapRestore(v){try{if(!v||typeof _VCAP_EST==='undefined')return;if(v.est)_VCAP_EST={sig:(v.est.sig||[]),pal:(v.est.pal||[]),prb:(v.est.prb||[])};if(v.sec)['sig','pal','prb'].forEach(function(s){if(v.sec[s]&&_VCAP[s]){_VCAP[s].estado=v.sec[s].estado||'pendiente';_VCAP[s].motivo=v.sec[s].motivo||'';_VCAP[s].zona=(v.sec[s].zona!==undefined?v.sec[s].zona:null);if(v.sec[s].proc)_VCAP[s].proc=v.sec[s].proc;}});if(typeof _vcapRender==='function')_vcapRender();}catch(_){}}
+function _altaVcapTiene(v){try{return !!(v&&v.est&&(((v.est.sig||[]).length)||((v.est.pal||[]).length)||((v.est.prb||[]).length)));}catch(_){return false;}}
+window._altaVcapSnap=_altaVcapSnap;window._altaVcapRestore=_altaVcapRestore;window._altaVcapTiene=_altaVcapTiene;
 /* ---- SOAP: reevaluación por hallazgo fechada (granular, no toca el inicial) + reporte ---- */
 var _VAL_ESTADOS=[['persiste','Persiste'],['mejoro','Mejoró'],['empeoro','Empeoró'],['resuelto','Resuelto'],['no_reeval','No reevaluado']];
 var _VAL_RESULT=['Positivo','Negativo','No concluyente','No realizada'];
@@ -27483,12 +27508,18 @@ function guardarBorradorNuevo(){
     data._altaEstudios=Array.isArray(window._altaEstudios)?window._altaEstudios:[];
     data._altaMediaAntes=Array.isArray(window._altaMediaAntes)?window._altaMediaAntes:[];
     data._altaPid=window._altaPid||'';
-    // Guardar si hay CUALQUIER dato: algún campo con texto, EVA tocado, checks de seguridad, o
-    // estudios/media capturados. Así no se pierde nada a medio llenar aunque falte el nombre.
+    // [ANTI-PÉRDIDA 2026-12-15] CHIPS de valoración (_VCAP) y medicamento-por-condición: viven en estado
+    // JS (no en inputs) → antes NO entraban al borrador y se perdían. Ahora sí (Carlos: "los chips no se
+    // pueden perder").
+    try{ data._vcap=(typeof window._altaVcapSnap==='function')?window._altaVcapSnap():null; }catch(_){}
+    try{ data._medCond=(window._medCondVals&&typeof window._medCondVals==='object')?Object.assign({},window._medCondVals):null; }catch(_){}
+    // Guardar si hay CUALQUIER dato: algún campo con texto, EVA tocado, checks de seguridad, chips de
+    // valoración, o estudios/media capturados. Así no se pierde nada a medio llenar aunque falte el nombre.
     var _algoTexto=CAMPOS_NUEVO.some(function(id){ return String(data[id]||'').trim(); });
     var _algoCheck=(Array.isArray(data._implantes)&&data._implantes.length)||(Array.isArray(data._condiciones)&&data._condiciones.length)||(Array.isArray(data._banderas)&&data._banderas.length);
     var _algoHC=!!(data._HC&&(data._HC.zona||data._HC.lado||(Array.isArray(data._HC.sec)&&data._HC.sec.length)||data._HC.irrad));
-    if(!_algoTexto && data._nEvaVal==null && !_algoCheck && !_algoHC && !data._altaEstudios.length && !data._altaMediaAntes.length) return;
+    var _algoVcap=(typeof window._altaVcapTiene==='function')?window._altaVcapTiene(data._vcap):false;
+    if(!_algoTexto && data._nEvaVal==null && !_algoCheck && !_algoHC && !_algoVcap && !data._altaEstudios.length && !data._altaMediaAntes.length) return;
     data._editPid=window._nuevoEditPid||'';   // marca de a qué paciente pertenece (modo edición)
     var _k=_draftKeyNuevo();
     var _payload=JSON.stringify({updatedAt:Date.now(),data});
@@ -27524,6 +27555,9 @@ function aplicarBorradorNuevo(data){
     if(Array.isArray(data._altaMediaAntes)) window._altaMediaAntes=data._altaMediaAntes.map(function(x){return Object.assign({},x);});
     if(typeof _renderEstudiosVal==='function') _renderEstudiosVal();
     if(typeof _renderMediaAntes==='function') _renderMediaAntes();
+    // [ANTI-PÉRDIDA 2026-12-15] restaurar los CHIPS de valoración (_VCAP) y medicamento-por-condición.
+    try{ if(data._vcap && typeof window._altaVcapRestore==='function') window._altaVcapRestore(data._vcap); }catch(_){}
+    try{ if(data._medCond){ window._medCondVals=Object.assign({},data._medCond); if(typeof _renderMedPorCond==='function')_renderMedPorCond(); } }catch(_){}
   }catch(e){ console.warn('aplicar borrador nuevo:',e); }
 }
 
