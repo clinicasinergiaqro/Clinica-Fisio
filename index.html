@@ -1787,7 +1787,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-15a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-15b';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -3607,6 +3607,7 @@ function _borradorAltaAutoguardar(){
         // servidor también, para que un alta que NO se complete (caso Valentina) conserve EVA, zona/lado
         // y los chips de valoración. Las casillas de seguridad ya entran arriba como campos (checked).
         try{
+          var _stripRef=function(a){try{return (Array.isArray(a)?a:[]).map(function(x){var c=Object.assign({},x);if(typeof c.data==='string'&&c.data.indexOf('data:')===0)c.data=null;return c;});}catch(_){return [];}};
           var _est={
             eva:(typeof _nEvaVal!=='undefined'?_nEvaVal:null),
             hc:(window._HC&&typeof window._HC==='object')?window._HC:null,
@@ -3614,10 +3615,15 @@ function _borradorAltaAutoguardar(){
             condiciones:(typeof getChecks==='function'?getChecks('sc-condicion'):[]),
             banderas:(typeof getChecks==='function'?getChecks('sc-bandera'):[]),
             vcap:(typeof window._altaVcapSnap==='function'?window._altaVcapSnap():null),
-            medCond:(window._medCondVals&&typeof window._medCondVals==='object')?window._medCondVals:null
+            medCond:(window._medCondVals&&typeof window._medCondVals==='object')?window._medCondVals:null,
+            // [ANTI-PÉRDIDA 2026-12-15] referencias (url/fbPath/mediaId, SIN base64) de los estudios/recetas
+            // y media del "antes" subidos → el binario ya está en Storage; esto deja el VÍNCULO en el
+            // respaldo del servidor para que un alta incompleta no pierda la receta (caso Zara/Valentina).
+            estudios:_stripRef(window._altaEstudios),
+            mediaAntes:_stripRef(window._altaMediaAntes)
           };
           snap._estado=_est;
-          if(_est.eva!=null || (_est.hc&&(_est.hc.zona||_est.hc.lado)) || (typeof window._altaVcapTiene==='function'&&window._altaVcapTiene(_est.vcap))) algo=true;
+          if(_est.eva!=null || (_est.hc&&(_est.hc.zona||_est.hc.lado)) || (typeof window._altaVcapTiene==='function'&&window._altaVcapTiene(_est.vcap)) || (_est.estudios&&_est.estudios.length) || (_est.mediaAntes&&_est.mediaAntes.length)) algo=true;
         }catch(_){}
         if(!algo) return;                                   // nada tecleado ni tocado aún → no manda
         var nombre=snap.campos['n-nombre']||'', ter=snap.campos['n-terapeuta']||'';
