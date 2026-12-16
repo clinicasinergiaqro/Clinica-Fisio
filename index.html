@@ -1787,7 +1787,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-15c';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-16a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -29602,13 +29602,14 @@ async function _confHoyCopiar(i){ var f=(window._confFilas||[])[i]; if(!f) retur
 function _confGuardarPlantilla(){ try{ var v=document.getElementById('confhoy-tpl').value; localStorage.setItem('conf_msg_tpl', v); showToast('✅ Mensaje guardado','success'); }catch(_){ showToast('No se pudo guardar','error'); } }
 function _confRestaurarPlantilla(){ try{ localStorage.removeItem('conf_msg_tpl'); var t=document.getElementById('confhoy-tpl'); if(t) t.value=_CONF_MSG_DEFAULT; showToast('Restaurado','success'); }catch(_){} }
 // [LINK LIGERO] El link que se manda al paciente apunta a rutina.html (página mínima que abre en datos
-// móviles), NO a index.html (la app completa, pesada). Deriva la carpeta de la URL actual y le agrega
-// rutina.html?ejercicios=TOKEN. Los links viejos (a index.html?ejercicios=) siguen funcionando.
+// móviles), NO a index.html (la app completa, pesada).
+// [FIX DOMINIO FIJO 2026-12-16] SIEMPRE usa el sitio OFICIAL permanente, NUNCA la URL actual del fisio:
+// si el fisio tenía la app abierta en un canal de PREVIEW temporal de Firebase (…--xxxx-HASH.web.app),
+// ese dominio EXPIRA y el paciente veía "Site Not Found". Con dominio fijo el link NUNCA caduca.
+// Los links viejos (index.html?ejercicios= y *.github.io) siguen cubiertos por los redirects del <head>.
+var _RUTINA_BASE='https://clinicasinergia-ec2cf.web.app/';
 function _rutinaLink(token){
-  var base=window.location.href.split('?')[0].split('#')[0];
-  if(base.indexOf('srcdoc')!==-1 || location.protocol==='about:') base='https://clinicasinergiaqro.github.io/Clinica-Fisio/';
-  var dir=base.replace(/[^/]*$/,'');   // carpeta: quita "index.html" o el segmento final
-  return dir+'rutina.html?ejercicios='+encodeURIComponent(token||'');
+  return _RUTINA_BASE+'rutina.html?ejercicios='+encodeURIComponent(token||'');
 }
 // PART 1 fix: valida que el token resuelve un doc en el backend ANTES de entregar el link.
 async function _validarLinkEjercicios(token){
