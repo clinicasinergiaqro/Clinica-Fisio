@@ -1787,7 +1787,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-18c';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-18d';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -4776,6 +4776,95 @@ async function _autoSanarFallidosHistDoc(){
   } finally { _SANANDO_FALL_HIST_DOC=false; }
 }
 
+// ── SELF-HEAL de FALLIDOS de NOTAS e "inasistencias" (mismo "N sin sincronizar" clavado, pero para las
+// OTRAS colas de fallidos que el sanador de arriba NO cubría) ──────────────────────────────────────────
+// Una nota/inasistencia que choca (sesión Firebase caída por ITP en iPad = permission-denied, o agotó los
+// reintentos temporales) cae a COLA_SOAP_ACT_FALLIDOS / COLA_SYNC_HIST_FALLIDOS / COLA_NOACUDIO_FALLIDOS y
+// NUNCA se reintenta ni se limpia → el aviso "1 cambio sin sincronizar" se queda clavado PARA SIEMPRE
+// aunque la nota YA esté en la nube (caso Carlos/Dafne: "todo lo tenemos, a todos nos quedó trabado").
+// Aquí, en 2º plano, se re-verifica cada fallido contra la nube y SOLO se descarta cuando la nube YA TIENE
+// esa nota/inasistencia. Cero pérdida: SOLO notas 'nueva' (una EDICIÓN cuya sesión existe NO prueba que el
+// cambio se aplicó → se conserva); NUNCA descarta ante error/lectura fallida; NUNCA re-escribe. El id de
+// sesión es único por nota → si existe bajo CUALQUIER pid del paciente, la nota sí llegó a la nube.
+// Activo=histórico. Complementa a _autoSanarFallidosHistDoc (ese cubre la 4ª cola: el DOC de expediente).
+let _SANANDO_FALL_NOTAS = false;
+async function _autoSanarFallidosNotas(){
+  if(_SANANDO_FALL_NOTAS || !navigator.onLine) return;
+  _SANANDO_FALL_NOTAS = true;
+  try{
+    if(!window._fstDb && typeof FST_init==='function'){ try{ await FST_init(); }catch(_){} }
+    if(!window._fstDb) return;   // sin Firestore → no verificar (el finally libera; se reintenta luego)
+    var cambio=false, TOPE=25;   // tope por corrida: no competir con el primer pintado
+    var _existeSesion=async function(pid, sid){
+      try{ var s=await _conTimeout(window._fstDb.collection('pacientes').doc(String(pid)).collection('sesiones').doc(String(sid)).get(), 7000); return (s&&s.exists)?true:false; }
+      catch(_e){ return null; }   // null = NO se pudo leer → conservar (JAMÁS descartar a ciegas)
+    };
+
+    // 1) NOTAS de paciente HISTÓRICO (COLA_SYNC_HIST_FALLIDOS) — SOLO 'nueva' (pacientes/{pid}/sesiones/{sid})
+    try{
+      var fH=JSON.parse(localStorage.getItem('COLA_SYNC_HIST_FALLIDOS')||'[]');
+      if(Array.isArray(fH) && fH.length){
+        var quedanH=[], limpH=0;
+        for(var i=0;i<fH.length;i++){
+          var it=fH[i];
+          var sidH=it && it.sesion && it.sesion.id;
+          if(!it || it.tipo!=='nueva' || !it.pid || !sidH || i>=TOPE){ quedanH.push(it); continue; } // edición/forma rara/tope → conservar
+          var exH=await _existeSesion(it.pid, sidH);
+          if(exH===true) limpH++;                 // la nube YA tiene la nota → fantasma → descartar
+          else quedanH.push(it);                  // no está, o no se pudo leer → conservar
+        }
+        if(limpH>0){ try{ localStorage.setItem('COLA_SYNC_HIST_FALLIDOS', JSON.stringify(quedanH)); }catch(_){} cambio=true; console.warn('[notas self-heal] hist limpiados', limpH, '· conservados', quedanH.length); }
+      }
+    }catch(_){}
+
+    // 2) NOTAS de paciente ACTIVO (COLA_SOAP_ACT_FALLIDOS) — SOLO modo 'nueva' (todos los pids candidatos)
+    try{
+      var fA=JSON.parse(localStorage.getItem('COLA_SOAP_ACT_FALLIDOS')||'[]');
+      if(Array.isArray(fA) && fA.length){
+        var quedanA=[], limpA=0;
+        for(var j=0;j<fA.length;j++){
+          var ia=fA[j];
+          var sidA=ia && ia.sesion && ia.sesion.id;
+          if(!ia || (ia.modo && ia.modo!=='nueva') || !sidA || j>=TOPE){ quedanA.push(ia); continue; } // edición/forma rara/tope → conservar
+          var pac=(Array.isArray(patientsDB)?patientsDB:[]).find(function(x){ return x && x.id===ia.pid; }) || {id:ia.pid, name:ia.name||'', nombreNormalizado:ia.nombreNormalizado||''};
+          var pids=[]; try{ pids=(await _fsPidsNotasActivo(pac))||[]; }catch(_p){ pids=[]; }
+          if(ia.pid && pids.indexOf(String(ia.pid))===-1) pids.push(String(ia.pid));
+          var hallada=false;
+          for(var k=0;k<pids.length && !hallada;k++){
+            if(!pids[k]) continue;
+            var ex=await _existeSesion(pids[k], sidA);
+            if(ex===true) hallada=true;
+          }
+          if(hallada) limpA++;                     // la nube YA tiene la nota → fantasma → descartar
+          else quedanA.push(ia);                   // no hallada (o no se pudo leer ningún pid) → conservar
+        }
+        if(limpA>0){ try{ localStorage.setItem('COLA_SOAP_ACT_FALLIDOS', JSON.stringify(quedanA)); }catch(_){} cambio=true; console.warn('[notas self-heal] activo limpiados', limpA, '· conservados', quedanA.length); }
+      }
+    }catch(_){}
+
+    // 3) "No acudió" (COLA_NOACUDIO_FALLIDOS) — el doc citasNoAcudio/{clave__ddmm} ES el marcador
+    try{
+      var fN=JSON.parse(localStorage.getItem('COLA_NOACUDIO_FALLIDOS')||'[]');
+      if(Array.isArray(fN) && fN.length){
+        var quedanN=[], limpN=0;
+        for(var n=0;n<fN.length;n++){
+          var itn=fN[n];
+          if(!itn || !itn.clave || !itn.ddmm || n>=TOPE){ quedanN.push(itn); continue; }
+          var existe=null;
+          try{ var docId=itn.clave+'__'+String(itn.ddmm).replace(/\//g,'-'); var sn=await _conTimeout(window._fstDb.collection('citasNoAcudio').doc(docId).get(), 7000); existe=(sn&&sn.exists)?true:false; }
+          catch(_e){ existe=null; }
+          if(existe===null){ quedanN.push(itn); continue; }  // no se pudo leer → conservar
+          if(itn.marcar ? existe : !existe) limpN++;          // marcar→OK si existe; desmarcar→OK si no existe
+          else quedanN.push(itn);
+        }
+        if(limpN>0){ try{ localStorage.setItem('COLA_NOACUDIO_FALLIDOS', JSON.stringify(quedanN)); }catch(_){} cambio=true; console.warn('[noacudio self-heal] limpiados', limpN, '· conservados', quedanN.length); }
+      }
+    }catch(_){}
+
+    if(cambio){ try{ actualizarIndicadorSync(); }catch(_){} }
+  } finally { _SANANDO_FALL_NOTAS=false; }
+}
+
 // Indicador visual de estado de sincronización (Pieza 5)
 // CAPA 2: el indicador contaba SOLO COLA_SYNC (activos) → mentía cuando había writes de históricos
 // pendientes (etiquetas/adiciones/doc) o writes buffered offline. Ahora cuenta TODAS las colas y,
@@ -5116,6 +5205,7 @@ async function sincronizarPendientes(){
   drenarColaEtiqHist();      // CAPA 1 — drenar etiquetas/adiciones que quedaron pendientes offline (idempotentes)
   drenarColaNoAcudio();      // AUDITORÍA (Jess) — reintentar "No acudió" que no persistió (antes se tragaba silencioso)
   _autoSanarFallidosHistDoc(); // SELF-HEAL — limpia fallidos de doc histórico que la nube YA tiene (contador "N sin sincronizar" clavado)
+  _autoSanarFallidosNotas();   // SELF-HEAL — limpia fallidos de NOTAS/no-acudió que la nube YA tiene (el fantasma "1 sin sincronizar" de notas)
   try{ _vigilarAltasSinSubir(); }catch(_){}  // ALTA ATORADA — aviso fuerte si un paciente NUEVO lleva >30 min sin subir de este equipo
   const cola = getColaSync();
   if(cola.length===0){ actualizarIndicadorSync(); return; }
