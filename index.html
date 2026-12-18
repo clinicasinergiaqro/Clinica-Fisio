@@ -1787,7 +1787,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-16a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-18a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -4695,6 +4695,38 @@ async function _autoSanarFallidosHistDoc(){
         var d=(snap && snap.exists && snap.data()) || null;
         if(!d){ quedan.push(it); continue; }   // la nube NO tiene el doc → posible pendiente real → conservar
         var campos=it.campos||{}, claves=Object.keys(campos), ok=claves.length>0;
+        // [SUPERSEDED · 2026-12-18] Un fallido por RECENCIA = el doc en la nube se escribió DESPUÉS de
+        // encolar este diff (cloud newer) → el diff es STALE. El exact-eq de abajo JAMÁS coincide (el write
+        // más nuevo cambió el campo) → el aviso "1 rendida · el doc cambió después de encolarse" se quedaba
+        // CLAVADO para siempre (casos reales de un activo [fisio DAF] y un migrado [fisio CAMI]: su PROPIO guardado más
+        // nuevo supersede al viejo encolado; verificado en la nube que Sheet/FS tienen la data intacta → cero
+        // pérdida). Se limpia con seguridad SOLO si: (a) ACTIVO → el Sheet es la fuente de verdad (el doc FS
+        // es un espejo) → descartar el espejo stale no pierde nada; o (b) MIGRADO cuyo write más nuevo es del
+        // MISMO autor que encoló (su propia versión más nueva, no un conflicto entre fisios). En ambos se
+        // RESCATAN primero los arrays que viven SOLO en FS (estudiosDocs, biomecanica; fusión tombstone-aware)
+        // para no perder un estudio/medición. Autores DISTINTOS en un migrado → NO entra aquí → cae al
+        // exact-eq de abajo, que conserva el conflicto real para revisión (nunca se pisa a otro fisio).
+        var _rMs=(d.updatedAt && typeof d.updatedAt.toMillis==='function')?d.updatedAt.toMillis():0;
+        var _esMig=/^mig_pac_/.test(String(it.pid||''));
+        var _autorDiff=String((campos.ultimoUsuario||'')).trim().toUpperCase();
+        var _autorNube=String((d.ultimoUsuario||'')).trim().toUpperCase();
+        if(_rMs>(Number(it.ts)||0) && (!_esMig || (_autorDiff && _autorDiff===_autorNube))){
+          try{
+            if(Array.isArray(campos.estudiosDocs) && typeof _fusionarEstudiosDocs==='function'){
+              try{ await _reSubirMediaDocDesdeIDB(it.pid, {estudiosDocs:campos.estudiosDocs}); }catch(_rm){}
+              var _remES=Array.isArray(d.estudiosDocs)?d.estudiosDocs:[];
+              var _uniES=_fusionarEstudiosDocs(campos.estudiosDocs, _remES);
+              if(_stable(_uniES)!==_stable(_remES)){ await _conTimeout(window._fstDb.collection('pacientes').doc(it.pid).set(_sinUndefined({estudiosDocs:_uniES}),{merge:true}), 8000); rescatados++; }
+            }
+            if(Array.isArray(campos.biomecanica) && typeof _fusionarBiomecanica==='function'){
+              var _remBM=Array.isArray(d.biomecanica)?d.biomecanica:[];
+              var _uniBM=_fusionarBiomecanica(campos.biomecanica, _remBM);
+              if(_stable(_uniBM)!==_stable(_remBM)){ await _conTimeout(window._fstDb.collection('pacientes').doc(it.pid).set(_sinUndefined({biomecanica:_uniBM}),{merge:true}), 8000); rescatados++; }
+            }
+          }catch(_sup){ quedan.push(it); continue; }   // el rescate de arrays falló → conservar (JAMÁS perder)
+          limpiados++;   // stale/superseded + arrays FS-only rescatados → descartar sin riesgo
+          continue;
+        }
         // Campos que NO bloquean la limpieza:
         //  (a) BOOKKEEPING (fechaActualizacion/ultimoUsuario/sellos): una escritura más nueva los cambia
         //      legítimamente sin que falte nada clínico.
@@ -5686,17 +5718,25 @@ function _renderMedPorCond(){
     window._medCondVals = window._medCondVals || {};
     // conservar lo ya tecleado antes de re-pintar
     cont.querySelectorAll('[data-cond]').forEach(function(i){ window._medCondVals[i.getAttribute('data-cond')]=i.value; });
-    var conds=Array.prototype.slice.call(document.querySelectorAll('.sc-condicion:checked')).map(function(c){return c.value;})
-      .filter(function(v){ return v && v!=='Ninguna referida' && v!=='Otro'; });
-    if(!conds.length){ cont.style.display='none'; cont.innerHTML=''; return; }
+    var rows=Array.prototype.slice.call(document.querySelectorAll('.sc-condicion:checked')).map(function(c){return c.value;})
+      .filter(function(v){ return v && v!=='Ninguna referida' && v!=='Otro'; })
+      .map(function(v){ return {key:v, label:v}; });
+    // [OTRO · 2026-12-18] Si "Otro" está marcada y la condición se escribió en sc-condiciones-obs, se agrega
+    // su PROPIO renglón de medicamento (clave estable '__otro__', etiqueta = lo escrito, ej. "Próstata") para
+    // poder anotar su medicina. _medAltaCombinar lee data-label → el string guardado queda "Próstata: <med>".
+    var _otroOn=Array.prototype.some.call(document.querySelectorAll('.sc-condicion:checked'),function(c){return c.value==='Otro';});
+    var _otroTxt=((document.getElementById('sc-condiciones-obs')||{}).value||'').trim();
+    if(_otroOn && _otroTxt){ rows.push({key:'__otro__', label:_otroTxt}); }
+    if(!rows.length){ cont.style.display='none'; cont.innerHTML=''; return; }
     cont.style.display='';
     cont.innerHTML='<div style="font-size:12px;color:var(--gray-500);margin:2px 0 6px">💊 ¿Qué medicamento toma para cada condición? (opcional — así sabemos qué es para qué)</div>'+
-      conds.map(function(c){
-        var val=(window._medCondVals[c]||'');
-        var ce=escapeHTML(c).replace(/"/g,'&quot;');
+      rows.map(function(r){
+        var val=(window._medCondVals[r.key]||'');
+        var ck=escapeHTML(r.key).replace(/"/g,'&quot;');
+        var cl=escapeHTML(r.label).replace(/"/g,'&quot;');
         return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'+
-          '<span style="flex:0 0 40%;font-size:13px;font-weight:600;color:var(--navy)">'+escapeHTML(c)+'</span>'+
-          '<textarea class="form-input" data-cond="'+ce+'" data-label="'+ce+'" rows="1" oninput="_autoGrowTA(this,42);try{_triSync&&_triSync()}catch(_){}" onfocus="_autoGrowTA(this,42)" placeholder="Medicamento y dosis" style="flex:1;font-size:14px;padding:10px;min-height:42px;overflow:hidden;resize:none">'+escapeHTML(val)+'</textarea></div>';
+          '<span style="flex:0 0 40%;font-size:13px;font-weight:600;color:var(--navy)">'+escapeHTML(r.label)+'</span>'+
+          '<textarea class="form-input" data-cond="'+ck+'" data-label="'+cl+'" rows="1" oninput="_autoGrowTA(this,42);try{_triSync&&_triSync()}catch(_){}" onfocus="_autoGrowTA(this,42)" placeholder="Medicamento y dosis" style="flex:1;font-size:14px;padding:10px;min-height:42px;overflow:hidden;resize:none">'+escapeHTML(val)+'</textarea></div>';
       }).join('');
     try{ cont.querySelectorAll('[data-cond]').forEach(function(t){ _autoGrowTA(t,42); }); }catch(_){}
     try{ if(typeof _triSync==='function') _triSync(); }catch(_){}   // #1 refinado: refresca el chip de medicamentos al pintar las filas por condición
@@ -24755,7 +24795,7 @@ function renderNuevoPaciente(){
       <div class="form-field">
         <div class="form-label">Condiciones médicas <span style="color:var(--gray-400);font-weight:400">(personales patológicos)</span><span class="tri-chip-mount" id="tri-condiciones"></span></div>
         <div class="checkbox-grid" id="sc-condiciones-grid">${['Cáncer activo','Antecedente de cáncer','Hemofilia / trastorno de coagulación','Anticoagulantes','Diabetes','Hipertensión','Osteoporosis','Embarazo','Epilepsia','Alteración de sensibilidad','Alteración vascular','Infección activa','Herida abierta','Otro','Ninguna referida'].map(o=>`<label class="checkbox-item"><input type="checkbox" class="sc-condicion" value="${o}" style="width:16px;height:16px"> <span class="cb-label">${o}</span></label>`).join('')}</div>
-        <input class="form-input" id="sc-condiciones-obs" type="text" placeholder="Si marcaste 'Otro': especifica la condición aquí" style="margin-top:8px;font-size:15px;padding:14px;border:2px dashed var(--gray-300)">
+        <input class="form-input" id="sc-condiciones-obs" type="text" placeholder="Si marcaste 'Otro': especifica la condición aquí" oninput="try{_renderMedPorCond&&_renderMedPorCond()}catch(_){}" style="margin-top:8px;font-size:15px;padding:14px;border:2px dashed var(--gray-300)">
       </div>
     </div>
     <div class="form-group">
