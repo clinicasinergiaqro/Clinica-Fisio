@@ -1787,7 +1787,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-18b';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-18c';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -2581,6 +2581,15 @@ let editingSoapId=null; // null = nueva nota; string = editando nota existente
 let editingSoapPid=null; // pid del paciente cuya nota histórica se edita
 let editingSoapEsHistorico=false; // true si la nota viene del historial Firestore (importado:true)
 let _editingSoapHistoricoNota=null; // snapshot completo de la nota histórica mientras se edita
+// [FIX DUPLICADO-EDICIÓN — Canepa 2026-12-18] Identidad de edición RESISTENTE a navegación y a fallos
+// de validación. Problema: _liberarGuardSOAP() pone editingSoapId=null en CADA salida por validación
+// (campo obligatorio vacío, confirm cancelado); si el usuario corrige y vuelve a Guardar, editingSoapId
+// ya es null → guardarSOAP cae a la rama "NUEVA NOTA" y DUPLICA la nota en vez de actualizarla (caso
+// real: una valoración con "Indicaciones (P)" vacío se clonó al llenarla). Igual pasa si navega al swap
+// de modalidad / editar valoración entre abrir y guardar. Este lock lo fija editarSOAP/editarSoapHistorico
+// y SOLO lo limpian: iniciar una nota NUEVA (showNuevoSOAP) o un guardado EXITOSO. guardarSOAP recupera
+// editingSoapId de aquí cuando se perdió, SOLO si la nota bloqueada aún existe → actualiza EN SU LUGAR.
+let _soapEditLockId=null; let _soapEditLockPid='';
 let _fstSesionesCache={}; // cache pid→[sesiones] para evitar re-fetch al ver historial
 // RENDIMIENTO: TTL del cache de sesiones. Antes el cache pintaba pero SIEMPRE se re-leía la subcolección
 // (y la misma apertura la leía hasta 2-3 veces por distintas rutas). Con un TTL corto, una reapertura o
@@ -16629,7 +16638,7 @@ function showNuevoSOAP(){
   if(!currentPatient) return;
   // reset dictado 2.2
   _dictado.activo=false; _dictado.textoFinal=''; _dictado.textoInterino=''; _dictado.palabras=0; _dictadoSoapPreview=null; _dictadoMetadata=null; _dictadoManual=false;
-  tempMods=[]; tempModDetalles={}; tempEvaI=null; tempEvaF=undefined; tempEvolMedia=[]; tempEjerciciosSesion=[]; tempMediaObjetivo=[]; _soapMediaTocada=false; editingSoapId=null; editingSoapPid=null; editingSoapEsHistorico=false; _editingSoapHistoricoNota=null; modoNotaActual=''; _dictadoBanderas=[]; _dictadoActivo=false; _dictadoTransPrecargada=false; _soapV2Resultado=null; _modoDescarga=false; limpiarDirty(); window._soapOpenSeq=(window._soapOpenSeq||0)+1; window._valDraftId=null; window._valOpen={}; window._valStg=null; window._valStgNuevos=[]; window._valReevalDirty=false;
+  tempMods=[]; tempModDetalles={}; tempEvaI=null; tempEvaF=undefined; tempEvolMedia=[]; tempEjerciciosSesion=[]; tempMediaObjetivo=[]; _soapMediaTocada=false; editingSoapId=null; editingSoapPid=null; editingSoapEsHistorico=false; _editingSoapHistoricoNota=null; _soapEditLockId=null; _soapEditLockPid=''; modoNotaActual=''; _dictadoBanderas=[]; _dictadoActivo=false; _dictadoTransPrecargada=false; _soapV2Resultado=null; _modoDescarga=false; limpiarDirty(); window._soapOpenSeq=(window._soapOpenSeq||0)+1; window._valDraftId=null; window._valOpen={}; window._valStg=null; window._valStgNuevos=[]; window._valReevalDirty=false;   /* [FIX DUPLICADO-EDICIÓN] nota NUEVA de verdad → se suelta el lock de edición */
   tempEvolucionChips=[];
   const sesNum=(typeof currentPatient.sesiones==='number'?currentPatient.sesiones:0)+1; // FIX SESIÓN-NaN: guard defensivo
   const totalSes=parseInt(currentPatient.planTto?.sesiones);
@@ -19436,6 +19445,30 @@ async function guardarSOAP(){
   if(_btnGuardarSOAP){ _btnGuardarSOAP.disabled = true; _btnGuardarSOAP.style.opacity = '0.6'; }
   detenerCualquierDictadoSOAP(); // B1: nunca dejar micrófono activo al guardar
   if(typeof _updateModAutoTto==='function') _updateModAutoTto();
+  // [FIX DUPLICADO-EDICIÓN — Canepa 2026-12-18] Recuperar la identidad de edición si se perdió.
+  // Si el editor se abrió para EDITAR una nota (lock fijado por editarSOAP/editarSoapHistorico) pero
+  // editingSoapId quedó en null —porque un intento previo falló la validación y _liberarGuardSOAP() lo
+  // limpió, o porque hubo navegación intermedia— restaurarlo AQUÍ para actualizar la nota EN SU LUGAR,
+  // en vez de caer a la rama "NUEVA NOTA" y duplicarla. Se recupera SOLO si la nota bloqueada aún existe
+  // (activo en currentPatient.soap, o histórico en el cache). showNuevoSOAP() limpia el lock → empezar
+  // una nota nueva de verdad jamás se confunde con una edición. Va ANTES de _esTextoLibreHist para que
+  // la rama histórica recupere también editingSoapEsHistorico/_editingSoapHistoricoNota.
+  if(!editingSoapId && _soapEditLockId){
+    try{
+      if(currentPatient && Array.isArray(currentPatient.soap) && currentPatient.soap.some(function(s){return s&&s.id===_soapEditLockId;})){
+        editingSoapId=_soapEditLockId;
+        editingSoapPid=_soapEditLockPid||(currentPatient&&currentPatient.id)||'';
+        editingSoapEsHistorico=false; _editingSoapHistoricoNota=null;
+        console.warn('[SOAP] editingSoapId recuperado del lock (activo) — se evita nota duplicada:', _soapEditLockId);
+      } else if(_soapEditLockPid && _fstSesionesCache[_soapEditLockPid] && _fstSesionesCache[_soapEditLockPid].some(function(s){return s&&s.id===_soapEditLockId;})){
+        editingSoapId=_soapEditLockId;
+        editingSoapPid=_soapEditLockPid;
+        editingSoapEsHistorico=true;
+        _editingSoapHistoricoNota=_fstSesionesCache[_soapEditLockPid].find(function(s){return s&&s.id===_soapEditLockId;});
+        console.warn('[SOAP] editingSoapId recuperado del lock (histórico) — se evita nota duplicada:', _soapEditLockId);
+      }
+    }catch(_elk){ console.warn('[SOAP] recuperación de lock falló (no crítico):', _elk&&_elk.message); }
+  }
   const v=(id)=>document.getElementById(id)?.value.trim()||'';
   const _esTextoLibreHist=editingSoapEsHistorico&&_editingSoapHistoricoNota?.formatoOriginal==='texto_libre';
   // [D6] ASISTENTE UNIFICADO: se ELIMINÓ el salvavidas que auto-aplicaba el panel viejo (ia-prev-*) al
@@ -19798,6 +19831,7 @@ async function guardarSOAP(){
       }
       _soapDraftConfirmar(_draftKeySoap); // [BORRADOR-SOAP] edición-histórico CONFIRMADA → sella huella + limpia (ítem 60)
       editingSoapId=null; editingSoapPid=null; editingSoapEsHistorico=false; _editingSoapHistoricoNota=null;
+      _soapEditLockId=null; _soapEditLockPid='';   // [FIX DUPLICADO-EDICIÓN] edición histórica confirmada → soltar lock
       tempEvolMedia=[];
       // FIX media-edición: espejar a Estudios y persistir estudiosDocs. Esta rama NO llama saveDB
       // (usa _guardarEdicionSoapHistorico, que solo toca el doc de la sesión), así que el espejo
@@ -19889,6 +19923,7 @@ async function guardarSOAP(){
     // MIGRACIÓN: al estructurar una nota importada, queda revisada y completa
     if(p.soap[idx].importado){ p.soap[idx].revisionPendiente=false; p.soap[idx].completa=true; p.soap[idx].formatoOriginal='soap'; }
     editingSoapId=null;
+    _soapEditLockId=null; _soapEditLockPid='';   // [FIX DUPLICADO-EDICIÓN] edición de activo confirmada → soltar lock
     p.fechaActualizacion=todayFmt();
     p.ultimoUsuario=ter;
     tempEvolMedia=[];
@@ -20041,6 +20076,7 @@ async function guardarSOAP(){
     // [REEVAL · valoración] Vincular las reevaluaciones (draft) al id REAL de la nota recién creada y persistir.
     try{ if(window._valReevalDirty && typeof _valStageApply==='function'){ if(typeof _valCommitNuevos==='function') _valCommitNuevos(p); _valStageApply(p, nuevaSOAP.id); if(typeof _valPersistReeval==='function'){ _valPersistReeval(p).then(function(){}).catch(function(){}); } _valStageClear(); } }catch(_vre){}
     _soapDraftConfirmar(_draftKeySoap); // [BORRADOR-SOAP] nota nueva CONFIRMADA → sella huella + limpia (ítem 60)
+    _soapEditLockId=null; _soapEditLockPid='';   // [FIX DUPLICADO-EDICIÓN] nota nueva creada → soltar cualquier lock previo
     p.sesiones=sesNum;
     if(Array.isArray(p.motivosAnteriores)&&p.motivosAnteriores.length>0 && nuevaSOAP.motivoIndex===(p.motivoActualIndex||0)){
       p.numSesionEpisodioActual=(p.numSesionEpisodioActual||0)+1; // el contador del episodio ACTUAL no avanza al insertar en otro
@@ -20156,6 +20192,7 @@ function editarSOAP(soapId){
 
   editingSoapId=soapId; window._soapOpenSeq=(window._soapOpenSeq||0)+1; window._valDraftId=null; window._valOpen={}; window._valStg=null; window._valStgNuevos=[]; window._valReevalDirty=false;
   editingSoapPid=p.id||''; editingSoapEsHistorico=false; _editingSoapHistoricoNota=null;
+  _soapEditLockId=soapId; _soapEditLockPid=p.id||'';   // [FIX DUPLICADO-EDICIÓN] lock resistente a navegación/validación fallida
   // Cargar datos en variables globales
   tempMods=_migrarMods(nota.modalidades);
   tempModDetalles=(nota.modalidadesDetalle&&typeof nota.modalidadesDetalle==='object')?Object.assign({},nota.modalidadesDetalle):{};
@@ -20239,6 +20276,7 @@ async function editarSoapHistorico(sid, pid){
   editingSoapPid=pid;
   editingSoapEsHistorico=true;
   _editingSoapHistoricoNota=nota;
+  _soapEditLockId=sid; _soapEditLockPid=pid;   // [FIX DUPLICADO-EDICIÓN] lock resistente a navegación/validación fallida
   tempMods=_migrarMods(nota.modalidades);
   tempModDetalles=(nota.modalidadesDetalle&&typeof nota.modalidadesDetalle==='object')?Object.assign({},nota.modalidadesDetalle):{};
   tempEjerciciosSesion=Array.isArray(nota.ejerciciosSesion)?nota.ejerciciosSesion.map(function(x){return Object.assign({},x);}):[];
