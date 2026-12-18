@@ -1787,7 +1787,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-16a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-18b';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -7498,6 +7498,50 @@ function _watchdogDirtyAtorado(){
 }
 try{ setInterval(function(){ if(document.visibilityState==='hidden') return; _watchdogDirtyAtorado(); }, 30000); }catch(_wd){}   // RENDIMIENTO: 15s→30s y sin trabajo en 2º plano (batería/CPU del iPad)
 
+// [AUTO-SESIÓN · 2026-12-18] LATIDO DE SESIÓN — mantiene VIVA la sesión de Firebase y empuja lo
+// pendiente SOLO, sin que el fisio tenga que reentrar al expediente. Cierra 2 huecos reales:
+//  (1) sincronizarPendientes() solo refresca el token si la cola NO está vacía → con cola vacía la
+//      sesión se moría en silencio (iOS/ITP) y la PRÓXIMA alta/nota se encolaba sin avisar. Aquí
+//      forzamos token fresco en intervalo + al volver a foco, AUNQUE no haya cola (keep-alive).
+//  (2) con sesión muerta + cola vacía nada avisaba. Aquí, si Firebase CONFIRMA muerta
+//      (diag.sesion==='MUERTA', nunca por timeout/red → anti-falso-banner), mostramos el banner YA.
+// VIVA → drena (sincronizarPendientes, guard SYNC_EN_CURSO) + re-verifica altas que no aterrizaron
+// (su propio lock). NO re-escribe, NO toca la ruta de guardado. Solo en primer plano (batería iPad).
+window._latidoEnCurso=false; window._ultimoLatidoSesion=0;
+async function _latidoSesion(motivo){
+  try{
+    if(window._latidoEnCurso) return;
+    if(document.visibilityState!=='visible') return;
+    if(typeof fbAuth==='undefined' || !fbAuth || !fbAuth.currentUser) return;   // aún no logueado
+    var ahora=Date.now();
+    var minGap=(motivo==='foco')?20000:150000;   // foco: responsivo (piso 20s anti-ráfaga); tic: 2.5 min
+    if((ahora-window._ultimoLatidoSesion)<minGap) return;
+    window._latidoEnCurso=true; window._ultimoLatidoSesion=ahora;
+    var _d={red:false,sesion:undefined}, tok=null;
+    try{ tok=(typeof getFirebaseIdToken==='function')?await getFirebaseIdToken(true,_d):null; }catch(_e){}
+    if(tok){
+      try{ if(typeof sincronizarPendientes==='function') sincronizarPendientes(); }catch(_){}        // drena colas (idempotente, guard SYNC_EN_CURSO)
+      try{ if(typeof _verificarAltasEnNube==='function') _verificarAltasEnNube(); }catch(_){}        // re-sube/alerta altas que no aterrizaron (lock propio)
+    } else if(_d.sesion==='MUERTA'){
+      try{ if(typeof mostrarAvisoSesionExpirada==='function') mostrarAvisoSesionExpirada(); }catch(_){}
+    }
+    // REHIDRATANDO / red transitoria → no hacer nada (anti-falso-banner)
+  }catch(_e){}
+  finally{ window._latidoEnCurso=false; }
+}
+try{ setInterval(function(){ _latidoSesion('tic'); }, 150000); }catch(_ls){}   // keep-alive de sesión cada 2.5 min (visible)
+try{
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') _latidoSesion('foco'); });
+  window.addEventListener('focus', function(){ _latidoSesion('foco'); });
+  window.addEventListener('online', function(){ _latidoSesion('foco'); });
+}catch(_le){}
+
+// [AUTO-LISTA · 2026-12-18] Auto-refresco de la lista de pacientes cada 60 s (app en primer plano)
+// para que un paciente NUEVO aparezca en TODOS los equipos solo, sin que nadie reentre.
+// refrescarPacientesDesdeNube() ya tiene throttle interno de 30 s + guard de en-curso, y
+// re-renderiza la pantalla activa cuando la lista cambió (ver extensión en la función).
+try{ setInterval(function(){ if(document.visibilityState==='hidden') return; try{ refrescarPacientesDesdeNube(); }catch(_){} }, 60000); }catch(_rp){}
+
 // GARANTÍA ANTI-PÉRDIDA: en iOS, al bloquear la pantalla, cambiar de app o cerrar la pestaña,
 // Safari dispara visibilitychange(hidden)/pagehide ANTES de descartar la página. Ahí volcamos de
 // inmediato (síncrono, sin el retraso de 1.2s del autosave) el borrador de la pantalla de edición
@@ -12909,6 +12953,17 @@ async function refrescarPacientesDesdeNube(opts){
         var q = (document.getElementById('buscador-pacientes')||{}).value || '';
         try{ renderPacientes(q); }catch(e){ console.warn('[refrescarPacientes] re-render', e); }
       }
+      // [AUTO-LISTA · 2026-12-18] Si cambió el tamaño de la base (llegó/salió un paciente) y estamos
+      // en Agenda, re-render para que un paciente NUEVO aparezca solo. Gated por tamaño → en régimen
+      // normal (sin cambios) el tic de 60s NO re-renderiza (no brinca scroll/búsqueda).
+      try{
+        var _nPts=d.length;
+        if(window._sigPacientesN!==undefined && window._sigPacientesN!==_nPts){
+          var _sa=document.getElementById('screen-agenda');
+          if(_sa && _sa.classList.contains('active')){ try{ renderAgenda(); }catch(_e){} }
+        }
+        window._sigPacientesN=_nPts;
+      }catch(_){}
       try{ if(typeof _recuperarClinicosVaciosFS==='function') _recuperarClinicosVaciosFS(); }catch(_){}  // FASE 2: reintenta recuperación en refresco (p. ej. quien entró offline)
     }
   }catch(e){
