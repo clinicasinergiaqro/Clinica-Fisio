@@ -1834,7 +1834,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-19d';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-19e';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -4033,6 +4033,34 @@ async function _persistirHistoricoFirestore(p, camposHist, _espejoSilencioso){
         }
       }
     }catch(_c){ /* lectura previa falló (red) → seguir con el write normal, como siempre */ }
+
+    // ── ANTI-CLOBBER ESTUDIOS (regla `estudiosNoEncogen`, DESPLEGADA 2026-12-09) ──
+    // La regla de /pacientes RECHAZA el update ENTERO si `estudiosDocs` ENCOGE respecto al doc en la
+    // nube (request.estudiosDocs.size() < resource.estudiosDocs.size()). Este write masivo incluye
+    // estudiosDocs desde un snapshot LOCAL que puede estar ATRASADO (más corto que la nube) → la regla
+    // rebota TODO el update con "Missing or insufficient permissions" y, como el bundle trae además los
+    // campos clínicos, NINGUNO aterriza → el banner "1 cambio sin sincronizar" queda CLAVADO para
+    // siempre (el reintento manda el MISMO array corto y vuelve a rebotar; sesión viva + todos los
+    // campos en la whitelist → el ÚNICO predicado que falla es estudiosNoEncogen()). CAUSA REAL del
+    // caso reportado (un expediente activo). FIX: antes de escribir, UNIR estudiosDocs con el remoto (merge por id +
+    // tombstone, igual que _syncEstudiosDocsFS) → la lista nunca encoge → la regla pasa y lo clínico
+    // aterriza, sin clobbear estudios. Sin remoto legible → QUITAR estudiosDocs de este write (merge
+    // conserva el de la nube; la vía dedicada lo sincroniza con unión) para no arriesgar un shrink.
+    // Corre también en el camino silencioso/reintento (self-heal) → desatasca el "1" en ≤2.5 min.
+    if(Array.isArray(outCl.estudiosDocs)){
+      try{
+        var _remEd = (typeof _dPre!=='undefined' && _dPre && Array.isArray(_dPre.estudiosDocs)) ? _dPre.estudiosDocs : null;
+        if(_remEd===null){
+          var _snEd = await _conTimeout(ref.get(), 7000);
+          _remEd = (_snEd && _snEd.exists && Array.isArray(_snEd.data().estudiosDocs)) ? _snEd.data().estudiosDocs : [];
+        }
+        if(typeof _fusionarEstudiosDocs==='function'){
+          outCl.estudiosDocs = _fusionarEstudiosDocs(outCl.estudiosDocs, _remEd);
+        } else if(_remEd.length > outCl.estudiosDocs.length){
+          outCl.estudiosDocs = _remEd;   // sin fusionador → no encoger: conserva el remoto (superset)
+        }
+      }catch(_ued){ delete outCl.estudiosDocs; }   // no se pudo leer remoto → no arriesgar un shrink
+    }
 
     // ── LOOP B (v14): rastro de recencia — quién, cuándo y QUÉ campos escribió este write ──
     // Va en outCl (updatedAt/ultimoUsuario/fechaActualizacion/ultimosCampos están en pacienteClinicoUpdateOK v14).
