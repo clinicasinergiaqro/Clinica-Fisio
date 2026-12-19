@@ -1787,7 +1787,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-18d';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-19a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -4800,18 +4800,50 @@ async function _autoSanarFallidosNotas(){
       catch(_e){ return null; }   // null = NO se pudo leer → conservar (JAMÁS descartar a ciegas)
     };
 
-    // 1) NOTAS de paciente HISTÓRICO (COLA_SYNC_HIST_FALLIDOS) — SOLO 'nueva' (pacientes/{pid}/sesiones/{sid})
+    // Lee el doc de sesión y devuelve {exists,data} o null (null = no se pudo leer → conservar).
+    var _leerSesion=async function(pid, sid){
+      try{ var s=await _conTimeout(window._fstDb.collection('pacientes').doc(String(pid)).collection('sesiones').doc(String(sid)).get(), 7000); if(!s) return null; return {exists:!!(s&&s.exists), data:(s&&s.exists&&s.data)?(s.data()||{}):{}}; }
+      catch(_e){ return null; }
+    };
+    // ¿La nube YA refleja EXACTAMENTE el contenido de esta edición? Compara cada campo editado del payload
+    // contra el doc en la nube (saltando identidad/origen/timestamps del servidor). Si TODOS coinciden → la
+    // edición ya se aplicó (fantasma, se puede descartar). Si ALGUNO difiere → es un cambio real NO subido →
+    // conservar. NUNCA escribe; una edición real jamás se pierde (ante duda, conserva).
+    var _edicionReflejada=function(nube, payload){
+      try{
+        if(!nube || !payload) return false;
+        var _saltar={ _origen:1, importado:1, createdAt:1, creadoPor:1, id:1, num:1, fechaHoraISO:1, updatedAt:1, horaModificacion:1, modificadoPor:1, horaEdicion:1 };
+        var _n=function(v){ if(v==null) return ''; if(typeof v==='object'){ try{ return JSON.stringify(v); }catch(_){ return String(v); } } return String(v).trim(); };
+        var keys=Object.keys(payload);
+        for(var qi=0; qi<keys.length; qi++){
+          var kk=keys[qi];
+          if(_saltar[kk] || kk.charAt(0)==='_') continue;      // identidad/origen/servidor → no comparar
+          if(payload[kk]===undefined) continue;                // no se escribió (p.ej. EVA sin inicializar)
+          if(_n(nube[kk]) !== _n(payload[kk])) return false;   // la nube NO tiene este cambio → edición real → conservar
+        }
+        return true;                                           // todo lo editado ya está en la nube → fantasma
+      }catch(_){ return false; }
+    };
+    // 1) NOTAS de paciente HISTÓRICO (COLA_SYNC_HIST_FALLIDOS): 'nueva' → por existencia · EDICIÓN → por contenido
     try{
       var fH=JSON.parse(localStorage.getItem('COLA_SYNC_HIST_FALLIDOS')||'[]');
       if(Array.isArray(fH) && fH.length){
         var quedanH=[], limpH=0;
         for(var i=0;i<fH.length;i++){
           var it=fH[i];
-          var sidH=it && it.sesion && it.sesion.id;
-          if(!it || it.tipo!=='nueva' || !it.pid || !sidH || i>=TOPE){ quedanH.push(it); continue; } // edición/forma rara/tope → conservar
-          var exH=await _existeSesion(it.pid, sidH);
-          if(exH===true) limpH++;                 // la nube YA tiene la nota → fantasma → descartar
-          else quedanH.push(it);                  // no está, o no se pudo leer → conservar
+          if(!it || i>=TOPE){ quedanH.push(it); continue; }
+          if(it.tipo==='nueva'){
+            var sidH=it.sesion && it.sesion.id;
+            if(!it.pid || !sidH){ quedanH.push(it); continue; }
+            var exH=await _existeSesion(it.pid, sidH);
+            if(exH===true) limpH++;                 // la nube YA tiene la nota → fantasma → descartar
+            else quedanH.push(it);                  // no está, o no se pudo leer → conservar
+          } else if(it.sid && it.pid && it.payload){
+            // EDICIÓN fallida: descartar SOLO si la nube ya refleja exactamente el contenido editado.
+            var dsH=await _leerSesion(it.pid, it.sid);
+            if(dsH && dsH.exists && _edicionReflejada(dsH.data, it.payload)) limpH++;   // fantasma → descartar
+            else quedanH.push(it);                  // difiere / no existe / no se pudo leer → conservar
+          } else { quedanH.push(it); }              // forma rara → conservar
         }
         if(limpH>0){ try{ localStorage.setItem('COLA_SYNC_HIST_FALLIDOS', JSON.stringify(quedanH)); }catch(_){} cambio=true; console.warn('[notas self-heal] hist limpiados', limpH, '· conservados', quedanH.length); }
       }
@@ -12295,16 +12327,21 @@ async function _detReconectarYSubir(){
     }catch(_e){}
     try{ if(typeof drenarColaNoAcudio==='function') await drenarColaNoAcudio(); }catch(_e){}
     try{ window._citasNoAcudioCache=null; window._citasResueltasCache=null; window._bannerPendCache=null; }catch(_e){}
-    // Resultado HONESTO: contar activos + históricos + no-acudió + FALLIDOS (no solo la cola activa) y el motivo real.
-    var restA=[], restF=[], restHV=[], restHF=[], restNA=[];
-    try{ restA=JSON.parse(localStorage.getItem('COLA_SOAP_ACT')||'[]')||[]; }catch(_e){}
-    try{ restF=JSON.parse(localStorage.getItem('COLA_SOAP_ACT_FALLIDOS')||'[]')||[]; }catch(_e){}
-    try{ restHV=JSON.parse(localStorage.getItem('COLA_SYNC_HIST')||'[]')||[]; }catch(_e){}
-    try{ restHF=(JSON.parse(localStorage.getItem('COLA_SYNC_HIST_FALLIDOS')||'[]')||[]).filter(function(it){ return it && it.tipo==='nueva'; }); }catch(_e){}
-    try{ restNA=(JSON.parse(localStorage.getItem('COLA_NOACUDIO')||'[]')||[]).concat(JSON.parse(localStorage.getItem('COLA_NOACUDIO_FALLIDOS')||'[]')||[]); }catch(_e){}
-    var totalRest=restA.length+restF.length+restHV.length+restHF.length+restNA.length;
-    var motivo=''; var _all=restA.concat(restF).concat(restHV).concat(restHF).concat(restNA);
-    for(var i=0;i<_all.length;i++){ var mm=_all[i]&&(_all[i].ultimoError||_all[i].error); if(mm){ motivo=String(mm); break; } }
+    // [FIX FANTASMA] Antes de contar, auto-sanar los FALLIDOS que la nube YA tiene (edición de histórico /
+    // doc de histórico): así este botón LIMPIA el fantasma "1 sin sincronizar" en vez de dejarlo clavado.
+    try{ await _autoSanarFallidosHistDoc(); }catch(_e){}
+    try{ await new Promise(function(r){ setTimeout(r, 400); }); }catch(_e){}   // deja liberar el guard del self-heal en vuelo
+    try{ await _autoSanarFallidosNotas(); }catch(_e){}
+    // Resultado HONESTO: el MISMO conteo que gobierna el banner de arriba (pendientes vivos + TODOS los
+    // fallidos, incluidos doc-histórico y EDICIONES). Antes se omitían esas colas → decía "0 pendientes"
+    // con el banner marcando 1. El motivo se busca en todas las colas con error guardado.
+    var totalRest=0; try{ totalRest=_totalPendientesSync()+_totalFallidosSync(); }catch(_e){ totalRest=0; }
+    var motivo='';
+    try{
+      var _allF=[];
+      ['COLA_SOAP_ACT','COLA_SOAP_ACT_FALLIDOS','COLA_SYNC_HIST','COLA_SYNC_HIST_FALLIDOS','COLA_SYNC_HIST_DOC_FALLIDOS','COLA_NOACUDIO','COLA_NOACUDIO_FALLIDOS'].forEach(function(k){ try{ var a=JSON.parse(localStorage.getItem(k)||'[]'); if(Array.isArray(a)) _allF=_allF.concat(a); }catch(_e){} });
+      for(var i=0;i<_allF.length;i++){ var mm=_allF[i]&&(_allF[i].ultimoError||_allF[i].error); if(mm){ motivo=String(mm); break; } }
+    }catch(_e){}
     set('🔧 Reconectar y subir', false);
     try{ actualizarIndicadorSync(); }catch(_e){}
     if(totalRest===0){ try{ if(typeof showToastCritico_==='function') showToastCritico_('✅ ¡Todo subido! 0 pendientes. Ya puedes cerrar esto.'); else showToast('✅ Todo subido — 0 pendientes','success'); }catch(_){} }
