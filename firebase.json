@@ -67,5 +67,8 @@
         ]
       }
     ]
+  },
+  "firestore": {
+    "rules": "config/firestore.rules"
   }
 }
