@@ -1834,7 +1834,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-19c';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-19d';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -4745,7 +4745,7 @@ async function _autoSanarFallidosHistDoc(){
     var quedan=[], limpiados=0, rescatados=0, TOPE=25;   // tope por corrida: no competir con el primer pintado
     for(var i=0;i<f.length;i++){
       var it=f[i];
-      if(!it || !it.pid || it.tipo==='identidad' || i>=TOPE){ quedan.push(it); continue; } // identidad/forma rara/tope → conservar
+      if(!it || !it.pid || i>=TOPE){ quedan.push(it); continue; } // forma rara/tope → conservar (identidad SÍ pasa: verify-drop + reataque saneado)
       try{
         var snap=await _conTimeout(window._fstDb.collection('pacientes').doc(it.pid).get(), 7000);
         var d=(snap && snap.exists && snap.data()) || null;
@@ -4810,7 +4810,35 @@ async function _autoSanarFallidosHistDoc(){
               rescatados++;   // unión escrita en la nube → sale de FALLIDOS (recuperada)
             }catch(_ru){ quedan.push(it); }   // si la unión falla → conservar (JAMÁS perder)
           } else {
-            quedan.push(it);   // conflicto clínico real u otro campo → conservar para revisión
+            // [REATAQUE PERMISO · sin clobber] El fallido quedó porque la nube NO refleja el diff.
+            // Si NO es un conflicto de recencia (la nube NO es más nueva que este diff) sino un
+            // PERMISO/permanente (sesión caída por ITP, o un item de identidad con una clave stale de
+            // una versión vieja que la whitelist ya no permite), RE-INTENTAR la escritura EN SILENCIO:
+            //  · Un item de permiso NUNCA escribió nada → reescribir NO clobbea.
+            //  · Como la nube no es más nueva que it.ts (guard de recencia con el `d` ya leído arriba),
+            //    el merge es legítimo (nuestro campo gana sin pisar un cambio posterior de otro equipo).
+            //  · _espejoSilencioso=true salta el confirm() interno (esto corre en el latido, sin usuario).
+            // En cuanto la sesión sane (re-login / token fresco) el write aterriza → el "1 cambio sin
+            // sincronizar" se va SOLO (antes se quedaba clavado PARA SIEMPRE: el self-heal solo
+            // verificaba-y-descartaba, nunca re-intentaba un permiso). En sesión muerta: el write rebota
+            // permiso → _aterrizo=false → se conserva (igual que hoy, sin daño).
+            var _remMs=(d && d.updatedAt && typeof d.updatedAt.toMillis==='function')?d.updatedAt.toMillis():0;
+            var _esConflicto=/conflicto|cancelad/i.test(String(it.error||'')) || (_remMs > (Number(it.ts)||0));
+            var _aterrizo=false;
+            if(!_esConflicto){
+              try{
+                if(it.tipo==='identidad'){
+                  var _idOK={name:1,nombreNormalizado:1,age:1,telefono:1,terapeuta:1,sexo:1,fechaNacimiento:1,medicoReferente:1,ultimoUsuario:1,terapeutaSeguimiento:1,date:1};
+                  var _idp={}; Object.keys(campos).forEach(function(k){ if(_idOK[k]) _idp[k]=campos[k]; });
+                  if(Object.keys(_idp).length){ await _escribirIdentidadFirestore(it.pid, _idp); _aterrizo=true; }
+                } else {
+                  var _rr=await _persistirHistoricoFirestore(Object.assign({id:it.pid}, campos), Object.keys(campos), true);
+                  if(_rr && _rr.ok) _aterrizo=true;   // ok incluye {sinCambios:true} (p.ej. diff solo soap/sesiones que NO viven en el doc)
+                }
+              }catch(_rp){ /* sigue permiso/red → conservar abajo */ }
+            }
+            if(_aterrizo){ rescatados++; }        // aterrizó en la nube (o nada que escribir) → sale de FALLIDOS
+            else { quedan.push(it); }             // conflicto real / sesión caída → conservar para revisión
           }
         }
       }catch(_e){ quedan.push(it); }   // error de red/lectura → conservar (JAMÁS descartar a ciegas)
@@ -12327,13 +12355,31 @@ async function _diagnosticoEscritura(){
       var _q=function(k){ try{ var a=JSON.parse(localStorage.getItem(k)||'[]'); return Array.isArray(a)?a:[]; }catch(_e){ return []; } };
       var _errs=function(a){ var m={}; a.forEach(function(it){ var e=it&&(it.ultimoError||it.error); if(e){ e=String(e).slice(0,90); m[e]=(m[e]||0)+1; } }); return Object.keys(m).map(function(k){ return m[k]+'× '+k; }); };
       var hv=_q('COLA_SYNC_HIST'), hf=_q('COLA_SYNC_HIST_FALLIDOS'), av=_q('COLA_SOAP_ACT'), af=_q('COLA_SOAP_ACT_FALLIDOS');
+      // [DIAG COMPLETO] antes NO contaba el DOC de expediente (COLA_SYNC_HIST_DOC) ni "no acudió" → el
+      // diagnóstico decía 0 fallidas mientras el banner marcaba 1 (el "1" vive en la cola del DOC). Ahora
+      // cuenta las 4 colas de fallidos EXACTAS que suma _totalFallidosSync() → el conteo nunca miente.
+      var dcv=_q('COLA_SYNC_HIST_DOC'), dcf=_q('COLA_SYNC_HIST_DOC_FALLIDOS'), nav=_q('COLA_NOACUDIO'), naf=_q('COLA_NOACUDIO_FALLIDOS');
       out.push('');
       out.push('— PENDIENTES EN ESTE EQUIPO —');
-      out.push('Histórico: ' + hv.length + ' en cola · ' + hf.length + ' fallidas');
-      out.push('Activos: ' + av.length + ' en cola · ' + af.length + ' fallidas');
-      var errs=_errs(hf).concat(_errs(af));
-      if(errs.length){ out.push('MOTIVO(S) REAL(ES):'); errs.slice(0,6).forEach(function(l){ out.push('  • ' + l); }); }
-      else if(hf.length||af.length){ out.push('(las fallidas no traen error guardado)'); }
+      out.push('Nota histórica: ' + hv.length + ' en cola · ' + hf.length + ' fallidas');
+      out.push('Nota de activo: ' + av.length + ' en cola · ' + af.length + ' fallidas');
+      out.push('Doc de expediente: ' + dcv.length + ' en cola · ' + dcf.length + ' fallidas');
+      out.push('No acudió: ' + nav.length + ' en cola · ' + naf.length + ' fallidas');
+      var errs=_errs(hf).concat(_errs(af)).concat(_errs(dcf)).concat(_errs(naf));
+      if(errs.length){ out.push('MOTIVO(S) REAL(ES):'); errs.slice(0,8).forEach(function(l){ out.push('  • ' + l); }); }
+      else if(hf.length||af.length||dcf.length||naf.length){ out.push('(las fallidas no traen error guardado)'); }
+      // Detalle del DOC de expediente fallido (es el que más se queda clavado): paciente + campos + error.
+      if(dcf.length){
+        out.push('');
+        out.push('— DOC DE EXPEDIENTE FALLIDO (detalle) —');
+        dcf.slice(0,6).forEach(function(it){
+          try{
+            var nom=(typeof _nombrePacPorId==='function' && _nombrePacPorId(it.pid)) || ('id '+String(it.pid||'').slice(0,10));
+            var ks=(it&&it.campos&&Object.keys(it.campos).join(',')) || (it&&it.tipo==='identidad'?'identidad':'?');
+            out.push('  • '+nom+' · campos: '+ks+' · '+String((it&&it.error)||'sin error').slice(0,60));
+          }catch(_x){}
+        });
+      }
     }catch(_e){}
   }catch(e){ out.push('ERROR: ' + ((e&&e.message)||'?')); }
   var msg = '🩺 DIAGNÓSTICO DE ESCRITURA\n\n' + out.join('\n');
