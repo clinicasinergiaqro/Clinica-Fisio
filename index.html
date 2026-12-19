@@ -1072,6 +1072,20 @@ var _SESION_KEYS_OK=(function(){ var m={}; ('id num fecha fechaHoraISO semana te
   'fuerzaEval evaModo evaObs evaMotivo enfoqueEspecialidad terapeutaEstado terapeutaOriginal motivosRevision '+
   'imagenesPendientes motivoImagenesPendientes hashesImagenesPendientes textoOriginal textoOriginalUrl'
   ).split(/\s+/).forEach(function(k){ if(k) m[k]=1; }); return m; })();
+// Whitelist EXACTO de sesionUpdateOK (config/firestore.rules). Un UPDATE (edición de nota) pasa SOLO si
+// sus affectedKeys son subconjunto de ESTE set. _SESION_KEYS_OK (unión create∪update) NO sirve de piso para
+// updates: conserva claves solo-create (id/origen/formatoOriginal/horaCreacion/totalSesiones/pacienteId) que
+// un update rechaza → permission-denied clavado. Por eso el strip de updates usa este whitelist.
+var _SESION_UPDATE_OK=(function(){ var m={}; ('num fecha fechaHoraISO semana terapeuta s o a p evaI evaF '+
+  'modalidades completa modoNota revisionPendiente updatedAt historialEdiciones objetivoSesion '+
+  'respuestaTratamiento tolerancia eventosAdversosSesion cambiosPlan criteriosProgreso '+
+  'indicacionesDomiciliarias dictado dictadoUnico dictadoV2 media motivoIndex numEpisodio ejerciciosSesion '+
+  'mediaObjetivo modalidadesDetalle terapeutaEstado terapeutaOriginal motivosRevision imagenesPendientes '+
+  'motivoImagenesPendientes hashesImagenesPendientes textoOriginal textoOriginalUrl atendidoPor '+
+  'fuerzaEval evaModo evaObs evaMotivo enfoqueEspecialidad').split(/\s+/).forEach(function(k){ if(k) m[k]=1; }); return m; })();
+// Intersección create∩update: claves válidas bajo sesionCreateOK Y sesionUpdateOK → piso GARANTIZADO para
+// aterrizar el cuerpo sea un create o un update. = update MENOS las claves solo-update.
+var _SESION_INTERSECT_OK=(function(){ var m=Object.assign({}, _SESION_UPDATE_OK); ['terapeutaEstado','terapeutaOriginal','motivosRevision','imagenesPendientes','motivoImagenesPendientes','hashesImagenesPendientes','textoOriginal','textoOriginalUrl'].forEach(function(k){ delete m[k]; }); return m; })();
 function _omitirClaves(obj, keysArr){ var o=Object.assign({}, obj); (keysArr||[]).forEach(function(k){ delete o[k]; }); return o; }
 function _soloClavesOK(obj, okmap){ var o={}; for(var k in obj){ if(Object.prototype.hasOwnProperty.call(obj,k) && okmap[k]) o[k]=obj[k]; } return o; }
 function _clavesPerdidas(full, sub){ var r=[]; for(var k in full){ if(Object.prototype.hasOwnProperty.call(full,k) && !(k in sub) && full[k]!==undefined) r.push(k); } return r; }
@@ -1085,8 +1099,12 @@ function _clavesPerdidas(full, sub){ var r=[]; for(var k in full){ if(Object.pro
 // CONSERVA el snapshot íntegro y muestra pendiente (nunca finge éxito). Otro error (red) se propaga igual.
 async function _setSesionDoc(ref, payload){
   var sinNuevos=_omitirClaves(payload, _SOAP_CAMPOS_NUEVOS);
-  var soloOK=_soloClavesOK(payload, _SESION_KEYS_OK);
-  var intentos=[payload, sinNuevos, soloOK, _omitirClaves(soloOK, _SOAP_CAMPOS_NUEVOS)];
+  // soloUpd = SOLO claves del whitelist de UPDATE → descarta las solo-create (id/origen/formatoOriginal/
+  // horaCreacion/totalSesiones/pacienteId) Y las foráneas (modalidad) → un UPDATE con clave stale aterriza.
+  var soloUpd=_soloClavesOK(payload, _SESION_UPDATE_OK);
+  // soloInt = intersección create∩update → piso que pasa bajo CUALQUIER regla (create o update).
+  var soloInt=_soloClavesOK(payload, _SESION_INTERSECT_OK);
+  var intentos=[payload, sinNuevos, soloUpd, _omitirClaves(soloUpd, _SOAP_CAMPOS_NUEVOS), soloInt, _omitirClaves(soloInt, _SOAP_CAMPOS_NUEVOS)];
   var ultErr=null;
   for(var i=0;i<intentos.length;i++){
     try{
@@ -1816,7 +1834,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-19b';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-19c';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -4856,15 +4874,32 @@ async function _autoSanarFallidosNotas(){
     // ¿El item fallido rebotó por PERMISO (reglas), no por conflicto/red? Esa es la clase que el strip en
     // cascada de _setSesionDoc arregla (quita 'modalidad'/clave stale no permitida).
     var _rebotoPorPermiso=function(it){ var s=String((it&&(it.ultimoError||it.error))||''); return /permission|insufficient/i.test(s); };
-    // Anti-clobber: SOLO seguro reescribir si la nube NO es más reciente que esta edición. Exige updatedAt
-    // comparable; ante cualquier duda → false (una edición más nueva de otro equipo JAMÁS se pisa).
-    var _seguroReescribirEdic=function(ds, payload){
+    // Convierte a milisegundos un updatedAt que puede ser: Timestamp de Firestore (toMillis / seconds),
+    // texto ISO, o número. null si no se puede fechar. CLAVE: la nube devuelve un OBJETO Timestamp, no texto
+    // — el bug previo hacía String(Timestamp) y comparaba lexicográficamente contra el ISO → el re-intento
+    // NUNCA corría y el "1 sin sincronizar" quedaba clavado.
+    var _tsMs=function(v){
       try{
-        var pu=String((payload&&payload.updatedAt)||''); if(!pu) return false;   // sin sello propio → no auto-reescribir
+        if(v==null) return null;
+        if(typeof v==='object'){ if(typeof v.toMillis==='function') return v.toMillis(); if(typeof v.seconds==='number') return v.seconds*1000 + (typeof v.nanoseconds==='number'?Math.floor(v.nanoseconds/1e6):0); return null; }
+        if(typeof v==='number') return v>0?v:null;
+        if(typeof v==='string'){ var t=Date.parse(v); return isNaN(t)?null:t; }
+      }catch(_){}
+      return null;
+    };
+    // Anti-clobber: un rebote por PERMISO significa que el write NUNCA aterrizó → la nube quedó PRE-edición,
+    // así que re-escribir (merge, solo nuestros campos) restaura la intención, NO pisa nada propio. El único
+    // riesgo real: que OTRO equipo haya editado DESPUÉS. Por eso se SALTA solo si la nube es ESTRICTAMENTE
+    // más nueva que esta edición (updatedAt del payload, o la hora de encolado it.ts como respaldo). Si no se
+    // puede fechar la nube → re-escribir (un write rechazado nunca pudo dejar una versión más nueva).
+    var _seguroReescribirEdic=function(ds, it){
+      try{
         if(!ds || !ds.exists) return true;                                       // la nube no la tiene → segura
-        var cu=String((ds.data&&ds.data.updatedAt)||''); if(!cu) return false;   // nube sin sello → ambiguo → conservar
-        return cu <= pu;                                                         // reescribir solo si la nube NO es más nueva
-      }catch(_){ return false; }
+        var cm=_tsMs(ds.data && ds.data.updatedAt); if(cm===null) return true;   // nube sin fecha legible → el rebote nunca aterrizó → re-escribir
+        var om=_tsMs(it && it.payload && it.payload.updatedAt); if(om===null) om=_tsMs(it && it.ts);
+        if(om===null) return true;                                               // sin fecha propia → permitir (bounce nunca se guardó)
+        return cm <= om;                                                         // saltar SOLO si la nube es estrictamente más nueva (otro equipo editó después)
+      }catch(_){ return true; }
     };
     // 1) NOTAS de paciente HISTÓRICO (COLA_SYNC_HIST_FALLIDOS): 'nueva' → por existencia · EDICIÓN → por contenido
     try{
@@ -4884,7 +4919,7 @@ async function _autoSanarFallidosNotas(){
             // EDICIÓN fallida de histórico.
             var dsH=await _leerSesion(it.pid, it.sid);
             if(dsH && dsH.exists && _edicionReflejada(dsH.data, it.payload)){ limpH++; }   // fantasma → descartar
-            else if(dsH!==null && _rebotoPorPermiso(it) && _seguroReescribirEdic(dsH, it.payload)){
+            else if(dsH!==null && _rebotoPorPermiso(it) && _seguroReescribirEdic(dsH, it)){
               // [FIX permission-denied PERMANENTE] rebotó por una clave que las reglas ya NO permiten
               // (p.ej. 'modalidad' viejo); _setSesionDoc ahora la descarta y el CUERPO aterriza. Re-intentar
               // AQUÍ (corre en el latido + en "Reconectar y subir") → el "1 sin sincronizar" se va SOLO.
@@ -20509,10 +20544,14 @@ async function editarSoapHistorico(sid, pid){
 async function _guardarEdicionSoapHistorico(sid, pid, sesion){
   if(!window._fstDb) throw new Error('Firestore no inicializado');
   const payload=Object.assign({},sesion);
-  // Campos de identidad/origen — NO enviar; el servidor los conserva intactos
+  // Campos de identidad/origen y claves SOLO-CREATE — NO enviar en un UPDATE; sesionUpdateOK NO las permite
+  // (un item viejo encolado por una app previa pudo traerlas → permission-denied clavado). El servidor las
+  // conserva intactas. 'modalidad' (lente trauma/derma) tampoco está whitelisteada en FS.
   delete payload._origen; delete payload.importado;
   delete payload.createdAt; delete payload.creadoPor;
   delete payload.id; delete payload.num; delete payload.fechaHoraISO;
+  delete payload.origen; delete payload.formatoOriginal; delete payload.horaCreacion;
+  delete payload.totalSesiones; delete payload.pacienteId; delete payload.modalidad;
   // 1.1 fix — set(merge) en vez de update(): no falla duro si el doc no estuviera presente
   // _sinUndefined: evaI/evaF pueden venir undefined (sliders sin inicializar) y reventarían el write ENTERO.
   // [CIERRE SOAP] _setSesionDoc: si las reglas del cierre aún no están, hace strip-retry de los campos
