@@ -160,14 +160,26 @@ service cloud.firestore {
         'fecha','claveNorm','motivo','marcadoPor','origen','updatedAt'
       ]);
     }
+    // ANTI-CLOBBER DE ESTUDIOS (2026-12-09): la lista estudiosDocs NUNCA puede ENCOGER en una
+    // escritura al doc del paciente. Un equipo con la copia local vacia/atrasada ya NO puede PISAR
+    // (borrar) estudios que subio Claude u otro equipo. Seguro: un borrado legitimo NO encoge la
+    // lista (la app marca eliminado:true y CONSERVA el item = tombstone) -> pasa; las subidas/uniones
+    // solo AGRANDAN -> pasan; solo el clobber (lista mas corta/vacia) se RECHAZA. Aplica a TODOS los
+    // equipos (viejos y nuevos) al instante, sin esperar actualizaciones. Solo estudiosDocs: fotos/docs
+    // la app si las borra fisicamente (splice), protegerlas rompería su borrado normal.
+    function estudiosNoEncogen() {
+      return request.resource.data.get('estudiosDocs', []).size()
+          >= resource.data.get('estudiosDocs', []).size();
+    }
     match /pacientes/{pacienteId} {
       allow read: if isWriter();
       allow create: if isWriter();
-      allow update: if (isWriter() && (
+      allow update: if ((isWriter() && (
         pacienteLiveUpdateOK() ||
         pacienteEjerciciosUpdateOK() ||
         pacienteClinicoUpdateOK()
-      )) || (isSupervisor() && pacienteBorradoOK());
+      )) || (isSupervisor() && pacienteBorradoOK()))
+        && estudiosNoEncogen();
       // NOM-004: el borrado FISICO de un doc de paciente (que puede contener historia/dx/valoracion en
       // el doc raiz, no solo en la subcoleccion sesiones) queda restringido a docs marcados esTest:true.
       // La limpieza de pruebas (_limpiarTodosLosTest, supervisor) marca esTest y luego borra; un

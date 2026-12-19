@@ -34,3 +34,21 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           projectId: clinicasinergia-ec2cf
           channelId: live
+
+      # Publica config/firestore.rules en cada push → el repo es SIEMPRE lo que está en vivo.
+      # Evita el "rule drift" que dejaba escrituras bloqueadas con permission-denied (banner
+      # "1 cambio sin sincronizar" clavado): un campo nuevo en el repo pero no publicado a mano.
+      # continue-on-error: hasta que la cuenta de servicio tenga el rol "Firebase Rules Admin"
+      # (roles/firebaserules.admin) este paso fallará SIN tumbar el deploy de Hosting. En cuanto
+      # se le dé el rol, se pone verde solo y de ahí las reglas se publican automáticamente.
+      - name: Deploy reglas de Firestore (config/firestore.rules)
+        if: env.HAS_SA == 'true'
+        continue-on-error: true
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/fb-sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/fb-sa.json"
+          npx -y firebase-tools@13.29.1 deploy --only firestore:rules \
+            --project clinicasinergia-ec2cf --non-interactive
+          rm -f "$RUNNER_TEMP/fb-sa.json"
