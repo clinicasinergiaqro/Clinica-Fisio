@@ -1057,22 +1057,51 @@ function _soapCamposNuevosPayload(sesion, usarDelete){
   if(Array.isArray(sesion.fuerzaEval) && sesion.fuerzaEval.length) o.fuerzaEval=_fzSanitizeParaFS(sesion.fuerzaEval);
   return o;
 }
-// [CIERRE SOAP] Escribe el doc de una sesión con merge. Si las reglas del cierre AÚN no están publicadas
-// y esta app sí, el write rebota permission-denied: en vez de atorar la nota (clase Zara/modalidad) se
-// reintenta SIN los 5 campos nuevos → el CUERPO de la nota se guarda y se devuelve {parcial:true} con los
-// campos que quedaron pendientes. ⚠️ NO se declara éxito COMPLETO en ese caso: el llamador debe CONSERVAR
-// el snapshot íntegro en la cola y mostrar sincronización pendiente, para re-escribir los campos una vez
-// desplegadas las reglas. Cualquier otro error se propaga igual que antes.
+// [FIX permission-denied PERMANENTE] Unión de las claves que sesionCreateOK + sesionUpdateOK (config/
+// firestore.rules) permiten en el doc de una sesión. Un item de cola VIEJO puede arrastrar una clave que
+// las reglas ya NO permiten (p.ej. 'modalidad', que rompió notas en nov-2026): el .set(merge) rebota
+// permission-denied PARA SIEMPRE, el strip de los 5 campos nuevos no la quita, y la nota queda clavada en
+// "1 sin sincronizar" sin nada que la limpie. Filtrar a estas claves como último recurso hace que el
+// CUERPO por fin aterrice; una clave que las reglas rechazan NO se puede almacenar, así que quitarla no
+// pierde dato. Mantener en sync con firestore.rules si se agregan/quitan campos.
+var _SESION_KEYS_OK=(function(){ var m={}; ('id num fecha fechaHoraISO semana terapeuta s o a p evaI evaF '+
+  'modalidades completa modoNota importado formatoOriginal revisionPendiente origen creadoPor updatedAt '+
+  'createdAt horaCreacion totalSesiones objetivoSesion respuestaTratamiento tolerancia eventosAdversosSesion '+
+  'cambiosPlan criteriosProgreso indicacionesDomiciliarias dictado dictadoUnico dictadoV2 pacienteId media '+
+  'historialEdiciones motivoIndex numEpisodio ejerciciosSesion mediaObjetivo modalidadesDetalle atendidoPor '+
+  'fuerzaEval evaModo evaObs evaMotivo enfoqueEspecialidad terapeutaEstado terapeutaOriginal motivosRevision '+
+  'imagenesPendientes motivoImagenesPendientes hashesImagenesPendientes textoOriginal textoOriginalUrl'
+  ).split(/\s+/).forEach(function(k){ if(k) m[k]=1; }); return m; })();
+function _omitirClaves(obj, keysArr){ var o=Object.assign({}, obj); (keysArr||[]).forEach(function(k){ delete o[k]; }); return o; }
+function _soloClavesOK(obj, okmap){ var o={}; for(var k in obj){ if(Object.prototype.hasOwnProperty.call(obj,k) && okmap[k]) o[k]=obj[k]; } return o; }
+function _clavesPerdidas(full, sub){ var r=[]; for(var k in full){ if(Object.prototype.hasOwnProperty.call(full,k) && !(k in sub) && full[k]!==undefined) r.push(k); } return r; }
+// [CIERRE SOAP + FIX permission-denied] Escribe el doc de una sesión con merge, con CASCADA de reintento
+// ante permission-denied (cada tier solo QUITA claves, nunca inventa valores):
+//   1) completo  2) sin los 5 campos nuevos (reglas del cierre aún no publicadas)  3) solo claves que las
+//   reglas permiten (quita 'modalidad'/claves stale → arregla el "1 sin sincronizar" PERMANENTE)  4) ambas.
+// Devuelve {parcial:true} SOLO si quedaron pendientes campos COMPLETABLES (los 5 nuevos, re-escribibles al
+// desplegar reglas); una clave foránea descartada NO vuelve a intentarse (no se puede almacenar) → la nota
+// sale de la cola. Si NI el mínimo aterriza (sesión muerta / denegación a nivel doc) → throw → el llamador
+// CONSERVA el snapshot íntegro y muestra pendiente (nunca finge éxito). Otro error (red) se propaga igual.
 async function _setSesionDoc(ref, payload){
-  try{ await ref.set(_sinUndefined(payload), { merge:true }); return { parcial:false, camposPendientes:[] }; }
-  catch(e){
-    var code=String((e && (e.code||e.name))||'').toLowerCase();
-    if(code.indexOf('permission')<0) throw e;
-    var reint=Object.assign({}, payload), quitados=[];
-    _SOAP_CAMPOS_NUEVOS.forEach(function(k){ if(k in reint){ delete reint[k]; quitados.push(k); } });
-    await ref.set(_sinUndefined(reint), { merge:true });
-    return { parcial:quitados.length>0, camposPendientes:quitados };
+  var sinNuevos=_omitirClaves(payload, _SOAP_CAMPOS_NUEVOS);
+  var soloOK=_soloClavesOK(payload, _SESION_KEYS_OK);
+  var intentos=[payload, sinNuevos, soloOK, _omitirClaves(soloOK, _SOAP_CAMPOS_NUEVOS)];
+  var ultErr=null;
+  for(var i=0;i<intentos.length;i++){
+    try{
+      await ref.set(_sinUndefined(intentos[i]), { merge:true });
+      var perdidas=_clavesPerdidas(payload, intentos[i]);
+      var pendCompletables=perdidas.filter(function(k){ return _SOAP_CAMPOS_NUEVOS.indexOf(k)>=0; });
+      return { parcial: pendCompletables.length>0, camposPendientes: pendCompletables,
+               foraneasQuitadas: perdidas.filter(function(k){ return _SOAP_CAMPOS_NUEVOS.indexOf(k)<0; }) };
+    }catch(e){
+      var code=String((e && (e.code||e.name))||'').toLowerCase();
+      if(code.indexOf('permission')<0) throw e;   // error REAL (red/otro) → propaga → se conserva/reintenta
+      ultErr=e;
+    }
   }
+  throw ultErr;   // ni el mínimo aterrizó → conservar honesto (no fingir éxito)
 }
 // [CIERRE SOAP · REPLAY-SEGURO] Tras un guardado PARCIAL el doc de la sesión EXISTE pero SIN los campos
 // nuevos (las reglas aún no estaban). Por eso la existencia del doc NO basta para dar la nota por subida.
@@ -1787,7 +1816,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-19a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-19b';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -4824,6 +4853,19 @@ async function _autoSanarFallidosNotas(){
         return true;                                           // todo lo editado ya está en la nube → fantasma
       }catch(_){ return false; }
     };
+    // ¿El item fallido rebotó por PERMISO (reglas), no por conflicto/red? Esa es la clase que el strip en
+    // cascada de _setSesionDoc arregla (quita 'modalidad'/clave stale no permitida).
+    var _rebotoPorPermiso=function(it){ var s=String((it&&(it.ultimoError||it.error))||''); return /permission|insufficient/i.test(s); };
+    // Anti-clobber: SOLO seguro reescribir si la nube NO es más reciente que esta edición. Exige updatedAt
+    // comparable; ante cualquier duda → false (una edición más nueva de otro equipo JAMÁS se pisa).
+    var _seguroReescribirEdic=function(ds, payload){
+      try{
+        var pu=String((payload&&payload.updatedAt)||''); if(!pu) return false;   // sin sello propio → no auto-reescribir
+        if(!ds || !ds.exists) return true;                                       // la nube no la tiene → segura
+        var cu=String((ds.data&&ds.data.updatedAt)||''); if(!cu) return false;   // nube sin sello → ambiguo → conservar
+        return cu <= pu;                                                         // reescribir solo si la nube NO es más nueva
+      }catch(_){ return false; }
+    };
     // 1) NOTAS de paciente HISTÓRICO (COLA_SYNC_HIST_FALLIDOS): 'nueva' → por existencia · EDICIÓN → por contenido
     try{
       var fH=JSON.parse(localStorage.getItem('COLA_SYNC_HIST_FALLIDOS')||'[]');
@@ -4839,10 +4881,22 @@ async function _autoSanarFallidosNotas(){
             if(exH===true) limpH++;                 // la nube YA tiene la nota → fantasma → descartar
             else quedanH.push(it);                  // no está, o no se pudo leer → conservar
           } else if(it.sid && it.pid && it.payload){
-            // EDICIÓN fallida: descartar SOLO si la nube ya refleja exactamente el contenido editado.
+            // EDICIÓN fallida de histórico.
             var dsH=await _leerSesion(it.pid, it.sid);
-            if(dsH && dsH.exists && _edicionReflejada(dsH.data, it.payload)) limpH++;   // fantasma → descartar
-            else quedanH.push(it);                  // difiere / no existe / no se pudo leer → conservar
+            if(dsH && dsH.exists && _edicionReflejada(dsH.data, it.payload)){ limpH++; }   // fantasma → descartar
+            else if(dsH!==null && _rebotoPorPermiso(it) && _seguroReescribirEdic(dsH, it.payload)){
+              // [FIX permission-denied PERMANENTE] rebotó por una clave que las reglas ya NO permiten
+              // (p.ej. 'modalidad' viejo); _setSesionDoc ahora la descarta y el CUERPO aterriza. Re-intentar
+              // AQUÍ (corre en el latido + en "Reconectar y subir") → el "1 sin sincronizar" se va SOLO.
+              // Guarda anti-clobber ya aplicada (_seguroReescribirEdic): una edición más nueva de otro equipo
+              // se deja intacta para revisión manual.
+              try{
+                var _wRe=await _conTimeout(_guardarEdicionSoapHistorico(it.sid, it.pid, it.payload), 12000);
+                if(_wRe && _wRe.parcial) quedanH.push(it);   // cuerpo aterrizó, faltan campos nuevos (reglas) → conservar para completar
+                else limpH++;                                // aterrizó completo (clave foránea descartada) → descartar
+              }catch(_reEd){ quedanH.push(it); }             // siguió fallando (sesión muerta, etc.) → conservar honesto
+            }
+            else quedanH.push(it);                  // difiere y es más nueva / no se pudo leer → conservar
           } else { quedanH.push(it); }              // forma rara → conservar
         }
         if(limpH>0){ try{ localStorage.setItem('COLA_SYNC_HIST_FALLIDOS', JSON.stringify(quedanH)); }catch(_){} cambio=true; console.warn('[notas self-heal] hist limpiados', limpH, '· conservados', quedanH.length); }
