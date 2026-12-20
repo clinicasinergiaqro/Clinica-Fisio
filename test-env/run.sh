@@ -16,4 +16,4 @@ node guard-aislamiento.test.js
 
 echo "== suites de integración bajo el emulador (incluye PDF con el botón real) =="
 firebase emulators:exec --project demo-sinergia-test --only firestore,auth,storage \
-  "node t_boot.cjs && node t_integ.cjs && node t_integ2.cjs && node t_pdf.cjs"
+  "node t_boot.cjs && node t_integ.cjs && node t_integ2.cjs && node t_pdf.cjs && node t_draft.cjs"
