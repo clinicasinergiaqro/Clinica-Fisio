@@ -7031,7 +7031,7 @@ function perfMark_(label, fn){
 // LOOP 3 — Progreso de llenado del expediente
 function actualizarProgresoLlenado_(){
   var v=function(id){return String(document.getElementById(id)?.value||'').trim();},h=window._HC||{};
-  var checks=[!!v('n-nombre'),!!(v('n-fechanac')||Number(v('n-edad'))>0),v('n-telefono').replace(/\D/g,'').length>=10,!!v('n-alergias'),!!v('n-padecimiento'),!!h.zona&&(h.zona!=='otra'||!!v('hc-zona-otra')),!!h.lado,!!v('hc-desde-texto'),!!v('n-limitaciones'),typeof _nEvaVal!=='undefined'&&_nEvaVal!==null];
+  var checks=[!!v('n-nombre'),!!(v('n-fechanac')||Number(v('n-edad'))>0),v('n-telefono').replace(/\D/g,'').length>=10,!!v('n-sexo'),!!v('n-alergias'),!!v('n-padecimiento'),!!h.zona&&(h.zona!=='otra'||!!v('hc-zona-otra')),!!h.lado,!!v('hc-desde-texto'),!!v('n-limitaciones'),typeof _nEvaVal!=='undefined'&&_nEvaVal!==null];
   var llenos=checks.filter(Boolean).length,pct=Math.round(llenos/checks.length*100);
   const b=document.getElementById('progreso-barra'); if(b) b.style.width=pct+'%';
   const t=document.getElementById('progreso-pct'); if(t) t.textContent=llenos+'/'+checks.length+' · '+pct+'%';
@@ -25183,7 +25183,7 @@ function renderNuevoPaciente(){
       </div>
       <div class="form-field"><div class="form-label">Teléfono <span class="req">*</span></div><input class="form-input" id="n-telefono" type="tel" inputmode="numeric" placeholder="Ej: 4421234567"></div>
       <div class="form-field">
-        <div class="form-label">Sexo biológico (NOM-004) <span style="color:var(--gray-400);font-weight:400">(requerido)</span></div>
+        <div class="form-label">Sexo biológico (NOM-004) <span class="req">*</span></div>
         <select class="form-input" id="n-sexo">
           <option value="">Seleccionar...</option>
           <option value="Masculino">Masculino</option>
@@ -26361,6 +26361,13 @@ async function guardarNuevoPaciente(){
     if(_telDigitos.length<10){
       var _ti=document.getElementById('n-telefono'); if(_ti){ try{ _ti.focus(); _ti.scrollIntoView({block:'center'}); _ti.style.borderColor='#DC2626'; }catch(_){} }
       showToast('Falta: TELÉFONO del paciente (obligatorio, 10 dígitos)','error');return;
+    }
+    // SEXO OBLIGATORIO [FASE 1.5 2026-12-20, decisión de Carlos "obligatorio de verdad"]: NOM-004 lo
+    // exige en la ficha de identificación. Antes el label decía "(requerido)" pero ni los mínimos ni esta
+    // validación lo pedían (incoherencia). Ahora no se crea el expediente sin sexo.
+    if(!(document.getElementById('n-sexo')?.value||'').trim()){
+      var _sxi=document.getElementById('n-sexo'); if(_sxi){ try{ _sxi.focus(); _sxi.scrollIntoView({block:'center'}); _sxi.style.borderColor='#DC2626'; }catch(_){} }
+      showToast('Falta: SEXO del paciente (requerido por NOM-004)','error');return;
     }
     if(!_hc.zona){
       showToast('Falta: toca la ZONA principal del dolor','error');return;
