@@ -1,0 +1,10 @@
+{
+  "_nota": "Config de deploy SOLO para el proyecto de PRUEBAS. Se usa con: cd test-env && firebase deploy --config firebase.pruebas.json --project <pruebas>. Publica unicamente test-env/dist-site/ (index de prueba + hermanos limpios, lo arma build_test.py en modo cloud) y las reglas reales de Firestore. NO toca el firebase.json de produccion.",
+  "hosting": {
+    "public": "dist-site",
+    "ignore": ["**/.*"]
+  },
+  "firestore": {
+    "rules": "../config/firestore.rules"
+  }
+}

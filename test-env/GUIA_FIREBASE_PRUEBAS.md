@@ -1,4 +1,4 @@
-# Entorno de pruebas permanente — proyecto Firebase `sinergia-pruebas`
+# Entorno de pruebas permanente — proyecto Firebase `sinergiapruebas-b3206`
 
 Dos capas, ambas permanentes:
 1. **Emulador (local / CI) — YA FUNCIONA, sin tu cuenta.** App REAL (el candidato EXACTO del PR #729,
@@ -20,7 +20,7 @@ actualizo ese archivo.
 ## PARTE A — tu cuenta Google (console). Yo hago el resto.
 
 ### A1. Crear el proyecto
-- https://console.firebase.google.com → **Agregar proyecto** → nombre **`sinergia-pruebas`** → sin Analytics.
+- https://console.firebase.google.com → **Agregar proyecto** → nombre **`sinergiapruebas-b3206`** → sin Analytics.
 
 ### A2. Servicios
 - **Firestore Database** → Crear → modo **producción**.
@@ -34,10 +34,10 @@ El workflow despliega `config/firestore.rules` al proyecto de pruebas automátic
 en la consola; `lftaranda@gmail.com` ya está en `isWriter()`.)
 
 ### A4. Deploy seguro por WIF (copia-pega en **Cloud Shell**)
-En la consola de Google Cloud del proyecto `sinergia-pruebas`, abre **Cloud Shell** (ícono `>_` arriba a la
+En la consola de Google Cloud del proyecto `sinergiapruebas-b3206`, abre **Cloud Shell** (ícono `>_` arriba a la
 derecha) y pega este bloque COMPLETO:
 ```bash
-PROJECT=sinergia-pruebas
+PROJECT=sinergiapruebas-b3206
 gcloud config set project $PROJECT
 gcloud services enable iamcredentials.googleapis.com sts.googleapis.com firebasehosting.googleapis.com firebaserules.googleapis.com
 gcloud iam service-accounts create gh-deploy-pruebas --display-name="GitHub deploy pruebas"
@@ -80,7 +80,7 @@ prefieres eso en vez de WIF, dime y ajusto el workflow.)*
    - **validar** + **integracion** (corren SIEMPRE, sin credenciales): build del candidato + guard de
      aislamiento + las 13 pruebas de integración + PDF.
    - **deploy-pruebas** (solo con WIF): build cloud del candidato + guard + deploy de Hosting y reglas a
-     `sinergia-pruebas`. Te paso la URL **`https://sinergia-pruebas.web.app`**.
+     `sinergiapruebas-b3206`. Te paso la URL **`https://sinergiapruebas-b3206.web.app`**.
 
 ## PARTE C — validación en dispositivo (tú)
 Abres la URL en iPhone/iPad → login con `lftaranda@gmail.com` + tu contraseña (en el dispositivo) → validamos:

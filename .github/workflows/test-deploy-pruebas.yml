@@ -74,14 +74,13 @@ jobs:
       - uses: actions/setup-node@v4
         if: env.HAS_WIF == 'true'
         with: { node-version: '20' }
-      - name: Build CLOUD (candidato) + guard + sobrescribir index.html
+      - name: Build CLOUD del candidato + GUARD (arma test-env/dist-site/ curado)
         if: env.HAS_WIF == 'true'
         run: |
           cd test-env
           test -f test-cloud.config.json || { echo "::error::falta test-env/test-cloud.config.json (config del proyecto de pruebas)"; exit 1; }
           TEST_TARGET=cloud python3 build_test.py
-          node guard-aislamiento.test.js
-          cp dist/index.html ../index.html
+          node guard-aislamiento.test.js   # verifica dist/index.html Y cada archivo de dist-site/
       - name: Auth a GCP por Workload Identity Federation (sin llaves)
         if: env.HAS_WIF == 'true'
         uses: google-github-actions/auth@v2
@@ -91,7 +90,22 @@ jobs:
       - name: Deploy Hosting + reglas de Firestore al proyecto de pruebas
         if: env.HAS_WIF == 'true'
         run: |
-          PID=$(node -e "console.log(require('./test-env/test-cloud.config.json').firebaseConfig.projectId)")
-          echo "Deploy a proyecto de pruebas: $PID"
+          cd test-env
+          PID=$(node -e "console.log(require('./test-cloud.config.json').firebaseConfig.projectId)")
+          echo "Deploy del candidato ($(sed 's/#.*//' candidate.sha | tr -d '[:space:]')) a proyecto de pruebas: $PID"
+          echo "Se publica SOLO test-env/dist-site/ (firebase.pruebas.json) + config/firestore.rules"
           npx -y firebase-tools@13.29.1 deploy --only hosting,firestore:rules \
-            --project "$PID" --non-interactive
+            --config firebase.pruebas.json --project "$PID" --non-interactive
+      - name: Verificar que el deploy quedó EN VIVO (y sin prod)
+        if: env.HAS_WIF == 'true'
+        run: |
+          cd test-env
+          PID=$(node -e "console.log(require('./test-cloud.config.json').firebaseConfig.projectId)")
+          URL="https://$PID.web.app/"
+          echo "GET $URL"
+          BODY=$(curl -fsSL --retry 5 --retry-delay 4 --retry-all-errors "$URL")
+          echo "$BODY" | grep -q "$PID" && echo "ok  sirve projectId de pruebas ($PID)" || { echo "::error::la URL no sirve el projectId de pruebas"; exit 1; }
+          echo "$BODY" | grep -q "clinicasinergia-ec2cf" && { echo "::error::FUGA: la URL de pruebas contiene el projectId de producción"; exit 1; } || echo "ok  0 projectId de producción en la URL"
+          echo "$BODY" | grep -q "AKfycbyM9yFDxmP" && { echo "::error::FUGA: la URL de pruebas contiene el exec de producción"; exit 1; } || echo "ok  0 exec de producción en la URL"
+          echo "$BODY" | grep -q "zonasSecundariasLado&&typeof" && echo "ok  el candidato #729 (fix de lateralidad) está EN VIVO" || { echo "::error::el fix de lateralidad del candidato NO está en la URL"; exit 1; }
+          echo "DEPLOY VERIFICADO EN VIVO: $URL"

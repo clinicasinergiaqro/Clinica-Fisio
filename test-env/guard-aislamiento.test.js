@@ -19,8 +19,9 @@ for (const p of PROD) {
   if (hit) fail = true;
 }
 
-// Confirmación positiva de a dónde SÍ apunta
-const mPid = html.match(/projectId:\s*"([^"]+)"/);
+// Confirmación positiva de a dónde SÍ apunta el firebaseConfig ACTIVO (el que usa initializeApp).
+// En cloud es JSON ("projectId": "..."); si no, cae a la forma JS (projectId: "...") — p.ej. el vestigio staging.
+const mPid = html.match(/"projectId":\s*"([^"]+)"/) || html.match(/projectId:\s*"([^"]+)"/);
 const emu  = /useEmulator\(/.test(html);
 const execM = html.match(/const APPS_SCRIPT_URL = '([^']*)'/);
 console.log('—');
@@ -29,6 +30,21 @@ console.log('useEmulator presente  :', emu);
 console.log('APPS_SCRIPT_URL        :', execM ? execM[1] : '(no encontrado)');
 // el exec debe ser localhost (emulador) o NO contener el id de prod
 if (execM && /AKfycbyM9yFDxmP/.test(execM[1])) { console.log('FAIL: APPS_SCRIPT_URL es el de producción'); fail = true; }
+
+// CLOUD: dist-site/ es TODO lo que se sube a Hosting de PRUEBAS → cada archivo servido debe estar limpio.
+const site = path.join(__dirname, 'dist-site');
+if (fs.existsSync(site)) {
+  const files = fs.readdirSync(site).filter(f => fs.statSync(path.join(site, f)).isFile());
+  console.log('—');
+  console.log('dist-site (archivos a desplegar): ' + files.join(', '));
+  for (const f of files) {
+    const t = fs.readFileSync(path.join(site, f), 'utf8');
+    for (const p of PROD) {
+      if (p.re.test(t)) { console.log('FAIL dist-site/' + f + ' contiene ' + p.label + '  <-- FUGA'); fail = true; }
+    }
+  }
+  if (!fail) console.log('ok   dist-site: 0 endpoints de producción en los ' + files.length + ' archivos servidos');
+}
 
 console.log('\n==== GUARD AISLAMIENTO: ' + (fail ? 'FALLÓ (hay fuga a producción)' : 'PASA (0 endpoints de producción)') + ' ====');
 process.exit(fail ? 1 : 0);

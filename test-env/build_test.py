@@ -116,6 +116,29 @@ if MODE == 'emulator':
         if src.exists(): shutil.copy(src, VEND / f)
         else: print('  OJO: no se encontró', src)
 
+# 6) CLOUD: ensamblar dist-site/ CURADO = lo ÚNICO que se despliega a Hosting de PRUEBAS.
+#    Solo el index de prueba + los hermanos ESTÁTICOS que el index referencia, cada uno depurado de
+#    cualquier string del proyecto de prod. EXCLUYE a propósito rutina.html, prueba-valoracion.html,
+#    manifest con refs de prod, ejemplos/ y pruebas/ (traen endpoints de prod y NO se validan aquí).
+if MODE == 'cloud':
+    SITE = HERE / 'dist-site'
+    if SITE.exists(): shutil.rmtree(SITE)
+    SITE.mkdir(parents=True)
+    (SITE / 'index.html').write_text(html, encoding='utf-8')
+    SIBLINGS = ['sinergia_v2.css', 'sinergia_v2.js', 'sinergia_fidelidad.css', 'sinergia_fidelidad.js',
+                'medidor-biomecanico.js', 'protocolos.json', 'manifest.webmanifest']
+    def _show(rel):
+        if CAND:
+            r = subprocess.run(['git', '-C', str(REPO), 'show', CAND + ':' + rel], capture_output=True, text=True)
+            if r.returncode == 0: return r.stdout
+        return (REPO / rel).read_text(encoding='utf-8')
+    for rel in SIBLINGS:
+        txt = _show(rel).replace(PROD_PROJECT, repl).replace('sinergia-staging-51c53', 'demo-sinergia-test')
+        for bad in [PROD_PROJECT, PROD_EXEC_ID]:
+            assert bad not in txt, 'FUGA en hermano servido %s -> %s' % (rel, bad)
+        (SITE / rel).write_text(txt, encoding='utf-8')
+    changes.append(('dist-site curado (index de prueba + %d hermanos limpios)' % len(SIBLINGS), 1))
+
 print('BUILD OK (TEST_TARGET=%s, candidato=%s) -> %s' % (MODE, CAND or 'working-tree', OUT / 'index.html'))
 for c,n in changes: print('  - %s: %s' % (c, n))
 # Prohibido: endpoints de PRODUCCIÓN específicos. (Un exec de PRUEBAS legítimo también está en
