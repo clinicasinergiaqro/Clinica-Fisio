@@ -1,0 +1,56 @@
+# Deploy del ENTORNO DE PRUEBAS al proyecto Firebase sinergia-pruebas (NO producción).
+# Se dispara al hacer push a la rama de infra o manualmente. Autenticación SEGURA:
+# usa el secreto de repositorio FIREBASE_SERVICE_ACCOUNT_PRUEBAS (JSON de una cuenta de servicio
+# del proyecto de PRUEBAS). El secreto se agrega en GitHub → Settings → Secrets, NUNCA por chat.
+# Mientras ese secreto no exista, el deploy se OMITE (verde, no es error).
+# Nunca toca producción: proyecto distinto + secreto distinto + rama distinta de main.
+name: Deploy entorno de pruebas (sinergia-pruebas)
+
+on:
+  push:
+    branches: [ claude/entorno-pruebas-emulador ]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-pruebas:
+    runs-on: ubuntu-latest
+    env:
+      HAS_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PRUEBAS != '' }}
+    steps:
+      - name: Aviso si falta el secreto
+        if: env.HAS_SA != 'true'
+        run: echo "Falta FIREBASE_SERVICE_ACCOUNT_PRUEBAS — se omite el deploy de pruebas (NO es error)."
+
+      - name: Checkout
+        if: env.HAS_SA == 'true'
+        uses: actions/checkout@v4
+
+      - name: Node
+        if: env.HAS_SA == 'true'
+        uses: actions/setup-node@v4
+        with: { node-version: '20' }
+
+      - name: Build cloud + guard de aislamiento + sobrescribir index.html
+        if: env.HAS_SA == 'true'
+        id: build
+        run: |
+          cd test-env
+          test -f test-cloud.config.json || { echo "::error::falta test-env/test-cloud.config.json (config del proyecto de pruebas)"; exit 1; }
+          TEST_TARGET=cloud python3 build_test.py
+          node guard-aislamiento.test.js
+          cp dist/index.html ../index.html
+          PID=$(node -e "console.log(require('./test-cloud.config.json').firebaseConfig.projectId)")
+          echo "pid=$PID" >> "$GITHUB_OUTPUT"
+          echo "Deploy a proyecto de pruebas: $PID"
+
+      - name: Deploy Hosting al proyecto de pruebas (canal live)
+        if: env.HAS_SA == 'true'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PRUEBAS }}
+          projectId: ${{ steps.build.outputs.pid }}
+          channelId: live

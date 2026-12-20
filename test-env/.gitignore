@@ -1,6 +1,7 @@
 # Generados / no versionados del entorno de pruebas
 dist/
 .vendor-src/
+.dl/
 node_modules/
 *.tgz
 *.jar

@@ -32,13 +32,19 @@ el SDK de Firebase y jspdf/html2canvas se **vendorizan** desde npm (gstatic/cdnj
   cross-device, expediente antiguo (compat), **lateralidad de zona secundaria** (Historia + `_rcRegionLado`
   + `_valReporteClinico`).
 - `t_integ2.cjs` (S7–S8) — recuperación de borrador SOAP, generación de PDF (jsPDF/html2canvas).
+- `t_pdf.cjs` — **PDF con el BOTÓN REAL** (`RPT_imprimirReporte`): captura la descarga y verifica el
+  archivo (`%PDF`, tamaño, páginas) con la lateralidad en el reporte capturado.
 
 ## Modo cloud (proyecto de pruebas de Carlos)
 1. Copia `test-cloud.config.example.json` → `test-cloud.config.json` con la config del proyecto de pruebas.
 2. `TEST_TARGET=cloud python3 -I build_test.py` → build apuntado al proyecto de pruebas (sin emulador).
 3. Desplegar `dist/` al Hosting del proyecto de pruebas (o preview) y abrirlo en el dispositivo.
 
-Ver `GUIA_FIREBASE_PRUEBAS.md` para los pasos de la cuenta Google.
+### Deploy cloud automatizado (seguro)
+`.github/workflows/test-deploy-pruebas.yml` construye el build cloud y lo despliega al Hosting del
+proyecto de pruebas al hacer push a esta rama, autenticado por el secreto de repo
+`FIREBASE_SERVICE_ACCOUNT_PRUEBAS` (nunca por chat). Si el secreto no existe, el deploy se omite (verde).
+Pasos de la cuenta Google en `GUIA_FIREBASE_PRUEBAS.md`.
 
 ## NO es producción
 Nada aquí se sirve en Hosting (`test-env/**` está en el `ignore` de `firebase.json`). El PR #729

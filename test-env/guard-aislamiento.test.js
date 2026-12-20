@@ -6,10 +6,11 @@ const dist = path.join(__dirname, 'dist', 'index.html');
 if (!fs.existsSync(dist)) { console.error('FAIL: no existe dist/index.html (corre build_test.py primero)'); process.exit(2); }
 const html = fs.readFileSync(dist, 'utf8');
 
+// Solo se prohíben los endpoints de PRODUCCIÓN específicos. Un exec de PRUEBAS legítimo también vive en
+// script.google.com/macros (otro id de deploy) → NO es fuga; por eso no se prohíbe el host genérico.
 const PROD = [
   { label: 'projectId de producción (clinicasinergia-ec2cf)', re: /clinicasinergia-ec2cf/ },
   { label: 'exec de Apps Script de producción (AKfycbyM9yFDxmP…)', re: /AKfycbyM9yFDxmP/ },
-  { label: 'cualquier /macros/ de Apps Script', re: /script\.google\.com\/macros/ },
 ];
 let fail = false;
 for (const p of PROD) {

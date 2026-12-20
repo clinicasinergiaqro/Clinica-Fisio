@@ -26,14 +26,15 @@ if MODE == 'cloud':
 
 html = SRC.read_text(encoding='utf-8'); orig = html; changes = []
 
-# 1) SDK Firebase de gstatic -> vendor local (gstatic está bloqueado en el sandbox)
-html, n = re.subn(r'https://www\.gstatic\.com/firebasejs/10\.12\.2/firebase-(\w+)-compat\.js',
-                  r'./vendor/firebase-\1-compat.js', html); changes.append(('sdk gstatic->vendor', n))
-# 1b) jsPDF (tag estático) + html2canvas (on-demand) de cdnjs -> vendor
-html, n = re.subn(r'https://cdnjs\.cloudflare\.com/ajax/libs/jspdf/2\.5\.1/jspdf\.umd\.min\.js',
-                  './vendor/jspdf.umd.min.js', html); changes.append(('jspdf cdnjs->vendor', n))
-html, n = re.subn(r'https://cdnjs\.cloudflare\.com/ajax/libs/html2canvas/1\.4\.1/html2canvas\.min\.js',
-                  './vendor/html2canvas.min.js', html); changes.append(('html2canvas cdnjs->vendor', n))
+# 1) VENDORIZAR el SDK/PDF solo en modo EMULADOR (el sandbox bloquea gstatic/cdnjs).
+#    En modo CLOUD el build corre en el dispositivo real de Carlos, con internet -> se dejan los CDN.
+if MODE == 'emulator':
+    html, n = re.subn(r'https://www\.gstatic\.com/firebasejs/10\.12\.2/firebase-(\w+)-compat\.js',
+                      r'./vendor/firebase-\1-compat.js', html); changes.append(('sdk gstatic->vendor', n))
+    html, n = re.subn(r'https://cdnjs\.cloudflare\.com/ajax/libs/jspdf/2\.5\.1/jspdf\.umd\.min\.js',
+                      './vendor/jspdf.umd.min.js', html); changes.append(('jspdf cdnjs->vendor', n))
+    html, n = re.subn(r'https://cdnjs\.cloudflare\.com/ajax/libs/html2canvas/1\.4\.1/html2canvas\.min\.js',
+                      './vendor/html2canvas.min.js', html); changes.append(('html2canvas cdnjs->vendor', n))
 
 # 2) firebaseConfig de PRODUCCIÓN -> backend de PRUEBAS
 PROD_BLOCK = re.search(r'const firebaseConfig = \{.*?\};\s*\n\s*firebase\.initializeApp\(firebaseConfig\);', html, re.S)
@@ -78,20 +79,22 @@ changes.append(('service worker OFF', n))
 
 (OUT / 'index.html').write_text(html, encoding='utf-8')
 
-VEND = OUT / 'vendor'; VEND.mkdir(exist_ok=True)
-# Fuente de los vendored (SDK Firebase compat + jspdf + html2canvas). setup.sh la crea con `npm pack`.
-# Override con TEST_VENDOR_SRC si están en otro lado.
-PKG = pathlib.Path(os.environ.get('TEST_VENDOR_SRC', str(HERE / '.vendor-src' / 'package')))
-assert (PKG / 'firebase-app-compat.js').exists(), 'faltan los vendored en %s — corre setup.sh primero' % PKG
-for f in ['firebase-app-compat.js','firebase-auth-compat.js','firebase-firestore-compat.js','firebase-storage-compat.js']:
-    shutil.copy(PKG / f, VEND / f)
-for f in ['jspdf.umd.min.js','html2canvas.min.js']:
-    src = PKG / 'dist' / f
-    if src.exists(): shutil.copy(src, VEND / f)
-    else: print('  OJO: no se encontró', src)
+if MODE == 'emulator':
+    VEND = OUT / 'vendor'; VEND.mkdir(exist_ok=True)
+    # Fuente de los vendored (SDK Firebase compat + jspdf + html2canvas). setup.sh la crea con `npm pack`.
+    PKG = pathlib.Path(os.environ.get('TEST_VENDOR_SRC', str(HERE / '.vendor-src' / 'package')))
+    assert (PKG / 'firebase-app-compat.js').exists(), 'faltan los vendored en %s — corre setup.sh primero' % PKG
+    for f in ['firebase-app-compat.js','firebase-auth-compat.js','firebase-firestore-compat.js','firebase-storage-compat.js']:
+        shutil.copy(PKG / f, VEND / f)
+    for f in ['jspdf.umd.min.js','html2canvas.min.js']:
+        src = PKG / 'dist' / f
+        if src.exists(): shutil.copy(src, VEND / f)
+        else: print('  OJO: no se encontró', src)
 
 print('BUILD OK (TEST_TARGET=%s) -> %s' % (MODE, OUT / 'index.html'))
 for c,n in changes: print('  - %s: %s' % (c, n))
-for bad in [PROD_PROJECT, PROD_EXEC_ID, 'script.google.com/macros']:
+# Prohibido: endpoints de PRODUCCIÓN específicos. (Un exec de PRUEBAS legítimo también está en
+# script.google.com/macros pero con OTRO id de deploy — eso NO es fuga.)
+for bad in [PROD_PROJECT, PROD_EXEC_ID]:
     assert bad not in html, 'FUGA: quedó endpoint de prod -> %s' % bad
 print('  sanity: 0 endpoints de producción en el build')
