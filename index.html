@@ -2,24 +2,6 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<!-- SINERGIA QA MASTER: sin conexiones de datos ni acceso al almacenamiento de expedientes reales. -->
-<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; object-src 'none'; worker-src 'none'">
-<script>
-(function(){
-  var prefix='qaMasterV2::';
-  function scoped(store){
-    function keys(){var a=[];for(var i=0;i<store.length;i++){var k=store.key(i);if(k&&k.indexOf(prefix)===0)a.push(k.slice(prefix.length));}return a;}
-    return {getItem:function(k){return store.getItem(prefix+k)},setItem:function(k,v){store.setItem(prefix+k,v)},removeItem:function(k){store.removeItem(prefix+k)},clear:function(){keys().forEach(function(k){store.removeItem(prefix+k)})},key:function(i){return keys()[i]||null},get length(){return keys().length}};
-  }
-  try {
-    var ls=scoped(window.localStorage),ss=scoped(window.sessionStorage),idb=window.indexedDB;
-    Object.defineProperty(window,'localStorage',{value:ls,configurable:false});
-    Object.defineProperty(window,'sessionStorage',{value:ss,configurable:false});
-    Object.defineProperty(window,'indexedDB',{value:{open:function(n,v){return v===undefined?idb.open(prefix+n):idb.open(prefix+n,v)},deleteDatabase:function(n){return idb.deleteDatabase(prefix+n)},cmp:idb.cmp.bind(idb)},configurable:false});
-    window.__qaMasterIsolated=true;
-  }catch(e){window.__qaMasterIsolated=false;console.error('QA isolation unavailable');}
-})();
-</script>
 <style>
 .qa-interview .hc-q,.qa-interview .form-label{color:#203653!important;font-weight:700}
 .qa-interview .form-input::placeholder{color:#7e8da1}
@@ -26693,7 +26675,7 @@ async function guardarNuevoPaciente(){
       try{ _altaDraftFinalizarGuardado(); }catch(_){}   // [FASE 1.1] cancela autosaves + sella huella del alta guardada
       borrarBorradorNuevoSiGuardado();
       if(typeof _sinRespaldoDel==='function') _sinRespaldoDel(nuevo.id);   // [RESPALDO] Sheets confirmó → respaldado
-      showToast('✅ Historia clínica guardada en réplica (simulación local)','success');
+      showToast('✅ Historia clínica guardada y subida a la nube','success');
     } else {
       _nube.sheetDone=true;
       // FIX "subir al instante" (caso María Teresa/Dafne): si la nube NO confirmó, ENCOLAR el alta en
