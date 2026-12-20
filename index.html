@@ -14573,7 +14573,9 @@ function renderExpediente(tab='historia'){
         const zL = hc.zonaPrincipal==='otra' ? (hc.zonaPrincipalOtra||'Otra zona') : _hcLabelZona(hc.zonaPrincipal||'');
         const ladoL = {izquierdo:'Izquierdo',derecho:'Derecho',ambos:'Ambos',central:'Centro / línea media'}[hc.lado]||'';
         const irrL = hc.irradiacion==='Otra…' ? (hc.irradiacionOtra||'Otra') : (hc.irradiacion||'');
-        const secL = (Array.isArray(hc.zonasSecundarias)&&hc.zonasSecundarias.length) ? hc.zonasSecundarias.map(function(z){return _hcLabelZona(z);}).filter(Boolean).join(', ') : '';
+        const _szl = (hc.zonasSecundariasLado&&typeof hc.zonasSecundariasLado==='object') ? hc.zonasSecundariasLado : {};
+        // [FASE 1.4] la zona secundaria se muestra CON su lado independiente (ej. "Hombro · Izquierdo")
+        const secL = (Array.isArray(hc.zonasSecundarias)&&hc.zonasSecundarias.length) ? hc.zonasSecundarias.map(function(z){var zl=_hcLabelZona(z); if(!zl)return ''; var ld=_szl[z]; return zl+(ld?(' · '+ld):'');}).filter(Boolean).join(', ') : '';
         let r='';
         if(zL) r+=`<div class="field-row"><div class="field-label">Zona</div><div class="field-value">${escapeHTML(zL+(ladoL?(' · '+ladoL):''))}</div></div>`;
         if(hc.desdeCuando) r+=`<div class="field-row"><div class="field-label">Desde cuándo</div><div class="field-value narrative">${escapeHTML(hc.desdeCuando)}</div></div>`;
@@ -24729,7 +24731,11 @@ function _rcRegionLado(p){
   var hs=(typeof _valHallazgos==='function')?_valHallazgos(p):[]; var zlSet=[];
   hs.forEach(function(h){ var k=(h.zona||'')+'|'+(h.lado||''); if(h.zona&&zlSet.indexOf(k)<0) zlSet.push(k); });
   if(!zlSet.length){ var mo=(p&&p.motivo)||{}; var zp=_soapClinVal(mo.zonaPrincipal), lp=_soapClinVal(mo.lado); if(zp) zlSet.push(zp+'|'+(lp||'')); }
-  return zlSet.map(function(k){ var pz=k.split('|'); var zl=(typeof _vcapZS==='function')?_vcapZS(pz[0]):pz[0]; var ld=pz[1]?_vcapLadoConc(pz[1], !_rcRegFem(zl)):''; return zl+(ld?(' '+ld):''); }).join(' · ')||'no documentada';
+  var _base=zlSet.map(function(k){ var pz=k.split('|'); var zl=(typeof _vcapZS==='function')?_vcapZS(pz[0]):pz[0]; var ld=pz[1]?_vcapLadoConc(pz[1], !_rcRegFem(zl)):''; return zl+(ld?(' '+ld):''); });
+  // [FASE 1.4] zona(s) secundaria(s) CON lado independiente → el reporte del expediente ya NO las omite
+  // (gated: solo las que tienen lado — el detalle de lateralidad reportado; dedup contra las ya listadas).
+  try{ var _mz=(p&&p.motivo)||{}, _sz=Array.isArray(_mz.zonasSecundarias)?_mz.zonasSecundarias:[], _szl=_mz.zonasSecundariasLado||{}; _sz.forEach(function(zk){ if(!_szl[zk]) return; var zl=(typeof _vcapZS==='function')?_vcapZS(zk):zk; if(!zl) return; var ld=_vcapLadoConc(_szl[zk], !_rcRegFem(zl)); var disp=zl+(ld?(' '+ld):''); var low=String(zl).toLowerCase(); if(!_base.some(function(x){return String(x).toLowerCase().indexOf(low)===0;})) _base.push(disp); }); }catch(_){}
+  return _base.join(' · ')||'no documentada';
 }
 // Tiempos clínicos (FUENTE ÚNICA, compartida por ambos reportes) — SOLO datos existentes, nunca inventa.
 function _rcTiemposClinicos(p, notas, hoyISO){
@@ -26616,6 +26622,13 @@ async function guardarNuevoPaciente(){
     var _oExtra=['Inflamación: '+nuevo.valoracion.inflamacion,'Marcha/postura: '+(_qaMaStrip(nuevo.valoracion.marcha,nuevo.valoracion.marchaEval,'Marcha y apoyo: ')||(nuevo.valoracion.marchaEval?'Ver registro estructurado':'No evaluada')),
       'Flexibilidad: '+nuevo.valoracion.flexibilidad,'Pruebas: '+nuevo.valoracion.pruebasEspeciales,
       'Palpación: '+nuevo.valoracion.palpacion].join(' · ');
+    // [FASE 1.4 2026-12-20] zona(s) secundaria(s) CON lado independiente → quedan en la SOAP inicial
+    // (nota de valoración). Gated: solo cuando una secundaria tiene lado (multirregional); un alta de una
+    // sola zona o secundaria sin lado deja la O byte-idéntica. No regenera notas existentes (es snapshot).
+    try{ var _szN=Array.isArray(nuevo.motivo&&nuevo.motivo.zonasSecundarias)?nuevo.motivo.zonasSecundarias:[], _szlN=(nuevo.motivo&&nuevo.motivo.zonasSecundariasLado)||{};
+      var _relN=_szN.filter(function(zk){return _szlN[zk];}).map(function(zk){ var zl=(typeof _vcapZS==='function')?_vcapZS(zk):zk; if(!zl)return ''; var ld=_vcapLadoConc(_szlN[zk], !_rcRegFem(zl)); return zl+(ld?(' '+ld):''); }).filter(Boolean).join(' · ');
+      if(_relN) _oExtra='Zonas relacionadas: '+_relN+' · '+_oExtra;
+    }catch(_){}
     // DERMATO: resumen en la O de la nota de valoración (fail-safe, no rompe el alta)
     try{ var _dmx=nuevo.valoracion&&nuevo.valoracion.dermato;
       if(_dmx&&_dmx.es){ var _dmv=function(l,x){ x=String(x==null?'':x); return (x&&x.indexOf('No evaluad')!==0&&x!=='No especificado')?(l+x):''; };
