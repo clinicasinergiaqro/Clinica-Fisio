@@ -19,9 +19,12 @@ firebase setup:emulators:storage   >/dev/null 2>&1 || true
 # En CI (GitHub Actions) instalar el navegador de Playwright. En el sandbox ya viene preinstalado
 # (y el CDN está bloqueado), así que solo en CI.
 if [ -n "$CI" ]; then
-  echo "== CI: Playwright chromium + poppler/tesseract (verificación visual del PDF) =="
-  npm i -g playwright@1.47.2 >/dev/null 2>&1 || npm i -g playwright >/dev/null 2>&1 || true
-  npx --yes playwright install --with-deps chromium || true
+  echo "== CI: Playwright (módulo LOCAL de package.json + chromium) + poppler/tesseract (verificación visual del PDF) =="
+  # El módulo debe quedar en ./node_modules para que `require('playwright')` resuelva desde los *.cjs
+  # (en el sandbox ya es global; un `npm i -g` NO lo resuelve con require bare). CWD aquí = test-env.
+  npm install --no-audit --no-fund
+  # Navegador del MISMO módulo local (CWD=test-env → usa ./node_modules/.bin/playwright, versión que casa).
+  npx playwright install --with-deps chromium || true
   sudo apt-get update -q >/dev/null 2>&1 || true
   sudo apt-get install -y -q poppler-utils tesseract-ocr tesseract-ocr-spa >/dev/null 2>&1 || true
 fi
