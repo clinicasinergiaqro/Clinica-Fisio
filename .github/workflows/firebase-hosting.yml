@@ -23,8 +23,15 @@ jobs:
         run: echo "Falta el secreto FIREBASE_SERVICE_ACCOUNT — se omite el deploy (esto NO es un error)."
 
       - name: Checkout
-        if: env.HAS_SA == 'true'
         uses: actions/checkout@v4
+
+      # GATE ANTI-RÉPLICA (bloquea el deploy si falla). index.html de producción NUNCA debe
+      # arrastrar el aislamiento de la página de prueba (CSP connect-src 'none', redefinición de
+      # localStorage/sessionStorage/indexedDB, prefijo qaMasterV2::, window.__qaMasterIsolated, ni el
+      # toast de "simulación local"). Si alguno reaparece, este paso falla (rojo) y el deploy NO corre.
+      # Sin continue-on-error → su fallo detiene el despliegue. node viene preinstalado en ubuntu-latest.
+      - name: Guard anti-réplica (pre-deploy)
+        run: node pruebas/guard-sin-replica.test.js
 
       - name: Deploy a Firebase Hosting (canal live)
         if: env.HAS_SA == 'true'
