@@ -24257,7 +24257,11 @@ var _HC_IRRAD = {
   cabeza_mandibula:['No, local','A la sien / temporal','Al oído','A la mandíbula (ATM)','A la nuca / cuello']
 };
 function _hcLabelZona(v){ for(var i=0;i<_HC_ZONAS.length;i++){ if(_HC_ZONAS[i][0]===v) return _HC_ZONAS[i][1]; } return v==='otra'?'Otra':''; }
-function _hcReset(){ window._HC = {zona:null,zonaOtra:'',lado:null,sec:[],desde:null,irrad:null,tray:null,comp:null,irrit:null}; }
+function _hcReset(){ window._HC = {zona:null,zonaOtra:'',lado:null,sec:[],secLado:{},desde:null,irrad:null,tray:null,comp:null,irrit:null}; }
+// [FASE 1.4 2026-12-20] lado INDEPENDIENTE por zona secundaria. _HC.secLado = { zonaKey: 'Izquierdo'|'Derecho'|'Bilateral' }.
+function _hcSecLado(z,l){ var st=window._HC; if(!st) return; if(!st.secLado||typeof st.secLado!=='object') st.secLado={}; st.secLado[z]=(st.secLado[z]===l?'':l); if(typeof marcarDirty==='function') marcarDirty(); try{ _hcRenderSecundarias(); }catch(_){} }
+// Al guardar: solo el lado de las zonas secundarias REALMENTE seleccionadas (no arrastra lados de zonas deseleccionadas).
+function _hcSecLadoLimpio(hc){ var o={}, sec=Array.isArray(hc&&hc.sec)?hc.sec:[], sl=(hc&&hc.secLado)||{}; sec.forEach(function(z){ if(sl[z]) o[z]=sl[z]; }); return o; }
 function _hcChip(g,v,label,multi){
   var st=window._HC||{}; var on = multi ? (st[g]||[]).indexOf(v)!==-1 : st[g]===v;
   return '<button type="button" class="hc-chip'+(on?' on':'')+'" data-g="'+g+'" data-v="'+String(v).replace(/"/g,'&quot;')+'"'+(multi?' data-multi="1"':'')+' onclick="_hcTap(this)">'+escapeHTML(label)+'</button>';
@@ -24278,7 +24282,7 @@ function _hcRemarcarChips(){
 function _hcTap(el){
   if(!window._HC) _hcReset();
   var g=el.getAttribute('data-g'), v=el.getAttribute('data-v'), multi=el.getAttribute('data-multi')==='1', st=window._HC;
-  if(multi){ var a=st[g]||[]; var i=a.indexOf(v); if(i>=0) a.splice(i,1); else a.push(v); st[g]=a; el.classList.toggle('on'); if(typeof marcarDirty==='function') marcarDirty(); return; }
+  if(multi){ var a=st[g]||[]; var i=a.indexOf(v); if(i>=0) a.splice(i,1); else a.push(v); st[g]=a; el.classList.toggle('on'); if(typeof marcarDirty==='function') marcarDirty(); if(g==='sec'){ try{ _hcRenderSecundarias(); }catch(_){} } return; }
   var apaga = (st[g]===v);
   st[g] = apaga ? null : v;
   var cont=el.parentNode; if(cont){ Array.prototype.forEach.call(cont.querySelectorAll('.hc-chip'), function(b){ b.classList.remove('on'); }); }
@@ -24301,7 +24305,23 @@ function _hcRenderSecundarias(){
   var st=window._HC||{}, prin=st.zona;
   // La zona principal NO debe ofrecerse como "otra zona" (ya está capturada arriba).
   if(prin && prin!=='otra' && Array.isArray(st.sec)){ st.sec=st.sec.filter(function(x){ return x!==prin; }); }
-  wrap.innerHTML=_HC_ZONAS.filter(function(z){ return z[0]!==prin; }).map(function(z){ return _hcChip('sec',z[0],z[1],true); }).join('');
+  if(!st.secLado||typeof st.secLado!=='object') st.secLado={};
+  var html=_HC_ZONAS.filter(function(z){ return z[0]!==prin; }).map(function(z){ return _hcChip('sec',z[0],z[1],true); }).join('');
+  // [FASE 1.4 2026-12-20] Lado INDEPENDIENTE por cada zona secundaria seleccionada: NO se infiere del lado
+  // principal ni se fuerza bilateral. Son zonas RELACIONADAS al MISMO motivo; una lesión aparte va como
+  // motivo independiente. Se limpia el lado de zonas deseleccionadas para no arrastrar datos.
+  var sel=(Array.isArray(st.sec)?st.sec:[]).filter(function(x){ return x!==prin; });
+  try{ Object.keys(st.secLado).forEach(function(k){ if(sel.indexOf(k)<0) delete st.secLado[k]; }); }catch(_){}
+  if(sel.length){
+    html+='<div id="hc-sec-lado-wrap" style="margin-top:9px;padding-top:7px;border-top:1px dashed var(--gray-200)">';
+    sel.forEach(function(z){
+      var lab=_hcLabelZona(z)||z, cur=(st.secLado&&st.secLado[z])||'';
+      html+='<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:5px 0"><span style="font-size:12px;color:var(--gray-500);min-width:104px">'+escapeHTML(lab)+'</span>'+
+        ['Izquierdo','Derecho','Bilateral'].map(function(l){ return '<button type="button" class="hc-chip'+(cur===l?' on':'')+'" style="padding:3px 10px;font-size:11.5px" onclick="_hcSecLado(\''+z+'\',\''+l+'\')">'+l+'</button>'; }).join('')+'</div>';
+    });
+    html+='<div style="font-size:11px;color:var(--gray-400);margin-top:5px;line-height:1.35">Zonas <b>relacionadas al mismo motivo</b> (opcional su lado). Si es una lesión <b>aparte</b>, créala como motivo independiente desde el expediente.</div></div>';
+  }
+  wrap.innerHTML=html;
 }
 function _hcMostrarSec(){
   var btn=document.getElementById('hc-sec-btn'); if(btn) btn.style.display='none';
@@ -24524,7 +24544,7 @@ function _vcapBodyPrb(S){ if(S.estado!=='real'){ return S.estado==='noeval'?_vca
 }
 function _vcapPrbOpen(name,cat){_VCAP.prb.build={name:name,custom:'',res:'',lado:_qaSide('prb'),resp:'',zona:_vcapSecZona('prb'),categoria:cat?'otros':''};_vcapRenderSec('prb');}
 function _vcapPrbB(k,v){var b=_VCAP.prb.build;b[k]=(b[k]===v?'':v);_vcapRenderSec('prb');}
-function _vcapPrbAdd(){var b=_VCAP.prb.build;if(_vcapFaltanPrb(b).length)return;var name=b.name==='Otra'?b.custom.trim():b.name,zs=_vcapZS(b.zona);var line=name+(zs?' ('+zs+')':'')+' '+b.lado.toLowerCase()+': '+b.res.toLowerCase();if(b.resp)line+=' — '+b.resp;if(!_qaPrbDup(name,line))return;_vcapPushEst('prb',{prueba:name,resultado:b.res,respuesta:(b.resp||''),lado:b.lado,zona:b.zona,categoria:(b.categoria||''),texto:line});_vcapAppend('prb',line);_VCAP.prb.estado='real';_VCAP.prb.build=null;_vcapRenderSec('prb');}
+function _vcapPrbAdd(){var b=_VCAP.prb.build;if(_vcapFaltanPrb(b).length)return;var name=b.name==='Otra'?b.custom.trim():b.name,zs=_vcapZS(b.zona);var line=name+(zs?' ('+zs+')':'')+' '+b.lado.toLowerCase()+': '+b.res.toLowerCase();if(b.resp)line+=' — '+b.resp;if(!_qaPrbDup(name,line)){/* [FASE 1.2 2026-12-20] duplicado (exacto, o el usuario confirmó en el diálogo que es el mismo) → CERRAR el constructor. Antes quedaba abierto y disparaba la FALSA advertencia "hallazgo a medio capturar" al Crear. No se pierde nada: el idéntico ya está capturado, y el confirm ya obtuvo la decisión del usuario. */_VCAP.prb.build=null;if((_VCAP_EST.prb||[]).length)_VCAP.prb.estado='real';_vcapRenderSec('prb');return;}_vcapPushEst('prb',{prueba:name,resultado:b.res,respuesta:(b.resp||''),lado:b.lado,zona:b.zona,categoria:(b.categoria||''),texto:line});_vcapAppend('prb',line);_VCAP.prb.estado='real';_VCAP.prb.build=null;_vcapRenderSec('prb');}
 /* ---- CAPA ESTRUCTURADA: valoracion.hallazgos[] (conecta alta → SOAP → reporte) ---- */
 var _VCAP_EST={sig:[],pal:[],prb:[]};
 function _vcapHoyISO(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
@@ -24785,6 +24805,8 @@ function _valReporteClinico(p){
   var zlSet=[]; hs.forEach(function(h){ var z=h.zona||'', l=h.lado||''; var k=z+'|'+l; if(z&&zlSet.indexOf(k)<0) zlSet.push(k); });
   if(!zlSet.length){ var zp=_soapClinVal(p.motivo&&p.motivo.zonaPrincipal), lp=_soapClinVal(p.motivo&&p.motivo.lado); if(zp) zlSet.push(zp+'|'+lp); }
   var regionTxt=zlSet.map(function(k){ var pz=k.split('|'); var zl=(typeof _vcapZS==='function')?_vcapZS(pz[0]):pz[0]; var ld=pz[1]?_vcapLadoConc(pz[1], !_rcRegFem(zl)):''; return zl+(ld?(' '+ld):''); }).join(' · ')||'no documentada'; // concordancia: "cervical derecha", "hombro derecho"
+  // [FASE 1.4] zonas secundarias (relacionadas al mismo motivo) con su lado independiente → ya NO se omiten
+  try{ var _mz=(p&&p.motivo)||{}, _sz=Array.isArray(_mz.zonasSecundarias)?_mz.zonasSecundarias:[], _szl=_mz.zonasSecundariasLado||{}; if(_sz.length){ var _rel=_sz.map(function(zk){ var zl=(typeof _vcapZS==='function')?_vcapZS(zk):zk; var ld=_szl[zk]?_vcapLadoConc(_szl[zk], !_rcRegFem(zl)):''; return zl+(ld?(' '+ld):''); }).filter(Boolean).join(' · '); if(_rel) regionTxt += ' · zonas relacionadas: '+_rel; } }catch(_){}
   // EVA inicial y última registrada (con fecha)
   var evaIni=_soapClinVal(V.eva);
   var evaUlt=null; for(var i=notas.length-1;i>=0;i--){ var n=notas[i]; var hasI=(n.evaI!=null&&n.evaI!==''), hasF=(n.evaF!=null&&n.evaF!==''); if(hasI||hasF){ evaUlt={entrada:(hasI?n.evaI:null), salida:(hasF?n.evaF:null), fecha:n.fecha, num:(Number(n.num)||null)}; break; } }
@@ -25808,6 +25830,8 @@ function renderNuevoPaciente(){
     if(typeof _posopInit==='function'){ try{ _posopInit(_edP2&&_edP2.valoracion&&_edP2.valoracion.postop); }catch(_e){ console.warn('[POSOP] init',_e&&_e.message); } }  // seguimiento posoperatorio (contextual; restaura en edición)
     // EDICIÓN: re-marcar zona/lado/irradiación ya con _HC precargado (los de lado son inline).
     if(_edP2 && typeof _hcRemarcarChips==='function') _hcRemarcarChips();
+    // [FASE 1.4] re-pintar zonas secundarias + su lado independiente con _HC.secLado ya precargado.
+    if(_edP2 && typeof _hcRenderSecundarias==='function'){ try{ _hcRenderSecundarias(); }catch(_){} }
     // AUDITORÍA C1: tras el prefill, ofrecer recuperar una edición a medio hacer (bloqueo/cierre previo).
     if(_edP2 && window._nuevoEditPid && typeof cargarBorradorEdicionValoracionSiExiste==='function') cargarBorradorEdicionValoracionSiExiste(window._nuevoEditPid);
     if(typeof _mostrarBuildTag==='function') _mostrarBuildTag();
@@ -25856,7 +25880,8 @@ function _prefillNuevoDesdePaciente(p){
   S('n-limitaciones', dxf.limitaciones&&dxf.limitaciones!=='Pendiente'?dxf.limitaciones:'');
   // _HC estructurado
   window._HC={ zona:hc.zonaPrincipal||null, zonaOtra:hc.zonaPrincipalOtra||'', lado:hc.lado||null,
-    sec:Array.isArray(hc.zonasSecundarias)?hc.zonasSecundarias.slice():[], desde:null,
+    sec:Array.isArray(hc.zonasSecundarias)?hc.zonasSecundarias.slice():[],
+    secLado:(hc.zonasSecundariasLado&&typeof hc.zonasSecundariasLado==='object')?Object.assign({},hc.zonasSecundariasLado):{}, desde:null,
     irrad:hc.irradiacion||null, tray:null, comp:null, irrit:null };
   S('hc-desde-texto', hc.desdeCuando||'');
   S('hc-zona-otra', hc.zonaPrincipalOtra||'');
@@ -26397,7 +26422,7 @@ async function guardarNuevoPaciente(){
       // RED DE SEGURIDAD: espejo de la estructura del motivo DENTRO de motivo (que nunca se pierde en
       // la nube). Si motivoHC llegara vacío al recargar, sanearPaciente lo reconstruye desde aquí.
       zonaPrincipal:_hc.zona||null, zonaPrincipalOtra:(_hc.zona==='otra')?(_hcZonaOtra||null):null,
-      lado:_hc.lado||null, zonasSecundarias:Array.isArray(_hc.sec)?_hc.sec.slice():[],
+      lado:_hc.lado||null, zonasSecundarias:Array.isArray(_hc.sec)?_hc.sec.slice():[], zonasSecundariasLado:_hcSecLadoLimpio(_hc),
       desdeCuando:_hcDesdeTexto||null, irradiacion:_hc.irrad||null,
       irradiacionOtra:(_hc.irrad==='Otra…')?(_hcIrradOtra||null):null},
     // Historia clínica híbrida (Fase 1): datos estructurados del motivo. El relato (padecimiento)
@@ -26409,6 +26434,7 @@ async function guardarNuevoPaciente(){
       zonaPrincipalOtra: (_hc.zona==='otra') ? (_hcZonaOtra||null) : null,
       lado: _hc.lado||null,
       zonasSecundarias: Array.isArray(_hc.sec) ? _hc.sec.slice() : [],
+      zonasSecundariasLado: _hcSecLadoLimpio(_hc),
       desdeCuando: _hcDesdeTexto||null,
       irradiacion: _hc.irrad||null,
       irradiacionOtra: (_hc.irrad==='Otra…') ? (_hcIrradOtra||null) : null,
@@ -26516,7 +26542,7 @@ async function guardarNuevoPaciente(){
         // no se incluían en el merge → la edición se descartaba en silencio. Se agregan.
         mecanismo:nuevo.motivo.mecanismo, evolucion:nuevo.motivo.evolucion,
         zonaPrincipal:nuevo.motivo.zonaPrincipal, zonaPrincipalOtra:nuevo.motivo.zonaPrincipalOtra, lado:nuevo.motivo.lado,
-        zonasSecundarias:nuevo.motivo.zonasSecundarias, desdeCuando:nuevo.motivo.desdeCuando, irradiacion:nuevo.motivo.irradiacion, irradiacionOtra:nuevo.motivo.irradiacionOtra});
+        zonasSecundarias:nuevo.motivo.zonasSecundarias, zonasSecundariasLado:nuevo.motivo.zonasSecundariasLado, desdeCuando:nuevo.motivo.desdeCuando, irradiacion:nuevo.motivo.irradiacion, irradiacionOtra:nuevo.motivo.irradiacionOtra});
       // AUDITORÍA: fusionar motivoHC preservando la fecha de captura ORIGINAL del episodio (capturadoEn)
       // y la versión; el nuevo.motivoHC las fija a HOY/1 siempre → sin esto se degradaba el metadato.
       _ep.motivoHC=Object.assign({}, _ep.motivoHC||{}, nuevo.motivoHC||{}, {
@@ -26544,6 +26570,7 @@ async function guardarNuevoPaciente(){
     if(!Array.isArray(_ep.historialCambios)) _ep.historialCambios=[];
     _ep.historialCambios.push({usuario:currentUser.name, seccion:'valoracion', fecha:todayFmt(), accion:'Editó la valoración completa'});
     window._nuevoEditPid=null;
+    try{ _altaDraftFinalizarGuardado(); }catch(_){}   // [FASE 1.1] cancela autosaves + sella (evita que un re-write tardío contamine la clave de CREAR)
     borrarBorradorNuevoSiGuardado();
     if(typeof window._FST_invalidarVistaPacientes==='function') window._FST_invalidarVistaPacientes();
     // AUDITORÍA: declarar camposHist explícito. Sin esto, en un paciente HISTÓRICO (mig_pac_) saveDB
@@ -26669,6 +26696,7 @@ async function guardarNuevoPaciente(){
     if(res && res.ok){
       _nube.sheetDone=true; _nube.sheetOk=true; _nube._msgEmitido=true;   // el Sheet (nube durable) confirmó → su ✅ es el mensaje final
       try{ _altaPendienteDel(nuevo.id); }catch(_){}
+      try{ _altaDraftFinalizarGuardado(); }catch(_){}   // [FASE 1.1] cancela autosaves + sella huella del alta guardada
       borrarBorradorNuevoSiGuardado();
       if(typeof _sinRespaldoDel==='function') _sinRespaldoDel(nuevo.id);   // [RESPALDO] Sheets confirmó → respaldado
       showToast('✅ Historia clínica guardada en réplica (simulación local)','success');
@@ -27979,6 +28007,50 @@ const CAMPOS_NUEVO=['n-nombre','n-fechanac','n-edad','n-sexo','n-telefono','n-te
 function _draftKeyNuevo(){
   return window._nuevoEditPid ? (DRAFT_NUEVO+'_edit_'+String(window._nuevoEditPid)) : DRAFT_NUEVO;
 }
+// [FASE 1.1 — carrera del autoguardado del alta, 2026-12-20] Un alta YA GUARDADA no debe volver a
+// ofrecerse como "borrador sin guardar" (ni recuperar datos del paciente ANTERIOR), aunque un autosave con
+// retraso la reescriba o el espejo IndexedDB llegue tarde. Se sella la HUELLA de contenido del alta recién
+// guardada (SHA-256, mismo patrón aprobado del borrador SOAP) y el cargador descarta EN SILENCIO un borrador
+// cuya huella coincide; un borrador DISTINTO (otra alta a medio llenar) NO coincide → se ofrece normal.
+// Es content-based (no ventana de tiempo) → no descarta un borrador legítimo posterior.
+function _buildAltaDraftData(){
+  const data={};
+  try{
+    CAMPOS_NUEVO.forEach(function(id){ data[id]=getVal(id); });
+    data._nEvaVal=_nEvaVal;
+    data._implantes=getChecks('sc-implante'); data._condiciones=getChecks('sc-condicion'); data._banderas=getChecks('sc-bandera');
+    data._HC=(window._HC&&typeof window._HC==='object')?Object.assign({},window._HC):null;
+    var _ckv=function(id){ var el=document.getElementById(id); return !!(el&&el.checked); };
+    data._consents={datos:_ckv('n-consent-datos'),imagen:_ckv('n-consent-imagen'),wa:_ckv('n-consent-wa'),waRec:_ckv('n-wa-recordatorios'),waEj:_ckv('n-wa-ejercicios')};
+    data._altaEstudios=Array.isArray(window._altaEstudios)?window._altaEstudios:[];
+    data._altaMediaAntes=Array.isArray(window._altaMediaAntes)?window._altaMediaAntes:[];
+    data._altaPid=window._altaPid||'';
+    try{ data._vcap=(typeof window._altaVcapSnap==='function')?window._altaVcapSnap():null; }catch(_){}
+    try{ data._medCond=(window._medCondVals&&typeof window._medCondVals==='object')?Object.assign({},window._medCondVals):null; }catch(_){}
+    data._editPid=window._nuevoEditPid||'';
+  }catch(_){}
+  return data;
+}
+function _altaDraftFirma(src){
+  try{
+    var d=src||_buildAltaDraftData(), c={};
+    // Firma SOLO el contenido clínico tecleado; ignora refs volátiles (media/estudios/pid/editPid) para que
+    // la huella del alta guardada y la del sobrante coincidan aunque esas refs difieran.
+    Object.keys(d).forEach(function(k){ if(k==='_altaEstudios'||k==='_altaMediaAntes'||k==='_altaPid'||k==='_editPid') return; c[k]=d[k]; });
+    if(typeof _sha256Hex!=='function'||typeof _soapStableStr!=='function') return '';
+    return 'a1:'+_sha256Hex(_soapStableStr(c));
+  }catch(_){ return ''; }
+}
+var _ALTA_DRAFT_SELLO='sinergia_alta_draft_cleared';
+function _altaDraftSellar(src){ try{ var sig=_altaDraftFirma(src); if(!sig) return; localStorage.setItem(_ALTA_DRAFT_SELLO, JSON.stringify({ts:Date.now(), sig:sig})); }catch(_){} }
+function _altaDraftSello(){ try{ var r=localStorage.getItem(_ALTA_DRAFT_SELLO); return r?JSON.parse(r):null; }catch(_){ return null; } }
+// Llamar SOLO tras un guardado EXITOSO del alta (crear o editar): cancela autosaves pendientes y sella la
+// huella del contenido guardado para que no se re-ofrezca como "sin guardar".
+function _altaDraftFinalizarGuardado(){
+  try{ if(typeof timerBorradorNuevo!=='undefined') clearTimeout(timerBorradorNuevo); }catch(_){}
+  try{ if(typeof _borradorAltaTimer!=='undefined') clearTimeout(_borradorAltaTimer); }catch(_){}
+  try{ _altaDraftSellar(_buildAltaDraftData()); }catch(_){}
+}
 function guardarBorradorNuevo(){
   try{
     const data={};
@@ -28063,6 +28135,18 @@ async function cargarBorradorNuevoSiExiste(){
     try{ if(typeof idbGet==='function'){ var rawI=await idbGet('__draft__'+DRAFT_NUEVO); if(rawI){ dIDB=JSON.parse(rawI); } } }catch(_){ dIDB=null; }
     var draft=(dIDB && (!dLS || (dIDB.updatedAt||0)>(dLS.updatedAt||0))) ? dIDB : dLS;
     if(!draft||!draft.data) return;
+    // [FASE 1.1 2026-12-20] Si la huella del borrador coincide con la del alta RECIÉN GUARDADA (sello),
+    // es un SOBRANTE de esa transacción (autosave con retraso o espejo IDB que llegó tarde): descartar EN
+    // SILENCIO, sin ofrecer recuperar datos del paciente anterior. Content-based: un borrador DISTINTO no
+    // coincide → se ofrece normal; nunca descarta por ventana de tiempo. Sello acotado a 10 min.
+    try{
+      var _sello=_altaDraftSello();
+      if(_sello && _sello.sig && (Date.now()-(_sello.ts||0) < 600000) && _altaDraftFirma(draft.data)===_sello.sig){
+        try{ localStorage.removeItem(DRAFT_NUEVO); }catch(_){}
+        try{ if(typeof idbSet==='function') idbSet('__draft__'+DRAFT_NUEVO, ''); }catch(_){}
+        return;   // sobrante del alta ya guardada → no ofrecer recuperación
+      }
+    }catch(_){}
     // Si el bueno vino de IDB (localStorage vacío/evictado), re-sembrar localStorage para el flush síncrono.
     if(draft===dIDB){ try{ localStorage.setItem(DRAFT_NUEVO, JSON.stringify(draft)); }catch(_){} }
     var fecha=new Date(draft.updatedAt||Date.now()).toLocaleString('es-MX');
@@ -35378,14 +35462,28 @@ function _qaVal(id){return String(document.getElementById(id)?.value||'').trim()
 function _qaNorm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
 function _qaRead(){var q={relatoOriginal:_qaVal('n-padecimiento')};Object.keys(_qaFields).forEach(function(id){q[_qaFields[id]]=_qaVal(id);});return q;}
 function _qaCompose(q){
-  var out=q.relatoOriginal||'',h=window._HC||{},parts=[['Síntomas',q.sintomas],['Evolución',q.evolucion],['Agrava',q.agrava],['Alivia',q.alivia],['Episodios/tratamientos previos',q.previos],['Meta referida',q.meta]];
-  parts.forEach(function(p){if(p[1]&&!_qaNorm(out+' '+_qaVal('n-limitaciones')+' '+_qaVal('hc-desde-texto')).includes(_qaNorm(p[1])))out+=(out?'\n':'')+p[0]+': '+p[1];});return out;
+  var out=q.relatoOriginal||'',parts=[['Síntomas',q.sintomas],['Evolución',q.evolucion],['Agrava',q.agrava],['Alivia',q.alivia],['Episodios/tratamientos previos',q.previos],['Meta referida',q.meta]];
+  // [FASE 1.3 2026-12-20] Dedup contra texto libre SIN subcadena peligrosa: un campo estructurado se omite
+  // SOLO si (a) es multi-palabra, (b) su FRASE COMPLETA ya está delimitada por palabra en relato/limitación/
+  // inicio, y (c) NO contiene negación, lateralidad, intensidad ni matiz clínico. Así nunca se pierde
+  // "sin dolor nocturno" (≠ "dolor nocturno"), "dolor izquierdo", "dolor leve", etc. Ante duda → se conserva.
+  var _libre=' '+_qaNorm((out||'')+' '+_qaVal('n-limitaciones')+' '+_qaVal('hc-desde-texto'))+' ';
+  var _matizRe=/(^| )(no|sin|niega|nunca|apenas|poco|leve|moderad\w*|sever\w*|intens\w*|izquierd\w*|derech\w*|bilateral|ambos|mayor|menor|peor|mejor|aument\w*|disminu\w*|solo|unicamente|salvo|excepto)( |$)/;
+  parts.forEach(function(p){
+    if(!p[1])return; var fn=_qaNorm(p[1]);
+    if(!fn){ out+=(out?'\n':'')+p[0]+': '+p[1]; return; }
+    var _dup = !_matizRe.test(fn) && fn.indexOf(' ')!==-1 && _libre.indexOf(' '+fn+' ')!==-1;
+    if(!_dup) out+=(out?'\n':'')+p[0]+': '+p[1];
+  });
+  return out;
 }
 function _qaPreview(show){
   var el=document.getElementById('qa-preview');if(!el||(!show&&el.hidden))return;el.hidden=false;
   var h=window._HC||{},q=_qaRead(),lines=[_qaCompose(q)];
   var z=h.zona==='otra'?_qaVal('hc-zona-otra'):_hcLabelZona(h.zona);
   if(z)lines.push('Zona: '+z+(h.lado?' · '+h.lado:''));
+  // [FASE 1.4] zonas secundarias (relacionadas) con su lado independiente — ya NO se omiten en la vista previa
+  try{ var _secP=(Array.isArray(h.sec)?h.sec:[]).filter(function(x){return x&&x!==h.zona;}); if(_secP.length){ lines.push('Zonas relacionadas: '+_secP.map(function(zk){ var zl=_hcLabelZona(zk)||zk, ld=(h.secLado&&h.secLado[zk])||''; return zl+(ld?(' · '+ld):''); }).join('; ')); } }catch(_){}
   if(_qaVal('hc-desde-texto'))lines.push('Inicio: '+_qaVal('hc-desde-texto'));
   if(h.irrad)lines.push('Extensión: '+(h.irrad==='Otra…'?_qaVal('hc-irrad-otra'):h.irrad));
   if(_qaVal('n-limitaciones'))lines.push('Función: '+_qaVal('n-limitaciones'));
