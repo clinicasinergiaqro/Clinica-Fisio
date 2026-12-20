@@ -2,6 +2,39 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<!-- SINERGIA QA MASTER: sin conexiones de datos ni acceso al almacenamiento de expedientes reales. -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; object-src 'none'; worker-src 'none'">
+<script>
+(function(){
+  var prefix='qaMasterV2::';
+  function scoped(store){
+    function keys(){var a=[];for(var i=0;i<store.length;i++){var k=store.key(i);if(k&&k.indexOf(prefix)===0)a.push(k.slice(prefix.length));}return a;}
+    return {getItem:function(k){return store.getItem(prefix+k)},setItem:function(k,v){store.setItem(prefix+k,v)},removeItem:function(k){store.removeItem(prefix+k)},clear:function(){keys().forEach(function(k){store.removeItem(prefix+k)})},key:function(i){return keys()[i]||null},get length(){return keys().length}};
+  }
+  try {
+    var ls=scoped(window.localStorage),ss=scoped(window.sessionStorage),idb=window.indexedDB;
+    Object.defineProperty(window,'localStorage',{value:ls,configurable:false});
+    Object.defineProperty(window,'sessionStorage',{value:ss,configurable:false});
+    Object.defineProperty(window,'indexedDB',{value:{open:function(n,v){return v===undefined?idb.open(prefix+n):idb.open(prefix+n,v)},deleteDatabase:function(n){return idb.deleteDatabase(prefix+n)},cmp:idb.cmp.bind(idb)},configurable:false});
+    window.__qaMasterIsolated=true;
+  }catch(e){window.__qaMasterIsolated=false;console.error('QA isolation unavailable');}
+})();
+</script>
+<style>
+.qa-interview .hc-q,.qa-interview .form-label{color:#203653!important;font-weight:700}
+.qa-interview .form-input::placeholder{color:#7e8da1}
+.qa-interview .hc-row{padding:11px 14px!important;margin:0!important}
+.qa-interview .hc-chips{gap:6px!important}
+.qa-interview .hc-chip{padding:9px 12px!important;min-height:40px}
+.qa-interview .qa-inline{padding:0 14px 10px;color:#53677d;font-size:12px;line-height:1.5}
+.qa-interview .qa-more{margin:6px 14px 12px;border:1px solid #d5e1ef;border-radius:11px;background:#f8fafc}
+.qa-interview .qa-more summary{font-weight:750;color:#24466a;cursor:pointer;padding:12px}
+.qa-interview .qa-more .form-field{padding:9px 12px!important;border-top:1px solid #e2e8f0}
+.qa-interview .qa-more label{font-weight:650;color:#334e68;font-size:13px;display:block;margin-bottom:4px}
+.qa-interview .qa-preview{margin:6px 14px 14px;color:#27466b;font-size:13px;background:#eff5fb;padding:10px 12px;border-radius:10px;line-height:1.5;white-space:pre-line}
+.qa-interview .qa-preview[hidden]{display:none}
+.qa-pending{background:#fff7e5!important;border-color:#e5c577!important}
+</style>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Clínica Sinergia — Sistema Clínico</title>
 <!-- [MIGRACIÓN HOSTING] Redirige el sitio VIEJO (GitHub Pages) al nuevo (Firebase Hosting), donde Telcel
@@ -6264,6 +6297,7 @@ function updateSegSummary(){
   var pills=document.getElementById('seg-pills');
   if(!toggle||!icon||!label||!sub||!pills)return;
   if(has){
+    toggle.classList.remove('qa-pending');
     toggle.classList.add('has-alert');icon.textContent='🔴';
     var parts=[];
     if(imps.length)parts.push(imps.length+' implante'+(imps.length>1?'s':''));
@@ -6276,7 +6310,11 @@ function updateSegSummary(){
     if(!_segOpen)sub.textContent='Toca para ver o editar los detalles';
   }else{
     toggle.classList.remove('has-alert');icon.textContent='🟢';
-    label.textContent='Sin hallazgos de seguridad';pills.innerHTML='';
+    var rev=_triRecolectar(), keys=['condiciones','implantes','banderasRojas'], pend=keys.filter(function(k){return rev[k]==='pendiente';}).length;
+    var presente=keys.some(function(k){return rev[k]==='presente';});
+    toggle.classList.toggle('qa-pending',pend>0||presente);
+    icon.textContent=pend>0||presente?'🟠':'🟢';
+    label.textContent=pend>0?'Seguridad por revisar · '+pend+' pendiente(s)':presente?'Seguridad revisada · condiciones registradas':'Seguridad revisada · sin hallazgos';pills.innerHTML='';
     if(!_segOpen)sub.textContent='Toca para reportar implantes, banderas rojas o contraindicaciones';
   }
   try{ _actualizarAlertaSegVivo(); }catch(_){}   // LIVE: refrescar también la caja de CUIDADO
@@ -6992,14 +7030,17 @@ function perfMark_(label, fn){
 
 // LOOP 3 — Progreso de llenado del expediente
 function actualizarProgresoLlenado_(){
-  const clave = ['n-nombre','n-edad','n-sexo','n-alergias','n-padecimiento'];
-  const llenos = clave.filter(id=>{
-    const el=document.getElementById(id);
-    return el && String(el.value||'').trim().length>0;
-  }).length;
-  const pct = Math.round((llenos/clave.length)*100);
+  var v=function(id){return String(document.getElementById(id)?.value||'').trim();},h=window._HC||{};
+  var checks=[!!v('n-nombre'),!!(v('n-fechanac')||Number(v('n-edad'))>0),v('n-telefono').replace(/\D/g,'').length>=10,!!v('n-alergias'),!!v('n-padecimiento'),!!h.zona&&(h.zona!=='otra'||!!v('hc-zona-otra')),!!h.lado,!!v('hc-desde-texto'),!!v('n-limitaciones'),typeof _nEvaVal!=='undefined'&&_nEvaVal!==null];
+  var llenos=checks.filter(Boolean).length,pct=Math.round(llenos/checks.length*100);
   const b=document.getElementById('progreso-barra'); if(b) b.style.width=pct+'%';
-  const t=document.getElementById('progreso-pct'); if(t) t.textContent=pct+'%';
+  const t=document.getElementById('progreso-pct'); if(t) t.textContent=llenos+'/'+checks.length+' · '+pct+'%';
+  var e=document.getElementById('qa-exam-progress');
+  if(e){if(window._nuevoModoDerma)e.textContent='Valoración dermatofuncional independiente';else{
+    var n=['n-marcha','n-rom','n-fuerza','n-flex'].filter(function(id){return !!v(id)}).length;
+    if(typeof _VCAP!=='undefined')n+=['sig','pal','prb'].filter(function(k){return _VCAP[k].estado!=='pendiente'&&!!_vcapGet(k).trim()&&!_vcapIncon(k)}).length;
+    e.textContent='Exploración: '+n+'/7 apartados documentados (no equivale a valoración completa)';
+  }}
 }
 
 // ── MODO OFFLINE ─────────────────────────────────────────────────────────
@@ -24188,7 +24229,7 @@ var _HC_ZONAS = [
   ['cara','Cara / rostro'],['senos','Senos'],['abdomen','Abdomen'],['flancos','Flancos / cintura'],['gluteos','Glúteos']
 ];
 // Zonas mostradas como chips rápidos; el resto entra por "Otra…". (Ajustable sin tocar lógica.)
-var _HC_ZONAS_COMUNES = ['cuello','dorsal','lumbar','hombro','cadera','rodilla','tobillo_pie'];
+var _HC_ZONAS_COMUNES = ['cuello','dorsal','lumbar','hombro','codo','muneca_mano','cadera','rodilla','tobillo_pie'];
 // DERMATO: chips rápidos del alta dermatofuncional (zonas de estética/post-qx, orden cabeza→pies)
 var _HC_ZONAS_DERMA = ['cara','cuello','senos','brazo','abdomen','flancos','gluteos','muslo','pierna'];
 // Irradiación DEPENDIENTE de la zona: nunca ofrecer "hasta el pie" a un cuello, etc. (config, no disperso)
@@ -24378,7 +24419,7 @@ function _vcapIncon(sec){var S=_VCAP[sec],t=(_vcapGet(sec)||'').trim();
   if(S.estado==='noeval'){if(!(S.motivo||'').trim())return 'Falta el MOTIVO de “No evaluado”.'; if(!/^No evaluado/.test(t))return 'Marcado “No evaluado” pero el texto dice otra cosa. Revisa.';}
   return '';}
 function _vcapAviso(sec){var w=document.getElementById('vcap-'+sec+'-warn');if(!w)return;var m=_vcapIncon(sec);w.style.display=m?'block':'none';w.textContent='⚠️ '+m;}
-function _vcapAppend(sec,line){var cur=(_vcapGet(sec)||'').trim();if(cur===''||cur===_vcapSinFrase(sec)||/^No evaluado/.test(cur))_vcapSet(sec,line);else _vcapSet(sec,cur+'; '+line);}
+function _vcapAppend(sec,line){var cur=(_vcapGet(sec)||'').trim();if(cur.split(';').some(function(x){return _qaNorm(x)===_qaNorm(line);}))return;if(cur===''||cur===_vcapSinFrase(sec)||/^No evaluado/.test(cur))_vcapSet(sec,line);else _vcapSet(sec,cur+'; '+line);}
 function _vcapFaltanSig(b){var f=[];if(b.signo==='Otro'&&!(b.otro||'').trim())f.push('cuál signo');if(!b.lado)f.push('lado');return f;}
 function _vcapFaltanPal(b){var f=[];if(b.name==='Otro'&&!(b.custom||'').trim())f.push('nombre');var hs=b.hall||[];if(!hs.length)f.push('hallazgo');else if(hs.indexOf('Otro')>=0&&!(b.hallOtro||'').trim())f.push('cuál hallazgo');if(!b.lado)f.push('lado');return f;}
 function _vcapFaltanPrb(b){var f=[];if(b.name==='Otra'&&!(b.custom||'').trim())f.push('nombre');if(!b.res)f.push('resultado');if(!b.lado)f.push('lado');if(b.res==='No realizada'&&!(b.resp||'').trim())f.push('motivo');return f;}
@@ -24415,7 +24456,7 @@ function _vcapBodySig(S){ if(S.estado!=='con'){ return S.estado==='noeval'?_vcap
     _vcapAddBtn('sig',_vcapFaltanSig(b),'_vcapSigAdd()')+'</div>'; }
   return html;
 }
-function _vcapSigOpen(s){_VCAP.sig.build={signo:s,inten:'',region:[],lado:'',extra:[],otro:'',zona:_vcapSecZona('sig')};_vcapRenderSec('sig');}
+function _vcapSigOpen(s){_VCAP.sig.build={signo:s,inten:'',region:[],lado:_qaSide('sig'),extra:[],otro:'',zona:_vcapSecZona('sig')};_vcapRenderSec('sig');}
 function _vcapSigRegion(v){var b=_VCAP.sig.build;if(!b.region||!b.region.push)b.region=[];var i=b.region.indexOf(v);if(i<0)b.region.push(v);else b.region.splice(i,1);_vcapRenderSec('sig');}
 function _vcapSigB(k,v){var b=_VCAP.sig.build;b[k]=(b[k]===v?'':v);_vcapRenderSec('sig');}
 function _vcapSigExtra(v){var b=_VCAP.sig.build,i=b.extra.indexOf(v);if(i<0)b.extra.push(v);else b.extra.splice(i,1);_vcapRenderSec('sig');}
@@ -24453,7 +24494,7 @@ function _vcapBodyPal(S){ if(S.estado!=='con'){ return S.estado==='noeval'?_vcap
       _vcapAddBtn('pal',_vcapFaltanPal(b),'_vcapPalAdd()')+'</div>'; }
   return html;
 }
-function _vcapPalOpen(kind,name){_VCAP.pal.build={kind:kind,name:name,custom:'',hall:[],hallOtro:'',grados:{},lado:'',reprod:false,extra:[],zona:_vcapSecZona('pal')};_vcapRenderSec('pal');}
+function _vcapPalOpen(kind,name){_VCAP.pal.build={kind:kind,name:name,custom:'',hall:[],hallOtro:'',grados:{},lado:_qaSide('pal'),reprod:false,extra:[],zona:_vcapSecZona('pal')};_vcapRenderSec('pal');}
 function _vcapPalHall(v){var b=_VCAP.pal.build;if(!b.hall||!b.hall.push)b.hall=[];var i=b.hall.indexOf(v);if(i<0)b.hall.push(v);else {b.hall.splice(i,1);if(b.grados)delete b.grados[v];}_vcapRenderSec('pal');}
 function _vcapPalGrado(t,g){var b=_VCAP.pal.build;if(!b.grados)b.grados={};b.grados[t]=(b.grados[t]===g?'':g);_vcapRenderSec('pal');}
 function _vcapPalGradosHTML(b){var hs=b.hall||[];if(!hs.length)return '';return hs.map(function(h){var etq=(h==='Otro'?((b.hallOtro||'').trim()||'Otro'):h),cur=(b.grados||{})[h]||'';return '<div class="vcap-sl">Grado de «'+_vcapHt(etq)+'» (opcional)</div>'+_VCAP_GRADO.map(function(g){return '<button type="button" class="vcap-bc'+(cur===g?' on':'')+'" onclick="_vcapPalGrado(\''+_vcapEsc(h)+'\',\''+_vcapEsc(g)+'\')">'+_vcapHt(g)+'</button>';}).join('');}).join('');}
@@ -24477,9 +24518,9 @@ function _vcapBodyPrb(S){ if(S.estado!=='real'){ return S.estado==='noeval'?_vca
       _vcapAddBtn('prb',_vcapFaltanPrb(b),'_vcapPrbAdd()','Agregar prueba')+'</div>'; }
   return html;
 }
-function _vcapPrbOpen(name,cat){_VCAP.prb.build={name:name,custom:'',res:'',lado:'',resp:'',zona:_vcapSecZona('prb'),categoria:cat?'otros':''};_vcapRenderSec('prb');}
+function _vcapPrbOpen(name,cat){_VCAP.prb.build={name:name,custom:'',res:'',lado:_qaSide('prb'),resp:'',zona:_vcapSecZona('prb'),categoria:cat?'otros':''};_vcapRenderSec('prb');}
 function _vcapPrbB(k,v){var b=_VCAP.prb.build;b[k]=(b[k]===v?'':v);_vcapRenderSec('prb');}
-function _vcapPrbAdd(){var b=_VCAP.prb.build;if(_vcapFaltanPrb(b).length)return;var name=b.name==='Otra'?b.custom.trim():b.name,zs=_vcapZS(b.zona);var line=name+(zs?' ('+zs+')':'')+' '+b.lado.toLowerCase()+': '+b.res.toLowerCase();if(b.resp)line+=' — '+b.resp;_vcapPushEst('prb',{prueba:name,resultado:b.res,respuesta:(b.resp||''),lado:b.lado,zona:b.zona,categoria:(b.categoria||''),texto:line});_vcapAppend('prb',line);_VCAP.prb.estado='real';_VCAP.prb.build=null;_vcapRenderSec('prb');}
+function _vcapPrbAdd(){var b=_VCAP.prb.build;if(_vcapFaltanPrb(b).length)return;var name=b.name==='Otra'?b.custom.trim():b.name,zs=_vcapZS(b.zona);var line=name+(zs?' ('+zs+')':'')+' '+b.lado.toLowerCase()+': '+b.res.toLowerCase();if(b.resp)line+=' — '+b.resp;if(!_qaPrbDup(name,line))return;_vcapPushEst('prb',{prueba:name,resultado:b.res,respuesta:(b.resp||''),lado:b.lado,zona:b.zona,categoria:(b.categoria||''),texto:line});_vcapAppend('prb',line);_VCAP.prb.estado='real';_VCAP.prb.build=null;_vcapRenderSec('prb');}
 /* ---- CAPA ESTRUCTURADA: valoracion.hallazgos[] (conecta alta → SOAP → reporte) ---- */
 var _VCAP_EST={sig:[],pal:[],prb:[]};
 function _vcapHoyISO(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
@@ -25013,7 +25054,7 @@ function _vcapValidarAlta(){
   var secs=[['sig','Edema y otros signos'],['pal','Palpación'],['prb','Pruebas especiales']];
   for(var i=0;i<secs.length;i++){ var sec=secs[i][0], lbl=secs[i][1], S=_VCAP[sec];
     if(S.estado==='noeval' && !(S.motivo||'').trim()) return {ok:false, sec:sec, problema:'Indica el MOTIVO de “No evaluado” en “'+lbl+'” (o elige otro estado).'};
-    var inc=_vcapIncon(sec); if(inc && S.estado!=='pendiente') return {ok:false, sec:sec, problema:'Revisa “'+lbl+'”: '+inc};
+    var inc=_vcapIncon(sec); if(inc) return {ok:false, sec:sec, problema:'Revisa “'+lbl+'”: '+inc};
   }
   return {ok:true};
 }
@@ -25091,11 +25132,11 @@ function renderNuevoPaciente(){
   c.innerHTML=`
   <div id="progreso-llenado" style="position:sticky;top:0;z-index:10;background:#fff;padding:8px 14px;border-bottom:1px solid var(--gray-200)">
     <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--gray-600);margin-bottom:4px">
-      <span>Progreso del expediente</span><span id="progreso-pct">0%</span>
+      <span>Datos mínimos de alta</span><span id="progreso-pct">0%</span>
     </div>
     <div style="height:6px;background:var(--gray-100);border-radius:3px;overflow:hidden">
       <div id="progreso-barra" style="height:100%;width:0%;background:linear-gradient(90deg,var(--navy),var(--gold));transition:width .3s"></div>
-    </div>
+    </div><div id="qa-exam-progress" style="font-size:11px;color:#52657b;margin-top:5px"></div>
   </div>
   <div class="form-section">
     <div class="form-section-title">👤 Ficha de identificación</div>
@@ -25262,22 +25303,13 @@ function renderNuevoPaciente(){
     </div>
   </div>
   <div class="form-section">
-    <div class="form-section-title" id="n-motivo-title">💬 Motivo de consulta</div>
-    <div class="form-group">
+    <div class="form-section-title" id="n-motivo-title">💬 Anamnesis · motivo de consulta</div>
+    <div class="form-group qa-interview">
       <div class="form-field">
-        <div class="form-label">¿Qué le pasa? Cuéntelo como lo dice el paciente <span class="req">*</span></div>
-        <!-- Título del episodio (motivoConsulta): oculto; se genera solo (zona + desde) o de la 1ª línea del relato -->
+        <div class="form-label">¿Qué le trae a consulta? <span class="req">*</span></div>
         <input type="hidden" id="n-motivoconsulta">
-        <textarea class="form-input" id="n-padecimiento" autocapitalize="sentences" oninput="_autoGrowTA(this)" style="min-height:120px;overflow:hidden" placeholder="Escríbelo como lo cuenta el paciente…"></textarea>
-        <div id="n-motivo-guia" style="background:#F0F5FB;border:1px solid #DCE8F5;border-radius:10px;padding:10px 12px;font-size:12px;color:var(--navy-light);margin:7px 14px 0;line-height:1.7">
-          <b style="color:var(--navy)">Guíate con esto 👇</b><br>
-          • ¿Cuál es la molestia principal y dónde la siente?<br>
-          • ¿Cómo la describe? (dolor, ardor, rigidez, hormigueo, debilidad, etc.)<br>
-          • ¿Qué actividades la empeoran o la alivian?<br>
-          • ¿Cómo afecta su trabajo, sueño, deporte o actividades diarias?<br>
-          • ¿Ya le había ocurrido? ¿Qué tratamientos ha recibido y cómo respondió?<br>
-          • ¿Qué espera recuperar o volver a hacer?
-        </div>
+        <textarea class="form-input" id="n-padecimiento" autocapitalize="sentences" oninput="_autoGrowTA(this,56)" style="min-height:56px;overflow:hidden" placeholder="Molestia principal, en palabras del paciente…"></textarea>
+        <div id="n-motivo-guia" class="qa-inline">Registra lo esencial. La zona, el inicio y la función se capturan abajo; no hace falta repetirlos.</div>
       </div>
 
       <!-- Toques rápidos (estructurados) — solo la ZONA es obligatoria; el resto es de 1 tap y opcional -->
@@ -25291,29 +25323,35 @@ function renderNuevoPaciente(){
         <div class="hc-chips">${_hcChip('lado','izquierdo','Izquierdo',false)}${_hcChip('lado','derecho','Derecho',false)}${_hcChip('lado','ambos','Ambos',false)}${_hcChip('lado','central','Centro / línea media',false)}</div>
       </div>
       <div class="hc-row">
-        <div class="hc-q">¿Desde cuándo? <span class="req">*</span> <span class="hint">· tiempo de evolución</span></div>
-        <textarea class="form-input" id="hc-desde-texto" autocapitalize="sentences" style="min-height:56px" placeholder="Cuándo empezó y cómo…"></textarea>
-        <div style="background:#F0F5FB;border:1px solid #DCE8F5;border-radius:10px;padding:9px 12px;font-size:11.5px;color:var(--navy-light);margin-top:7px;line-height:1.7">
-          • ¿Cuándo empezó? (fecha o tiempo aprox: "hace 3 semanas", "10 de enero")<br>
-          • ¿De golpe o poco a poco?<br>
-          • ¿Hubo algo que lo desencadenó? (caída, esfuerzo, cirugía, sin causa clara)
-        </div>
+        <div class="hc-q">¿Cuándo comenzó y qué ocurrió? <span class="req">*</span></div>
+        <textarea class="form-input" id="hc-desde-texto" autocapitalize="sentences" style="min-height:48px" placeholder="Hace 3 semanas, tras una caída; inicio gradual…"></textarea>
       </div>
       <div class="hc-row" id="n-hc-irrad-row">
-        <div class="hc-q">¿Se corre a otro lado? <span class="hint">· depende de la zona</span></div>
+        <div class="hc-q">¿Se extiende fuera de la zona? <span class="hint">· si aplica</span></div>
         <div class="hc-chips" id="hc-irrad-wrap"></div>
         <div id="hc-irrad-otra-wrap" style="display:none;margin-top:7px"><input class="form-input" id="hc-irrad-otra" type="text" placeholder="¿A dónde se corre? (especifica el patrón)"></div>
       </div>
       <div class="hc-row">
         <button type="button" class="chip-quick" id="hc-sec-btn" onclick="_hcMostrarSec()">＋ Agregar otra zona</button>
         <div id="hc-sec-box" style="display:none">
-          <div class="hc-q">Otras zonas que también le molestan <span class="opt">OPCIONAL</span> <span class="hint">· molestias adicionales distintas de la irradiación registrada</span></div>
+          <div class="hc-q">Otras molestias independientes <span class="hint">· no la misma irradiación</span></div>
           <div class="hc-chips" id="hc-sec-wrap"></div>
         </div>
       </div>
 
-      <div class="form-field" style="margin-top:14px"><div class="form-label" id="n-limit-label">Limitaciones funcionales y/o movimientos que generan dolor <span class="req">*</span></div><input class="form-input" id="n-limitaciones" type="text" placeholder="Ej: No puede bajar escaleras, dolor al manejar >30 min, no tolera correr"></div>
+      <div class="form-field" style="margin-top:14px"><div class="form-label" id="n-limit-label">¿Qué actividad le cuesta o no puede realizar? <span class="req">*</span></div><input class="form-input" id="n-limitaciones" type="text" placeholder="Ej: Bajar escaleras, conducir más de 30 min, correr"></div>
 
+      <details class="qa-more" id="qa-anamnesis-more">
+        <summary>Precisar comportamiento, antecedentes del episodio y meta (opcional)</summary>
+        <div class="form-field"><label for="qa-sintomas">Cómo se siente</label><input class="form-input" id="qa-sintomas" placeholder="Rigidez, ardor, hormigueo, debilidad…"></div>
+        <div class="form-field"><label for="n-evolucion">Cómo ha cambiado desde el inicio</label><input class="form-input" id="n-evolucion" list="qa-evolucion-opc" placeholder="Mejora, sin cambios, empeora, fluctúa…"><datalist id="qa-evolucion-opc"><option value="Mejora"><option value="Sin cambios"><option value="Empeora"><option value="Fluctúa"></datalist></div>
+        <div class="form-field"><label for="qa-agrava">Qué lo empeora</label><input class="form-input" id="qa-agrava" placeholder="Solo si aporta información nueva"></div>
+        <div class="form-field"><label for="qa-alivia">Qué lo alivia</label><input class="form-input" id="qa-alivia" placeholder="Reposo, cambio de postura…"></div>
+        <div class="form-field"><label for="qa-previos">Episodios o tratamientos previos y respuesta</label><textarea class="form-input" id="qa-previos" rows="2" placeholder="Si los hubo, registra el resultado referido"></textarea></div>
+        <div class="form-field"><label for="qa-meta">Qué quiere recuperar el paciente</label><input class="form-input" id="qa-meta" placeholder="Volver a conducir, trabajar, dormir, practicar deporte…"></div>
+      </details>
+      <div class="qa-inline"><button type="button" class="chip-quick" onclick="_qaPreview(true)">Ver resumen de la entrevista</button></div>
+      <div class="qa-preview" id="qa-preview" hidden aria-live="polite"></div>
       <div class="form-field" style="margin-top:14px"><div class="form-label">Diagnóstico médico</div><textarea class="form-input" id="n-dxmedico" rows="2" placeholder="Ej: Tendinopatía rotuliana" oninput="this.style.height='auto';this.style.height=Math.max(46,this.scrollHeight)+'px'" style="min-height:46px;resize:vertical;overflow-y:auto;white-space:pre-wrap"></textarea><div class="chip-row"><button type="button" class="chip-quick" onclick="setCampoRapido('n-dxmedico','No cuenta con diagnóstico médico referido')">Sin diagnóstico médico referido</button></div></div>
     </div>
   </div>
@@ -25803,10 +25841,13 @@ function _prefillNuevoDesdePaciente(p){
   // Alergias es OBLIGATORIO: NO limpiar 'Ninguna'/'No' (blanquearlo bloquearía el guardado).
   S('n-alergias', (p.alergias!=null&&String(p.alergias).trim())?p.alergias:'');
   // Motivo (relato + estructurado)
-  S('n-padecimiento', hc.relato||m.padecimiento||''); try{ _autoGrowTA(document.getElementById('n-padecimiento')); }catch(_){}
+  var qa=hc.anamnesisV2||m.anamnesisV2;
+  S('n-padecimiento', qa&&typeof qa.relatoOriginal==='string'?qa.relatoOriginal:(hc.relato||m.padecimiento||''));
+  if(qa){Object.keys(_qaFields).forEach(function(id){S(id,qa[_qaFields[id]]||'');});}
+  try{ _autoGrowTA(document.getElementById('n-padecimiento'),56); }catch(_){}
   S('n-motivoconsulta', p.motivoConsulta||'');
   S('n-dxmedico', (m.dxMedico&&m.dxMedico!=='No cuenta con diagnóstico médico referido')?m.dxMedico:( (p.dx&&p.dx!=='No cuenta con diagnóstico médico referido')?p.dx:'' ));
-  S('n-mecanismo',_clean(m.mecanismo)); S('n-evolucion',_clean(m.evolucion));
+  S('n-mecanismo',_clean(m.mecanismo)); S('n-evolucion',qa?qa.evolucion||'':(m.evolucion==='No especificado'?'':_clean(m.evolucion)));
   S('n-limitaciones', dxf.limitaciones&&dxf.limitaciones!=='Pendiente'?dxf.limitaciones:'');
   // _HC estructurado
   window._HC={ zona:hc.zonaPrincipal||null, zonaOtra:hc.zonaPrincipalOtra||'', lado:hc.lado||null,
@@ -26244,7 +26285,7 @@ async function guardarNuevoPaciente(){
   }
   const v=(id,def='')=>document.getElementById(id)?.value.trim()||def;
   const nombre=v('n-nombre'), alergias=v('n-alergias');
-  const dxmedico=v('n-dxmedico'), padecimiento=v('n-padecimiento');
+  const dxmedico=v('n-dxmedico'), _qaEntrevista=_qaRead(), padecimiento=_qaCompose(_qaEntrevista);
   const fechaNacimiento=v('n-fechanac');
   const telefono=v('n-telefono');
   // Toques rápidos estructurados (historia híbrida Fase 1).
@@ -26279,7 +26320,7 @@ async function guardarNuevoPaciente(){
   }
 
   if(!_esEdicion){
-    if(!nombre||!alergias||!padecimiento){
+    if(!nombre||!alergias||!_qaEntrevista.relatoOriginal){
       showToast('Faltan: nombre, alergias o el relato del motivo','error');return;
     }
     // TELÉFONO OBLIGATORIO (decisión de Carlos 2026-10-28): NO se crea el expediente sin un teléfono
@@ -26344,7 +26385,7 @@ async function guardarNuevoPaciente(){
     alergias,
     antecedentes:{patologicos:_triTextoFinal(v('n-patologicos','Ninguno'),_triRevFinal.antecedentes),deportivos:v('n-deportivos',''),
       deporteFrecuencia:v('n-deporte-freq','No aplica'),cirugias:_triTextoFinal(v('n-cirugias','Ninguna'),_triRevFinal.cirugias),medicamentos:_triTextoFinal(_medAltaCombinar(),_triRevFinal.medicamentos)},
-    motivo:{dxMedico:dxmedicoFinal, padecimiento, mecanismo:v('n-mecanismo','No especificado'),
+    motivo:{dxMedico:dxmedicoFinal, padecimiento, anamnesisV2:_qaEntrevista, mecanismo:v('n-mecanismo','No especificado'),
       evolucion:v('n-evolucion','No especificado'),estudios:v('n-estudios','Pendiente'),hallazgos:'',
       // RED DE SEGURIDAD: espejo de la estructura del motivo DENTRO de motivo (que nunca se pierde en
       // la nube). Si motivoHC llegara vacío al recargar, sanearPaciente lo reconstruye desde aquí.
@@ -26356,6 +26397,7 @@ async function guardarNuevoPaciente(){
     // sigue siendo la fuente de verdad; esto solo agrega lo consultable/filtrable. Históricos: ausente.
     motivoHC:{
       relato: padecimiento,
+      anamnesisV2:_qaEntrevista,
       zonaPrincipal: _hc.zona||null,
       zonaPrincipalOtra: (_hc.zona==='otra') ? (_hcZonaOtra||null) : null,
       lado: _hc.lado||null,
@@ -26363,7 +26405,7 @@ async function guardarNuevoPaciente(){
       desdeCuando: _hcDesdeTexto||null,
       irradiacion: _hc.irrad||null,
       irradiacionOtra: (_hc.irrad==='Otra…') ? (_hcIrradOtra||null) : null,
-      capturadoEn: (typeof todayISO!=='undefined'?todayISO:''), version:1
+      capturadoEn: (typeof todayISO!=='undefined'?todayISO:''), version:2
     },
     // valoracion.banderasRojas: DERIVADO de los checkboxes sc-bandera (los mismos que guardan en
     // seguridadClinica.banderasRojas) desde el REACOMODO fase 2 (2026-08). El campo texto n-banderas
@@ -27916,7 +27958,7 @@ const DRAFT_NUEVO='sinergia_borrador_nuevo_paciente';
 // Fase 2: 'n-banderas' salió de la lista — el campo se eliminó del alta (duplicaba sc-bandera).
 const CAMPOS_NUEVO=['n-nombre','n-fechanac','n-edad','n-sexo','n-telefono','n-terapeuta','n-terapeuta-seguimiento','n-medico',
   'n-motivoconsulta','n-dxmedico','n-padecimiento','n-mecanismo','n-evolucion',
-  'hc-desde-texto','hc-zona-otra','hc-irrad-otra',
+  'hc-desde-texto','hc-zona-otra','hc-irrad-otra','qa-sintomas','qa-agrava','qa-alivia','qa-previos','qa-meta',
   'n-patologicos','sc-condiciones-obs','n-cirugias','n-medicamentos','n-alergias','n-deportivos','n-deporte-freq',
   'sc-implantes-detalle','sc-banderas-detalle','n-contra',
   'n-inflamacion','n-marcha','n-rom','n-fuerza','n-flex','n-pruebas','n-palpacion','n-estudios',
@@ -35270,7 +35312,31 @@ async function guardarPDFScannerMultipagina(){
 
 </script>
 <!-- MÓDULO BIOMECÁNICO — medidor de cámara: ROM de brazos, sentadilla (valgo), marcha y GONIÓMETRO de miembro inferior. Archivo aislado; escribe en p.biomecanica y el ROM del goniómetro en valoracion.rom. -->
-<script>/* ===== REPLICA DE PRUEBA — launcher (no produccion) ===== */
+<script>/* ===== QA MASTER · entrevista compacta, sin inferencia clínica ===== */
+var _qaFields={'qa-sintomas':'sintomas','n-evolucion':'evolucion','qa-agrava':'agrava','qa-alivia':'alivia','qa-previos':'previos','qa-meta':'meta'};
+function _qaVal(id){return String(document.getElementById(id)?.value||'').trim();}
+function _qaNorm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
+function _qaRead(){var q={relatoOriginal:_qaVal('n-padecimiento')};Object.keys(_qaFields).forEach(function(id){q[_qaFields[id]]=_qaVal(id);});return q;}
+function _qaCompose(q){
+  var out=q.relatoOriginal||'',h=window._HC||{},parts=[['Síntomas',q.sintomas],['Evolución',q.evolucion],['Agrava',q.agrava],['Alivia',q.alivia],['Episodios/tratamientos previos',q.previos],['Meta referida',q.meta]];
+  parts.forEach(function(p){if(p[1]&&!_qaNorm(out+' '+_qaVal('n-limitaciones')+' '+_qaVal('hc-desde-texto')).includes(_qaNorm(p[1])))out+=(out?'\n':'')+p[0]+': '+p[1];});return out;
+}
+function _qaPreview(show){
+  var el=document.getElementById('qa-preview');if(!el||(!show&&el.hidden))return;el.hidden=false;
+  var h=window._HC||{},q=_qaRead(),lines=[_qaCompose(q)];
+  var z=h.zona==='otra'?_qaVal('hc-zona-otra'):_hcLabelZona(h.zona);
+  if(z)lines.push('Zona: '+z+(h.lado?' · '+h.lado:''));
+  if(_qaVal('hc-desde-texto'))lines.push('Inicio: '+_qaVal('hc-desde-texto'));
+  if(h.irrad)lines.push('Extensión: '+(h.irrad==='Otra…'?_qaVal('hc-irrad-otra'):h.irrad));
+  if(_qaVal('n-limitaciones'))lines.push('Función: '+_qaVal('n-limitaciones'));
+  el.textContent=lines.filter(Boolean).join('\n')||'Aún no hay información capturada.';
+}
+function _qaSide(sec){var h=window._HC||{};return _vcapSecZona(sec)===h.zona?({izquierdo:'Izquierdo',derecho:'Derecho'}[h.lado]||''):'';}
+function _qaPrbDup(name,line){var cur=_vcapGet('prb'),n=_qaNorm(name);if(!n||!_qaNorm(cur).includes(n))return true;if((_VCAP_EST.prb||[]).some(function(x){return _qaNorm(x.texto)===_qaNorm(line)})){showToast('La prueba ya está registrada con esos datos','warning');return false;}return confirm('Ya hay texto sobre '+name+'. ¿Es un registro distinto (lado, resultado o procedencia)? Si es el mismo, cancela para evitar duplicarlo.');}
+(function(){function refresh(){if(!document.getElementById('qa-preview'))return;try{actualizarProgresoLlenado_();_qaPreview(false);updateSegSummary();}catch(e){console.warn('QA refresh',e.message);}}
+['input','change','click'].forEach(function(ev){document.addEventListener(ev,function(e){if(e.target.closest&&e.target.closest('#content-nuevo'))setTimeout(refresh,0);});});
+})();
+/* ===== REPLICA DE PRUEBA — launcher (no produccion) ===== */
 (function(){
   function neutralizar(){
     ['renderAgenda','renderPacientes','registrarAcceso','_iniciarAutoLogout','_verificarAltasEnNube','_recuperarClinicosVaciosFS','_reportarSaludSync','sincronizarPendientes','_registrarSW','revisarCambioDeCaches','_sondearVersionNuevaPorRed','aplicarActualizacionSiSegura','_recargarConShellLimpio','_registrarAltaIntentoServidor','_borradorAltaServidor','_altaNubeInmediata','_registrarNotaIntentoServidor','_borradorNotaServidor','_reportarSaludSync'].forEach(function(fn){ try{ window[fn]=function(){ return Promise.resolve(); }; }catch(e){} });
@@ -35278,13 +35344,14 @@ async function guardarPDFScannerMultipagina(){
     try{ window.saveDB=function(){ try{ if(typeof showToast==='function') showToast('💾 Guardado SIMULADO (réplica de prueba) — no se sube nada',''); }catch(_){} return Promise.resolve({ok:true,guardados:1,simulado:true}); }; }catch(e){}
   }
   function go(){
+    if(!window.__qaMasterIsolated){document.body.innerHTML='<p>Prueba no disponible: aislamiento del navegador no confirmado.</p>';return;}
     try{ neutralizar(); }catch(e){}
     try{ entrarComo({name:'Terapeuta (prueba)', role:'terapeuta', initials:'TP'}, 'prueba@sinergia.mx', true); }catch(e){ console.warn('entrarComo', e&&e.message); }
     try{ showNuevoPaciente(); }catch(e){ console.warn('showNuevoPaciente', e&&e.message); }
     try{
       if(!document.getElementById('__rep_banner__')){
         var b=document.createElement('div'); b.id='__rep_banner__';
-        b.innerHTML='🧪 <b>RÉPLICA DE PRUEBA</b> — réplica de la app · sin datos reales · nada se guarda';
+        b.innerHTML='🧪 <b>VALORACIÓN MASTER V2</b> · solo datos ficticios · guardado simulado/local aislado';
         b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:2147483646;background:#8E3B6E;color:#fff;font:600 12px -apple-system,Segoe UI,Roboto,Arial,sans-serif;text-align:center;padding:7px 10px;letter-spacing:.2px;box-shadow:0 -2px 10px rgba(0,0,0,.18)';
         document.body.appendChild(b);
       }
