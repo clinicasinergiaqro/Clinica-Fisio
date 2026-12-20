@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+# Build de PRUEBA: toma el index.html REAL de producción y produce dist/index.html apuntado a un
+# backend de PRUEBAS. Dos destinos (TEST_TARGET):
+#   emulator (por defecto) -> proyecto DEMO + Firebase Emulator Suite (localhost) + stub de Sheets.
+#   cloud                  -> proyecto Firebase de PRUEBAS de Carlos (lee test-cloud.config.json) +
+#                             exec URL del Apps Script de PRUEBAS. NUNCA el de producción.
+# No modifica el index.html real. Determinista y auditable (guard-aislamiento.test.js lo verifica).
+import re, os, json, pathlib, shutil
+
+SRC  = pathlib.Path('/home/user/Clinica-Fisio/index.html')
+HERE = pathlib.Path(__file__).parent
+OUT  = HERE / 'dist'; OUT.mkdir(exist_ok=True)
+MODE = os.environ.get('TEST_TARGET', 'emulator').strip().lower()
+
+PROD_PROJECT = 'clinicasinergia-ec2cf'
+PROD_EXEC_ID = 'AKfycbyM9yFDxmP'   # fragmento único del exec de PRODUCCIÓN
+
+cloud = None
+if MODE == 'cloud':
+    cfgp = HERE / 'test-cloud.config.json'
+    assert cfgp.exists(), 'falta test-cloud.config.json (config del proyecto Firebase de PRUEBAS). Ver GUIA_FIREBASE_PRUEBAS.md'
+    cloud = json.loads(cfgp.read_text(encoding='utf-8'))
+    fc = cloud['firebaseConfig']; ex = cloud['execUrl']
+    assert fc.get('projectId') and fc['projectId'] != PROD_PROJECT, 'el projectId de pruebas NO puede ser el de producción'
+    assert PROD_EXEC_ID not in ex, 'el execUrl de pruebas NO puede ser el de producción'
+
+html = SRC.read_text(encoding='utf-8'); orig = html; changes = []
+
+# 1) SDK Firebase de gstatic -> vendor local (gstatic está bloqueado en el sandbox)
+html, n = re.subn(r'https://www\.gstatic\.com/firebasejs/10\.12\.2/firebase-(\w+)-compat\.js',
+                  r'./vendor/firebase-\1-compat.js', html); changes.append(('sdk gstatic->vendor', n))
+# 1b) jsPDF (tag estático) + html2canvas (on-demand) de cdnjs -> vendor
+html, n = re.subn(r'https://cdnjs\.cloudflare\.com/ajax/libs/jspdf/2\.5\.1/jspdf\.umd\.min\.js',
+                  './vendor/jspdf.umd.min.js', html); changes.append(('jspdf cdnjs->vendor', n))
+html, n = re.subn(r'https://cdnjs\.cloudflare\.com/ajax/libs/html2canvas/1\.4\.1/html2canvas\.min\.js',
+                  './vendor/html2canvas.min.js', html); changes.append(('html2canvas cdnjs->vendor', n))
+
+# 2) firebaseConfig de PRODUCCIÓN -> backend de PRUEBAS
+PROD_BLOCK = re.search(r'const firebaseConfig = \{.*?\};\s*\n\s*firebase\.initializeApp\(firebaseConfig\);', html, re.S)
+assert PROD_BLOCK, 'no se encontró el bloque firebaseConfig de producción'
+if MODE == 'cloud':
+    newblock = ('  const firebaseConfig = ' + json.dumps(cloud['firebaseConfig'], ensure_ascii=False, indent=2).replace('\n', '\n  ')
+                + ';\n  firebase.initializeApp(firebaseConfig);\n  window.__TEST_CLOUD__ = true; /* proyecto Firebase de PRUEBAS (no prod) */')
+    exec_url = cloud['execUrl']
+    changes.append(('firebaseConfig prod->PRUEBAS cloud', 1))
+else:
+    newblock = (
+'  const firebaseConfig = {\n'
+'    apiKey: "fake-api-key-emulator",\n'
+'    authDomain: "localhost",\n'
+'    projectId: "demo-sinergia-test",\n'
+'    storageBucket: "demo-sinergia-test.appspot.com",\n'
+'    messagingSenderId: "000000000000",\n'
+'    appId: "1:000000000000:web:demotest"\n'
+'  };\n'
+'  firebase.initializeApp(firebaseConfig);\n'
+'  /* TEST: conectar a emuladores locales (nunca toca la nube) */\n'
+'  try{ firebase.firestore().useEmulator("127.0.0.1", 8080); }catch(_){}\n'
+'  try{ firebase.auth().useEmulator("http://127.0.0.1:9099", {disableWarnings:true}); }catch(_){}\n'
+'  try{ firebase.storage().useEmulator("127.0.0.1", 9199); }catch(_){}\n'
+'  window.__TEST_EMULADOR__ = true;')
+    exec_url = 'http://127.0.0.1:8899/exec'
+    changes.append(('firebaseConfig prod->demo+useEmulator', 1))
+html = html[:PROD_BLOCK.start()] + newblock + html[PROD_BLOCK.end():]
+
+# 3) APPS_SCRIPT_URL de producción -> stub local (emulator) o exec de PRUEBAS (cloud)
+html, n = re.subn(r"const APPS_SCRIPT_URL = '[^']*';", "const APPS_SCRIPT_URL = '" + exec_url + "';", html, count=1)
+changes.append(('APPS_SCRIPT_URL prod->pruebas', n))
+
+# 4) FST_STAGING_CONFIG (vestigio) -> demo, por higiene
+html, n = re.subn(r'sinergia-staging-51c53', 'demo-sinergia-test', html); changes.append(('staging->demo', n))
+# 4b) Neutralizar TODA mención del proyecto de prod (dominios Hosting/redirect, _RUTINA_BASE, comentarios)
+repl = (cloud['firebaseConfig']['projectId'] if MODE == 'cloud' else 'demo-sinergia-test')
+html, n = re.subn(PROD_PROJECT, repl, html); changes.append(('dominios prod->pruebas', n))
+# 5) Service worker OFF en pruebas
+html, n = re.subn(r'function _registrarSW\(\)\{', 'function _registrarSW(){ return; /*TEST:no-sw*/', html, count=1)
+changes.append(('service worker OFF', n))
+
+(OUT / 'index.html').write_text(html, encoding='utf-8')
+
+VEND = OUT / 'vendor'; VEND.mkdir(exist_ok=True)
+# Fuente de los vendored (SDK Firebase compat + jspdf + html2canvas). setup.sh la crea con `npm pack`.
+# Override con TEST_VENDOR_SRC si están en otro lado.
+PKG = pathlib.Path(os.environ.get('TEST_VENDOR_SRC', str(HERE / '.vendor-src' / 'package')))
+assert (PKG / 'firebase-app-compat.js').exists(), 'faltan los vendored en %s — corre setup.sh primero' % PKG
+for f in ['firebase-app-compat.js','firebase-auth-compat.js','firebase-firestore-compat.js','firebase-storage-compat.js']:
+    shutil.copy(PKG / f, VEND / f)
+for f in ['jspdf.umd.min.js','html2canvas.min.js']:
+    src = PKG / 'dist' / f
+    if src.exists(): shutil.copy(src, VEND / f)
+    else: print('  OJO: no se encontró', src)
+
+print('BUILD OK (TEST_TARGET=%s) -> %s' % (MODE, OUT / 'index.html'))
+for c,n in changes: print('  - %s: %s' % (c, n))
+for bad in [PROD_PROJECT, PROD_EXEC_ID, 'script.google.com/macros']:
+    assert bad not in html, 'FUGA: quedó endpoint de prod -> %s' % bad
+print('  sanity: 0 endpoints de producción en el build')

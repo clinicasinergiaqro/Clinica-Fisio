@@ -1,0 +1,16 @@
+# Generados / no versionados del entorno de pruebas
+dist/
+.vendor-src/
+node_modules/
+*.tgz
+*.jar
+firestore-debug.log
+ui-debug.log
+firebase-debug.log
+storage-debug.log
+*.log
+# Config del proyecto de pruebas de Carlos (se crea desde el .example; no versionar)
+test-cloud.config.json
+# Reglas copiadas en runtime (fuente de verdad: config/*.rules)
+firestore.rules
+storage.rules
