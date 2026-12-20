@@ -24524,7 +24524,7 @@ function _vcapPrbAdd(){var b=_VCAP.prb.build;if(_vcapFaltanPrb(b).length)return;
 /* ---- CAPA ESTRUCTURADA: valoracion.hallazgos[] (conecta alta → SOAP → reporte) ---- */
 var _VCAP_EST={sig:[],pal:[],prb:[]};
 function _vcapHoyISO(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
-function _vcapPushEst(sec,o){o.seccion=sec;o.id='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(!o.procedencia){var _pp=_vcapProc(sec);o.procedencia={tipo:_pp.tipo||'fisio',fecha:_pp.fecha||''};}_VCAP_EST[sec].push(o);}
+function _vcapPushEst(sec,o){o.seccion=sec;/* [QA MASTER dedup estructurado] no duplicar un hallazgo idéntico (mismo texto normalizado) en el mismo apartado — espeja el dedup que ya tenían pruebas (_qaPrbDup) y el texto (_vcapAppend); cierra el hueco de signos/palpación en valoracion.hallazgos */try{var _n=(typeof _qaNorm==='function')?_qaNorm(o.texto||''):'';if(_n&&(_VCAP_EST[sec]||[]).some(function(x){return _qaNorm(x.texto||'')===_n;}))return;}catch(_e){}o.id='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(!o.procedencia){var _pp=_vcapProc(sec);o.procedencia={tipo:_pp.tipo||'fisio',fecha:_pp.fecha||''};}_VCAP_EST[sec].push(o);}
 function _vcapHallazgos(){var hoy=_vcapHoyISO(),out=[];['sig','pal','prb'].forEach(function(s){(_VCAP_EST[s]||[]).forEach(function(o){var c=Object.assign({},o);c.fechaAlta=hoy;c.fuente='valoracion';c.reeval=[];out.push(c);});});return out;}
 // [ANTI-PÉRDIDA] Serializar/restaurar los CHIPS de valoración (_VCAP) para que entren al borrador
 // local Y al respaldo del servidor. Carlos 2026-12-15: "los chips no se pueden perder". Los hallazgos
