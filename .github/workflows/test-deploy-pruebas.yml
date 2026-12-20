@@ -1,10 +1,10 @@
-# Deploy del ENTORNO DE PRUEBAS al proyecto Firebase sinergia-pruebas (NO producción).
-# Se dispara al hacer push a la rama de infra o manualmente. Autenticación SEGURA:
-# usa el secreto de repositorio FIREBASE_SERVICE_ACCOUNT_PRUEBAS (JSON de una cuenta de servicio
-# del proyecto de PRUEBAS). El secreto se agrega en GitHub → Settings → Secrets, NUNCA por chat.
-# Mientras ese secreto no exista, el deploy se OMITE (verde, no es error).
-# Nunca toca producción: proyecto distinto + secreto distinto + rama distinta de main.
-name: Deploy entorno de pruebas (sinergia-pruebas)
+# Entorno de pruebas (proyecto Firebase sinergia-pruebas) — NO producción.
+# - validar + integracion: corren SIEMPRE (sin credenciales). Construyen el CANDIDATO del PR (candidate.sha)
+#   y pasan el guard de aislamiento; integracion corre además las suites contra el emulador.
+# - deploy-pruebas: SOLO despliega si hay Workload Identity Federation configurado (vars WIF_*).
+#   Autenticación SIN llaves (OIDC de GitHub -> GCP), permisos mínimos del proyecto de pruebas.
+# Nunca toca producción: proyecto distinto + identidad distinta + rama distinta de main.
+name: Entorno de pruebas (sinergia-pruebas)
 
 on:
   push:
@@ -13,44 +13,85 @@ on:
 
 permissions:
   contents: read
+  id-token: write   # WIF/OIDC
 
 jobs:
+  # ── build + guard de aislamiento: SIEMPRE, sin credenciales ───────────────────────────
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Traer el candidato del PR (para candidate.sha)
+        run: git fetch origin claude/integracion-master-v2-prod || true
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Vendored (SDK + jspdf + html2canvas) desde npm
+        run: |
+          cd test-env && mkdir -p .vendor-src && cd .vendor-src
+          npm pack firebase@10.12.2 jspdf@2.5.1 html2canvas@1.4.1 >/dev/null 2>&1
+          for t in *.tgz; do tar -xzf "$t"; done
+      - name: Build (emulador, candidato) + GUARD de aislamiento
+        run: |
+          cd test-env
+          TEST_TARGET=emulator python3 build_test.py
+          node guard-aislamiento.test.js
+
+  # ── suites de integración contra el emulador: SIEMPRE, sin credenciales ───────────────
+  integracion:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Traer el candidato del PR
+        run: git fetch origin claude/integracion-master-v2-prod || true
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - uses: actions/setup-java@v4
+        with: { distribution: 'temurin', java-version: '21' }
+      - name: Setup (firebase-tools + vendored + emuladores + playwright)
+        env: { CI: 'true' }
+        run: cd test-env && ./setup.sh
+      - name: build + guard + suites (boot, S1-S8, PDF botón real) contra el candidato
+        run: cd test-env && ./run.sh
+
+  # ── deploy al proyecto de pruebas: SOLO con WIF configurado ───────────────────────────
   deploy-pruebas:
+    needs: validar
     runs-on: ubuntu-latest
     env:
-      HAS_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PRUEBAS != '' }}
+      HAS_WIF: ${{ vars.WIF_PROVIDER_PRUEBAS != '' && vars.WIF_SERVICE_ACCOUNT_PRUEBAS != '' }}
     steps:
-      - name: Aviso si falta el secreto
-        if: env.HAS_SA != 'true'
-        run: echo "Falta FIREBASE_SERVICE_ACCOUNT_PRUEBAS — se omite el deploy de pruebas (NO es error)."
-
-      - name: Checkout
-        if: env.HAS_SA == 'true'
-        uses: actions/checkout@v4
-
-      - name: Node
-        if: env.HAS_SA == 'true'
-        uses: actions/setup-node@v4
+      - name: Aviso si no hay WIF
+        if: env.HAS_WIF != 'true'
+        run: echo "WIF no configurado (vars WIF_PROVIDER_PRUEBAS / WIF_SERVICE_ACCOUNT_PRUEBAS) — se OMITE el deploy (NO es error)."
+      - uses: actions/checkout@v4
+        if: env.HAS_WIF == 'true'
+        with: { fetch-depth: 0 }
+      - name: Traer el candidato del PR
+        if: env.HAS_WIF == 'true'
+        run: git fetch origin claude/integracion-master-v2-prod || true
+      - uses: actions/setup-node@v4
+        if: env.HAS_WIF == 'true'
         with: { node-version: '20' }
-
-      - name: Build cloud + guard de aislamiento + sobrescribir index.html
-        if: env.HAS_SA == 'true'
-        id: build
+      - name: Build CLOUD (candidato) + guard + sobrescribir index.html
+        if: env.HAS_WIF == 'true'
         run: |
           cd test-env
           test -f test-cloud.config.json || { echo "::error::falta test-env/test-cloud.config.json (config del proyecto de pruebas)"; exit 1; }
           TEST_TARGET=cloud python3 build_test.py
           node guard-aislamiento.test.js
           cp dist/index.html ../index.html
-          PID=$(node -e "console.log(require('./test-cloud.config.json').firebaseConfig.projectId)")
-          echo "pid=$PID" >> "$GITHUB_OUTPUT"
-          echo "Deploy a proyecto de pruebas: $PID"
-
-      - name: Deploy Hosting al proyecto de pruebas (canal live)
-        if: env.HAS_SA == 'true'
-        uses: FirebaseExtended/action-hosting-deploy@v0
+      - name: Auth a GCP por Workload Identity Federation (sin llaves)
+        if: env.HAS_WIF == 'true'
+        uses: google-github-actions/auth@v2
         with:
-          repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PRUEBAS }}
-          projectId: ${{ steps.build.outputs.pid }}
-          channelId: live
+          workload_identity_provider: ${{ vars.WIF_PROVIDER_PRUEBAS }}
+          service_account: ${{ vars.WIF_SERVICE_ACCOUNT_PRUEBAS }}
+      - name: Deploy Hosting + reglas de Firestore al proyecto de pruebas
+        if: env.HAS_WIF == 'true'
+        run: |
+          PID=$(node -e "console.log(require('./test-env/test-cloud.config.json').firebaseConfig.projectId)")
+          echo "Deploy a proyecto de pruebas: $PID"
+          npx -y firebase-tools@13.29.1 deploy --only hosting,firestore:rules \
+            --project "$PID" --non-interactive

@@ -5,12 +5,37 @@
 #   cloud                  -> proyecto Firebase de PRUEBAS de Carlos (lee test-cloud.config.json) +
 #                             exec URL del Apps Script de PRUEBAS. NUNCA el de producción.
 # No modifica el index.html real. Determinista y auditable (guard-aislamiento.test.js lo verifica).
-import re, os, json, pathlib, shutil
+import re, os, json, pathlib, shutil, subprocess
 
-SRC  = pathlib.Path('/home/user/Clinica-Fisio/index.html')
-HERE = pathlib.Path(__file__).parent
+HERE = pathlib.Path(__file__).resolve().parent   # .../test-env (rutas RELATIVAS al repo)
+REPO = HERE.parent                               # raíz del repo
 OUT  = HERE / 'dist'; OUT.mkdir(exist_ok=True)
 MODE = os.environ.get('TEST_TARGET', 'emulator').strip().lower()
+
+def _candidate_sha():
+    """SHA del candidato a probar (p.ej. el de PR #729). Orden: env CANDIDATE_SHA -> candidate.sha -> ''."""
+    sha = os.environ.get('CANDIDATE_SHA', '').strip()
+    if not sha:
+        f = HERE / 'candidate.sha'
+        if f.exists():
+            for line in f.read_text(encoding='utf-8').splitlines():
+                t = line.strip()
+                if t and not t.startswith('#'): sha = t.split()[0]; break
+    return sha
+
+def _leer_index():
+    """Lee EXACTAMENTE el index.html del candidato (por SHA) para que el entorno pruebe/depliegue el
+    candidato del PR, no el working tree. Cae al working tree solo si no hay SHA."""
+    sha = _candidate_sha()
+    if sha:
+        r = subprocess.run(['git', '-C', str(REPO), 'show', sha + ':index.html'],
+                           capture_output=True, text=True)
+        if r.returncode == 0 and r.stdout:
+            print('  index.html <- CANDIDATO', sha)
+            return r.stdout, sha
+        print('  OJO: no pude leer index.html de %s (%s) -> working tree' % (sha, (r.stderr or '').strip()[:80]))
+    print('  index.html <- working tree (%s/index.html)' % REPO)
+    return (REPO / 'index.html').read_text(encoding='utf-8'), None
 
 PROD_PROJECT = 'clinicasinergia-ec2cf'
 PROD_EXEC_ID = 'AKfycbyM9yFDxmP'   # fragmento único del exec de PRODUCCIÓN
@@ -24,7 +49,7 @@ if MODE == 'cloud':
     assert fc.get('projectId') and fc['projectId'] != PROD_PROJECT, 'el projectId de pruebas NO puede ser el de producción'
     assert PROD_EXEC_ID not in ex, 'el execUrl de pruebas NO puede ser el de producción'
 
-html = SRC.read_text(encoding='utf-8'); orig = html; changes = []
+html, CAND = _leer_index(); orig = html; changes = []
 
 # 1) VENDORIZAR el SDK/PDF solo en modo EMULADOR (el sandbox bloquea gstatic/cdnjs).
 #    En modo CLOUD el build corre en el dispositivo real de Carlos, con internet -> se dejan los CDN.
@@ -91,7 +116,7 @@ if MODE == 'emulator':
         if src.exists(): shutil.copy(src, VEND / f)
         else: print('  OJO: no se encontró', src)
 
-print('BUILD OK (TEST_TARGET=%s) -> %s' % (MODE, OUT / 'index.html'))
+print('BUILD OK (TEST_TARGET=%s, candidato=%s) -> %s' % (MODE, CAND or 'working-tree', OUT / 'index.html'))
 for c,n in changes: print('  - %s: %s' % (c, n))
 # Prohibido: endpoints de PRODUCCIÓN específicos. (Un exec de PRUEBAS legítimo también está en
 # script.google.com/macros pero con OTRO id de deploy — eso NO es fuga.)

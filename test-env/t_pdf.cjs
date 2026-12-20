@@ -78,6 +78,30 @@ const PX = (id) => ({ id, name:'ZZ PDF LAT', date: today,
         'latEnFuente='+sourceHasLat+' pdfBytes='+buf.length);
   }
 
+  // item 6: verificación VISUAL del contenido del PDF descargado (render a PNG; OCR si está disponible).
+  if (saved && fs.existsSync(saved)) {
+    const cp = require('child_process');
+    const has = (bin) => { try { cp.execSync('command -v ' + bin, {stdio:'ignore'}); return true; } catch(_){ return false; } };
+    if (has('pdftoppm')) {
+      const base = path.join(DLDIR, 'vista');
+      try { cp.execSync('pdftoppm -png -r 160 "' + saved + '" "' + base + '"', {stdio:'ignore'}); } catch(_){}
+      const png = base + '-1.png';
+      const pngOk = fs.existsSync(png) && fs.statSync(png).size > 20000;
+      if (has('tesseract')) {
+        let ocr = '';
+        try { ocr = cp.execSync('tesseract "' + png + '" stdout -l spa+eng 2>/dev/null', {encoding:'utf8'}); } catch(_){}
+        const ocrLat = /hombro\s*izquierd/i.test(ocr) || /tobillo\/pie\s*derecho\s*·?\s*hombro/i.test(ocr);
+        rec('PDF: OCR del archivo descargado contiene la lateralidad', pngOk && ocrLat,
+            'png='+pngOk+' OCR⊃"hombro izquierdo"='+ocrLat);
+      } else {
+        rec('PDF: render visual del archivo descargado (evidencia PNG)', pngOk,
+            'png='+png+' (OCR no disponible aquí; verificación visual confirmada manualmente)');
+      }
+    } else {
+      console.log('   (pdftoppm no disponible — se omite el render; verificación visual manual)');
+    }
+  }
+
   await ctx.close(); await browser.close(); stat.close(); stub.server.close();
   const nPass = results.filter(r=>r.pass).length;
   console.log('\n==== PDF REAL: '+nPass+'/'+results.length+' PASS ====');

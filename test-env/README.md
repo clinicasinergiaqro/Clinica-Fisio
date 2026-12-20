@@ -40,10 +40,14 @@ el SDK de Firebase y jspdf/html2canvas se **vendorizan** desde npm (gstatic/cdnj
 2. `TEST_TARGET=cloud python3 -I build_test.py` → build apuntado al proyecto de pruebas (sin emulador).
 3. Desplegar `dist/` al Hosting del proyecto de pruebas (o preview) y abrirlo en el dispositivo.
 
-### Deploy cloud automatizado (seguro)
-`.github/workflows/test-deploy-pruebas.yml` construye el build cloud y lo despliega al Hosting del
-proyecto de pruebas al hacer push a esta rama, autenticado por el secreto de repo
-`FIREBASE_SERVICE_ACCOUNT_PRUEBAS` (nunca por chat). Si el secreto no existe, el deploy se omite (verde).
+### CI (`.github/workflows/test-deploy-pruebas.yml`)
+- **validar** + **integracion** corren SIEMPRE, sin credenciales: construyen el **candidato del PR**
+  (`candidate.sha`), pasan el guard de aislamiento y corren las 13 pruebas + PDF.
+- **deploy-pruebas** despliega al proyecto de pruebas SOLO con **Workload Identity Federation**
+  configurado (repo Variables `WIF_PROVIDER_PRUEBAS` + `WIF_SERVICE_ACCOUNT_PRUEBAS`): autenticación
+  **sin llaves** (OIDC → GCP), permisos mínimos del proyecto de pruebas. Sin WIF → deploy omitido (verde).
+- El build lee el `index.html` EXACTO del SHA en `candidate.sha` (no el working tree) → prueba/despliega
+  el candidato del PR #729.
 Pasos de la cuenta Google en `GUIA_FIREBASE_PRUEBAS.md`.
 
 ## NO es producción
