@@ -91,8 +91,8 @@ jobs:
         if: env.HAS_WIF == 'true'
         run: |
           cd test-env
-          # Las reglas deben vivir DENTRO del dir del proyecto (firebase rechaza rutas con ../).
-          cp ../config/firestore.rules ./firestore.rules
+          # firestore.pruebas.rules lo generó el build cloud (reglas reales + _pruebasSheets), dentro del dir.
+          test -f firestore.pruebas.rules || { echo "::error::el build no generó firestore.pruebas.rules"; exit 1; }
           PID=$(node -e "console.log(require('./test-cloud.config.json').firebaseConfig.projectId)")
           echo "Deploy del candidato ($(sed 's/#.*//' candidate.sha | tr -d '[:space:]')) a proyecto de pruebas: $PID"
           echo "Se publica SOLO test-env/dist-site/ (firebase.pruebas.json) + reglas reales de Firestore"

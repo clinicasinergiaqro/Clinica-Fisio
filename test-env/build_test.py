@@ -93,6 +93,30 @@ html = html[:PROD_BLOCK.start()] + newblock + html[PROD_BLOCK.end():]
 html, n = re.subn(r"const APPS_SCRIPT_URL = '[^']*';", "const APPS_SCRIPT_URL = '" + exec_url + "';", html, count=1)
 changes.append(('APPS_SCRIPT_URL prod->pruebas', n))
 
+# 3b) CLOUD: sustituto AISLADO de Sheets + arreglo del logo del reporte.
+#     El backend Apps Script no existe en pruebas (a propósito, para no tocar producción). En vez de
+#     fingir éxito, se enganchan las 3 acciones que el app necesita (getPacientes/savePacientes/leerAgenda)
+#     al Firestore REAL del proyecto de pruebas (colección _pruebasSheets): write/read reales, éxito solo
+#     si el write se confirma. Así la sincronización se valida de verdad y la agenda carga.
+if MODE == 'cloud':
+    # (i) Logo del reporte EN PANTALLA: apunta al bucket de prod -> en pruebas no existe (404). Usar el
+    #     data-URI embebido (LOGO_B64, ya vive en el index) -> sin imagen externa, sin error.
+    html, n = re.subn(
+        r"var logo='https://storage\.googleapis\.com/clinicasinergia-ec2cf\.firebasestorage\.app/clinica/sinergia/assets/logo_horizontal\.png';",
+        "var logo=(typeof LOGO_B64!=='undefined'?LOGO_B64:'');", html)
+    changes.append(('logo del reporte -> data-URI (sin 404)', n))
+    # (ii) apple-touch-icon del bucket de prod -> omitido (evita un 404 cosmético en consola)
+    html, n = re.subn(r'<link rel="apple-touch-icon"[^>]*>', '<!-- apple-touch-icon omitido en pruebas -->', html)
+    changes.append(('apple-touch-icon omitido', n))
+    # (iii) Enganchar el sustituto al INICIO de callAppsScriptPrivado (es función LÉXICA, no window.*):
+    #       intercepta la acción; si el sustituto no la maneja (undefined) cae al original (RED_ERROR honesto).
+    html, n = re.subn(
+        r'(async function callAppsScriptPrivado\(action, payload=\{\}, opts=\{\}\)\{)',
+        r"\1\n  if(typeof window.__TEST_SHEETS__==='function'){ try{ var _sub=await window.__TEST_SHEETS__(action,payload); if(_sub!==undefined) return _sub; }catch(_subE){} }",
+        html, count=1)
+    assert n == 1, 'no se pudo enganchar el sustituto en callAppsScriptPrivado'
+    changes.append(('hook del sustituto en callAppsScriptPrivado', n))
+
 # 4) FST_STAGING_CONFIG (vestigio) -> demo, por higiene
 html, n = re.subn(r'sinergia-staging-51c53', 'demo-sinergia-test', html); changes.append(('staging->demo', n))
 # 4b) Neutralizar TODA mención del proyecto de prod (dominios Hosting/redirect, _RUTINA_BASE, comentarios)
@@ -101,6 +125,58 @@ html, n = re.subn(PROD_PROJECT, repl, html); changes.append(('dominios prod->pru
 # 5) Service worker OFF en pruebas
 html, n = re.subn(r'function _registrarSW\(\)\{', 'function _registrarSW(){ return; /*TEST:no-sw*/', html, count=1)
 changes.append(('service worker OFF', n))
+
+# 5b) CLOUD: inyectar el SUSTITUTO de Sheets (Firestore real del proyecto de pruebas) + generar las reglas
+#     de pruebas = reglas REALES de producción + 1 colección aislada _pruebasSheets.
+if MODE == 'cloud':
+    SUB = ("<script>\n"
+    "/* SUSTITUTO AISLADO DE SHEETS (solo build de PRUEBAS). El backend Apps Script no existe en pruebas;\n"
+    "   en su lugar se usa el Firestore REAL del proyecto de pruebas (coleccion _pruebasSheets). NO finge\n"
+    "   exito: savePacientes solo devuelve ok si el write a Firestore se confirma; getPacientes/leerAgenda\n"
+    "   leen datos reales. Aislado del clinico (pacientes/sesiones) y de produccion. */\n"
+    "window.__TEST_SHEETS__ = async function(action, payload){\n"
+    "  payload = payload || {};\n"
+    "  var db = firebase.firestore(); var COL = '_pruebasSheets';\n"
+    "  if(action==='getPacientes'){\n"
+    "    var s = await db.collection(COL).get(); var arr=[]; s.forEach(function(d){ var o=d.data(); if(o) arr.push(o); }); return arr;\n"
+    "  }\n"
+    "  if(action==='savePacientes'){\n"
+    "    var data=(payload&&payload.data)||[]; var b=db.batch(); var n=0;\n"
+    "    data.forEach(function(p){ if(p&&p.id){ b.set(db.collection(COL).doc(String(p.id)), p, {merge:true}); n++; } });\n"
+    "    await b.commit(); return {ok:true, guardados:n};   /* si falla -> throw -> RED_ERROR (sin fingir) */\n"
+    "  }\n"
+    "  if(action==='leerAgenda'){\n"
+    "    var hoy=(typeof _hoyISOlocal==='function')?_hoyISOlocal():new Date().toISOString().slice(0,10);\n"
+    "    var s=await db.collection(COL).get(); var evs=[];\n"
+    "    s.forEach(function(d){ var p=d.data()||{}; var f=String(p.date||p.fecha||'').slice(0,10);\n"
+    "      if(f===hoy){ evs.push({paciente:(p.name||p.nombre||''), inicio:hoy+'T09:00:00', terapeutas:(p.terapeuta?[p.terapeuta]:[]), sinAsignar:!p.terapeuta}); } });\n"
+    "    return {ok:true, eventos:evs};\n"
+    "  }\n"
+    "  return undefined;   /* otras acciones (IA, etc.) -> caen al original (RED_ERROR honesto en pruebas) */\n"
+    "};\n"
+    "</script>\n")
+    # OJO: el PRIMER </body> vive DENTRO de un document.write (aviso de privacidad) -> inyectar antes
+    # del ÚLTIMO </body> (rfind), si no se corrompe ese bloque de script.
+    _bi = html.rfind('</body>')
+    if _bi != -1:
+        html = html[:_bi] + SUB + html[_bi:]
+    else:
+        html = html + SUB
+    changes.append(('sustituto de Sheets inyectado (_pruebasSheets)', 1))
+
+    # Reglas de pruebas = reglas REALES + match aislado _pruebasSheets (tras isWriter, que ya está definido).
+    rules_src = (REPO / 'config' / 'firestore.rules').read_text(encoding='utf-8')
+    anchor = "        'dulcesalazar_1799@hotmail.com'\n      ];\n    }"
+    assert anchor in rules_src, 'no se encontró el fin de isWriter() para insertar la regla de pruebas'
+    extra = (anchor + "\n"
+    "    // PRUEBAS (solo proyecto de pruebas): tabla aislada que sustituye a Sheets (lista/agenda).\n"
+    "    // NO afecta las reglas reales de pacientes/sesiones, que se despliegan intactas.\n"
+    "    match /_pruebasSheets/{doc} {\n"
+    "      allow read, write: if isWriter();\n"
+    "    }")
+    rules_out = rules_src.replace(anchor, extra, 1)
+    (HERE / 'firestore.pruebas.rules').write_text(rules_out, encoding='utf-8')
+    changes.append(('firestore.pruebas.rules generado (reglas reales + _pruebasSheets)', 1))
 
 (OUT / 'index.html').write_text(html, encoding='utf-8')
 

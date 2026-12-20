@@ -14,6 +14,7 @@ storage-debug.log
 # Config del proyecto de pruebas: SI se versiona (identificadores web PUBLICOS, no secretos;
 # requerido para que el deploy en CI pueda construir el build cloud en un checkout limpio).
 # (test-cloud.config.json queda trackeado a proposito.)
-# Reglas copiadas en runtime (fuente de verdad: config/*.rules)
+# Reglas copiadas/generadas en runtime (fuente de verdad: config/*.rules)
 firestore.rules
+firestore.pruebas.rules
 storage.rules
