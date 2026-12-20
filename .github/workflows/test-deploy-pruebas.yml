@@ -111,3 +111,22 @@ jobs:
           echo "$BODY" | grep -q "AKfycbyM9yFDxmP" && { echo "::error::FUGA: la URL de pruebas contiene el exec de producción"; exit 1; } || echo "ok  0 exec de producción en la URL"
           echo "$BODY" | grep -q "zonasSecundariasLado&&typeof" && echo "ok  el candidato #729 (fix de lateralidad) está EN VIVO" || { echo "::error::el fix de lateralidad del candidato NO está en la URL"; exit 1; }
           echo "DEPLOY VERIFICADO EN VIVO: $URL"
+      - name: Inspeccionar Firestore de pruebas (directo; requiere datastore.viewer en la SA)
+        if: env.HAS_WIF == 'true'
+        run: |
+          cd test-env
+          PID=$(node -e "console.log(require('./test-cloud.config.json').firebaseConfig.projectId)")
+          TOKEN=$(gcloud auth print-access-token 2>/dev/null || true)
+          if [ -z "$TOKEN" ]; then echo "No pude obtener token de la SA — omito la inspección directa (no es error)."; exit 0; fi
+          base="https://firestore.googleapis.com/v1/projects/$PID/databases/(default)/documents"
+          for col in pacientes _pruebasSheets; do
+            code=$(curl -s -o /tmp/fs.json -w '%{http_code}' -H "Authorization: Bearer $TOKEN" "$base/$col?pageSize=50" || echo 000)
+            if [ "$code" = "200" ]; then
+              n=$(node -e "try{const d=require('/tmp/fs.json');console.log((d.documents||[]).length)}catch(e){console.log(0)}")
+              echo "Firestore pruebas · $col: $n documento(s)"
+            elif [ "$code" = "403" ]; then
+              echo "Firestore · $col: 403 — la cuenta de servicio NO tiene roles/datastore.viewer. Para que yo verifique directo desde CI, agrégalo en Cloud Shell; mientras, revísalo en la consola de Firebase (Firestore Data)."
+            else
+              echo "Firestore · $col: HTTP $code"
+            fi
+          done
