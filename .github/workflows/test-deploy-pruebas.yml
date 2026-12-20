@@ -91,9 +91,11 @@ jobs:
         if: env.HAS_WIF == 'true'
         run: |
           cd test-env
+          # Las reglas deben vivir DENTRO del dir del proyecto (firebase rechaza rutas con ../).
+          cp ../config/firestore.rules ./firestore.rules
           PID=$(node -e "console.log(require('./test-cloud.config.json').firebaseConfig.projectId)")
           echo "Deploy del candidato ($(sed 's/#.*//' candidate.sha | tr -d '[:space:]')) a proyecto de pruebas: $PID"
-          echo "Se publica SOLO test-env/dist-site/ (firebase.pruebas.json) + config/firestore.rules"
+          echo "Se publica SOLO test-env/dist-site/ (firebase.pruebas.json) + reglas reales de Firestore"
           npx -y firebase-tools@13.29.1 deploy --only hosting,firestore:rules \
             --config firebase.pruebas.json --project "$PID" --non-interactive
       - name: Verificar que el deploy quedó EN VIVO (y sin prod)
