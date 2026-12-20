@@ -25807,6 +25807,7 @@ function renderNuevoPaciente(){
     // AUDITORÍA C1: tras el prefill, ofrecer recuperar una edición a medio hacer (bloqueo/cierre previo).
     if(_edP2 && window._nuevoEditPid && typeof cargarBorradorEdicionValoracionSiExiste==='function') cargarBorradorEdicionValoracionSiExiste(window._nuevoEditPid);
     if(typeof _mostrarBuildTag==='function') _mostrarBuildTag();
+    try{actualizarProgresoLlenado_();updateSegSummary();var qaMore=document.getElementById('qa-anamnesis-more');if(qaMore&&Object.keys(_qaFields).some(function(id){return !!_qaVal(id)}))qaMore.open=true;}catch(_){}
   },100);
 }
 // Muestra la versión REAL del service worker que controla la app (para verificar en campo que el
@@ -28029,7 +28030,7 @@ function aplicarBorradorNuevo(data){
     if(data._nEvaVal!=null){ _nEvaVal=data._nEvaVal; var _r=document.getElementById('n-eva-row'); if(_r) _r.innerHTML=_nEvaBtnsHTML(); }
     if(data._implantes) setChecks('sc-implante',data._implantes);
     if(data._condiciones) setChecks('sc-condicion',data._condiciones);
-    try{ _renderMedPorCond&&_renderMedPorCond(); _autoGrowTA(document.getElementById('n-padecimiento')); _autoGrowTA(document.getElementById('n-medicamentos'),44); }catch(_){}
+    try{ _renderMedPorCond&&_renderMedPorCond(); _autoGrowTA(document.getElementById('n-padecimiento'),56); _autoGrowTA(document.getElementById('n-medicamentos'),44); }catch(_){}
     if(data._banderas) setChecks('sc-bandera',data._banderas);
     // FIX (auditoría): restaurar el motivo estructurado (_HC) y re-marcar sus chips (zona/lado/irrad).
     if(data._HC&&typeof data._HC==='object'){ window._HC=Object.assign({},data._HC); if(typeof _hcInit==='function') _hcInit(); if(typeof _hcRemarcarChips==='function') _hcRemarcarChips(); }
@@ -35334,7 +35335,7 @@ function _qaPreview(show){
 function _qaSide(sec){var h=window._HC||{};return _vcapSecZona(sec)===h.zona?({izquierdo:'Izquierdo',derecho:'Derecho'}[h.lado]||''):'';}
 function _qaPrbDup(name,line){var cur=_vcapGet('prb'),n=_qaNorm(name);if(!n||!_qaNorm(cur).includes(n))return true;if((_VCAP_EST.prb||[]).some(function(x){return _qaNorm(x.texto)===_qaNorm(line)})){showToast('La prueba ya está registrada con esos datos','warning');return false;}return confirm('Ya hay texto sobre '+name+'. ¿Es un registro distinto (lado, resultado o procedencia)? Si es el mismo, cancela para evitar duplicarlo.');}
 (function(){function refresh(){if(!document.getElementById('qa-preview'))return;try{actualizarProgresoLlenado_();_qaPreview(false);updateSegSummary();}catch(e){console.warn('QA refresh',e.message);}}
-['input','change','click'].forEach(function(ev){document.addEventListener(ev,function(e){if(e.target.closest&&e.target.closest('#content-nuevo'))setTimeout(refresh,0);});});
+['input','change','click'].forEach(function(ev){document.addEventListener(ev,function(e){if(e.target.closest&&e.target.closest('#content-nuevo'))setTimeout(refresh,0);},true);});
 })();
 /* ===== REPLICA DE PRUEBA — launcher (no produccion) ===== */
 (function(){
