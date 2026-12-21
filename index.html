@@ -1849,7 +1849,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-21b';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-21c';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -24228,6 +24228,31 @@ var _HC_IRRAD = {
   cabeza_mandibula:['No, local','A la sien / temporal','Al oído','A la mandíbula (ATM)','A la nuca / cuello']
 };
 function _hcLabelZona(v){ for(var i=0;i<_HC_ZONAS.length;i++){ if(_HC_ZONAS[i][0]===v) return _HC_ZONAS[i][1]; } return v==='otra'?'Otra':''; }
+// [GUÍA DE ENTREVISTA 2026-12-21] Pregunta complementaria sugerida según la zona elegida (y caso post-qx).
+// Solo GUÍA para el fisioterapeuta (sobre todo el de menos experiencia); NO captura dato ni toca el guardado.
+var _MOTIVO_PREG_ZONA = {
+  cuello:'¿Los síntomas se extienden hacia el brazo o los dedos? ¿Hormigueo o debilidad?',
+  dorsal:'¿Aumenta al respirar hondo, toser o con ciertas posturas?',
+  lumbar:'¿La molestia se extiende hacia alguna pierna? ¿Hormigueo o debilidad?',
+  hombro:'¿Le molesta al vestirse, elevar el brazo o dormir sobre ese lado?',
+  codo:'¿Le molesta al agarrar, girar la muñeca o cargar objetos?',
+  muneca_mano:'¿Dificultad para sujetar objetos, hacer pinza o mover algún dedo?',
+  cadera:'¿Le molesta al caminar, permanecer sentado o ponerse los zapatos?',
+  rodilla:'¿Presenta bloqueo, sensación de inestabilidad o dificultad en escaleras?',
+  tobillo_pie:'¿Puede apoyar el pie? ¿Siente inseguridad al caminar?'
+};
+function _motivoPregZona(){
+  var el=document.getElementById('n-motivo-zonapreg'); if(!el) return;
+  if(window._nuevoModoDerma){ el.style.display='none'; return; }
+  var txt='';
+  if(window._posopOn){
+    txt='🩹 Caso postquirúrgico — pregunta también: ¿qué procedimiento le realizaron y qué restricciones le indicó el cirujano?';
+  } else {
+    var z=(window._HC&&window._HC.zona)||null, q=z&&_MOTIVO_PREG_ZONA[z];
+    if(q) txt='Para '+_hcLabelZona(z)+': '+q;
+  }
+  if(txt){ el.textContent=txt; el.style.display='block'; } else { el.style.display='none'; }
+}
 function _hcReset(){ window._HC = {zona:null,zonaOtra:'',lado:null,sec:[],secLado:{},desde:null,irrad:null,tray:null,comp:null,irrit:null}; }
 // [FASE 1.4 2026-12-20] lado INDEPENDIENTE por zona secundaria. _HC.secLado = { zonaKey: 'Izquierdo'|'Derecho'|'Bilateral' }.
 function _hcSecLado(z,l){ var st=window._HC; if(!st) return; if(!st.secLado||typeof st.secLado!=='object') st.secLado={}; st.secLado[z]=(st.secLado[z]===l?'':l); if(typeof marcarDirty==='function') marcarDirty(); try{ _hcRenderSecundarias(); }catch(_){} }
@@ -24258,7 +24283,7 @@ function _hcTap(el){
   st[g] = apaga ? null : v;
   var cont=el.parentNode; if(cont){ Array.prototype.forEach.call(cont.querySelectorAll('.hc-chip'), function(b){ b.classList.remove('on'); }); }
   if(!apaga) el.classList.add('on');
-  if(g==='zona'){ st.irrad=null; _hcRenderIrrad(); _hcRenderSecundarias(); var ow=document.getElementById('hc-zona-otra-wrap'); if(ow) ow.style.display=(v==='otra')?'block':'none'; var iow=document.getElementById('hc-irrad-otra-wrap'); if(iow) iow.style.display='none'; if(typeof _vcapOnZonaChange==='function') _vcapOnZonaChange(); }
+  if(g==='zona'){ st.irrad=null; _hcRenderIrrad(); _hcRenderSecundarias(); var ow=document.getElementById('hc-zona-otra-wrap'); if(ow) ow.style.display=(v==='otra')?'block':'none'; var iow=document.getElementById('hc-irrad-otra-wrap'); if(iow) iow.style.display='none'; if(typeof _vcapOnZonaChange==='function') _vcapOnZonaChange(); if(typeof _motivoPregZona==='function') _motivoPregZona(); }
   // Campo que se revela al elegir la opción "especifica": irradiación "Otra…".
   if(g==='irrad'){ var iw=document.getElementById('hc-irrad-otra-wrap'); if(iw) iw.style.display=(st.irrad==='Otra…')?'block':'none'; }
   if(typeof marcarDirty==='function') marcarDirty();
@@ -24306,7 +24331,7 @@ function _hcRenderIrrad(){
   if(ops.indexOf('Otra…')===-1) ops.push('Otra…');   // ninguna lista cubre todo → siempre "Otra…"
   wrap.innerHTML=ops.map(function(o){ return _hcChip('irrad',o,o,false); }).join('');
 }
-function _hcInit(){ try{ _hcRenderZonas(); _hcRenderSecundarias(); _hcRenderIrrad(); }catch(_e){ console.warn('[HC] init',_e&&_e.message); } }
+function _hcInit(){ try{ _hcRenderZonas(); _hcRenderSecundarias(); _hcRenderIrrad(); _motivoPregZona(); }catch(_e){ console.warn('[HC] init',_e&&_e.message); } }
 /* ====================== CAPTURA POR REGIÓN — valoración del alta (MSK) ======================
    Atajos por región para "Edema y otros signos" / "Palpación" / "Pruebas especiales".
    Escriben en los MISMOS campos (n-inflamacion / n-palpacion / n-pruebas) =
@@ -25556,9 +25581,11 @@ function renderNuevoPaciente(){
       <div class="form-field">
         <div class="form-label">¿Qué le trae a consulta? <span class="req">*</span></div>
         <input type="hidden" id="n-motivoconsulta">
-        <textarea class="form-input" id="n-padecimiento" autocapitalize="sentences" oninput="_autoGrowTA(this,56)" style="min-height:56px;overflow:hidden" placeholder="Molestia principal, en palabras del paciente…"></textarea>
-        <div id="n-motivo-guia" class="qa-inline">Lo esencial, en palabras del paciente: qué siente, qué le preocupa y qué espera lograr. La zona, el inicio y la función se capturan abajo — no hace falta repetirlos.</div>
-        <div id="n-motivo-ej" class="qa-inline" style="opacity:.72;font-style:italic;margin-top:2px">Ejemplo: Refiere molestia que le afecta el sueño y el trabajo; le preocupa recaer y su meta es moverse con confianza.</div>
+        <div id="n-motivo-guia" class="qa-inline" style="padding-top:2px">Describe la molestia principal, cómo comenzó, cómo ha evolucionado, qué la aumenta o alivia y cómo afecta su vida diaria.</div>
+        <div id="n-motivo-zonapreg" class="qa-inline" style="display:none;padding:0 14px 9px;color:#1B3A6B;font-weight:650"></div>
+        <details class="qa-more" id="n-motivo-preg"><summary>Guía de preguntas para el fisioterapeuta</summary><div class="form-field" style="font-size:12.5px;color:#334e68;line-height:1.65"><div>• ¿Qué le sucede y cómo describiría su molestia?</div><div>• ¿Recuerda cómo comenzó o qué pudo provocarla?</div><div>• ¿Ha mejorado, empeorado o permanece igual?</div><div>• ¿Qué actividades aumentan o disminuyen los síntomas?</div><div>• ¿Qué ha dejado de hacer por esta molestia?</div><div>• ¿Ha recibido algún tratamiento y cómo respondió?</div><div>• ¿Qué le gustaría recuperar con la rehabilitación?</div></div></details>
+        <details class="qa-more" id="n-motivo-ejd"><summary>Ver ejemplo de redacción clínica</summary><div class="form-field" style="font-size:12.5px;color:#334e68;line-height:1.65;font-style:italic">Paciente refiere dolor de inicio progresivo, sin traumatismo aparente, que aumenta al subir y bajar escaleras y después de permanecer sentado por periodos prolongados. Presenta alivio parcial con el reposo. Ha disminuido su actividad deportiva y busca retomarla sin dolor.</div></details>
+        <textarea class="form-input" id="n-padecimiento" autocapitalize="sentences" oninput="_autoGrowTA(this,56)" style="min-height:64px;overflow:hidden" placeholder="Relato clínico del motivo, en palabras del paciente…"></textarea>
       </div>
 
       <!-- Toques rápidos (estructurados) — solo la ZONA es obligatoria; el resto es de 1 tap y opcional -->
@@ -26022,6 +26049,7 @@ function renderNuevoPaciente(){
         // la irradiación (patrón de dolor MSK) se oculta. Los IDs/el guardado NO cambian.
         var _mt=document.getElementById('n-motivo-title'); if(_mt) _mt.textContent='💬 Motivo de consulta dermatofuncional';
         var _mg=document.getElementById('n-motivo-guia'); if(_mg) _mg.innerHTML='<b style="color:var(--navy)">Guíate con esto 👇</b><br>• ¿Qué le molesta o qué quiere mejorar? (en sus palabras)<br>• Si es post-cirugía: cómo ha ido el posoperatorio (drenajes, faja, curaciones)<br>• ¿Qué tratamientos estéticos ha probado y qué resultado tuvieron?<br>• ¿Cómo le afecta en su vida diaria, su ropa o su autoestima?<br>• ¿Qué espera lograr y en cuánto tiempo? (expectativas reales)';
+        ['n-motivo-preg','n-motivo-ejd','n-motivo-zonapreg'].forEach(function(id){ var e=document.getElementById(id); if(e) e.style.display='none'; }); // guía MSK (desplegables + pregunta por zona) no aplica en derma
         var _ir=document.getElementById('n-hc-irrad-row'); if(_ir) _ir.style.display='none';
         var _ll=document.getElementById('n-limit-label'); if(_ll) _ll.innerHTML='¿Cómo le afecta en su día a día? (limitaciones, ropa, autoestima) <span class="req">*</span>';
         var _dt=document.getElementById('n-dxplan-title'); if(_dt) _dt.textContent='🔎 Diagnóstico dermatofuncional y plan';
@@ -26386,7 +26414,7 @@ function _dermaDiasPostQx(f){
 function _posopHoyISO(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
 function _posopTiempo(f){ try{ if(!f) return ''; var d=Math.floor((Date.now()-new Date(String(f).slice(0,10)+'T12:00:00').getTime())/864e5); if(isNaN(d)||d<0) return ''; var s=Math.floor(d/7); return d+' días post-op'+(s>0?(' (≈ '+s+' semana'+(s===1?'':'s')+')'):''); }catch(_){ return ''; } }
 function _posopDiasLive(){ var el=document.getElementById('n-posop-fecha'); var out=document.getElementById('n-posop-dias'); if(!out) return; var t=_posopTiempo(el&&el.value); out.textContent=t?('⏱ '+t):''; }
-function _posopToggle(forzar){ var on=(forzar===true)?true:(forzar===false?false:!window._posopOn); window._posopOn=on; var t=document.getElementById('posop-toggle'),d=document.getElementById('posop-detail'); if(t)t.classList.toggle('open',on); if(d)d.classList.toggle('open',on); }
+function _posopToggle(forzar){ var on=(forzar===true)?true:(forzar===false?false:!window._posopOn); window._posopOn=on; var t=document.getElementById('posop-toggle'),d=document.getElementById('posop-detail'); if(t)t.classList.toggle('open',on); if(d)d.classList.toggle('open',on); if(typeof _motivoPregZona==='function') _motivoPregZona(); }
 function _posopInit(prev){ var card=document.getElementById('n-posop-card'); if(!card) return; if(window._nuevoModoDerma){ card.style.display='none'; return; } card.style.display='';
   var hoy=_posopHoyISO(); ['n-posop-fecha','n-posop-fecha-indic'].forEach(function(id){ var e=document.getElementById(id); if(e) e.max=hoy; }); var rev=document.getElementById('n-posop-revision'); if(rev) rev.min=hoy;
   window._posopOn=false; if(prev&&prev.es){ _posopPrefill(prev); _posopToggle(true); } _posopDiasLive(); }
