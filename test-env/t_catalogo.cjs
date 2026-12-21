@@ -10,6 +10,8 @@ console.log('== catálogo: cobertura (datos + mapas de tejido) ==');
 run('node coverage.cjs');
 console.log('== catálogo: 45 casos clínicos (3/región, funciones de commit reales) ==');
 run('node casos45.cjs');
+console.log('== rediseño UX v2: 10 puntos de simplificación (herencia, 3 toques, editar/eliminar) ==');
+run('node redesign.cjs');
 console.log('== catálogo: el dist/index.html construido contiene el catálogo/módulo probado ==');
 const dist = fs.readFileSync(path.join(HERE, 'dist', 'index.html'), 'utf8');
 const cat = fs.readFileSync(path.join(CAT, 'catalog_js.txt'), 'utf8').trim();
@@ -21,9 +23,15 @@ has(cat, 'catálogo _VCAP_MAPA (byte-identical)');
 has(tiss, 'mapas de tejido _VCAP_FIND/_VCAP_TEJ');
 has(mod, 'módulo render/commit tejido-aware');
 has('function _vcapFindFor(', 'hallazgos por tejido');
-has('Estructuras profundas', 'nota de profundas no palpables');
+has('🔒 Profundas (', 'nota de profundas no palpables (compacta v2)');
 has('id="n-motivo-ej"', 'ejemplo §4 en motivo de consulta');
 has("||_vcapZona()||'_general'", 'sin fallback a hombro');
+// rediseño UX v2 presente en el dist
+has('function _vcapZonaBar(', 'barra de zona heredada (Cambiar zona)');
+has('function _vcapAddedList(', 'hallazgos contraídos con editar/eliminar');
+has('function _vcapEditPal(', 'editar hallazgo de palpación');
+has('Ver todas las estructuras', '«Ver todas» plegable');
+has('function _vcapRebuildText(', 'espejo de texto reconstruido desde estructurado');
 // invariantes que NO deben romperse
 has('function saveDB', 'saveDB intacto');
 has('_vcapPushEst', 'almacenamiento estructurado intacto');

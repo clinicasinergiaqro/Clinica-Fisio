@@ -1,4 +1,6 @@
 # SHA del candidato que el entorno de pruebas construye/despliega (index.html EXACTO probado).
-# issue #736: catálogo clínico por región/tejido (15 regiones) + ejemplo motivo. Rama
-# claude/catalogo-clinico-region-tejido. Sin merge/deploy a produccion hasta auditoria de ChatGPT.
-d1457c5
+# issue #736: catálogo clínico por región/tejido (16 regiones) + simplificación UX v2 (10 puntos:
+# zona/lado heredados, favoritos 6 + buscador, Ver todas plegable, builder oculta catálogo,
+# hallazgo contraído editar/eliminar, detalle contextual) + ejemplo motivo §4.
+# Rama claude/catalogo-clinico-region-tejido. SIN merge/deploy a produccion hasta auditoria de ChatGPT.
+338357e
