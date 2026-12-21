@@ -24474,31 +24474,101 @@ function _vcapSigAdd(){var b=_VCAP.sig.build;if(_vcapFaltanSig(b).length)return;
   _vcapPushEst('sig',{estructura:sig,grado:(b.inten||''),region:(b.region||[]).slice(),extra:(b.extra||[]).slice(),lado:b.lado,zona:b.zona,texto:_vcapCap(line)});
   _vcapAppend('sig',_vcapCap(line));_VCAP.sig.estado='con';_VCAP.sig.build=null;_vcapRenderSec('sig');}
 /* ---- PALPACIÓN ---- */
+// Palpación por tejido. La categoría orienta la captura, nunca diagnostica.
+var _palGrupos={
+  'Músculo':['Aumento de tensión','Banda tensa','Espasmo','Dolor referido','Menor tensión','Punto doloroso focal'],
+  'Tendón':['Engrosamiento palpable','Dolor en cuerpo tendinoso','Crepitación','Tumefacción local','Aumento de temperatura'],
+  'Inserción':['Dolor insercional','Engrosamiento palpable','Tumefacción local','Aumento de temperatura'],
+  'Articulación':['Dolor en interlínea','Derrame','Crepitación','Aumento de temperatura','Tumefacción local'],
+  'Ligamento':['Dolor localizado','Edema local','Engrosamiento palpable','Aumento de temperatura'],
+  'Cicatriz':['Adherencia','Movilidad reducida','Engrosamiento','Hipersensibilidad','Sensibilidad disminuida','Aumento de temperatura'],
+  'Nervio':['Parestesias provocadas','Dolor irradiado','Hipersensibilidad','Alodinia'],
+  'Referencia ósea':['Dolor focal','Irregularidad palpable','Aumento de temperatura'],
+  'Sitio anatómico':['Dolor focal','Tumefacción local','Aumento de temperatura','Hipersensibilidad'],
+  'Tejido blando':['Edema local','Induración','Engrosamiento','Movilidad reducida','Aumento de temperatura','Hipersensibilidad']
+};
+function _palTipo(k,n){
+  if(k==='musc'||/^(Supraespinoso|Infraespinoso|Subescapular|Deltoides|Paravertebrales|Suboccipitales|Peroneos)/i.test(n))return 'Músculo';
+  if(/^Cicatriz/i.test(n))return 'Cicatriz';
+  if(/^Lig/i.test(n))return 'Ligamento';
+  if(/^Inserción/i.test(n))return 'Inserción';
+  if(/^(Tendón|Corredera bicipital|1.er compartimento)/i.test(n))return 'Tendón';
+  if(/^(Interlínea|Articulaci|Acromioclavicular|Facetas|Sínfisis)/i.test(n))return 'Articulación';
+  if(/^Túnel del carpo/i.test(n))return 'Nervio';
+  if(/^(Troquíter|Maléolo|Apófisis|Cresta|Epicóndilo|Olécranon|Estiloides|Escafoides|Trocánter|Isquion|Polo inferior)/i.test(n))return 'Referencia ósea';
+  if(/^(Bursa|Fascia|Cintilla)/i.test(n))return 'Tejido blando';
+  return 'Sitio anatómico';
+}
+var _palSin='Sin dolor a la palpación',_palNeg='Sin alteraciones palpables';
+function _palLista(tipo){return ['Dolor a la palpación'].concat(_palGrupos[tipo],[_palSin,_palNeg,'Otro']);}
+function _palCambio(tipo){
+  var b=_VCAP.pal.build;
+  if(!b||!_palGrupos[tipo]||b.tipo===tipo)return;
+  if((b.hall.length||b.extra.length||b.respuesta||b.nota||b.hallOtro)&&!confirm('Cambiar el tejido limpiará los hallazgos en curso, las estructuras adicionales y la nota. ¿Continuar?')){
+    _vcapRenderSec('pal');return;
+  }
+  Object.assign(b,{tipo:tipo,hall:[],extra:[],grados:{},respuesta:'',hallOtro:'',nota:''});
+  _vcapRenderSec('pal');
+}
+function _palAttr(x){return _vcapHt(x||'').replace(/"/g,'&quot;');}
+function _palPanel(b,m){
+  var tipo=b.tipo||_palTipo(b.kind,b.name),hs=b.hall||[];
+  var pool=(b.kind==='sitio'?m.sitio:m.musc).filter(function(n){
+    return n!==b.name&&n!=='Otro'&&b.name!=='Otro'&&_palTipo(b.kind,n)===tipo;
+  });
+  var html='<label class="vcap-sl">Estructura explorada · confirma el tipo<select class="vcap-in" style="font-size:16px;min-height:44px" onchange="_palCambio(this.value)">'+
+    Object.keys(_palGrupos).map(function(t){return '<option'+(t===tipo?' selected':'')+'>'+t+'</option>';}).join('')+'</select></label>';
+  html+=_vcapSub('Lado',_VCAP_LADOS,b.lado,"_vcapPalB('lado',");
+  html+=_vcapTog('Hallazgos a la palpación · elige uno o varios',_palLista(tipo),hs,'_vcapPalHall(');
+  if(hs.indexOf('Otro')>=0)html+='<input class="vcap-in" aria-label="Otro hallazgo" value="'+_palAttr(b.hallOtro)+'" oninput="_vcapField(&quot;pal&quot;,&quot;hallOtro&quot;,this.value)" placeholder="Describe el hallazgo">';
+  html+=_vcapPalGradosHTML(b);
+  if(hs.length&&!hs.includes(_palNeg)&&!hs.includes(_palSin))
+    html+=_vcapSub('Dolor habitual · opcional',['Lo reproduce','Dolor diferente','No lo reproduce'],b.respuesta,"_vcapPalB('respuesta',");
+  {
+    html+='<label class="vcap-sl">Observación opcional<input class="vcap-in" style="font-size:16px" maxlength="180" value="'+_palAttr(b.nota)+'" oninput="_vcapField(&quot;pal&quot;,&quot;nota&quot;,this.value)" placeholder="Localización o detalle observado"></label>';
+    if(pool.length)html+='<details'+(b.extra.length?' open':'')+'><summary style="padding:12px 0">Aplicar también a otras estructuras ('+b.extra.length+')</summary>'+_vcapTog('Mismo lado, hallazgos y grados',pool,b.extra,'_vcapPalExtra(')+'</details>';
+  }
+  return html;
+}
+function _vcapPalHall(v){
+  var b=_VCAP.pal.build,hs=b.hall;
+  function quitar(x){b.hall=b.hall.filter(function(h){return h!==x;});delete b.grados[x];if(x==='Otro')b.hallOtro='';}
+  if(hs.includes(v))quitar(v);
+  else{
+    if(v===_palNeg)hs.slice().forEach(quitar);
+    else quitar(_palNeg);
+    if(v===_palSin)b.hall.slice().filter(function(h){return /dolor|alodinia/i.test(h);}).forEach(quitar);
+    else if(/dolor|alodinia/i.test(v))quitar(_palSin);
+    b.hall.push(v);
+  }
+  if(!b.hall.length||b.hall.includes(_palSin)||b.hall.includes(_palNeg))b.respuesta='';
+
+  _vcapRenderSec('pal');
+}
+
 function _vcapBodyPal(S){ if(S.estado!=='con'){ return S.estado==='noeval'?_vcapMotivoHTML('pal'):''; }
   var m=_vcapCat(_vcapSecZona('pal')), html=_vcapZonaPickerHTML('pal')+'<div class="vcap-gl">Sitio / estructura</div><div class="vcap-chips">'+m.sitio.map(function(s){return '<button type="button" class="vcap-chip" onclick="_vcapPalOpen(\'sitio\',\''+_vcapEsc(s)+'\')">'+_vcapHt(s)+'</button>';}).join('')+'<button type="button" class="vcap-chip add" onclick="_vcapPalOpen(\'sitio\',\'Otro\')">Otro…</button></div>';
   html+='<div class="vcap-gl">Músculo</div><div class="vcap-chips">'+m.musc.map(function(s){return '<button type="button" class="vcap-chip" onclick="_vcapPalOpen(\'musc\',\''+_vcapEsc(s)+'\')">'+_vcapHt(s)+'</button>';}).join('')+'<button type="button" class="vcap-chip add" onclick="_vcapPalOpen(\'musc\',\'Otro\')">Otro…</button></div>';
-  var b=S.build; if(b){ var opts=b.kind==='sitio'?_VCAP_HSIT:_VCAP_HMUS;
+  var b=S.build; if(b){
     html+='<div class="vcap-builder"><div class="vcap-bn">'+(b.kind==='sitio'?'📍 ':'💪 ')+(b.name==='Otro'?'Otro':_vcapHt(b.name))+'<span class="vcap-breg">'+_vcapHt(_vcapZS(b.zona))+'</span></div>'+
-      (b.name==='Otro'?'<div class="vcap-sl">Nombre</div><input class="vcap-in" value="'+_vcapHt(b.custom||'')+'" oninput="_vcapField(\'pal\',\'custom\',this.value)" placeholder="'+(b.kind==='sitio'?'sitio / estructura':'músculo')+'">':'')+
-      (function(){var pool=(b.kind==='sitio'?m.sitio:m.musc).filter(function(x){return x!==b.name&&x!=='Otro';});return pool.length?_vcapTog(b.kind==='sitio'?'¿Otras estructuras con lo mismo? (puedes marcar varias)':'¿Otros músculos con lo mismo? (puedes marcar varias)',pool,b.extra||[],'_vcapPalExtra('):'';})()+
-      _vcapTog('Hallazgo (puedes marcar varios)',opts,b.hall||[],'_vcapPalHall(')+
-      ((b.hall||[]).indexOf('Otro')>=0?'<input class="vcap-in" value="'+_vcapHt(b.hallOtro||'')+'" oninput="_vcapField(\'pal\',\'hallOtro\',this.value)" placeholder="¿Cuál hallazgo?">':'')+
-      _vcapPalGradosHTML(b)+
-      _vcapSub('Lado',_VCAP_LADOS,b.lado,'_vcapPalB(\'lado\',')+
-      (b.kind==='sitio'?'<div class="vcap-sl">Reproducción</div><button type="button" class="vcap-bc tog'+(b.reprod?' on':'')+'" onclick="_VCAP.pal.build.reprod=!_VCAP.pal.build.reprod;_vcapRenderSec(\'pal\')">Reproduce su dolor habitual</button>':'')+
+      (b.name==='Otro'?'<div class="vcap-sl">Nombre</div><input class="vcap-in" value="'+_palAttr(b.custom||'')+'" oninput="_vcapField(\'pal\',\'custom\',this.value)" placeholder="'+(b.kind==='sitio'?'sitio / estructura':'músculo')+'">':'')+
+      _palPanel(b,m)+
       _vcapAddBtn('pal',_vcapFaltanPal(b),'_vcapPalAdd()')+'</div>'; }
   return html;
 }
-function _vcapPalOpen(kind,name){_VCAP.pal.build={kind:kind,name:name,custom:'',hall:[],hallOtro:'',grados:{},lado:_qaSide('pal'),reprod:false,extra:[],zona:_vcapSecZona('pal')};_vcapRenderSec('pal');}
-function _vcapPalHall(v){var b=_VCAP.pal.build;if(!b.hall||!b.hall.push)b.hall=[];var i=b.hall.indexOf(v);if(i<0)b.hall.push(v);else {b.hall.splice(i,1);if(b.grados)delete b.grados[v];}_vcapRenderSec('pal');}
+function _vcapPalOpen(kind,name){_VCAP.pal.build={kind:kind,name:name,custom:'',hall:[],hallOtro:'',grados:{},lado:_qaSide('pal'),tipo:_palTipo(kind,name),respuesta:'',nota:'',extra:[],zona:_vcapSecZona('pal')};_vcapRenderSec('pal');}
+
 function _vcapPalGrado(t,g){var b=_VCAP.pal.build;if(!b.grados)b.grados={};b.grados[t]=(b.grados[t]===g?'':g);_vcapRenderSec('pal');}
-function _vcapPalGradosHTML(b){var hs=b.hall||[];if(!hs.length)return '';return hs.map(function(h){var etq=(h==='Otro'?((b.hallOtro||'').trim()||'Otro'):h),cur=(b.grados||{})[h]||'';return '<div class="vcap-sl">Grado de «'+_vcapHt(etq)+'» (opcional)</div>'+_VCAP_GRADO.map(function(g){return '<button type="button" class="vcap-bc'+(cur===g?' on':'')+'" onclick="_vcapPalGrado(\''+_vcapEsc(h)+'\',\''+_vcapEsc(g)+'\')">'+_vcapHt(g)+'</button>';}).join('');}).join('');}
+function _vcapPalGradosHTML(b){var hs=b.hall||[];if(!hs.length)return '';return hs.filter(function(h){return h!==_palSin&&h!==_palNeg;}).map(function(h){var etq=(h==='Otro'?((b.hallOtro||'').trim()||'Otro'):h),cur=(b.grados||{})[h]||'';return '<div class="vcap-sl">Grado de «'+_vcapHt(etq)+'» (opcional)</div>'+_VCAP_GRADO.map(function(g){return '<button type="button" class="vcap-bc'+(cur===g?' on':'')+'" onclick="_vcapPalGrado(\''+_vcapEsc(h)+'\',\''+_vcapEsc(g)+'\')">'+_vcapHt(g)+'</button>';}).join('');}).join('');}
 function _vcapPalB(k,v){var b=_VCAP.pal.build;b[k]=(b[k]===v?'':v);_vcapRenderSec('pal');}
 function _vcapPalExtra(v){var b=_VCAP.pal.build;if(!b.extra||!b.extra.push)b.extra=[];var i=b.extra.indexOf(v);if(i<0)b.extra.push(v);else b.extra.splice(i,1);_vcapRenderSec('pal');}
 function _vcapPalAdd(){var b=_VCAP.pal.build;if(_vcapFaltanPal(b).length)return;var name=b.name==='Otro'?b.custom.trim():b.name,zs=_vcapZS(b.zona);var nms=[name].concat((b.extra||[]).filter(function(x){return x!==name;})),estr=_vcapUnir(nms);var halls=(b.hall||[]).map(function(h){var etq=(h==='Otro'?(b.hallOtro||'').trim():h);if(!etq)return '';var g=(b.grados||{})[h];return etq.toLowerCase()+(g?' ('+g.toLowerCase()+')':'');}).filter(Boolean),hall=_vcapUnir(halls),line;
-  if(b.kind==='sitio'){line=estr+(zs?' ('+zs+')':'')+' · '+hall+', '+b.lado.toLowerCase();if(b.reprod)line+=', reproduce su dolor habitual';}
-  else{line=estr+(zs?' ('+zs+')':'')+' · '+hall+', '+b.lado.toLowerCase();}
-  _vcapPushEst('pal',{estructuras:nms.slice(),hallazgos:(b.hall||[]).map(function(h){return {tipo:(h==='Otro'?(b.hallOtro||'').trim():h),grado:(b.grados||{})[h]||''};}),lado:b.lado,zona:b.zona,texto:_vcapCap(line)});
+  var tejido=b.tipo||_palTipo(b.kind,name),nota=(b.nota||'').trim().replace(/;/g,',');
+  line=estr+' ('+[zs,b.lado.toLowerCase(),tejido.toLowerCase()].filter(Boolean).join(' · ')+') · '+hall;
+  if(b.respuesta)line+=', '+({'Lo reproduce':'reproduce su dolor habitual','Dolor diferente':'provoca un dolor diferente','No lo reproduce':'no reproduce su dolor habitual'})[b.respuesta];
+  if(nota)line+=' · '+nota;
+
+  _vcapPushEst('pal',{tejido:tejido,respuestaDolor:b.respuesta||'',observacion:nota,estructuras:nms.slice(),hallazgos:(b.hall||[]).map(function(h){return {tipo:(h==='Otro'?(b.hallOtro||'').trim():h),grado:(b.grados||{})[h]||''};}),lado:b.lado,zona:b.zona,texto:_vcapCap(line)});
   _vcapAppend('pal',_vcapCap(line));_VCAP.pal.estado='con';_VCAP.pal.build=null;_vcapRenderSec('pal');}
 /* ---- PRUEBAS ---- */
 function _vcapBodyPrb(S){ if(S.estado!=='real'){ return S.estado==='noeval'?_vcapMotivoHTML('prb'):''; }
@@ -25309,8 +25379,8 @@ function renderNuevoPaciente(){
       <div class="form-field">
         <div class="form-label">¿Qué le trae a consulta? <span class="req">*</span></div>
         <input type="hidden" id="n-motivoconsulta">
-        <textarea class="form-input" id="n-padecimiento" autocapitalize="sentences" oninput="_autoGrowTA(this,56)" style="min-height:56px;overflow:hidden" placeholder="Molestia principal, en palabras del paciente…"></textarea>
-        <div id="n-motivo-guia" class="qa-inline">Registra lo esencial. La zona, el inicio y la función se capturan abajo; no hace falta repetirlos.</div>
+        <textarea class="form-input" id="n-padecimiento" aria-describedby="n-motivo-guia" autocapitalize="sentences" oninput="_autoGrowTA(this,56)" style="min-height:56px;overflow:hidden" placeholder="Molestia principal, en palabras del paciente…"></textarea>
+        <div id="n-motivo-guia" class="qa-inline">Registra lo esencial. La zona, el inicio y la función se capturan abajo; no hace falta repetirlos.<div style="margin-top:6px;color:#334e70;line-height:1.45"><strong>Ejemplo</strong> «Siento un pinchazo al levantar el brazo y me despierta por la noche».</div></div>
       </div>
 
       <!-- Toques rápidos (estructurados) — solo la ZONA es obligatoria; el resto es de 1 tap y opcional -->
