@@ -1,3 +1,5 @@
 # SHA del candidato que el entorno de pruebas construye/despliega (index.html EXACTO probado).
-# PR #729 (lateralidad de zona secundaria + Master V2). Actualizar si #729 avanza.
-60dd564
+# Master V2 (#729) YA en produccion (v1-2026-12-20a). Candidato actual = V2 + ejemplo en
+# "Que le trae a consulta?" (rama claude/ejemplo-motivo-consulta). Pendiente de visto bueno
+# de Carlos para promover a produccion. Actualizar cuando el candidato avance.
+ba8d6a0

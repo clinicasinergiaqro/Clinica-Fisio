@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - name: Traer el candidato del PR (para candidate.sha)
-        run: git fetch origin claude/integracion-master-v2-prod || true
+        run: git fetch origin claude/ejemplo-motivo-consulta || true
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
       - name: Vendored (SDK + jspdf + html2canvas) desde npm
@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - name: Traer el candidato del PR
-        run: git fetch origin claude/integracion-master-v2-prod || true
+        run: git fetch origin claude/ejemplo-motivo-consulta || true
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
       - uses: actions/setup-java@v4
@@ -70,7 +70,7 @@ jobs:
         with: { fetch-depth: 0 }
       - name: Traer el candidato del PR
         if: env.HAS_WIF == 'true'
-        run: git fetch origin claude/integracion-master-v2-prod || true
+        run: git fetch origin claude/ejemplo-motivo-consulta || true
       - uses: actions/setup-node@v4
         if: env.HAS_WIF == 'true'
         with: { node-version: '20' }
