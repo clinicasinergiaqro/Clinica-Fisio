@@ -3,12 +3,11 @@
 # zona/lado heredados, favoritos 6 + buscador, Ver todas plegable, builder oculta catálogo,
 # hallazgo contraído editar/eliminar, detalle contextual) + ejemplo motivo §4.
 # + 1ª auditoría ChatGPT: exclusión de contradictorios, texto manual, edición segura de prueba.
-# + 2ª auditoría ChatGPT:
-#   (A) exclusión SEMÁNTICA por atributo (_vcapAxis/_vcapHallConflict): «Engrosamiento palpable» y
-#       «Sin dolor» COEXISTEN; sólo riñen positivo+negación del MISMO eje; conserva grados compatibles;
-#       + contradicción entre registros SEPARADOS y borradores restaurados.
-#   (B) _vcapRebuildText conserva el texto MANUAL íntegro (negaciones «No evaluado…», ';', saltos de
-#       línea) SIN split(';'); bloque generado por líneas exactas (_genLines).
-#   (C) borrar una prueba con ';' en la respuesta no deja texto clínico huérfano.
+# + 2ª auditoría ChatGPT: exclusión SEMÁNTICA por atributo (_vcapAxis/_vcapHallConflict), texto
+#   manual íntegro sin split(';'), contradicción entre registros separados.
+# + 3ª auditoría ChatGPT: separación por BLOQUES INDEPENDIENTES (_manual + _genBlock). El bloque
+#   generado es SIEMPRE el join determinista de _VCAP_EST y su contenido NUNCA se re-parsea del
+#   campo → editar a mano el texto generado y luego cambiar la tarjeta NO coexiste positivo/negativo,
+#   y al eliminar no queda texto huérfano. Conserva el texto manual libre (edición parcial incluida).
 # Rama claude/catalogo-clinico-region-tejido. SIN merge/deploy a produccion hasta auditoria de ChatGPT.
-25161d9
+2b54485

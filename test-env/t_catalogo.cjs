@@ -39,7 +39,8 @@ has('function _vcapAxis(', 'P1.1 (2ª) eje semántico del hallazgo');
 has('function _vcapHallConflict(', 'P1.1 (2ª) exclusión semántica por atributo');
 has('revisa: hallazgos contradictorios', 'P1.1 validación de contradicción antes de agregar');
 has('registros SEPARADOS', 'P1.1 (2ª) contradicción entre registros separados');
-has('_genLines', 'P1.2/P1.3 (2ª) bloque generado por líneas exactas (conserva texto manual, sin split(";"))');
+has('BLOQUES INDEPENDIENTES', 'P1 (3ª) separación manual/generado por bloques independientes');
+has('_genBlock', 'P1 (3ª) bloque generado determinista (no se re-parsea; sin split(";"))');
 has('x.id!==b._editId', 'P1.3 edición segura (dup no destructivo que excluye el registro editado)');
 // invariantes que NO deben romperse
 has('function saveDB', 'saveDB intacto');

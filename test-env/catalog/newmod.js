@@ -68,22 +68,18 @@ function _vcapAddedList(sec){
   }).join('');
   return '<div style="margin:4px 0 8px">'+rows+'</div>';
 }
-function _vcapRebuildText(sec){ /* P1.2/P1.3 (2ª auditoría): conserva el texto MANUAL ÍNTEGRO (negaciones como «No evaluado…», puntuación y saltos de línea). NO usa split(';'): el bloque generado se identifica por sus LÍNEAS EXACTAS previas (_genLines) y se quita por coincidencia exacta. */
-  var field=(_vcapGet(sec)||'');
-  var prev=(_VCAP[sec]&&_VCAP[sec]._genLines)||[];
-  prev.forEach(function(ln){ if(!ln) return; var k=field.lastIndexOf(ln); if(k<0) return;
-    var pre=field.slice(0,k), post=field.slice(k+ln.length);
-    if(post.slice(0,2)==='; ') post=post.slice(2);          /* quita el separador que NOSOTROS pusimos, sin tocar la puntuación del manual */
-    else if(post.charAt(0)==='\n') post=post.slice(1);
-    else if(pre.slice(-2)==='; ') pre=pre.slice(0,-2);
-    else if(pre.slice(-1)==='\n') pre=pre.slice(0,-1);
-    field=pre+post; });
-  var manual=field;
-  var lines=(_VCAP_EST[sec]||[]).map(function(o){return o.texto||'';}).filter(Boolean);
-  var gen=lines.join('; ');
-  var out=(manual&&gen)?(manual+'\n'+gen):(manual||gen);
-  if(_VCAP[sec]) _VCAP[sec]._genLines=lines.slice();
-  _vcapSet(sec,out); }
+function _vcapRebuildText(sec){ /* 3ª auditoría: BLOQUES INDEPENDIENTES. El texto MANUAL (_manual) y el bloque GENERADO (_genBlock) viven por separado en el estado. El bloque generado es SIEMPRE el join determinista de _VCAP_EST y su contenido NUNCA se re-parsea del campo. Si el fisio editó a mano el texto generado, el bloque previo deja de coincidir → se CONSERVA el _manual conocido y el bloque se regenera del dato estructurado (sin contradicciones ni líneas huérfanas). Captura ediciones del texto manual libre (antes o después del bloque) por coincidencia exacta del bloque previo; si no coincide, conserva el manual previo. */
+  var S=_VCAP[sec]||{}; var field=(_vcapGet(sec)||''); var prevGen=S._genBlock||'';
+  if(!prevGen){ S._manual=field; }
+  else { var k=field.lastIndexOf(prevGen);
+    if(k>=0){ var pre=field.slice(0,k), post=field.slice(k+prevGen.length);
+      if(pre.slice(-1)==='\n') pre=pre.slice(0,-1); else if(post.charAt(0)==='\n') post=post.slice(1);
+      S._manual=pre+post; }
+    /* else: el bloque previo no está intacto (edición manual del texto generado) → conserva S._manual */ }
+  if(typeof S._manual!=='string') S._manual='';
+  var gen=(_VCAP_EST[sec]||[]).map(function(o){return o.texto||'';}).filter(Boolean).join('; ');
+  S._genBlock=gen;
+  _vcapSet(sec,(S._manual&&gen)?(S._manual+'\n'+gen):(S._manual||gen)); }
 function _vcapRemoveEst(sec,id){ var arr=_VCAP_EST[sec]||[]; for(var i=0;i<arr.length;i++){ if(arr[i].id===id){ arr.splice(i,1); return; } } }
 function _vcapDelEntry(sec,id){ _vcapRemoveEst(sec,id); _vcapRebuildText(sec); _vcapRenderSec(sec); }
 function _vcapBack(sec){ if(_VCAP[sec]) _VCAP[sec].build=null; _vcapRenderSec(sec); }
