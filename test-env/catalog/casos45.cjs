@@ -38,6 +38,8 @@ ctx._vcapHallazgos=function(){var out=[];['sig','pal','prb'].forEach(function(s)
 ctx._VCAP_RES=['Positivo','Negativo','No concluyente','No realizada'];
 ctx._VCAP_LADOSP=['Derecho','Izquierdo','Bilateral','No aplica'];
 ctx._VCAP_GRADO=['Leve','Moderado','Marcado'];
+ctx._VCAP_SINON={'angular de la escapula':'Elevador de la escápula','angular del omoplato':'Elevador de la escápula','elevador de la escapula':'Elevador de la escápula'};
+ctx._vcapCanonEstr=function(name){ if(!name) return name; var k=String(name).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(); return ctx._VCAP_SINON[k]||name; };
 vm.createContext(ctx);
 var ZONEDERIVE="var _VCAP_ZS={},_VCAP_ZN={},_VCAP_FEM={},_VCAP_ZOPC=[];Object.keys(_VCAP_MAPA).forEach(function(k){if(k==='_general')return;var r=_VCAP_MAPA[k];_VCAP_ZS[k]=r.zs||k;_VCAP_ZN[k]=r.zn||('de '+(r.zs||k));_VCAP_FEM[k]=!!r.fem;_VCAP_ZOPC.push(k);});";
 var STUBS="function _vcapZona(){return null;}function _vcapCat(z){return _VCAP_MAPA[z||_vcapZona()]||_VCAP_MAPA._general;}function _vcapSecZona(sec){return (_VCAP[sec]&&_VCAP[sec].zona)||_vcapZona()||'_general';}function _vcapZS(z){return (_VCAP_ZS&&_VCAP_ZS[z])||z||'';}function _vcapZN(z){return (_VCAP_ZN&&_VCAP_ZN[z])||'';}function _vcapFaltanPrb(b){var f=[];if(b.name==='Otra'&&!(b.custom||'').trim())f.push('nombre');if(!b.res)f.push('resultado');if(!b.lado)f.push('lado');if(b.res==='No realizada'&&!(b.resp||'').trim())f.push('motivo');return f;}";

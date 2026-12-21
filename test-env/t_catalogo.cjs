@@ -34,10 +34,12 @@ has('function _vcapAddedList(', 'hallazgos contraídos con editar/eliminar');
 has('function _vcapEditPal(', 'editar hallazgo de palpación');
 has('Ver todas las estructuras', '«Ver todas» plegable');
 has('function _vcapRebuildText(', 'espejo de texto reconstruido desde estructurado');
-// correcciones P1 (auditoría ChatGPT) presentes en el dist
-has('function _vcapEsNeg(', 'P1.1 helper de hallazgo negativo (exclusión)');
+// correcciones P1 (auditorías 1ª y 2ª de ChatGPT) presentes en el dist
+has('function _vcapAxis(', 'P1.1 (2ª) eje semántico del hallazgo');
+has('function _vcapHallConflict(', 'P1.1 (2ª) exclusión semántica por atributo');
 has('revisa: hallazgos contradictorios', 'P1.1 validación de contradicción antes de agregar');
-has('_ownedText', 'P1.2 ledger de texto estructurado (conserva texto manual)');
+has('registros SEPARADOS', 'P1.1 (2ª) contradicción entre registros separados');
+has('_genLines', 'P1.2/P1.3 (2ª) bloque generado por líneas exactas (conserva texto manual, sin split(";"))');
 has('x.id!==b._editId', 'P1.3 edición segura (dup no destructivo que excluye el registro editado)');
 // invariantes que NO deben romperse
 has('function saveDB', 'saveDB intacto');

@@ -20,6 +20,23 @@ var _ZN_FEM={rodilla:1,lumbar:1,muneca_mano:1,cadera:1,dorsal:1,cuello:1};
 
 function _vcapFindFor(tej){ return _VCAP_FIND[tej]||_VCAP_FIND.musculo; }
 function _vcapEsNeg(h){ return /^sin\b/i.test(String(h||'')); } /* P1.1: hallazgo negativo (excluyente) */
+/* P1.1 (2ª auditoría): EJE semántico de un hallazgo. La exclusión es por ATRIBUTO:
+   ausencia de dolor y engrosamiento palpable SÍ coexisten (ejes distintos). Mismo eje con
+   polaridad opuesta = contradicción; ejes de valor único (pulso/llenado) = un solo valor. */
+function _vcapAxis(h){ var n=_qaNorm(h);
+  if(/\bsin (alteracion|hallazgos)\b/.test(n)) return {ax:'*',neg:true};      /* negación global (piel «Sin alteración») */
+  if(/^pulso\b/.test(n)) return {ax:'pulso',neg:false,excl:true};              /* valor único */
+  if(/^llenado\b/.test(n)) return {ax:'llenado',neg:false,excl:true};          /* valor único */
+  var neg=/^sin\b/.test(n);
+  if(/sintomas reproducidos/.test(n)||/tinel/.test(n)) return {ax:'reproduccion',neg:neg};
+  if(/dolor/.test(n)) return {ax:'dolor',neg:neg};
+  return {ax:'ot:'+n,neg:neg}; /* eje propio: engrosamiento, tumefacción, calor, crepitación, banda, espasmo, tensión… */
+}
+function _vcapHallConflict(a,b){ if(a===b) return false; var x=_vcapAxis(a),y=_vcapAxis(b);
+  if(x.ax==='*'||y.ax==='*') return true;   /* la negación global riñe con cualquier otro hallazgo */
+  if(x.ax!==y.ax) return false;             /* ejes distintos → coexisten */
+  if(x.excl||y.excl) return true;           /* dos valores distintos de un eje de valor único */
+  return x.neg!==y.neg; }                    /* mismo eje: negación + positivo = contradicción (dos positivos coexisten) */
 function _vcapRegFem(z){ return !!(_VCAP_FEM&&_VCAP_FEM[z]); }
 function _vcapPalStruct(zona,name){ var c=_vcapCat(zona),p=(c&&c.pal)||[]; for(var i=0;i<p.length;i++){ if(p[i].n===name) return p[i]; } return null; }
 function _vcapPalChip(s){ return '<button type="button" class="vcap-chip" onclick="_vcapPalPick(\''+_vcapEsc(s.n)+'\')">'+_vcapHt(s.n)+'</button>'; }
@@ -51,18 +68,22 @@ function _vcapAddedList(sec){
   }).join('');
   return '<div style="margin:4px 0 8px">'+rows+'</div>';
 }
-function _vcapRebuildText(sec){ /* P1.2: reconstruye SOLO el bloque de chips, conservando el texto libre manual */
-  var cur=(_vcapGet(sec)||'');
-  var segs=cur.split(';').map(function(s){return s.trim();}).filter(Boolean);
-  var structured=(_VCAP_EST[sec]||[]).map(function(o){return o.texto||'';}).filter(Boolean);
-  var owned=(_VCAP[sec]&&_VCAP[sec]._ownedText)||[];
-  var oN={}; owned.forEach(function(t){ var n=_qaNorm(t); if(n)oN[n]=1; });
-  var sinf=_qaNorm(_vcapSinFrase(sec)||'');
-  var manual=segs.filter(function(s){ var n=_qaNorm(s); if(!n)return false; if(oN[n])return false; if(sinf&&n===sinf)return false; if(/^no evaluad/i.test(s))return false; return true; });
-  var mN={}; manual.forEach(function(s){ mN[_qaNorm(s)]=1; });
-  var structFiltered=structured.filter(function(t){ return !mN[_qaNorm(t)]; });
-  if(_VCAP[sec]) _VCAP[sec]._ownedText=structured.slice();
-  _vcapSet(sec, manual.concat(structFiltered).join('; ')); }
+function _vcapRebuildText(sec){ /* P1.2/P1.3 (2ª auditoría): conserva el texto MANUAL ÍNTEGRO (negaciones como «No evaluado…», puntuación y saltos de línea). NO usa split(';'): el bloque generado se identifica por sus LÍNEAS EXACTAS previas (_genLines) y se quita por coincidencia exacta. */
+  var field=(_vcapGet(sec)||'');
+  var prev=(_VCAP[sec]&&_VCAP[sec]._genLines)||[];
+  prev.forEach(function(ln){ if(!ln) return; var k=field.lastIndexOf(ln); if(k<0) return;
+    var pre=field.slice(0,k), post=field.slice(k+ln.length);
+    if(post.slice(0,2)==='; ') post=post.slice(2);          /* quita el separador que NOSOTROS pusimos, sin tocar la puntuación del manual */
+    else if(post.charAt(0)==='\n') post=post.slice(1);
+    else if(pre.slice(-2)==='; ') pre=pre.slice(0,-2);
+    else if(pre.slice(-1)==='\n') pre=pre.slice(0,-1);
+    field=pre+post; });
+  var manual=field;
+  var lines=(_VCAP_EST[sec]||[]).map(function(o){return o.texto||'';}).filter(Boolean);
+  var gen=lines.join('; ');
+  var out=(manual&&gen)?(manual+'\n'+gen):(manual||gen);
+  if(_VCAP[sec]) _VCAP[sec]._genLines=lines.slice();
+  _vcapSet(sec,out); }
 function _vcapRemoveEst(sec,id){ var arr=_VCAP_EST[sec]||[]; for(var i=0;i<arr.length;i++){ if(arr[i].id===id){ arr.splice(i,1); return; } } }
 function _vcapDelEntry(sec,id){ _vcapRemoveEst(sec,id); _vcapRebuildText(sec); _vcapRenderSec(sec); }
 function _vcapBack(sec){ if(_VCAP[sec]) _VCAP[sec].build=null; _vcapRenderSec(sec); }
@@ -191,16 +212,16 @@ function _vcapPalSubloc(v){ var b=_VCAP.pal.build; b.subloc=(b.subloc===v?'':v);
 function _vcapPalDedo(v){ var b=_VCAP.pal.build; b.dedo=(b.dedo===v?'':v); _vcapRenderSec('pal'); }
 function _vcapPalReprod(v){ var b=_VCAP.pal.build; b.reprod=(b.reprod===v?'':v); _vcapRenderSec('pal'); }
 function _vcapPalHall(v){ var b=_VCAP.pal.build; if(!b.hall||!b.hall.push)b.hall=[]; var i=b.hall.indexOf(v);
-  if(i<0){ /* P1.1: exclusion positivo<->negativo («Sin …») */
-    if(_vcapEsNeg(v)){ (b.hall||[]).forEach(function(h){ if(b.grados)delete b.grados[h]; }); b.hall=[v]; }
-    else { b.hall=(b.hall||[]).filter(function(h){ if(_vcapEsNeg(h)){ if(b.grados)delete b.grados[h]; return false; } return true; }); b.hall.push(v); } }
-  else { b.hall.splice(i,1); if(b.grados)delete b.grados[v]; }
+  if(i>=0){ b.hall.splice(i,1); if(b.grados)delete b.grados[v]; _vcapRenderSec('pal'); return; }
+  /* P1.1 (2ª auditoría): exclusión SEMÁNTICA por atributo — quita SOLO los que riñen con v; conserva compatibles y sus grados */
+  b.hall=(b.hall||[]).filter(function(h){ if(_vcapHallConflict(h,v)){ if(b.grados)delete b.grados[h]; return false; } return true; });
+  b.hall.push(v);
   _vcapRenderSec('pal'); }
 function _vcapPalGrado(t,g){ var b=_VCAP.pal.build; if(!b.grados)b.grados={}; b.grados[t]=(b.grados[t]===g?'':g); _vcapRenderSec('pal'); }
 function _vcapPalGradosHTML(b){ var hs=b.hall||[]; if(!hs.length)return ''; return hs.filter(function(h){return !/^Sin /.test(h);}).map(function(h){ var etq=(h==='Otro'?((b.hallOtro||'').trim()||'Otro'):h),cur=(b.grados||{})[h]||''; return '<div class="vcap-sl">Grado de «'+_vcapHt(etq)+'» (opcional)</div>'+_VCAP_GRADO.map(function(g){return '<button type="button" class="vcap-bc'+(cur===g?' on':'')+'" onclick="_vcapPalGrado(\''+_vcapEsc(h)+'\',\''+_vcapEsc(g)+'\')">'+_vcapHt(g)+'</button>';}).join(''); }).join(''); }
 function _vcapPalB(k,v){ var b=_VCAP.pal.build; b[k]=(b[k]===v?'':v); _vcapRenderSec('pal'); }
 function _vcapPalExtra(v){ var b=_VCAP.pal.build; if(!b.extra||!b.extra.push)b.extra=[]; var i=b.extra.indexOf(v); if(i<0)b.extra.push(v); else b.extra.splice(i,1); _vcapRenderSec('pal'); }
-function _vcapFaltanPal(b){ var f=[]; if(b.name==='Otro'){ if(!(b.custom||'').trim())f.push('nombre'); if(!b.tejido)f.push('tipo de tejido'); } var hs=b.hall||[]; if(!hs.length)f.push('hallazgo'); else { if(hs.some(_vcapEsNeg)&&hs.some(function(h){return !_vcapEsNeg(h);}))f.push('revisa: hallazgos contradictorios'); if(hs.indexOf('Otro')>=0&&!(b.hallOtro||'').trim())f.push('cuál hallazgo'); } if(!b.lado)f.push('lado'); return f; }
+function _vcapFaltanPal(b){ var f=[]; if(b.name==='Otro'){ if(!(b.custom||'').trim())f.push('nombre'); if(!b.tejido)f.push('tipo de tejido'); } var hs=b.hall||[]; if(!hs.length)f.push('hallazgo'); else { var contra=false; for(var i=0;i<hs.length&&!contra;i++){ for(var j=i+1;j<hs.length;j++){ if(_vcapHallConflict(hs[i],hs[j])){contra=true;break;} } } if(contra)f.push('revisa: hallazgos contradictorios'); if(hs.indexOf('Otro')>=0&&!(b.hallOtro||'').trim())f.push('cuál hallazgo'); } if(!b.lado)f.push('lado'); return f; }
 function _vcapEditPal(id){ var arr=_VCAP_EST.pal||[],o=null; for(var i=0;i<arr.length;i++)if(arr[i].id===id){o=arr[i];break;} if(!o)return;
   _VCAP.pal.zona=o.zona; var z=o.zona, estrs=(o.estructuras||[]).slice(), name0=estrs[0]||'', st=_vcapPalStruct(z,name0), tej=o.tejido||(st&&st.t)||'';
   var finds=_vcapFindFor(tej), hall=[], grados={}, hallOtro='';
@@ -217,6 +238,9 @@ function _vcapPalAdd(){ var b=_VCAP.pal.build; if(!b)return; if(_vcapFaltanPal(b
   if((b.obs||'').trim()) line+=' — '+b.obs.trim();
   var lineText=_vcapCap(line), lineN=_qaNorm(lineText);
   if((_VCAP_EST.pal||[]).some(function(x){return x.id!==b._editId && _qaNorm(x.texto||'')===lineN;})){ if(typeof showToast==='function')showToast('Ese hallazgo ya está registrado con esos datos','warning'); return; }
+  /* P1.1 (2ª auditoría): contradicción entre registros SEPARADOS — misma estructura (canónica) + mismo lado con eje opuesto */
+  var _canon=_vcapCanonEstr(name), _nl=_qaNorm(b.lado||''), _nh=(b.hall||[]).map(function(h){return h==='Otro'?(b.hallOtro||'').trim():h;}).filter(Boolean);
+  if((_VCAP_EST.pal||[]).some(function(x){ if(x.id===b._editId) return false; if(_qaNorm(x.lado||'')!==_nl) return false; if(!((x.estructuras||[]).some(function(e){return _vcapCanonEstr(e)===_canon;}))) return false; var ex=(x.hallazgos||[]).map(function(hz){return hz.tipo;}).filter(Boolean); return _nh.some(function(nn){return ex.some(function(ee){return _vcapHallConflict(nn,ee);});}); })){ if(typeof showToast==='function')showToast('Ya hay un registro de esa estructura y lado con un hallazgo contradictorio — edítalo en vez de agregar otro','warning'); return; }
   var entry={estructuras:nms.slice(),hallazgos:(b.hall||[]).map(function(h){return {tipo:(h==='Otro'?(b.hallOtro||'').trim():h),grado:(b.grados||{})[h]||''};}),lado:b.lado,zona:b.zona,tejido:tej,metodo:'palpacion',subloc:(b.subloc||''),dedo:(b.dedo||''),reprod:(b.reprod||''),obs:(b.obs||''),estructuraId:(b.struct&&b.struct.n)||name,texto:lineText};
   if(b._editId){ var o0=null;(_VCAP_EST.pal||[]).forEach(function(x){if(x.id===b._editId)o0=x;}); if(o0){ entry.id=o0.id; if(o0.procedencia)entry.procedencia=o0.procedencia; if(o0.fechaAlta)entry.fechaAlta=o0.fechaAlta; if(o0.fuente)entry.fuente=o0.fuente; if(o0.reeval)entry.reeval=o0.reeval; } _vcapRemoveEst('pal',b._editId); }
   _vcapPushEst('pal',entry);

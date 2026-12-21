@@ -40,6 +40,8 @@ ctx._VCAP_REG=['Anterior','Posterior','Medial','Lateral','Difuso'];
 ctx._vcapFaltanSig=function(b){var f=[];if(b.signo==='Otro'&&!(b.otro||'').trim())f.push('cuál signo');if(!b.lado)f.push('lado');return f;};
 ctx._vcapFaltanPrb=function(b){var f=[];if(b.name==='Otra'&&!(b.custom||'').trim())f.push('nombre');if(!b.res)f.push('resultado');if(!b.lado)f.push('lado');if(b.res==='No realizada'&&!(b.resp||'').trim())f.push('motivo');return f;};
 ctx._VCAP_SIGNOS=['Edema','Equimosis','Calor','Enrojecimiento','Derrame local','Otro'];
+ctx._VCAP_SINON={'angular de la escapula':'Elevador de la escápula','angular del omoplato':'Elevador de la escápula','elevador de la escapula':'Elevador de la escápula'};
+ctx._vcapCanonEstr=function(name){ if(!name) return name; var k=String(name).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(); return ctx._VCAP_SINON[k]||name; };
 vm.createContext(ctx);
 vm.runInContext(tiss+'\n'+catalog+'\n'+newmod,ctx,{filename:'v2'});
 
