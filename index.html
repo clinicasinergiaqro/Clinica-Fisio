@@ -1849,7 +1849,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-21a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-21b';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -25557,8 +25557,8 @@ function renderNuevoPaciente(){
         <div class="form-label">¿Qué le trae a consulta? <span class="req">*</span></div>
         <input type="hidden" id="n-motivoconsulta">
         <textarea class="form-input" id="n-padecimiento" autocapitalize="sentences" oninput="_autoGrowTA(this,56)" style="min-height:56px;overflow:hidden" placeholder="Molestia principal, en palabras del paciente…"></textarea>
-        <div id="n-motivo-guia" class="qa-inline">Registra lo esencial. La zona, el inicio y la función se capturan abajo; no hace falta repetirlos.</div>
-        <div id="n-motivo-ej" class="qa-inline" style="opacity:.72;font-style:italic;margin-top:2px">Ejemplo: Refiere dolor y sensación de inestabilidad; busca recuperar la confianza al moverse.</div>
+        <div id="n-motivo-guia" class="qa-inline">Lo esencial, en palabras del paciente: qué siente, qué le preocupa y qué espera lograr. La zona, el inicio y la función se capturan abajo — no hace falta repetirlos.</div>
+        <div id="n-motivo-ej" class="qa-inline" style="opacity:.72;font-style:italic;margin-top:2px">Ejemplo: Refiere molestia que le afecta el sueño y el trabajo; le preocupa recaer y su meta es moverse con confianza.</div>
       </div>
 
       <!-- Toques rápidos (estructurados) — solo la ZONA es obligatoria; el resto es de 1 tap y opcional -->
