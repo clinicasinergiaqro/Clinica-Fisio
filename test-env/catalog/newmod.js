@@ -19,6 +19,7 @@ var _SIG_FEM={'Equimosis':1};
 var _ZN_FEM={rodilla:1,lumbar:1,muneca_mano:1,cadera:1,dorsal:1,cuello:1};
 
 function _vcapFindFor(tej){ return _VCAP_FIND[tej]||_VCAP_FIND.musculo; }
+function _vcapEsNeg(h){ return /^sin\b/i.test(String(h||'')); } /* P1.1: hallazgo negativo (excluyente) */
 function _vcapRegFem(z){ return !!(_VCAP_FEM&&_VCAP_FEM[z]); }
 function _vcapPalStruct(zona,name){ var c=_vcapCat(zona),p=(c&&c.pal)||[]; for(var i=0;i<p.length;i++){ if(p[i].n===name) return p[i]; } return null; }
 function _vcapPalChip(s){ return '<button type="button" class="vcap-chip" onclick="_vcapPalPick(\''+_vcapEsc(s.n)+'\')">'+_vcapHt(s.n)+'</button>'; }
@@ -50,7 +51,18 @@ function _vcapAddedList(sec){
   }).join('');
   return '<div style="margin:4px 0 8px">'+rows+'</div>';
 }
-function _vcapRebuildText(sec){ var arr=_VCAP_EST[sec]||[]; var txt=arr.map(function(o){return o.texto||'';}).filter(Boolean).join('; '); _vcapSet(sec,txt); }
+function _vcapRebuildText(sec){ /* P1.2: reconstruye SOLO el bloque de chips, conservando el texto libre manual */
+  var cur=(_vcapGet(sec)||'');
+  var segs=cur.split(';').map(function(s){return s.trim();}).filter(Boolean);
+  var structured=(_VCAP_EST[sec]||[]).map(function(o){return o.texto||'';}).filter(Boolean);
+  var owned=(_VCAP[sec]&&_VCAP[sec]._ownedText)||[];
+  var oN={}; owned.forEach(function(t){ var n=_qaNorm(t); if(n)oN[n]=1; });
+  var sinf=_qaNorm(_vcapSinFrase(sec)||'');
+  var manual=segs.filter(function(s){ var n=_qaNorm(s); if(!n)return false; if(oN[n])return false; if(sinf&&n===sinf)return false; if(/^no evaluad/i.test(s))return false; return true; });
+  var mN={}; manual.forEach(function(s){ mN[_qaNorm(s)]=1; });
+  var structFiltered=structured.filter(function(t){ return !mN[_qaNorm(t)]; });
+  if(_VCAP[sec]) _VCAP[sec]._ownedText=structured.slice();
+  _vcapSet(sec, manual.concat(structFiltered).join('; ')); }
 function _vcapRemoveEst(sec,id){ var arr=_VCAP_EST[sec]||[]; for(var i=0;i<arr.length;i++){ if(arr[i].id===id){ arr.splice(i,1); return; } } }
 function _vcapDelEntry(sec,id){ _vcapRemoveEst(sec,id); _vcapRebuildText(sec); _vcapRenderSec(sec); }
 function _vcapBack(sec){ if(_VCAP[sec]) _VCAP[sec].build=null; _vcapRenderSec(sec); }
@@ -126,7 +138,7 @@ function _vcapEditSig(id){ var arr=_VCAP_EST.sig||[],o=null; for(var i=0;i<arr.l
   _VCAP.sig.zona=o.zona; var isStd=_VCAP_SIGNOS.indexOf(o.estructura)>=0;
   _VCAP.sig.build={signo:(isStd?o.estructura:'Otro'),otro:(isStd?'':o.estructura),inten:(o.grado||''),region:(o.region||[]).slice(),lado:o.lado,extra:(o.extra||[]).slice(),zona:o.zona,_editId:id};
   _vcapRenderSec('sig'); }
-function _vcapSigAdd(){var b=_VCAP.sig.build;if(_vcapFaltanSig(b).length)return;
+function _vcapSigAdd(){var b=_VCAP.sig.build;if(!b)return;if(_vcapFaltanSig(b).length)return;
   var sig=b.signo==='Otro'?b.otro.trim():b.signo;
   var masc=!_SIG_FEM[sig], mascZona=!_ZN_FEM[b.zona];
   var p=[sig];
@@ -136,8 +148,11 @@ function _vcapSigAdd(){var b=_VCAP.sig.build;if(_vcapFaltanSig(b).length)return;
   if(regs.length){var loc=_vcapUnir(regs);if(zn)loc=loc+' '+zn;p.push('en '+loc);}else if(zn){p.push(zn);}
   var ladoT=_vcapLadoConc(b.lado,mascZona);if(ladoT)p.push(ladoT);
   var line=p.join(' ');if(b.extra.length)line+=', con '+b.extra.map(function(x){return x.toLowerCase();}).join(', ');
-  if(b._editId)_vcapRemoveEst('sig',b._editId);
-  _vcapPushEst('sig',{estructura:sig,grado:(b.inten||''),region:(b.region||[]).slice(),extra:(b.extra||[]).slice(),lado:b.lado,zona:b.zona,texto:_vcapCap(line)});
+  var lineText=_vcapCap(line), lineN=_qaNorm(lineText);
+  if((_VCAP_EST.sig||[]).some(function(x){return x.id!==b._editId && _qaNorm(x.texto||'')===lineN;})){ if(typeof showToast==='function')showToast('Ese signo ya está registrado con esos datos','warning'); return; }
+  var entry={estructura:sig,grado:(b.inten||''),region:(b.region||[]).slice(),extra:(b.extra||[]).slice(),lado:b.lado,zona:b.zona,texto:lineText};
+  if(b._editId){ var o0=null;(_VCAP_EST.sig||[]).forEach(function(x){if(x.id===b._editId)o0=x;}); if(o0){ entry.id=o0.id; if(o0.procedencia)entry.procedencia=o0.procedencia; if(o0.fechaAlta)entry.fechaAlta=o0.fechaAlta; if(o0.fuente)entry.fuente=o0.fuente; if(o0.reeval)entry.reeval=o0.reeval; } _vcapRemoveEst('sig',b._editId); }
+  _vcapPushEst('sig',entry);
   _vcapRebuildText('sig');_VCAP.sig.estado='con';_VCAP.sig.build=null;_vcapRenderSec('sig');}
 
 /* ====== PALPACIÓN / EXPLORACIÓN (tejido-aware) ====== */
@@ -175,19 +190,24 @@ function _vcapPalTej(t){ var b=_VCAP.pal.build; if(!b)return; b.tejido=t; b.hall
 function _vcapPalSubloc(v){ var b=_VCAP.pal.build; b.subloc=(b.subloc===v?'':v); _vcapRenderSec('pal'); }
 function _vcapPalDedo(v){ var b=_VCAP.pal.build; b.dedo=(b.dedo===v?'':v); _vcapRenderSec('pal'); }
 function _vcapPalReprod(v){ var b=_VCAP.pal.build; b.reprod=(b.reprod===v?'':v); _vcapRenderSec('pal'); }
-function _vcapPalHall(v){ var b=_VCAP.pal.build; if(!b.hall||!b.hall.push)b.hall=[]; var i=b.hall.indexOf(v); if(i<0)b.hall.push(v); else { b.hall.splice(i,1); if(b.grados)delete b.grados[v]; } _vcapRenderSec('pal'); }
+function _vcapPalHall(v){ var b=_VCAP.pal.build; if(!b.hall||!b.hall.push)b.hall=[]; var i=b.hall.indexOf(v);
+  if(i<0){ /* P1.1: exclusion positivo<->negativo («Sin …») */
+    if(_vcapEsNeg(v)){ (b.hall||[]).forEach(function(h){ if(b.grados)delete b.grados[h]; }); b.hall=[v]; }
+    else { b.hall=(b.hall||[]).filter(function(h){ if(_vcapEsNeg(h)){ if(b.grados)delete b.grados[h]; return false; } return true; }); b.hall.push(v); } }
+  else { b.hall.splice(i,1); if(b.grados)delete b.grados[v]; }
+  _vcapRenderSec('pal'); }
 function _vcapPalGrado(t,g){ var b=_VCAP.pal.build; if(!b.grados)b.grados={}; b.grados[t]=(b.grados[t]===g?'':g); _vcapRenderSec('pal'); }
 function _vcapPalGradosHTML(b){ var hs=b.hall||[]; if(!hs.length)return ''; return hs.filter(function(h){return !/^Sin /.test(h);}).map(function(h){ var etq=(h==='Otro'?((b.hallOtro||'').trim()||'Otro'):h),cur=(b.grados||{})[h]||''; return '<div class="vcap-sl">Grado de «'+_vcapHt(etq)+'» (opcional)</div>'+_VCAP_GRADO.map(function(g){return '<button type="button" class="vcap-bc'+(cur===g?' on':'')+'" onclick="_vcapPalGrado(\''+_vcapEsc(h)+'\',\''+_vcapEsc(g)+'\')">'+_vcapHt(g)+'</button>';}).join(''); }).join(''); }
 function _vcapPalB(k,v){ var b=_VCAP.pal.build; b[k]=(b[k]===v?'':v); _vcapRenderSec('pal'); }
 function _vcapPalExtra(v){ var b=_VCAP.pal.build; if(!b.extra||!b.extra.push)b.extra=[]; var i=b.extra.indexOf(v); if(i<0)b.extra.push(v); else b.extra.splice(i,1); _vcapRenderSec('pal'); }
-function _vcapFaltanPal(b){ var f=[]; if(b.name==='Otro'){ if(!(b.custom||'').trim())f.push('nombre'); if(!b.tejido)f.push('tipo de tejido'); } var hs=b.hall||[]; if(!hs.length)f.push('hallazgo'); else if(hs.indexOf('Otro')>=0&&!(b.hallOtro||'').trim())f.push('cuál hallazgo'); if(!b.lado)f.push('lado'); return f; }
+function _vcapFaltanPal(b){ var f=[]; if(b.name==='Otro'){ if(!(b.custom||'').trim())f.push('nombre'); if(!b.tejido)f.push('tipo de tejido'); } var hs=b.hall||[]; if(!hs.length)f.push('hallazgo'); else { if(hs.some(_vcapEsNeg)&&hs.some(function(h){return !_vcapEsNeg(h);}))f.push('revisa: hallazgos contradictorios'); if(hs.indexOf('Otro')>=0&&!(b.hallOtro||'').trim())f.push('cuál hallazgo'); } if(!b.lado)f.push('lado'); return f; }
 function _vcapEditPal(id){ var arr=_VCAP_EST.pal||[],o=null; for(var i=0;i<arr.length;i++)if(arr[i].id===id){o=arr[i];break;} if(!o)return;
   _VCAP.pal.zona=o.zona; var z=o.zona, estrs=(o.estructuras||[]).slice(), name0=estrs[0]||'', st=_vcapPalStruct(z,name0), tej=o.tejido||(st&&st.t)||'';
   var finds=_vcapFindFor(tej), hall=[], grados={}, hallOtro='';
   (o.hallazgos||[]).forEach(function(hz){ if(finds.indexOf(hz.tipo)>=0){ hall.push(hz.tipo); if(hz.grado)grados[hz.tipo]=hz.grado; } else { if(hall.indexOf('Otro')<0)hall.push('Otro'); hallOtro=hz.tipo; if(hz.grado)grados['Otro']=hz.grado; } });
   _VCAP.pal.build={ name:(st?st.n:'Otro'), struct:st, tejido:tej, custom:(st?'':name0), subloc:(o.subloc||''), dedo:(o.dedo||''), hall:hall, hallOtro:hallOtro, grados:grados, lado:o.lado, reprod:(o.reprod||''), obs:(o.obs||''), extra:estrs.slice(1), zona:z, detOpen:!!(o.reprod||o.obs), _editId:id };
   _vcapRenderSec('pal'); }
-function _vcapPalAdd(){ var b=_VCAP.pal.build; if(_vcapFaltanPal(b).length)return;
+function _vcapPalAdd(){ var b=_VCAP.pal.build; if(!b)return; if(_vcapFaltanPal(b).length)return;
   var name=b.name==='Otro'?b.custom.trim():b.name, zs=_vcapZS(b.zona), tej=b.tejido||'';
   var nms=[name].concat((b.extra||[]).filter(function(x){return x!==name;})), estr=_vcapUnir(nms);
   var det=[]; if(b.dedo)det.push(b.dedo); if(b.subloc)det.push(b.subloc); var detTxt=det.length?(' ('+det.join(', ')+')'):'';
@@ -195,8 +215,11 @@ function _vcapPalAdd(){ var b=_VCAP.pal.build; if(_vcapFaltanPal(b).length)retur
   var line=estr+detTxt+(zs?' ('+zs+')':'')+' · '+hall+', '+(b.lado||'').toLowerCase();
   if(b.reprod&&b.reprod!=='No evaluada') line+=', '+b.reprod.toLowerCase();
   if((b.obs||'').trim()) line+=' — '+b.obs.trim();
-  if(b._editId)_vcapRemoveEst('pal',b._editId);
-  _vcapPushEst('pal',{estructuras:nms.slice(),hallazgos:(b.hall||[]).map(function(h){return {tipo:(h==='Otro'?(b.hallOtro||'').trim():h),grado:(b.grados||{})[h]||''};}),lado:b.lado,zona:b.zona,tejido:tej,metodo:'palpacion',subloc:(b.subloc||''),dedo:(b.dedo||''),reprod:(b.reprod||''),obs:(b.obs||''),estructuraId:(b.struct&&b.struct.n)||name,texto:_vcapCap(line)});
+  var lineText=_vcapCap(line), lineN=_qaNorm(lineText);
+  if((_VCAP_EST.pal||[]).some(function(x){return x.id!==b._editId && _qaNorm(x.texto||'')===lineN;})){ if(typeof showToast==='function')showToast('Ese hallazgo ya está registrado con esos datos','warning'); return; }
+  var entry={estructuras:nms.slice(),hallazgos:(b.hall||[]).map(function(h){return {tipo:(h==='Otro'?(b.hallOtro||'').trim():h),grado:(b.grados||{})[h]||''};}),lado:b.lado,zona:b.zona,tejido:tej,metodo:'palpacion',subloc:(b.subloc||''),dedo:(b.dedo||''),reprod:(b.reprod||''),obs:(b.obs||''),estructuraId:(b.struct&&b.struct.n)||name,texto:lineText};
+  if(b._editId){ var o0=null;(_VCAP_EST.pal||[]).forEach(function(x){if(x.id===b._editId)o0=x;}); if(o0){ entry.id=o0.id; if(o0.procedencia)entry.procedencia=o0.procedencia; if(o0.fechaAlta)entry.fechaAlta=o0.fechaAlta; if(o0.fuente)entry.fuente=o0.fuente; if(o0.reeval)entry.reeval=o0.reeval; } _vcapRemoveEst('pal',b._editId); }
+  _vcapPushEst('pal',entry);
   _vcapRebuildText('pal'); _VCAP.pal.estado='con'; _VCAP.pal.build=null; _vcapRenderSec('pal'); }
 
 /* ====== PRUEBAS ESPECIALES ====== */
@@ -225,7 +248,10 @@ function _vcapEditPrb(id){ var arr=_VCAP_EST.prb||[],o=null; for(var i=0;i<arr.l
   _VCAP.prb.zona=o.zona; var c=_vcapCat(o.zona), std=([].concat((c&&c.prueba)||[],(c&&c.otros)||[])).some(function(x){return x.n===o.prueba;});
   _VCAP.prb.build={name:(std?o.prueba:'Otra'),custom:(std?'':o.prueba),res:o.resultado,lado:o.lado,resp:(o.respuesta||''),zona:o.zona,categoria:(o.categoria||''),_editId:id};
   _vcapRenderSec('prb'); }
-function _vcapPrbAdd(){ var b=_VCAP.prb.build; if(_vcapFaltanPrb(b).length)return; var name=b.name==='Otra'?b.custom.trim():b.name, zs=_vcapZS(b.zona); var line=name+(zs?' ('+zs+')':'')+' '+(b.lado||'').toLowerCase()+': '+(b.res||'').toLowerCase(); if(b.resp)line+=' — '+b.resp;
-  if(b._editId){ _vcapRemoveEst('prb',b._editId); _vcapRebuildText('prb'); }
-  if(!_qaPrbDup(name,line)){ _VCAP.prb.build=null; if((_VCAP_EST.prb||[]).length)_VCAP.prb.estado='real'; _vcapRenderSec('prb'); return; }
-  _vcapPushEst('prb',{prueba:name,resultado:b.res,respuesta:(b.resp||''),lado:b.lado,zona:b.zona,metodo:'prueba_especial',categoria:(b.categoria||''),texto:line}); _vcapRebuildText('prb'); _VCAP.prb.estado='real'; _VCAP.prb.build=null; _vcapRenderSec('prb'); }
+function _vcapPrbAdd(){ var b=_VCAP.prb.build; if(!b)return; if(_vcapFaltanPrb(b).length)return; var name=b.name==='Otra'?b.custom.trim():b.name, zs=_vcapZS(b.zona); var line=name+(zs?' ('+zs+')':'')+' '+(b.lado||'').toLowerCase()+': '+(b.res||'').toLowerCase(); if(b.resp)line+=' — '+b.resp;
+  /* P1.3: validar ANTES de borrar el original -> si es duplicado exacto se cancela y el registro anterior se conserva íntegro */
+  var lineN=_qaNorm(line);
+  if((_VCAP_EST.prb||[]).some(function(x){return x.id!==b._editId && _qaNorm(x.texto||'')===lineN;})){ if(typeof showToast==='function')showToast('La prueba ya está registrada con esos datos','warning'); return; }
+  var entry={prueba:name,resultado:b.res,respuesta:(b.resp||''),lado:b.lado,zona:b.zona,metodo:'prueba_especial',categoria:(b.categoria||''),texto:line};
+  if(b._editId){ var o0=null;(_VCAP_EST.prb||[]).forEach(function(x){if(x.id===b._editId)o0=x;}); if(o0){ entry.id=o0.id; if(o0.procedencia)entry.procedencia=o0.procedencia; if(o0.fechaAlta)entry.fechaAlta=o0.fechaAlta; if(o0.fuente)entry.fuente=o0.fuente; if(o0.reeval)entry.reeval=o0.reeval; } _vcapRemoveEst('prb',b._editId); }
+  _vcapPushEst('prb',entry); _vcapRebuildText('prb'); _VCAP.prb.estado='real'; _VCAP.prb.build=null; _vcapRenderSec('prb'); }

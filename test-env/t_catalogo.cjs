@@ -12,6 +12,8 @@ console.log('== catálogo: 45 casos clínicos (3/región, funciones de commit re
 run('node casos45.cjs');
 console.log('== rediseño UX v2: 10 puntos de simplificación (herencia, 3 toques, editar/eliminar) ==');
 run('node redesign.cjs');
+console.log('== P1: regresión de las 3 incidencias de la auditoría (contradicción, texto manual, edición segura) ==');
+run('node p1.cjs');
 console.log('== catálogo: el dist/index.html construido contiene el catálogo/módulo probado ==');
 const dist = fs.readFileSync(path.join(HERE, 'dist', 'index.html'), 'utf8');
 const cat = fs.readFileSync(path.join(CAT, 'catalog_js.txt'), 'utf8').trim();
@@ -32,6 +34,11 @@ has('function _vcapAddedList(', 'hallazgos contraídos con editar/eliminar');
 has('function _vcapEditPal(', 'editar hallazgo de palpación');
 has('Ver todas las estructuras', '«Ver todas» plegable');
 has('function _vcapRebuildText(', 'espejo de texto reconstruido desde estructurado');
+// correcciones P1 (auditoría ChatGPT) presentes en el dist
+has('function _vcapEsNeg(', 'P1.1 helper de hallazgo negativo (exclusión)');
+has('revisa: hallazgos contradictorios', 'P1.1 validación de contradicción antes de agregar');
+has('_ownedText', 'P1.2 ledger de texto estructurado (conserva texto manual)');
+has('x.id!==b._editId', 'P1.3 edición segura (dup no destructivo que excluye el registro editado)');
 // invariantes que NO deben romperse
 has('function saveDB', 'saveDB intacto');
 has('_vcapPushEst', 'almacenamiento estructurado intacto');

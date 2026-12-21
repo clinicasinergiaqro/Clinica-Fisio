@@ -2,5 +2,9 @@
 # issue #736: catálogo clínico por región/tejido (16 regiones) + simplificación UX v2 (10 puntos:
 # zona/lado heredados, favoritos 6 + buscador, Ver todas plegable, builder oculta catálogo,
 # hallazgo contraído editar/eliminar, detalle contextual) + ejemplo motivo §4.
+# + 3 correcciones P1 de la auditoría de ChatGPT:
+#   P1.1 exclusión de hallazgos contradictorios (positivo<->«Sin …», todos los tejidos) + validación antes de agregar
+#   P1.2 _vcapRebuildText conserva el texto libre manual (ledger _ownedText) en signos/palpación/pruebas
+#   P1.3 edición segura de prueba (valida antes de borrar el original) + conserva id/procedencia/datos
 # Rama claude/catalogo-clinico-region-tejido. SIN merge/deploy a produccion hasta auditoria de ChatGPT.
-338357e
+74c39aa
