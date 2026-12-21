@@ -24458,7 +24458,7 @@ function _vcapSetEstado(sec,e){var S=_VCAP[sec];
 }
 function _vcapSetMotivo(sec,v){_VCAP[sec].motivo=v; if(_VCAP[sec].estado==='noeval'&&/^No evaluado/.test((_vcapGet(sec)||'').trim()))_vcapSet(sec,_vcapNoeval(sec)); _vcapAviso(sec);}
 function _vcapOnEdit(sec){_VCAP[sec].reviewLegacy=false;_vcapGrow(_vcapEl(sec));_vcapAviso(sec);}
-function _vcapIncon(sec){var S=_VCAP[sec],t=(_vcapGet(sec)||'').trim();
+function _vcapIncon(sec){if(sec==='prb'&&_vcapPrbExistingConflict())return 'Hay resultados positivos y negativos de la misma prueba y lado. Revisa las tarjetas.';var S=_VCAP[sec],t=(_vcapGet(sec)||'').trim();
   if(S.reviewLegacy)return 'Revisa las observaciones antiguas y edita el texto para quitar cualquier resultado repetido en las tarjetas.';
   if(S.estado==='pendiente'&&t!=='')return 'Está en “Pendiente” pero hay texto. Revisa: elige un estado o borra el texto.';
   if(S.estado==='sin'&&t!==_vcapSinFrase(sec).trim())return 'Marcado “sin hallazgos” pero el texto dice otra cosa. Revisa.';
@@ -24769,11 +24769,29 @@ function _vcapEditPrb(id){ var arr=_VCAP_EST.prb||[],o=null; for(var i=0;i<arr.l
   _VCAP.prb.zona=o.zona; var c=_vcapCat(o.zona), std=([].concat((c&&c.prueba)||[],(c&&c.otros)||[])).some(function(x){return x.n===o.prueba;});
   _VCAP.prb.build={name:(std?o.prueba:'Otra'),custom:(std?'':o.prueba),res:o.resultado,lado:o.lado,resp:(o.respuesta||''),zona:o.zona,categoria:(o.categoria||''),_editId:id};
   _vcapRenderSec('prb'); }
+function _vcapPrbOpposed(a,b){
+  var x=a.procedencia||{},y=b.procedencia||{};
+  var sides=[a.lado,b.lado].map(function(v){return _qaNorm(v||'');});
+  var overlap=sides[0]===sides[1]||(sides.includes('bilateral')&&sides.some(function(v){return v==='derecho'||v==='izquierdo';}));
+  return overlap&&a.zona===b.zona&&_qaNorm(a.prueba||'')===_qaNorm(b.prueba||'')&&
+    (x.tipo||'fisio')===(y.tipo||'fisio')&&(x.fecha||'')===(y.fecha||'')&&
+    ((a.resultado==='Positivo'&&b.resultado==='Negativo')||(a.resultado==='Negativo'&&b.resultado==='Positivo'));
+}
+function _vcapPrbExistingConflict(){
+  var rows=_VCAP_EST.prb||[];
+  return rows.some(function(a,i){return rows.slice(i+1).some(function(b){return _vcapPrbOpposed(a,b);});});
+}
 function _vcapPrbAdd(){ var b=_VCAP.prb.build; if(!b)return; if(_vcapFaltanPrb(b).length)return; var name=b.name==='Otra'?b.custom.trim():b.name, zs=_vcapZS(b.zona); var line=name+(zs?' ('+zs+')':'')+' '+(b.lado||'').toLowerCase()+': '+(b.res||'').toLowerCase(); if(b.resp)line+=' — '+b.resp;
   /* P1.3: validar ANTES de borrar el original -> si es duplicado exacto se cancela y el registro anterior se conserva íntegro */
   var lineN=_qaNorm(line);
   if((_VCAP_EST.prb||[]).some(function(x){return x.id!==b._editId && _qaNorm(x.texto||'')===lineN;})){ if(typeof showToast==='function')showToast('La prueba ya está registrada con esos datos','warning'); return; }
   var entry={prueba:name,resultado:b.res,respuesta:(b.resp||''),lado:b.lado,zona:b.zona,metodo:'prueba_especial',categoria:(b.categoria||''),texto:line};
+  var prior=(_VCAP_EST.prb||[]).find(function(x){return x.id===b._editId;});
+  entry.procedencia=Object.assign({},(prior&&prior.procedencia)||_vcapProc('prb'));
+  if((_VCAP_EST.prb||[]).some(function(x){return x.id!==b._editId&&_vcapPrbOpposed(x,entry);})){
+    if(typeof showToast==='function')showToast('Resultado opuesto para la misma prueba y lado. Edita la tarjeta anterior o aclara la repetición en observaciones.','warning');
+    return;
+  }
   if(b._editId){ var o0=null;(_VCAP_EST.prb||[]).forEach(function(x){if(x.id===b._editId)o0=x;}); if(o0){ entry.id=o0.id; if(o0.procedencia)entry.procedencia=o0.procedencia; if(o0.fechaAlta)entry.fechaAlta=o0.fechaAlta; if(o0.fuente)entry.fuente=o0.fuente; if(o0.reeval)entry.reeval=o0.reeval; } _vcapRemoveEst('prb',b._editId); }
   _vcapPushEst('prb',entry); _vcapRebuildText('prb'); _VCAP.prb.estado='real'; _VCAP.prb.build=null; _vcapRenderSec('prb'); }
 /* ---- CAPA ESTRUCTURADA: valoracion.hallazgos[] (conecta alta → SOAP → reporte) ---- */
@@ -35725,7 +35743,7 @@ function _qaMaCombine(raw,o,prefix){var s=_qaMaSummary(o);raw=String(raw||'').tr
 function _qaMaStrip(raw,o,prefix){raw=String(raw||'');var s=_qaMaSummary(o);if(!s)return raw;var line=(prefix||'')+s;if(raw===line)return '';if(raw.endsWith('\n'+line))return raw.slice(0,-line.length-1);return raw;}
 function _qaMaSoape(p,ctx){if(!p||ctx.nuevoMotivo)return [];var epi=Number(ctx.episodio||0),t=ctx.fechaISO?_soapFechaATs(ctx.fechaISO):null;
  return _soapVivas(p).filter(function(n){var date=_soapFechaATs(n.fecha);return n&&n.id!==ctx.excluirId&&Number(n.motivoIndex||0)===epi&&n.o?.marchaEval&&(n.modalidad!=='derma')&&(t==null||(date!=null&&(date<t||(date===t&&(ctx.num==null||Number(n.num)<ctx.num)))));}).sort(function(a,b){return (_soapFechaATs(a.fecha)||0)-(_soapFechaATs(b.fecha)||0)||Number(a.num||0)-Number(b.num||0);});}
-function _qaMaHitos(prev,now){if(!prev||!now)return [];var h=[];if(prev.asistencia==='Dos muletas'&&now.asistencia==='Una muleta')h.push('Retiro de una muleta');if(['Una muleta','Dos muletas'].includes(prev.asistencia)&&now.asistencia==='Ninguno')h.push('Sin muletas confirmado');if(prev.walker==='Usa'&&now.walker==='Destete')h.push('Inicio de destete Walker');if(['Usa','Destete'].includes(prev.walker)&&now.walker==='Retirada')h.push('Retiro de Walker');if(prev.marcha&&prev.marcha!=='Independiente'&&now.marcha==='Independiente')h.push('Marcha independiente');['der','izq'].forEach(function(k){var a=_qaMaPercent(prev,k),b=_qaMaPercent(now,k);if(a!==null&&a<100&&b===100)h.push('Carga completa '+(k==='der'?'derecha':'izquierda')+' registrada');if(a===0&&b!==null&&b>0&&b<100)h.push('Inicio apoyo parcial '+(k==='der'?'derecho':'izquierdo'));});return h;}
+function _qaMaHitos(prev,now){if(!prev||!now)return [];var h=[];if(prev.asistencia==='Dos muletas'&&now.asistencia==='Una muleta')h.push('Retiro de una muleta');if(['Una muleta','Dos muletas'].includes(prev.asistencia)&&now.asistencia==='Ninguno')h.push('Sin muletas confirmado');if(prev.walker==='Usa'&&now.walker==='Destete')h.push('Inicio de destete Walker');if(['Usa','Destete'].includes(prev.walker)&&now.walker==='Retirada')h.push('Retiro de Walker');if(prev.marcha&&prev.marcha!=='Independiente'&&now.marcha==='Independiente')h.push('Marcha independiente');if(!prev.fuente||prev.fuente!==now.fuente)return h;if(now.fuente==='Medido'&&(!String(now.nota||'').trim()||String(prev.nota||'').trim()!==String(now.nota).trim()))return h;['der','izq'].forEach(function(k){var a=_qaMaPercent(prev,k),b=_qaMaPercent(now,k);if(a!==null&&a<100&&b===100)h.push('Carga completa '+(k==='der'?'derecha':'izquierda')+' registrada · '+now.fuente);if(a===0&&b!==null&&b>0&&b<100)h.push('Inicio apoyo parcial '+(k==='der'?'derecho':'izquierdo')+' · '+now.fuente);});return h;}
 function _qaMaPrevHTML(p,ctx){var ns=_qaMaSoape(p,ctx);if(!ns.length)return '<span>Sin registro estructurado previo en este episodio.</span>';
  var last=ns[ns.length-1], base=_soapFechaATs(ns[0].fecha),h=[];ns.forEach(function(n,i){if(!i)return;var d=_soapFechaATs(n.fecha),ds=base!=null&&d!=null?' · '+Math.round((d-base)/86400000)+' días desde primer registro':'';_qaMaHitos(ns[i-1].o.marchaEval,n.o.marchaEval).forEach(function(x){h.push('<div>'+escapeHTML(x+' · Sesión '+n.num+' · '+n.fecha+ds)+'</div>');});});
  return '<b>Último registro (referencia; no se copia automáticamente):</b><div>'+escapeHTML('Sesión '+last.num+' · '+last.fecha+' · '+_qaMaSummary(last.o.marchaEval))+'</div>'+(h.length?'<details><summary>Hitos confirmados del episodio</summary>'+h.join('')+'</details>':'')+'<button type="button" class="chip-quick" onclick="_qaMaConfirmAnterior()">Confirmar sin cambios tras reevaluar</button>';}
