@@ -109,7 +109,9 @@ jobs:
           echo "$BODY" | grep -q "$PID" && echo "ok  sirve projectId de pruebas ($PID)" || { echo "::error::la URL no sirve el projectId de pruebas"; exit 1; }
           echo "$BODY" | grep -q "clinicasinergia-ec2cf" && { echo "::error::FUGA: la URL de pruebas contiene el projectId de producción"; exit 1; } || echo "ok  0 projectId de producción en la URL"
           echo "$BODY" | grep -q "AKfycbyM9yFDxmP" && { echo "::error::FUGA: la URL de pruebas contiene el exec de producción"; exit 1; } || echo "ok  0 exec de producción en la URL"
-          echo "$BODY" | grep -q "zonasSecundariasLado&&typeof" && echo "ok  el candidato #729 (fix de lateralidad) está EN VIVO" || { echo "::error::el fix de lateralidad del candidato NO está en la URL"; exit 1; }
+          echo "$BODY" | grep -q "zonasSecundariasLado&&typeof" && echo "ok  base Master V2 (lateralidad #729) intacta EN VIVO" || { echo "::error::la base Master V2 NO está en la URL"; exit 1; }
+          echo "$BODY" | grep -q 'id="n-motivo-ej"' && echo "ok  catálogo #736 + simplificación UX (ejemplo motivo §4) EN VIVO" || { echo "::error::el catálogo/simplificación del candidato NO está en la URL"; exit 1; }
+          echo "$BODY" | grep -q "_vcapZonaBar" && echo "ok  captura simplificada v2 (barra de zona heredada) EN VIVO" || { echo "::error::la captura simplificada v2 NO está en la URL"; exit 1; }
           echo "DEPLOY VERIFICADO EN VIVO: $URL"
       - name: Inspeccionar Firestore de pruebas (directo; requiere datastore.viewer en la SA)
         if: env.HAS_WIF == 'true'
