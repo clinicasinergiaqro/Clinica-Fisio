@@ -1,5 +1,4 @@
 # SHA del candidato que el entorno de pruebas construye/despliega (index.html EXACTO probado).
-# Master V2 (#729) YA en produccion (v1-2026-12-20a). Candidato actual = V2 + ejemplo en
-# "Que le trae a consulta?" (rama claude/ejemplo-motivo-consulta). Pendiente de visto bueno
-# de Carlos para promover a produccion. Actualizar cuando el candidato avance.
-ba8d6a0
+# issue #736: catálogo clínico por región/tejido (15 regiones) + ejemplo motivo. Rama
+# claude/catalogo-clinico-region-tejido. Sin merge/deploy a produccion hasta auditoria de ChatGPT.
+d1457c5
