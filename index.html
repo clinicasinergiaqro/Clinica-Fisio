@@ -1849,7 +1849,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-20a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-21a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -24398,7 +24398,7 @@ function _vcapCat(z){return _VCAP_MAPA[z||_vcapZona()]||_VCAP_MAPA._general;}
 function _vcapZS(z){return _VCAP_ZS[z]||(typeof _hcLabelZona==='function'&&z?String(_hcLabelZona(z)).toLowerCase():'');}
 function _vcapZN(z){return _VCAP_ZN[z]||'';}
 function _vcapEl(sec){return document.getElementById(_VCAP_IN[sec]);}
-function _vcapGet(sec){var e=_vcapEl(sec);return e?e.value:'';}
+function _vcapGet(sec){var e=_vcapEl(sec);return e?[e.value,_vcapGenerated(sec)].filter(Boolean).join('\n'):'';}
 function _vcapGrow(e){if(!e)return;e.style.height='auto';e.style.height=Math.max(46,e.scrollHeight)+'px';}
 function _vcapSet(sec,v){var e=_vcapEl(sec);if(e){e.value=v;_vcapGrow(e);}}
 function _vcapEsc(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");}
@@ -24416,20 +24416,25 @@ function _vcapSetEstado(sec,e){var S=_VCAP[sec];
   if(e!=='con' && e!=='real' && _nEst>0){
     var _lbl=(e==='sin')?'Sin hallazgos':(e==='noeval'?'No evaluado':'Pendiente');
     if(!window.confirm('Capturaste '+_nEst+' hallazgo(s) en este apartado.\n\nCambiar a "'+_lbl+'" los QUITA del registro y del reporte.\n\n¿Quitarlos?')){ return; }
+    if(_vcapEl(sec).value.trim()&&!window.confirm('También se reemplazarán las observaciones adicionales. ¿Continuar?'))return;
+    S.reviewLegacy=false;
     _VCAP_EST[sec]=[];
     if(e==='sin'){ _vcapSet(sec,_vcapSinFrase(sec)); } else if(e==='noeval'){ _vcapSet(sec,_vcapNoeval(sec)); } else { _vcapSet(sec,''); }
     S.estado=e;S.build=null;_vcapRenderSec(sec);return;
   }
   var cont=(_vcapGet(sec)||'').trim();
-  if(e==='con'||e==='real'||e==='pendiente'){S.estado=e;S.build=null;_vcapRenderSec(sec);return;}
+  if(e==='con'||e==='real'||e==='pendiente'){
+    if((S.estado==='sin'&&cont===_vcapSinFrase(sec))||(S.estado==='noeval'&&cont===_vcapNoeval(sec)))_vcapSet(sec,'');
+    S.estado=e;S.build=null;_vcapRenderSec(sec);return;}
   var frase=e==='sin'?_vcapSinFrase(sec):_vcapNoeval(sec);
-  if(cont&&cont!==frase.trim()){ if(window.confirm('Hay texto escrito en este apartado:\n\n"'+_vcapGet(sec)+'"\n\n¿Reemplazarlo por "'+frase+'"?')){_vcapSet(sec,frase);S.estado=e;} else {S.estado=e;} }
+  if(cont&&cont!==frase.trim()){ if(window.confirm('Hay texto escrito en este apartado:\n\n"'+_vcapGet(sec)+'"\n\n¿Reemplazarlo por "'+frase+'"?')){_vcapSet(sec,frase);S.estado=e;} else {return;} }
   else {_vcapSet(sec,frase);S.estado=e;}
   S.build=null;_vcapRenderSec(sec);
 }
 function _vcapSetMotivo(sec,v){_VCAP[sec].motivo=v; if(_VCAP[sec].estado==='noeval'&&/^No evaluado/.test((_vcapGet(sec)||'').trim()))_vcapSet(sec,_vcapNoeval(sec)); _vcapAviso(sec);}
-function _vcapOnEdit(sec){_vcapGrow(_vcapEl(sec));_vcapAviso(sec);}
+function _vcapOnEdit(sec){_VCAP[sec].reviewLegacy=false;_vcapGrow(_vcapEl(sec));_vcapAviso(sec);}
 function _vcapIncon(sec){var S=_VCAP[sec],t=(_vcapGet(sec)||'').trim();
+  if(S.reviewLegacy)return 'Revisa las observaciones antiguas y edita el texto para quitar cualquier resultado repetido en las tarjetas.';
   if(S.estado==='pendiente'&&t!=='')return 'Está en “Pendiente” pero hay texto. Revisa: elige un estado o borra el texto.';
   if(S.estado==='sin'&&t!==_vcapSinFrase(sec).trim())return 'Marcado “sin hallazgos” pero el texto dice otra cosa. Revisa.';
   if(S.estado==='noeval'){if(!(S.motivo||'').trim())return 'Falta el MOTIVO de “No evaluado”.'; if(!/^No evaluado/.test(t))return 'Marcado “No evaluado” pero el texto dice otra cosa. Revisa.';}
@@ -24530,18 +24535,27 @@ function _vcapAddedList(sec){
   }).join('');
   return '<div style="margin:4px 0 8px">'+rows+'</div>';
 }
-function _vcapRebuildText(sec){ /* 3ª auditoría: BLOQUES INDEPENDIENTES. El texto MANUAL (_manual) y el bloque GENERADO (_genBlock) viven por separado en el estado. El bloque generado es SIEMPRE el join determinista de _VCAP_EST y su contenido NUNCA se re-parsea del campo. Si el fisio editó a mano el texto generado, el bloque previo deja de coincidir → se CONSERVA el _manual conocido y el bloque se regenera del dato estructurado (sin contradicciones ni líneas huérfanas). Captura ediciones del texto manual libre (antes o después del bloque) por coincidencia exacta del bloque previo; si no coincide, conserva el manual previo. */
-  var S=_VCAP[sec]||{}; var field=(_vcapGet(sec)||''); var prevGen=S._genBlock||'';
-  if(!prevGen){ S._manual=field; }
-  else { var k=field.lastIndexOf(prevGen);
-    if(k>=0){ var pre=field.slice(0,k), post=field.slice(k+prevGen.length);
-      if(pre.slice(-1)==='\n') pre=pre.slice(0,-1); else if(post.charAt(0)==='\n') post=post.slice(1);
-      S._manual=pre+post; }
-    /* else: el bloque previo no está intacto (edición manual del texto generado) → conserva S._manual */ }
-  if(typeof S._manual!=='string') S._manual='';
-  var gen=(_VCAP_EST[sec]||[]).map(function(o){return o.texto||'';}).filter(Boolean).join('; ');
-  S._genBlock=gen;
-  _vcapSet(sec,(S._manual&&gen)?(S._manual+'\n'+gen):(S._manual||gen)); }
+// BLOQUES INDEPENDIENTES: el textarea solo contiene notas del profesional.
+// Las tarjetas se combinan con las notas al leer la valoración, nunca al editarlas.
+function _vcapGenerated(sec){
+  return (_VCAP_EST[sec]||[]).map(function(o){return o.texto||'';}).filter(Boolean).join('; ');
+}
+function _vcapRebuildText(sec){
+  _vcapAviso(sec);
+  if(typeof programarBorradorNuevo==='function') programarBorradorNuevo();
+}
+// Solo para importar formatos anteriores con texto y tarjetas en un mismo campo.
+function _vcapImportText(sec){
+  var el=_vcapEl(sec), gen=_vcapGenerated(sec);
+  if(!el||!gen||!el.value)return;
+  var text=el.value;
+  if(text===gen) _vcapSet(sec,'');
+  else if(text.endsWith('\n'+gen)) _vcapSet(sec,text.slice(0,-gen.length-1));
+  else if(text.endsWith('; '+gen)) _vcapSet(sec,text.slice(0,-gen.length-2));
+  else if(text.startsWith(gen+'\n')) _vcapSet(sec,text.slice(gen.length+1));
+  else if(text.startsWith(gen+'; ')) _vcapSet(sec,text.slice(gen.length+2));
+  else _VCAP[sec].reviewLegacy=true;
+}
 function _vcapRemoveEst(sec,id){ var arr=_VCAP_EST[sec]||[]; for(var i=0;i<arr.length;i++){ if(arr[i].id===id){ arr.splice(i,1); return; } } }
 function _vcapDelEntry(sec,id){ _vcapRemoveEst(sec,id); _vcapRebuildText(sec); _vcapRenderSec(sec); }
 function _vcapBack(sec){ if(_VCAP[sec]) _VCAP[sec].build=null; _vcapRenderSec(sec); }
@@ -24747,8 +24761,8 @@ function _vcapHallazgos(){var hoy=_vcapHoyISO(),out=[];['sig','pal','prb'].forEa
 // ya "Agregados" viven en _VCAP_EST (buffer JS, NO en inputs) → sin esto se perdían si el alta no se
 // completaba (caso Valentina). Captura el buffer + estado/motivo/zona/proc por sección; el build a
 // medio escribir (transitorio) NO se guarda a propósito.
-function _altaVcapSnap(){try{if(typeof _VCAP_EST==='undefined')return null;var sec={};['sig','pal','prb'].forEach(function(s){if(_VCAP[s])sec[s]={estado:_VCAP[s].estado,motivo:_VCAP[s].motivo,zona:_VCAP[s].zona,proc:_VCAP[s].proc};});return{est:JSON.parse(JSON.stringify(_VCAP_EST||{})),sec:sec};}catch(_){return null;}}
-function _altaVcapRestore(v){try{if(!v||typeof _VCAP_EST==='undefined')return;if(v.est)_VCAP_EST={sig:(v.est.sig||[]),pal:(v.est.pal||[]),prb:(v.est.prb||[])};['sig','pal','prb'].forEach(function(s){if(_VCAP[s]){_VCAP[s]._genBlock=(_VCAP_EST[s]||[]).map(function(o){return o.texto||'';}).filter(Boolean).join('; ');_VCAP[s]._manual='';}});if(v.sec)['sig','pal','prb'].forEach(function(s){if(v.sec[s]&&_VCAP[s]){_VCAP[s].estado=v.sec[s].estado||'pendiente';_VCAP[s].motivo=v.sec[s].motivo||'';_VCAP[s].zona=(v.sec[s].zona!==undefined?v.sec[s].zona:null);if(v.sec[s].proc)_VCAP[s].proc=v.sec[s].proc;}});if(typeof _vcapRender==='function')_vcapRender();}catch(_){}}
+function _altaVcapSnap(){try{if(typeof _VCAP_EST==='undefined')return null;var sec={};['sig','pal','prb'].forEach(function(s){if(_VCAP[s])sec[s]={reviewLegacy:!!_VCAP[s].reviewLegacy,estado:_VCAP[s].estado,motivo:_VCAP[s].motivo,zona:_VCAP[s].zona,proc:_VCAP[s].proc};});return{manualOnly:true,est:JSON.parse(JSON.stringify(_VCAP_EST||{})),sec:sec};}catch(_){return null;}}
+function _altaVcapRestore(v){try{if(!v||typeof _VCAP_EST==='undefined')return;if(v.est)_VCAP_EST={sig:(v.est.sig||[]),pal:(v.est.pal||[]),prb:(v.est.prb||[])};['sig','pal','prb'].forEach(function(s){if(_VCAP[s]){_VCAP[s].reviewLegacy=!!(v.sec&&v.sec[s]&&v.sec[s].reviewLegacy);if(!v.manualOnly)_vcapImportText(s);_vcapGrow(_vcapEl(s));}});if(v.sec)['sig','pal','prb'].forEach(function(s){if(v.sec[s]&&_VCAP[s]){_VCAP[s].estado=v.sec[s].estado||'pendiente';_VCAP[s].motivo=v.sec[s].motivo||'';_VCAP[s].zona=(v.sec[s].zona!==undefined?v.sec[s].zona:null);if(v.sec[s].proc)_VCAP[s].proc=v.sec[s].proc;}});if(typeof _vcapRender==='function')_vcapRender();}catch(_){}}
 function _altaVcapTiene(v){try{return !!(v&&v.est&&(((v.est.sig||[]).length)||((v.est.pal||[]).length)||((v.est.prb||[]).length)));}catch(_){return false;}}
 window._altaVcapSnap=_altaVcapSnap;window._altaVcapRestore=_altaVcapRestore;window._altaVcapTiene=_altaVcapTiene;
 /* ---- SOAP: reevaluación por hallazgo fechada (granular, no toca el inicial) + reporte ---- */
@@ -25259,10 +25273,22 @@ function _vcapRenderSec(sec){var cont=document.getElementById('vcap-'+sec);if(!c
   var _est=_VCAP[sec].estado; if(_est==='con'||_est==='real'){ html+=_vcapProcHTML(sec); }   // [#3] procedencia solo cuando hay hallazgos/pruebas
   html+=(sec==='sig'?_vcapBodySig(_VCAP[sec]):sec==='pal'?_vcapBodyPal(_VCAP[sec]):_vcapBodyPrb(_VCAP[sec]));html+='<div class="vcap-warn" id="vcap-'+sec+'-warn" style="display:none"></div>';cont.innerHTML=html;_vcapAviso(sec);}
 function _vcapRender(){['sig','pal','prb'].forEach(_vcapRenderSec);}
-function _vcapInit(){ if(!document.getElementById('vcap-sig'))return;
+function _vcapInit(previous){ if(!document.getElementById('vcap-sig'))return;
   _VCAP_EST={sig:[],pal:[],prb:[]};
   if(!document.getElementById('vcap-style')){var st=document.createElement('style');st.id='vcap-style';st.textContent=_VCAP_CSS;document.head.appendChild(st);}
-  ['sig','pal','prb'].forEach(function(sec){var S=_VCAP[sec];S.build=null;S.motivo='';S.zona=null;S.proc={tipo:'fisio',fecha:''};S._manual='';S._genBlock='';var t=(_vcapGet(sec)||'').trim();S.estado=t?(sec==='prb'?'real':'con'):'pendiente';_vcapGrow(_vcapEl(sec));});
+  ['sig','pal','prb'].forEach(function(sec){var S=_VCAP[sec];S.build=null;S.motivo='';S.zona=null;S.proc={tipo:'fisio',fecha:''};S.reviewLegacy=false;var t=(_vcapGet(sec)||'').trim();S.estado=t?(sec==='prb'?'real':'con'):'pendiente';_vcapGrow(_vcapEl(sec));});
+  if(Array.isArray(previous)) {
+    previous.forEach(function(h){
+      if(h && ['sig','pal','prb'].includes(h.seccion) && h.id && h.texto)
+        _VCAP_EST[h.seccion].push(Object.assign({},h));
+    });
+    ['sig','pal','prb'].forEach(function(sec){
+      if(_VCAP_EST[sec].length){
+        _VCAP[sec].estado=sec==='prb'?'real':'con';
+        _vcapImportText(sec);
+      }
+    });
+  }
   _vcapRender();
 }
 /* Cambio de zona del Motivo: CONSERVA el constructor pendiente y su región de origen
@@ -25595,13 +25621,13 @@ function renderNuevoPaciente(){
         <input type="hidden" id="n-derma-dolortipo" value="">
       </div>
       <div id="n-msk-exam">
-      <div class="form-field"><div class="form-label">Edema y otros signos</div><div class="vcap-mount" id="vcap-sig"></div><textarea class="form-input" id="n-inflamacion" rows="2" placeholder="Toca los atajos o escribe (signo + región + lado). Ej: Edema leve en región lateral del tobillo derecho, con equimosis" oninput="_vcapOnEdit('sig')" style="min-height:46px;resize:vertical;white-space:pre-wrap"></textarea></div>
+      <div class="form-field"><div class="form-label">Edema y otros signos</div><div class="vcap-mount" id="vcap-sig"></div><textarea class="form-input" id="n-inflamacion" rows="2" aria-label="Observaciones adicionales de signos" placeholder="Observaciones adicionales (opcional)" oninput="_vcapOnEdit('sig')" style="min-height:46px;resize:vertical;white-space:pre-wrap"></textarea></div>
       <div class="form-field"><div class="form-label">Marcha, movilidad y asistencia</div>${_qaMaHTML('n')}<input class="form-input" id="n-marcha" type="text" placeholder="O escribe: acude con 2 muletas y bota Walker sin apoyo."></div>
       <div class="form-field"><div class="form-label">ROM</div><input class="form-input" id="n-rom" type="text" placeholder="Ej: Limitado en flexión lumbar"></div>
       <div class="form-field"><div class="form-label">Fuerza muscular <span style="font-weight:400;color:var(--gray-400);font-size:11px">· 10 = lado sano/control; califica el afectado (simetría)</span></div><input class="form-input" id="n-fuerza" type="text" placeholder="Ej: sano 10/10, afectado 7/10"></div>
       <div class="form-field"><div class="form-label">Flexibilidad</div><input class="form-input" id="n-flex" type="text" placeholder="Ej: Reducida isquiotibiales"></div>
-      <div class="form-field"><div class="form-label">Pruebas especiales</div><div class="vcap-mount" id="vcap-prb"></div><textarea class="form-input" id="n-pruebas" rows="2" placeholder="Registra cada prueba realizada con su resultado (positiva o negativa) + lado" oninput="_vcapOnEdit('prb')" style="min-height:46px;resize:vertical;white-space:pre-wrap"></textarea></div>
-      <div class="form-field"><div class="form-label">Palpación</div><div class="vcap-mount" id="vcap-pal"></div><textarea class="form-input" id="n-palpacion" rows="2" placeholder="Lo que encontraste al palpar (sitio/músculo + lado + hallazgo). El dolor que refiere el paciente va en el Motivo" oninput="_vcapOnEdit('pal')" style="min-height:46px;resize:vertical;white-space:pre-wrap"></textarea></div>
+      <div class="form-field"><div class="form-label">Pruebas especiales</div><div class="vcap-mount" id="vcap-prb"></div><textarea class="form-input" id="n-pruebas" rows="2" aria-label="Observaciones adicionales de pruebas" placeholder="Observaciones adicionales (opcional)" oninput="_vcapOnEdit('prb')" style="min-height:46px;resize:vertical;white-space:pre-wrap"></textarea></div>
+      <div class="form-field"><div class="form-label">Palpación</div><div class="vcap-mount" id="vcap-pal"></div><textarea class="form-input" id="n-palpacion" rows="2" aria-label="Observaciones adicionales de palpación" placeholder="Observaciones adicionales (opcional)" oninput="_vcapOnEdit('pal')" style="min-height:46px;resize:vertical;white-space:pre-wrap"></textarea></div>
       <!-- REACOMODO fase 2 (2026-08): el campo texto "🚩 Banderas rojas" (n-banderas) se eliminó del
            alta — duplicaba los checkboxes sc-bandera de Seguridad. valoracion.banderasRojas se sigue
            escribiendo SIEMPRE (derivado de los checkboxes en guardarNuevoPaciente). -->
@@ -26022,7 +26048,7 @@ function renderNuevoPaciente(){
       }
     }
     _hcInit();   // pinta los chips dinámicos del Motivo (zonas, irradiación según zona, otras zonas)
-    if(typeof _vcapInit==='function'){ try{ _vcapInit(); }catch(_e){ console.warn('[VCAP] init',_e&&_e.message); } }   // captura por región de la valoración (corre tras el prefill)
+    if(typeof _vcapInit==='function'){ try{ _vcapInit(_edP2&&_edP2.valoracion&&_edP2.valoracion.hallazgos); }catch(_e){ console.warn('[VCAP] init',_e&&_e.message); } }   // captura por región de la valoración (corre tras el prefill)
     if(typeof _triInit==='function'){ try{ _triInit(_edP2&&_edP2.seguridadClinica&&_edP2.seguridadClinica.revisado); }catch(_e){ console.warn('[TRI] init',_e&&_e.message); } }  // tri-estado de revisión (restaura en edición)
     if(typeof _posopInit==='function'){ try{ _posopInit(_edP2&&_edP2.valoracion&&_edP2.valoracion.postop); }catch(_e){ console.warn('[POSOP] init',_e&&_e.message); } }  // seguimiento posoperatorio (contextual; restaura en edición)
     // EDICIÓN: re-marcar zona/lado/irradiación ya con _HC precargado (los de lado son inline).
@@ -26650,9 +26676,9 @@ async function guardarNuevoPaciente(){
     // la vista del expediente (🚩 en historia), el PDF de valoración (v.neurologico||v.banderasRojas)
     // y el editor ed-banderas de valoración. NO eliminar del modelo; expedientes viejos con texto
     // libre se siguen mostrando y editando igual.
-    valoracion:{eva:evaVal,inflamacion:v('n-inflamacion',''),marcha:_qaMaCombine(v('n-marcha'),_qaMarcha,'Marcha y apoyo: ')||'No evaluada',marchaEval:_qaMarcha,
+    valoracion:{eva:evaVal,inflamacion:_vcapGet('sig'),marcha:_qaMaCombine(v('n-marcha'),_qaMarcha,'Marcha y apoyo: ')||'No evaluada',marchaEval:_qaMarcha,
       rom:v('n-rom','No evaluado'),fuerza:v('n-fuerza','No evaluada'),flexibilidad:v('n-flex','No evaluada'),
-      pruebasEspeciales:v('n-pruebas',''),palpacion:v('n-palpacion',''),
+      pruebasEspeciales:_vcapGet('prb'),palpacion:_vcapGet('pal'),
       // CAPA ESTRUCTURADA (conecta alta → SOAP → reporte): hallazgos como datos, sin tocar backend
       // (viaja dentro de valoracion, ya permitido en reglas/Sheet/FS). El texto de arriba se conserva.
       hallazgos:(typeof _vcapHallazgos==='function'?_vcapHallazgos():[]),
@@ -26763,6 +26789,16 @@ async function guardarNuevoPaciente(){
     // FIX anti-pérdida (swap trauma/derma): si en edición el apartado derma no se tocó (toggle OFF →
     // dermato=null), NO borrar la historia de derma existente — conservar la que ya está en el expediente.
     if(nuevo.valoracion && nuevo.valoracion.dermato==null && _ep.valoracion && _ep.valoracion.dermato){ nuevo.valoracion.dermato=_ep.valoracion.dermato; }
+    // Respetar fechas, reevaluaciones y estructuras antiguas al editar.
+    var _oldFindings=(_ep.valoracion||{}).hallazgos;
+    if(Array.isArray(_oldFindings)){
+      var _fresh=nuevo.valoracion.hallazgos;
+      _oldFindings.forEach(function(h){
+        if(!h||!h.id||!h.texto||!['sig','pal','prb'].includes(h.seccion)){_fresh.push(h);return;}
+        var row=_fresh.find(function(x){return x&&x.id===h.id;});
+        if(row)['fechaAlta','fuente','reeval'].forEach(function(key){if(key in h)row[key]=h[key];});
+      });
+    }
     _ep.valoracion=Object.assign({}, _ep.valoracion||{}, nuevo.valoracion||{});
     // dxFuncional: preservar objetivosLP y dxClinico (no editables en este form).
     _ep.dxFuncional=Object.assign({}, _ep.dxFuncional||{}, {dxFuncional:nuevo.dxFuncional.dxFuncional, limitaciones:nuevo.dxFuncional.limitaciones, objetivosCP:nuevo.dxFuncional.objetivosCP, pronostico:nuevo.dxFuncional.pronostico});
