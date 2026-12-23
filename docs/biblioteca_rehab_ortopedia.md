@@ -1260,6 +1260,24 @@ Registrar lado dominante, ocupación y gesto deportivo/laboral, tiempo de evoluc
 
 **Diferencial de seguridad entre rutas (no mezclar):** en el conservador, el dolor tolerable dentro del semáforo guía la progresión. En el reparado, el dolor NO es la guía: aunque no duela, activar o estirar el tejido reparado antes de tiempo tira de la sutura. No usar el semáforo del conservador para probar un movimiento restringido en el operado. La tendinopatía no operada y el manguito reparado no comparten límites ni dosis.
 
+### Dentro del conservador — qué cuadro es y qué cambia el plan
+
+Una vez descartada la ruta operada, el conservador **no es un solo cuadro**: "dolor de hombro del manguito" es un término paraguas (dolor relacionado con el manguito rotador, RCRSP) que agrupa la tendinopatía con y **sin calcificación**, los desgarros parciales o completos sintomáticos y, en el entorno clínico, se confunde con capsulitis, inestabilidad o dolor referido del cuello. **Tipificar antes de cargar**, porque lo que gobierna el plan cambia: en la tendinopatía manda la carga graduada tolerada; **la calcificación cambia qué agente físico puede considerarse** (ver la subsección de agentes); en el desgarro manda la **debilidad** (no el dolor); en la capsulitis manda el **rango**; en la inestabilidad, **evitar la posición que luxa**; y si el dolor viene del cuello, el hombro no es el problema a cargar. Esto es diferenciación DENTRO del conservador; la reparación quirúrgica es la Ruta B y la gobierna el cirujano.
+
+**Puerta de seguridad clínica (antes de elegir cualquier ejercicio o dosis).** Clasificar en una de cinco categorías: (1) **tendinopatía del manguito compatible sin señales de alarma** (con o sin calcificación); (2) **lesión aguda o sospecha de desgarro parcial**; (3) **rotura completa / avulsión o pseudoparálisis**; (4) **rehabilitación postquirúrgica** (Ruta B, manda el cirujano); (5) **otra patología que requiere valoración o derivación** (artrosis acromioclavicular o glenohumeral, bursitis séptica, tumor, dolor cervical o visceral referido). Una **EVA baja NO autoriza cargar** un tendón ni descarta un desgarro; **una prueba clínica negativa aislada NO descarta** una lesión importante. **NO** realizar pruebas de carga, saltos ni maniobras provocadoras ante sospecha de rotura, fractura o compromiso neurovascular; **NO** usar el signo de Homans para excluir trombosis. Si no se conoce la respuesta a 24 h de una carga, **no** clasificarla como verde ni progresar (estado desconocido). Tres niveles de actuación, explícitos: **Emergencia inmediata** (compromiso neurovascular, sospecha de embolia → 911) · **Suspender y derivar para valoración prioritaria el MISMO día** (pseudoparálisis o pérdida súbita de fuerza, infección, sospecha de trombosis de miembro superior, déficit neurológico nuevo) · **Reevaluar, ajustar carga y coordinar valoración cuando corresponda** (reacción a 24 h, falta de progreso). Las **banderas rojas prevalecen sobre cualquier EVA**.
+
+| Cuadro (conservador) | Cómo se reconoce | Qué cambia en el plan |
+|---|---|---|
+| Tendinopatía del manguito SIN calcificación (RCRSP, "pinzamiento") | Dolor al subir el brazo (arco doloroso) y con el gesto por encima de la cabeza; a veces dolor nocturno al acostarse sobre el hombro. Fuerza **conservada o solo levemente dolorosa**. | Ruta A estándar: **carga graduada del manguito + control escapular**, exponiendo por tolerancia las posiciones que comprimen. Es el cuadro para el que están pensadas las fases M1–M5. **Agentes:** ondas de choque (#29, grado C) y ultrasonido terapéutico (#33, grado B) NO se recomiendan para reducir dolor/discapacidad (ver subsección de agentes). |
+| Tendinopatía del manguito CON calcificación (calcificante) | Dolor del manguito que puede ser más intenso o por brotes; depósito de calcio en imagen/ecografía diagnóstica cuando está indicada. La carga tolerada sigue siendo el eje; la calcificación es un dato que **modifica las opciones de agente**, no un permiso para forzar. | Misma carga graduada que el no calcificante; lo que cambia es que **pueden considerarse ondas de choque (#30, grado C) y láser (#31, grado C)** como coadyuvantes de la carga (ver subsección de agentes). El **ultrasonido terapéutico NO se recomienda** tampoco en la calcificante (#32, grado C). Los agentes no sustituyen el ejercicio. Si el dolor es incapacitante o refractario, valoración especializada (p. ej. barbotage) la decide el médico. |
+| Desgarro parcial o completo (no quirúrgico, atraumático / degenerativo) | **Debilidad real** (no solo dolor) a la rotación o la elevación, de instauración lenta. En el completo puede haber pérdida de fuerza y dificultad para sostener el brazo elevado. | **La debilidad manda, NO se carga como una tendinopatía.** Un ensayo conservador es razonable en el desgarro atraumático (≈75 % evita cirugía a 2 años; >70 % a 10 años, Kuhn/MOON), pero el objetivo es **optimizar lo disponible** (deltoides, manguito remanente, control escapular, compensación funcional), **aceptar un techo de fuerza** y no perseguir simetría ni un número de RM. Caída del brazo / pseudoparálisis / debilidad que progresa → **derivar** (ver banderas rojas). |
+| Trauma agudo con pérdida SÚBITA de elevación o debilidad marcada (sospecha de rotura aguda) | Tras una caída/esfuerzo, **incapacidad o pérdida súbita** para elevar el brazo, debilidad marcada, a veces chasquido; puede doler poco. | **Categoría de seguridad, NO de carga.** NO probar con cargas ni maniobras provocadoras. **Suspender y priorizar valoración especializada el MISMO día**: una rotura aguda traumática puede ser subsidiaria de cirugía temprana y el tiempo cuenta. No iniciar la Ruta A hasta tener el diagnóstico (ver banderas rojas y escenario 17). |
+| Capsulitis adhesiva ("hombro congelado") | **Pérdida de rango PASIVO** en patrón capsular (la rotación externa suele ser la más limitada), rigidez global, no solo dolor; evolución por etapas. | **Manda el RANGO, no la fuerza.** Dosificar por **irritabilidad** (alta / moderada / baja): en irritabilidad alta, movilidad suave indolora, **no** forzar estiramiento ni cargar; progresar el estiramiento conforme baja la irritabilidad. **No** aplicar el esquema de carga del manguito como si fuera tendinopatía. Ruta propia (no cubierta en detalle aquí). |
+| Inestabilidad glenohumeral | Sensación de que el hombro "se sale", aprensión en abducción + rotación externa (anterior), episodios de luxación/subluxación. | **Evitar la posición de aprensión/luxación al inicio**; priorizar control neuromuscular y estabilizadores. Es ruta propia (ver "HOMBRO — labrum y estabilidad"). No forzar overhead en aprensión ni tratarlo como pinzamiento. |
+| Dolor cervical / referido | Síntomas que **no cambian** con los movimientos del hombro, dolor en cuello-escápula-brazo, patrón radicular o parestesias; cribar la columna cervical. | Tratar el **origen cervical**; no cargar el hombro como si fuera manguito. Ver el área de columna cervical. |
+
+**Tensión vs compresión en el hombro (clave mecánica):** a diferencia de un tendón de carga axial, el manguito trabaja bajo **compresión subacromial**. Las posiciones que **comprimen** el espacio (elevación/overhead, extremo de rango, "empty can"/lata vacía resistida) son las que más provocan al inicio; las posiciones **descomprimidas** (codo al costado en neutro, plano escapular en rango medio con "full can") son el punto de partida. La exposición se **gradúa** de descomprimido a overhead por tolerancia y control escapular, no de entrada. **Dolor ≠ pinzamiento estructural:** un arco doloroso no prueba un daño estructural ni obliga a evitar el rango para siempre, y **no se usa de forma aislada como demostración de pinzamiento**; se carga en el rango tolerado y se amplía por criterios. La guía 2025 recomienda **no pedir imagen de rutina** para "confirmar" el cuadro en el manejo inicial; la imagen/ecografía diagnóstica se solicita cuando orienta una decisión (sospecha de calcificación sintomática o de rotura).
+
 ### Reparación quirúrgica — qué se reparó (condiciona la ruta B)
 
 Lo registra el cirujano en su informe; de ello dependen los límites exactos de ROM y el calendario. No inferir permisos del dolor bajo ni de la semana.
@@ -1285,6 +1303,7 @@ Propuesta clínica (etiqueta B) para la ruta CONSERVADORA, pendiente de aprobaci
 | VERDE 0–3/10 | Molestia leve tolerable que no crece durante el ejercicio y cede en 24 h, con técnica y función conservadas, sin dolor nocturno nuevo ni pérdida de fuerza al día siguiente. Mantener o progresar una variable si cumple criterios. |
 | AMARILLO >3–5/10 | Molestia que persiste tras la sesión, dolor creciente durante el ejercicio, función peor o reacción a 24 h: no subir carga ni rango; reducir volumen, rango o resistencia y revisar técnica y respuesta. Reevaluar antes de progresar. |
 | ROJO >5/10 | Dolor alto, dolor nocturno que empeora semana a semana o pérdida de fuerza: suspender la actividad provocadora y reevaluar. Dolor súbito, incapacidad de elevar el brazo o caída del brazo al bajarlo exigen valoración aunque el EVA sea bajo. |
+| DESCONOCIDO — información insuficiente | No se conoce la respuesta a 24 h, o faltan datos de valoración, o la EVA no refleja la situación (bandera roja posible): **no clasificar como verde ni progresar**; completar la valoración antes de autorizar la progresión. |
 
 Un 4/10 no es permiso automático para subir carga, ni un dolor aislado de 5–6/10 una emergencia médica: decide la tendencia (¿crece?, ¿reacción a 24 h?) y, por encima del número, las banderas rojas. Si el umbral entra en conflicto con una fase, usar criterio cualitativo.
 
@@ -1299,6 +1318,20 @@ Las semanas son orientativas; se avanza por criterios y tolerancia, no por calen
 | M3 | sem 9–14 | Fuerza por encima del hombro. |
 | M4 | sem 15–18 | Potencia y función específica. |
 | M5 | sem 19+ | Readaptación al gesto deportivo o laboral. |
+
+### Carga graduada del manguito — por qué NO es "HSR trasladado"
+
+El plan conservador del manguito es **carga graduada individualizada**, no el esquema de carga lenta pesada (HSR) del Aquiles o el rotuliano. **No se traslada** aquel cronograma (15RM→6RM, tempo lento pesado) al hombro, por dos razones: (1) **mecánica** — el manguito tolera según la **posición, el volumen y el control escapular** (compresión subacromial), no solo según los kilos; (2) **evidencia** — el ejercicio/carga es primera línea (guía JOSPT 2025 del manguito no quirúrgico; LaFrance 2024), pero la carga **alta** no se ha mostrado superior a la carga **graduada/baja** en el manguito (ensayo RoCTEx, Ingwersen 2017: la fuerza progresiva de alta carga **no** superó a la de baja carga en la DASH a 12 semanas). Por eso **no se impone 6RM**, ni un tempo lento pesado universal, ni una escalera fija de RM: se progresa por **tolerancia y criterios**, una variable a la vez. Las dosis de este catálogo son propuestas orientativas (B), no un paquete validado.
+
+**Separar los conceptos (no confundirlos):** **EVA** = dolor; **RPE** = esfuerzo percibido; **RIR** = repeticiones en reserva; **RM** = carga máxima para N repeticiones técnicamente realizables; **Fuerza clínica Sinergia 0–10** = escala comparativa (referencia = 10), SIN equivalencias con MRC/Daniels, dinamometría ni índice de simetría; **dinamometría / LSI** = medición instrumentada. Un 5/10 de fuerza clínica no es "50 % del objetivo". No se exigen pruebas máximas ni entrenamiento al fallo sin justificación clínica.
+
+| Principio de carga graduada del manguito | Aplicación |
+|---|---|
+| No es HSR trasladado · no 6RM obligatorio | Carga graduada por tolerancia; la evidencia no muestra superioridad de la carga alta pesada sobre la graduada en el manguito (RoCTEx). Progresar una sola variable (carga, rango, velocidad o volumen), sin perseguir un número de RM ni entrenar al fallo. |
+| Tensión vs compresión subacromial | Empezar en posiciones **descomprimidas** (codo al costado en neutro, plano escapular rango medio "full can"); exponer **overhead** y los rangos que comprimen por **tolerancia y control escapular**, no de entrada. Evitar "empty can" resistido temprano. |
+| Control escapular como base | La escápula posiciona el acromion; sin control escapular hay más compresión. El trabajo de serrato, trapecio inferior y retracción acompaña a la carga del manguito en todas las fases. |
+| Volumen y respuesta a 24 h | La respuesta de las 24 h (dolor nocturno, fuerza al día siguiente) guía la progresión más que el dolor durante el ejercicio. Dolor ≠ daño, pero **dolor nocturno creciente o pérdida de fuerza sí alarman**. |
+| Isométricos | Opción de activación (rotadores en neutro, submáximos); **no se promete efecto analgésico** (evidencia mixta). Útiles en fase irritable y como calentamiento. |
 
 ### RUTA A · SEM 1–3 (M1) — Analgesia y activación sin pinzamiento
 
@@ -1346,59 +1379,79 @@ Las semanas son orientativas; se avanza por criterios y tolerancia, no por calen
 
 > **✅ YA PUEDE — ejercicios y dosificación**
 >
-> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa._
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa. Carga GRADUADA por tolerancia — no se persigue 6RM._
 >
-> **Manguito y rotadores**
+> **Manguito y rotadores (rango medio, descomprimido)**
 >
-> - **Rotación externa con liga** — Codo al costado (toalla bajo la axila opcional), rango medio controlado, sin compensar con el tronco.
+> - **Rotación externa con liga (codo al costado)** — Toalla bajo la axila opcional, rango medio controlado, sin compensar con el tronco; la resistencia se gradúa por la tensión de la liga.
 >     - Series × repeticiones: 2–3 × 10–15
 >     - Tempo: 2–3 s por fase
-> - **Rotación interna con liga** — Codo al costado, rango medio; en subescapular sintomático empezar suave.
+> - **Rotación interna con liga (codo al costado)** — Rango medio; en subescapular sintomático, empezar suave.
 >     - Series × repeticiones: 2–3 × 10–15
-> - **"Full can" en rango medio** — Elevación en el plano de la escápula con pulgar arriba, por debajo del nivel que pinza; progresar rango según tolere.
+> - **Rotación externa en cable / polea** — Codo al costado, tensión constante en todo el rango; permite graduar la carga en pasos finos. Alternativa de progresión a la liga.
+>     - Series × repeticiones: 2–3 × 10–15
+>     - Tempo: 2–3 s por fase
+> - **Rotación externa con mancuerna en decúbito lateral** — Acostado del lado sano, codo pegado al costado, girar la mancuerna hacia arriba en rango medio; aísla el manguito posterior con poca compresión.
+>     - Series × repeticiones: 2–3 × 10–12
+> - **Rotación externa en prono a 90° de abducción** — Boca abajo con el brazo apoyado, girar hacia atrás; progresión de control del manguito posterior. Introducir solo si el rango medio no provoca.
+>     - Series × repeticiones: 2–3 × 10–12
+> - **"Full can" en el plano escapular (rango medio)** — Elevación con el pulgar arriba en el plano de la escápula, por debajo del nivel que pinza; con mancuerna ligera cuando el peso corporal se tolera. Progresar rango según tolere.
 >     - Series × repeticiones: 2–3 × 10–12
 >
 > **Escápula y tirón**
 >
-> - **Remo** — Con liga o polea, retrayendo el omóplato, sin encoger el trapecio superior.
+> - **Remo (liga, polea o mancuerna)** — Retrayendo el omóplato, sin encoger el trapecio superior.
 >     - Series × repeticiones: 2–3 × 10–12
 > - **Serrato y trapecio inferior progresivos** — Progresar rango y resistencia según tolere.
 >     - Series × repeticiones: 2–3 × 10–12
 >
+> **Carga axial y co-contracción (sin overhead)**
+>
+> - **Carries ligeros al costado (suitcase / farmer)** — Caminar sosteniendo una mancuerna a los lados, hombro empacado y escápula controlada; carga axial estabilizadora sin llevar el brazo a la compresión. Progresar peso o distancia, una variable a la vez.
+>     - Series × distancia: 2–3 × 20–40 m o 20–40 s
+>
 > **🚫 TODAVÍA NO**
 >
-> No press militar pesado, dominadas ni fondos. No rango alto cargado si pellizca. No gesto deportivo/lanzamiento.
+> No press militar pesado, dominadas ni fondos. No "empty can" (lata vacía) resistido. No rango alto cargado si pellizca. No gesto deportivo / lanzamiento.
 
 - **Criterios para avanzar:** Fuerza de rotadores y escápula tolerada en rango medio sin dolor nocturno nuevo, buen control del omóplato y elevación indolora hasta ~90° en el plano escapular.
 
-### RUTA A · SEM 9–14 (M3) — Fuerza por encima del hombro
+### RUTA A · SEM 9–14 (M3) — Fuerza por encima del hombro (exposición graduada)
 
 **Apoyo / muletas:** Uso normal del brazo.
 
 > **✅ YA PUEDE — ejercicios y dosificación**
 >
-> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa._
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa. Exponer el overhead por etapas y tolerancia — no 6RM, no subir carga y rango a la vez._
 >
-> **Fuerza sobre la cabeza**
+> **Fuerza sobre la cabeza — exposición graduada**
 >
+> - **Press inclinado progresivo (banca inclinada → vertical)** — Empezar con el torso inclinado (menos compresión subacromial que el press vertical) y **subir el ángulo hacia overhead por tolerancia y control escapular**; progresar carga antes que altura si pellizca al final.
+>     - Series × repeticiones: 3 × 8–12
+>     - RPE: 5–7/10
+> - **Press en diagonal / landmine (paso intermedio)** — Empuje en diagonal ascendente con barra anclada; expone el patrón overhead con menos rango final de compresión. Útil entre el press inclinado y el vertical.
+>     - Series × repeticiones: 3 × 8–12
 > - **Elevación cargada progresiva** — Ampliar el rango por encima del hombro con carga ligera y control, sin dolor de pinzamiento.
 >     - Series × repeticiones: 3 × 8–12
 >     - RPE: 5–7/10
-> - **Press controlado** — En el rango tolerado, progresar carga antes que altura si pellizca al final.
->     - Series × repeticiones: 3 × 8–12
-> - **Jalón (pull)** — Jalón al pecho o dominada asistida, control escapular.
+> - **Jalón (pull) / dominada asistida** — Al pecho, con control escapular.
 >     - Series × repeticiones: 3 × 8–12
 >
-> **Progresión de carga**
+> **Rotadores a mayor carga**
 >
-> - **Escalones chicos de carga del manguito** — Subir resistencia de rotadores en pequeños incrementos; una variable a la vez.
+> - **Rotación externa / interna con mancuerna o cable, carga progresiva** — Subir resistencia de rotadores en escalones pequeños, una variable a la vez; mantener el rango medio controlado.
 >     - Series × repeticiones: 3 × 10–12
+>
+> **Carga overhead controlada**
+>
+> - **Overhead carry / waiter carry** — Sostener una mancuerna por encima de la cabeza (o al nivel tolerado) y caminar, con el hombro empacado y la escápula controlada; exposición overhead cargada estática. Progresar altura, peso o distancia, una variable a la vez.
+>     - Series × distancia: 2–3 × 15–30 m o 15–30 s
 >
 > **🚫 TODAVÍA NO**
 >
-> No lanzamientos ni gesto deportivo máximo todavía. No cargas máximas que comprometan la técnica o reproduzcan el dolor.
+> No lanzamientos ni gesto deportivo máximo todavía. No cargas máximas que comprometan la técnica o reproduzcan el dolor. No forzar el press vertical si el rango medio aún pellizca (progresar el ángulo por etapas).
 
-- **Criterios para avanzar:** Fuerza por encima de la cabeza tolerada sin dolor ni reacción a 24 h, rango completo funcional e indoloro y simetría de fuerza de rotadores en progreso.
+- **Criterios para avanzar:** Fuerza por encima de la cabeza tolerada sin dolor ni reacción a 24 h, rango completo funcional e indoloro, exposición overhead graduada tolerada y simetría de fuerza de rotadores en progreso.
 
 ### RUTA A · SEM 15–18 (M4) — Potencia y función específica
 
@@ -1438,6 +1491,20 @@ Las semanas son orientativas; se avanza por criterios y tolerancia, no por calen
 > No volver a la competencia o al gesto laboral máximo sin cumplir los criterios de retorno.
 
 - **Criterios para avanzar:** Cumple los criterios de retorno (fuerza, ausencia de dolor, función) y tolera el gesto específico progresivo sin reacción.
+
+### Exposición graduada al gesto overhead y laboral (conservador)
+
+Mapa transversal del conservador para **reintroducir el brazo por encima de la cabeza** y el gesto de trabajo. Se avanza por **etapas y tolerancia**, no por fecha: la clave es pasar de posiciones descomprimidas a overhead a medida que el control escapular y la respuesta a 24 h lo permiten. Se contabiliza la exposición **TOTAL** (clínica + casa + trabajo + vida diaria + entrenamiento), no la suma de todos los ejercicios del menú. **Carga graduada, no 6RM; dolor ≠ pinzamiento estructural; una variable a la vez.**
+
+| Etapa de exposición | Qué se hace | Clave |
+|---|---|---|
+| Descomprimido (M1–M2) | Rotadores con codo al costado (liga / cable / mancuerna en decúbito), "full can" rango medio, carries a los lados. | Punto de partida; nada por encima del arco doloroso con carga. |
+| Semi-overhead (M3) | Press inclinado progresivo, press en diagonal / landmine, waiter carry hasta el nivel tolerado. | Subir el ángulo por tolerancia y control escapular, no de golpe. |
+| Overhead completo (M3–M4) | Press vertical, alcance alto cargado, overhead carry. | Solo con rango medio indoloro, control escapular y sin reacción a 24 h. |
+| Gesto laboral (M4–M5) | Simular el trabajo real con brazos elevados (cargar, atornillar/pintar arriba, estanterías), progresando **volumen, altura y duración** hacia la jornada. | Dosificar por tolerancia a la jornada, no solo por repeticiones; reintroducir de forma gradual. |
+| Gesto deportivo overhead / lanzador (M4–M5) | Cadena cinética (piernas-core-brazo), pliometría de brazo, lanzamiento/servicio progresivo en volumen, velocidad y fatiga. | Plazos más largos en lanzadores; para el retorno de alto riesgo, medir la fuerza con **método objetivo o derivar** (la escala Sinergia 0–10 no certifica aptitud). |
+
+La **fuerza Sinergia 0–10** se registra por grupo (rotadores externos/internos, supraespinoso/deltoides, estabilizadores escapulares) y lado, con referencia clínica = 10; no sustituye a la dinamometría ni mide simetría instrumentada (ver la tabla de valoración del área). **No se usa la simetría 90 % (LSI) como criterio universal de alta.** Para deporte por encima de la cabeza o lanzamiento, usar medición objetiva o derivar, no la escala clínica. Dolor nocturno que crece, pérdida de fuerza o debilidad progresiva durante la exposición → detenerse y reevaluar (ver banderas rojas); no "empujar" a través de una reacción que escala.
 
 ### Reparación quirúrgica (Ruta B) — mapa de fases
 
@@ -1587,7 +1654,7 @@ No equiparar una extremidad contralateral desentrenada con un objetivo cumplido 
 | Dolor | EVA en reposo y en actividad, localización, arco doloroso, dolor nocturno, respuesta inmediata y a 24 h. |
 | Herida y seguridad (operado) | Evolución de la herida, calor, secreción, signos de infección; revisar órdenes y restricciones del cirujano. |
 | ROM | Elevación, abducción, rotación externa e interna, activa y pasiva por separado, con posición y grados; respetar los límites quirúrgicos. No forzar el rango restringido. Registrar ritmo escápulo-humeral y compensaciones. |
-| Fuerza Sinergia 0–10 | Por grupo y lado (rotadores externos, rotadores internos, supraespinoso/deltoides, estabilizadores escapulares); referencia clínica válida = 10, 5/10 ≈ estimación del 50% de dicha referencia. No es MRC/Daniels, dinamometría ni LSI/índice de simetría medido. No asumir el lado contrario sano. Registrar "no evaluado" y el motivo si la prueba está restringida (p. ej. en fase protegida del operado). |
+| Fuerza Sinergia 0–10 | Por grupo y lado (rotadores externos, rotadores internos, supraespinoso/deltoides, estabilizadores escapulares); referencia clínica válida = 10. No es MRC/Daniels, dinamometría ni LSI/índice de simetría medido. No asumir el lado contrario sano. Registrar "no evaluado" y el motivo si la prueba está restringida (p. ej. en fase protegida del operado). |
 | Pruebas especiales | Solo si pertinentes y autorizadas (no en fase protegida del operado): arco doloroso, pruebas de pinzamiento y de integridad del manguito según criterio clínico; registrar irritabilidad. No reproducir dolor innecesariamente. |
 | Función | Mano por encima de la cabeza, alcance a la espalda (según autorización), tareas del gesto deportivo/laboral; cuestionario de función (p. ej. SPADI) si se usa. |
 
@@ -1618,6 +1685,25 @@ Adyuvantes, no sustitutos del ejercicio, que es el tratamiento central. La evide
 | Calor superficial | Selectivo en tejido estable para dolor/rigidez; evitar sobre tejido agudo, herida o alteración sensitiva. |
 
 Seguridad transversal: precaución con anticoagulación, cáncer activo, embarazo y sospecha de trombosis. No modificar las políticas de seguridad del equipo; la compatibilidad de los equipos específicos de Sinergia no ha sido comprobada. No usar agentes para ocultar signos de complicación. Sin ventosas ni acupuntura de rutina; punción seca solo si pertinente, cribada y autorizada.
+
+### Agentes físicos en el conservador — guía 2025 por calcificación (recomendaciones 29–33)
+
+Complementa (no reemplaza) la tabla "### Agentes físicos — matriz de decisión" del área, con lo que la guía JOSPT 2025 del manguito **NO quirúrgico** (Desmeules et al.) dice sobre agentes físicos, **diferenciando tendinopatía CON y SIN calcificación**. Cada recomendación se cita por su **número formal y su grado de la guía** (no por una frase suelta de la discusión): **#29 (grado C)** NO ondas de choque en NO calcificante · **#30 (grado C)** ondas de choque pueden considerarse en calcificante · **#31 (grado C)** láser puede considerarse en calcificante · **#32 (grado C)** NO ultrasonido en calcificante (ni añadido al ejercicio) · **#33 (grado B)** NO ultrasonido en NO calcificante (ni añadido al ejercicio). **Candados que se conservan:** no modifica la biblioteca de agentes ni `seguridadClinica`; **no levanta ningún veto**; los agentes **acompañan** la carga, **no la sustituyen**; la ausencia de contraindicación NO implica indicación.
+
+**Clasificación en los 4 niveles Sinergia** (entre paréntesis en la tabla): **(1)** indicado según evidencia · **(2)** coadyuvante de uso condicionado · **(3)** sin evidencia específica suficiente **o** no recomendado por falta de beneficio (se distinguen ambos en el texto) · **(4)** contraindicado. **Un "NO recomendar" por falta de beneficio (nivel 3) NO es una contraindicación médica (nivel 4):** no es un veto y no levanta ninguno; el nivel 4 se reserva para una contraindicación real del paciente/equipo (marcapaso/dispositivo, embarazo sobre la zona, tejido reparado reciente, zona tumoral, herida/infección). **Los grados A/B/C/E son de la guía JOSPT** (fuerza de SU recomendación) y **no** son ni los niveles de agentes (1–4) ni los niveles de evidencia Sinergia (A/B/C/D) de las Fuentes. El **contenido** está verificado por resúmenes del CPG (texto completo no leído en este entorno); los grados y números provienen de la orden de Carlos con la guía completa a la vista.
+
+**Primero diferenciar CALCIFICANTE de NO calcificante** (por imagen / ecografía DIAGNÓSTICA cuando está indicada): cambia qué agente puede considerarse. **Ecografía diagnóstica ≠ ultrasonido terapéutico:** la ecografía es una herramienta de valoración (ver depósito de calcio o rotura); el ultrasonido terapéutico es una modalidad de tratamiento y se evalúa aparte. La guía 2025 recomienda **no pedir imagen de rutina** para "confirmar" la tendinopatía en el manejo inicial.
+
+| Modalidad | Tendinopatía SIN calcificación | Tendinopatía CON calcificación | Nivel Sinergia (1–4) · seguridad |
+|---|---|---|---|
+| Ondas de choque (ESWT) | **#29 (grado C): NO recomendar** para reducir dolor/discapacidad. | **#30 (grado C): puede considerarse** (coadyuvante de la carga), en casos seleccionados y con valoración especializada; la alta energía parece superior a la baja. | **(3)** no recomendado *por falta de beneficio* en NO calcificante · **(2)** coadyuvante condicionado en calcificante. **(4) contraindicado** solo si hay marcapaso/dispositivo electrónico, embarazo sobre la zona, tejido reparado reciente o zona tumoral. NO afirmar compatibilidad del equipo con anclas/implantes/material sin el **manual del fabricante**; respetar `seguridadClinica`. |
+| Láser / fotobiomodulación | Sin recomendación formal a favor; **sin evidencia específica suficiente**, no rutinario. | **#31 (grado C): puede considerarse** (solo o junto a la rehabilitación activa) según evidencia y compatibilidad del equipo. | **(3)** sin evidencia específica suficiente en NO calcificante · **(2)** coadyuvante condicionado en calcificante. **(4) contraindicado** sobre zona tumoral, herida/infección activa o tejido reparado sin verificación; protección ocular obligatoria. **Manual del fabricante** verificado antes de usarlo cerca de anclas/implantes. |
+| Ultrasonido TERAPÉUTICO | **#33 (grado B): NO recomendar**, ni aislado ni **añadido** al ejercicio. | **#32 (grado C): NO recomendar**, ni aislado ni **añadido** al ejercicio. | **(3)** no recomendado *por falta de beneficio* en ambas (NO es contraindicación: no es un veto). No usar para edema sin evidencia; no sustituye la carga. **Distinto de la ecografía diagnóstica.** |
+| Ecografía DIAGNÓSTICA | Herramienta de VALORACIÓN, no de tratamiento; útil para ver calcificación/rotura cuando orienta la decisión. | Igual (identifica el depósito). | — No confundir con ultrasonido terapéutico. Imagen no de rutina para "confirmar" el cuadro (guía 2025). |
+| AINE oral (indicación médica) | Puede reducir el dolor a corto plazo (decisión/condición médica). | Igual. | Coadyuvante médico, no fisioterapéutico; no sustituye la carga; valorar comorbilidad/anticoagulación con el médico. |
+| Infiltración de corticoide (indicación médica) | Puede reducir dolor/discapacidad a corto plazo (decisión médica). | Igual. | Coadyuvante médico; repetir con cautela por el efecto sobre el tendón; coordinar con el médico. No es una ruta de carga. |
+
+El candado del equipo sobre agentes térmicos se mantiene: **NO aplicar TECAR / radiofrecuencia / diatermia / láser en modo térmico sobre anclas, material de fijación, prótesis, dispositivos electrónicos (marcapaso) ni tejido reparado reciente** por ausencia de dolor; el modo atérmico no es garantía (ver la matriz del área y `seguridadClinica`, que no se modifican aquí). El ejercicio/carga progresiva sigue siendo la primera línea en el conservador (guía 2025; LaFrance 2024); los agentes se indican con objetivo concreto, por tiempo acotado, y jamás como sustituto de la carga.
 
 ### 🚩 Banderas rojas y actuación
 
@@ -1676,6 +1762,52 @@ No autogenerar hallazgos ni tratamientos. Antes de la sesión, confirmar la ruta
 - Otley et al. Return to Sport After Shoulder Stabilization Procedures (Arthroscopy Sports Med Rehabil, 2022) — **retirada de la bibliografía activa**: desarrollada para la **inestabilidad** del hombro (fuera del alcance de este protocolo) y origen de cocientes ER/IR y cortes de simetría (p. ej. 66–75 %, 85–90 %) no verificados; no se usa como fundamento del retorno del manguito. El criterio de fuerza que se conserva (≥90 %) proviene del documento original del fisioterapeuta y se marca como medida INSTRUMENTADA, no universal.
 
 **Nota interna (Rev02):** revisión de literatura dirigida, no revisión sistemática completa; WebFetch/curl bloqueados en el entorno → solo se confirmó la identidad (DOI/PMID) de JOSPT 2025 (PMID 40165544) y NICE NG158 (enlace verificado en las resoluciones); el resto se marca "pendiente de verificar". Las dosis, el semáforo, los rangos por fase y las ventanas son propuestas (etiqueta B) para validación de Carlos y del equipo quirúrgico; las restricciones y límites de ROM del operado (cabestrillo, rotación externa/interna, elevación, subescapular, tenodesis, tamaño/reparación e inicio de la fuerza activa) los decide el cirujano (etiqueta C); la escala Sinergia 0–10 y el candado de agentes térmicos son política de la clínica (etiqueta D). No es autorización para uso clínico/producción ni automatización; preservar seguridadClinica y PROTO_LIB; mantener la bibliografía oculta del lector según convención. Guía original Sinergia: Guía Master Senior del hombro / manguito rotador (3 páginas), referencia interna. Se conservan las dos rutas (conservador M1–M5 y reparado por fases que gobierna el cirujano), el "cómo tratar" (carga del manguito + control escapular), el semáforo, los agentes por fase, los criterios de retorno y las señales de alarma. Cambios de Rev02: se reforzó que todos los límites del operado (cabestrillo, RE/RI, elevación, subescapular, tenodesis, tamaño/reparación, inicio de la fuerza activa) se toman de la orden del cirujano y no de las ventanas; se aclaró que la tendinopatía no operada no es una reparación y que la evidencia de ejercicio de la guía JOSPT 2025 (no quirúrgica) no se extrapola al operado; se mantuvo MES 6+ como ventana orientativa de reparación (no liberación por fecha); se retiró el PMCID dudoso y la fuente de inestabilidad (Otley 2022) con sus cocientes/cortes no verificados; se reencuadró el criterio de fuerza (≥90 % del original, instrumentado, no universal; medir objetivamente o derivar en alto riesgo); se añadió la embolia pulmonar como emergencia (911) y se reforzó la actuación ante trombosis de miembro superior (NICE NG158); se acortó la píldora textual de la fase 12–16 (T6) para evitar overflow en móvil.
+
+**Añadidos de esta ampliación (Ruta A conservadora) — identidad verificada por búsqueda (DOI/PMID); texto completo no leído (solo resúmenes):**
+
+- Desmeules F, Roy JS, et al. **Rotator Cuff Tendinopathy Diagnosis, Nonsurgical Medical Care, and Rehabilitation: A Clinical Practice Guideline.** J Orthop Sports Phys Ther. 2025;55(4):235–274. DOI 10.2519/jospt.2025.13182 · PMID 40165544. Fuente de la **subsección de agentes físicos**, citada por **número de recomendación formal + grado de la guía**: **#29 (grado C)** NO ondas de choque en tendinopatía SIN calcificación · **#30 (grado C)** ondas de choque pueden considerarse en la calcificante (alta energía parece > baja) · **#31 (grado C)** láser puede considerarse en la calcificante · **#32 (grado C)** NO ultrasonido en calcificante (ni añadido al ejercicio) · **#33 (grado B)** NO ultrasonido en NO calcificante (ni añadido al ejercicio). Además: **ejercicio/carga primera línea**; **no pedir imagen de rutina** para confirmar en el manejo inicial; AINE/infiltración como coadyuvantes médicos de corto plazo (decisión médica). Nota de escalas: los grados A/B/C/E son de la guía; NO confundir con los niveles de agentes Sinergia (1–4) ni con los niveles de evidencia Sinergia (A/B/C/D) de esta lista. (Evidencia Sinergia **A**, guía de práctica clínica; contenido verificado por **resúmenes** del CPG, texto completo no leído; números/grados según la orden de Carlos con la guía a la vista).
+- Lewis J. **Rotator cuff related shoulder pain: Assessment, management and uncertainties.** Man Ther. 2016;23:57–68. DOI 10.1016/j.math.2016.03.009 · PMID 27083390. Sustenta el término paraguas **RCRSP** (abarca dolor subacromial/pinzamiento, tendinopatía con y sin calcificación y desgarros parciales/completos sintomáticos) y que un diagnóstico estructural definitivo suele ser elusivo; base de la tabla "qué cuadro es y qué cambia el plan" y del "dolor ≠ pinzamiento estructural". (C, marco/narrativa).
+- Ingwersen KG, Jensen SL, Sørensen L, Jørgensen HR, Christensen R, Søgaard K, Juul-Kristensen B. **Three Months of Progressive High-Load Versus Traditional Low-Load Strength Training Among Patients With Rotator Cuff Tendinopathy (RoCTEx trial).** Orthop J Sports Med. 2017;5(8):2325967117723292. DOI 10.1177/2325967117723292 · NCT01984203. Sustenta el principio rector **"carga graduada, no HSR trasladado / no 6RM"**: 100 pacientes (alta carga n=49 / baja n=51); diferencia ajustada en DASH **−1,37 (IC95 % −6,72 a 3,99; p=0,61)** → la alta carga **NO fue superior** a la baja a 12 semanas (interacción con corticoide = hallazgo exploratorio). (A).
+- Kelley MJ, Shaffer MA, et al. **Shoulder Pain and Mobility Deficits: Adhesive Capsulitis — Clinical Practice Guidelines (JOSPT/APTA).** J Orthop Sports Phys Ther. 2013;43(5):A1–A31. DOI 10.2519/jospt.2013.0302. Sustenta la fila de **capsulitis**: dosificar por **nivel de irritabilidad** (alta/moderada/baja); el rango manda, la intensidad del estiramiento según irritabilidad (evidencia débil para la intensidad). (A, marco de irritabilidad).
+- Kuhn JE, Dunn WR, et al. **Effectiveness of physical therapy in treating atraumatic full-thickness rotator cuff tears: a multicenter prospective cohort study (MOON).** J Shoulder Elbow Surg. 2013;22(10):1371–1379. DOI 10.1016/j.jse.2013.01.026 · PMID 23540577. **~75 % evita cirugía a 2 años** (452 pacientes; <25 % eligió cirugía, la mayoría entre las semanas 6–12); el seguimiento a 10 años reportó >70 % de éxito con fisioterapia. Sustenta que el **ensayo conservador es razonable en el desgarro atraumático**, sin cambiar la regla de que en el desgarro **manda la debilidad**. (A/B; cifra confirmada por resúmenes, texto completo no leído).
+- LaFrance S, et al. **The Efficacy of Exercise Therapy for Rotator Cuff–Related Shoulder Pain According to the FITT Principle: A Systematic Review With Meta-analyses.** J Orthop Sports Phys Ther. 2024;54(8):499–512. DOI 10.2519/jospt.2024.12453 · PMID 38848304. **22 ECA, n=1281:** el control motor fue **ligeramente superior** al ejercicio inespecífico para la discapacidad (certeza moderada); dolor a corto plazo sin diferencia (SMD −0,19; IC95 % −0,41 a 0,03; 7 ECA, n=323); la evidencia de intensidad y de programas excéntricos/escapulares fue baja. Complementa: Dubé MO, LaFrance S, et al. **FITT Odyssey: A Scoping Review…** JOSPT. 2024;54(8):513–529. DOI 10.2519/jospt.2024.12452 · PMID 38832666 (gran variabilidad de parámetros FITT; sin "talla única"). Sustentan el **ejercicio/carga como primera línea** y graduar FITT, no un esquema fijo. (A/B; efectos agrupados confirmados por resúmenes).
+
+> _Ya citadas en el área (no re-listar): JOSPT 2025 CPG del manguito no quirúrgico (PMID 40165544, aquí reencuadrada como fuente de los agentes 29–33); NICE NG158 (TVP/EP)._
+
+#### Nota interna (oculta del lector) — aportes de Rev.02, diff, verificación y pendientes
+
+**Qué ELEVA Rev.02 sobre el candidato previo (Ruta A conservadora, SOLO):**
+1. **Distinción CALCIFICANTE vs NO calcificante** en el diferencial intra-conservador (ADICIÓN 1): antes la tendinopatía era una sola fila; ahora se separa porque **de la calcificación dependen los agentes físicos** (recs. 29–33). Es el gap central que pedía la orden CORR_H06.
+2. **Puerta de seguridad clínica T01** en ADICIÓN 1: 5 categorías + 3 niveles de actuación (emergencia / mismo día / reevaluar) + reglas "EVA baja no autoriza carga", "prueba negativa aislada no descarta", "no pruebas de carga/provocación ante sospecha de rotura/fractura/neurovascular", "no Homans", "estado desconocido no es verde". **Nueva fila de trauma agudo con pérdida súbita de elevación** (escenario 17): categoría de SEGURIDAD, no de carga → suspender y priorizar valoración el mismo día.
+3. **Nueva subsección de AGENTES FÍSICOS del conservador** (ADICIÓN 5) según el CPG 2025: ESWT (no en no-calcificante; puede en calcificante, alta energía); láser (puede en calcificante); **US terapéutico no recomendado** (ni añadido al ejercicio); **ecografía diagnóstica ≠ US terapéutico**; AINE/infiltración como coadyuvantes médicos. Clasificación T05 (1–4). **Solo en el texto del protocolo + matriz; NO toca la biblioteca de agentes ni `seguridadClinica`; NO levanta vetos** (los refina/endurece, nunca al revés).
+4. **Separación de términos T03** (EVA/RPE/RIR/RM/Fuerza Sinergia/dinamometría/LSI) + reafirmación **no-6RM / no-HSR-trasladado** con el dato de RoCTEx (DASH −1,37; p=0,61).
+5. **Puntos de verificación resueltos:** Kuhn/MOON ~75 % a 2 años (verificado por resumen: 452 pacientes, <25 % cirugía; 10 años >70 %) y LaFrance efectos agrupados (SMD de dolor corto plazo −0,19; control motor ligeramente superior en discapacidad, certeza moderada). Ninguna marca de verificación queda oculta tras una instrucción clínica sin confirmar.
+
+**Nota de verificación (US terapéutico — discrepancia RESUELTA en Rev.03 por la recomendación formal):** en Rev.02 quedó una duda: un resumen del texto primario sugería que el US "puede ser útil" en la **calcificante**, mientras la orden maestra decía US NO recomendado en ambas. **Rev.03 la resuelve usando la recomendación FORMAL de la guía (número + grado), no una frase suelta de la discusión:** **#32 (grado C) NO recomendar** US en calcificante (ni añadido al ejercicio) y **#33 (grado B) NO recomendar** US en NO calcificante (ni añadido al ejercicio). Queda, pues, **nivel (3) no recomendado por falta de beneficio** en ambas — NO contraindicación (4), no se levanta ningún veto. Honestidad de método: el contenido de las recs se verificó **por resúmenes** del CPG 2025 (texto completo no leído en este entorno, WebFetch a JOSPT bloqueado); los números/grados provienen de la orden de Carlos con la guía completa. La conducta conservadora adoptada no cambia con una lectura completa. No se modifica la matriz de agentes publicada del área (esto es complemento del texto del protocolo).
+
+**Semáforo T02 (documentado por separado, NO aplicado a la tabla del área):** la tabla "### Semáforo del dolor y respuesta a 24 h" del área ya trae VERDE/AMARILLO/ROJO y "las banderas prevalecen", pero **no explicita el ESTADO DESCONOCIDO** (si no se conoce la respuesta a 24 h, no clasificar verde ni progresar). Se añade esa regla en la puerta de seguridad de ADICIÓN 1 y se **propone** (para Carlos) alinear la tabla del área con una fila/nota de estado desconocido. No se toca la tabla publicada en esta entrega.
+
+**Diff respecto al área publicada (para la matriz):** ADICIÓN 1 (AMPLIADA) y 2 (AMPLIADA) = INSERTAR/mejorar; ADICIÓN 3 (M2) y 4 (M3) = REEMPLAZAR la fase por un superconjunto (conservadas de Rev.01, auditadas APTAS); ADICIÓN 5 = **INSERTAR nueva** (agentes CPG 2025); ADICIÓN 6 = INSERTAR (overhead/laboral); ADICIÓN 7 = AÑADIR fuentes. NO se tocó: "Primero — definir la ruta", "Reparación quirúrgica — qué se reparó", el **semáforo** del área, M1, M4, M5, **toda la Ruta B**, "Criterios de retorno", "Valoración/fuerza Sinergia", "Reglas de dosificación y ligas", la **matriz de agentes publicada**, "Banderas rojas", "SOAP".
+
+**Candado NO-traslado a reparación / no-6RM (explícito):** ninguna adición toca la Ruta B ni traslada el HSR o un esquema de RM a la reparación. En el **reparado manda el cirujano** (cabestrillo, RE/RI, elevación, subescapular, tenodesis, inicio de fuerza activa). El principio "no 6RM / carga graduada por tolerancia" se afirma SOLO para el conservador (RoCTEx). El desgarro conservador tampoco se carga "como tendinopatía": la debilidad manda; pseudoparálisis/progresión → derivar.
+
+**Seguridad:** no se modifican agentes físicos de la biblioteca ni `seguridadClinica`. La nueva subsección de agentes refina/endurece (no levanta vetos) y conserva el candado térmico sobre implantes/dispositivos/tejido reparado. Banderas rojas del área prevalecen (pseudoparálisis/caída del brazo, infección, neurovascular, TVP de miembro superior → mismo día sin Homans, EP → 911). Carries y overhead no introducen agentes; son carga mecánica graduada.
+
+**Pendientes / decisiones para Carlos:**
+- Ratificar las dosis añadidas (variantes de material, carries, overhead carry, press inclinado) como propuestas (B); no validadas en ensayo.
+- Numeración/grados de las recs 29–33 fijados en Rev.03 según la orden de Carlos (guía a la vista); el contenido se verificó por resúmenes. Confirmar contra el texto completo si se desea cerrar el método, pero la **conducta no cambia** (US no recomendado en ambas; ESWT/láser solo "pueden considerarse" en calcificante).
+- `base_patch` H06: alinear el **semáforo base conservador** añadiendo la fila **DESCONOCIDO** del modelo institucional final (los umbrales VERDE/AMARILLO/ROJO ya coinciden). Documentado en `base_patches/H06.md`; NO se toca el semáforo de la Ruta B.
+- Decidir si se alinea la **matriz de agentes publicada del área** con la clasificación (1–4) de esta subsección o se dejan como complemento.
+- Profundidad de las rutas de **capsulitis** (¿crear área dedicada?) e **inestabilidad** (ya cubierta en "HOMBRO — labrum y estabilidad").
+
+#### Rev.03 — qué cambió sobre Rev.02 (para la matriz)
+1. **Recomendación FORMAL (número + grado) en lugar de frase suelta** — ADICIÓN 1 (filas calcificante/no calcificante) y ADICIÓN 5 (tabla de agentes) ahora citan **#29 (C) · #30 (C) · #31 (C) · #32 (C) · #33 (B)** del CPG JOSPT 2025.
+2. **ESWT en NO calcificante: (4) → (3)** "no recomendado por falta de beneficio" (#29, grado C). El nivel **(4) contraindicado** se reserva para condiciones reales (marcapaso/dispositivo, embarazo sobre zona, tejido reparado reciente, zona tumoral) → no es un veto a la modalidad. Se distingue (3) "no recomendado por falta de beneficio" de (3) "sin evidencia específica suficiente" (láser en NO calcificante).
+3. **US en calcificante — discrepancia de Rev.02 RESUELTA** con la recomendación formal **#32 (grado C): NO recomendar** (ni añadido al ejercicio) → nivel (3), no veto. US en NO calcificante **#33 (grado B)**.
+4. **Escalas separadas:** grados JOSPT A/B/C/E ≠ niveles agentes Sinergia (1–4) ≠ niveles evidencia Sinergia (A/B/C/D). Nota añadida en la subsección y en Fuentes.
+5. **Equipos:** se refuerza "NO afirmar compatibilidad del equipo con anclas/implantes/material sin el **manual del fabricante**" en las filas ESWT y láser (se conserva el candado térmico ya existente). No se modifica la biblioteca de agentes ni `seguridadClinica`.
+6. **Confirmados sin cambio (Rev.02 ya cumplía):** calcificante vs no calcificante; separación absoluta de la Ruta B (manda el cirujano); diferencial debilidad / rigidez capsular / cervical referido / trauma con pérdida súbita → desgarro masivo deriva; ejercicio activo y carga progresiva como primera línea; overhead solo tolerado/pertinente (exposición graduada).
+
 ## 💪 HOMBRO — labrum y estabilidad (SLAP e inestabilidad anterior/posterior), guía por tipo
 
 Clínica Sinergia · MASTER SENIOR · candidato clínico para revisión (Rev02), 2026-12-10. Consulta profesional; no es prescripción automática ni autorización por fecha. Aplicable a adultos con lesión del labrum superior (**SLAP**) o **inestabilidad glenohumeral** (anterior tipo Bankart o posterior), tratados de forma **conservadora** o **quirúrgica**. Las dosis (series, repeticiones, sostén, tiempos) son propuestas orientativas del laboratorio, no un paquete validado en ensayos; confírmelas y ajústelas a cada paciente. **En lo operado, la orden del cirujano prevalece** sobre estos tiempos y límites. **Lo primero es tipificar la lesión y la dirección**, porque las restricciones son DISTINTAS y NO se transfieren entre un tipo y otro: lo que protege un SLAP (el ancla del bíceps) no es lo que protege una inestabilidad anterior (la posición de abducción + rotación externa) ni una posterior (flexión + aducción + rotación interna y la carga hacia atrás). Si hay desgarro del manguito rotador asociado o cirugía concomitante no cubierta aquí, usar la ruta correspondiente y coordinar con el cirujano. Confirmar el diagnóstico y el procedimiento real antes de elegir el protocolo.
@@ -2119,6 +2251,490 @@ No autogenerar hallazgos ni tratamientos. Antes de la sesión confirmar tipo/dir
 
 **Nota interna (Rev02, 2026-12-10):** revisión de literatura dirigida, NO revisión sistemática completa. En esta ronda se verificó la **identidad** (título/autor/año/DOI o PMID) de Bern 2022 (PMID 34972489), REGUIDE (PMID 38506709), PMC8811525 (Otley 2022), PMC6110067 (Mathew & Lintner 2018, PMID 30197712), PMC10373227 (Hu 2023) y la SIRSI (PMID 41049672) por **búsqueda web**; **ningún texto completo se abrió** (WebFetch a pmc/pubmed/jospt bloqueado por red del entorno) → toda cifra fina queda SIN cotejar contra el documento. **Se RETIRÓ la cita PMC12154531 (no verificable, T4)** y el **corte SIRSI ≥55** como criterio; la SIRSI queda como medida opcional de confianza. **Se reemplazó la URL única de protocolo posterior** por la constatación (verificada por búsqueda) de que los cronogramas posteriores VARÍAN entre protocolos → sin arco ni semanas universales. Dosificaciones, semáforo y ventanas son propuestas (B) para validación de Carlos y del equipo quirúrgico; los tiempos y límites del operado son (C) decisión del cirujano. No es autorización para uso clínico/producción ni automatización; preservar seguridadClinica y PROTO_LIB. Mantener la bibliografía en la fuente maestra, oculta del lector según convención.
 - Guía original Sinergia: Guia_Master_Hombro — labrum y estabilidad (SLAP e inestabilidad), guía por tipo (4 páginas), referencia interna de Drive, autoría Lic. Carlos Fernando Aranda González (Céd. Prof. 10940863). Se conservan la tipificación (SLAP / inestabilidad anterior), las rutas conservadora (M1–M5) y operada, las restricciones por tipo, los agentes físicos "acompañan, no sustituyen", los criterios de retorno y las señales de alarma. **Cambios Rev02 (resoluciones 09.1–09.6 + T1–T7):** (1) candado ANTERIOR ampliado a **extensión / extensión horizontal** además de ABER (09.2); (2) candado POSTERIOR y arco/semanas presentados como referencia institucional que VARÍA, **sin 10–12 sem ni arco universal** (09.3); (3) **Latarjet: evitar ABER hasta unión ósea y NO contacto sin consolidación confirmada** (09.4); (4) **timeline reconciliada** diferenciando activación/isométricos submáximos (sem 4–12) de fuerza resistida (~sem 12–16), gatilladas por el cirujano (09.5 / MEDIO-1); (5) edad/lanzador son **modificadores, no deciden** la cirugía/tenodesis (09.6); (6) **SIRSI opcional sin corte ≥55**; (7) lanzamiento **por intervalos y criterios**, no calendario; (8) **semáforo dividido** conservador (≤4/>4–6/>6) vs operado (0–3/>3–5/>5) con la lógica por respuesta (T1), y override del operado (orden del cirujano prevalece); (9) fuerza de retorno de alto riesgo por **medición objetiva/derivación**, ≥90% no es alta universal (T3); (10) **banderas: EP→911 y TVP mismo día** (T2), "dead arm" separado en transitorio (inestabilidad) vs persistente con parálisis/anestesia (urgencia neurológica); (11) limpieza de citas (retirada PMC12154531, identidades verificadas por búsqueda, texto completo no abierto, T4). Se mantiene que la orden del cirujano prevalece y que las restricciones NO se transfieren entre tipos.
+## 🦾 BÍCEPS — tendinopatía y rotura del bíceps: porción larga proximal (HOMBRO) y tendón distal (CODO), rutas diferenciadas
+
+Clínica Sinergia · MASTER SENIOR · candidato clínico para revisión, Rev.03 (área nueva; eleva Rev.02). Consulta profesional; **no es prescripción automática ni autorización por fecha**. Aplicable a adultos. La **carga progresiva es el tratamiento**; los agentes físicos (láser, TECAR, ultrasonido, ondas) solo acompañan, no sustituyen el ejercicio. El bíceps braquial tiene **dos tendones en dos regiones muy distintas**, y lo PRIMERO es definir cuál y qué tipo de problema es, porque la conducta cambia por completo: **(1) la porción larga, en el HOMBRO** (corredera/surco bicipital), suele cursar como tendinopatía/tenosinovitis; su **rotura (el clásico "Popeye") con frecuencia se maneja de forma conservadora** con buen resultado funcional, **pero la decisión se individualiza** según lesiones asociadas (manguito/SLAP), función, síntomas y demandas del paciente — no es una urgencia, pero sí requiere valoración. **(2) El tendón distal, en el CODO** (inserción en la tuberosidad radial), puede cursar como tendinopatía o desgarro parcial; y **ante sospecha de rotura distal se requiere valoración ortopédica SIN DEMORA**, porque la decisión de reparación puede ser **sensible al tiempo** (la retracción tardía dificulta la reinserción). La decisión **quirúrgica vs conservadora la toma el equipo tratante** — no toda rotura distal se opera. El termómetro de las **tendinopatías** es la **rigidez o el dolor de la mañana siguiente** y la respuesta a 24 h; se progresa por **criterios, no por calendario** (las ventanas M1–M5 son orientativas). Las **roturas (completas y parciales confirmadas), reparaciones, tenodesis y tenotomías son RUTA APARTE**, con restricciones **individualizadas e independientes entre sí**, donde **manda el equipo tratante** sobre carga, rango, estiramiento y tiempos. La evidencia de carga **específica** del bíceps es escasa: salvo donde se indique, el plan es **carga graduada individualizada**, no un programa HSR validado en ensayos. Las dosis son propuestas del laboratorio; requieren visto bueno de Carlos.
+
+> **📋 Encuadre**
+>
+> **🎯 Indicaciones (cuándo aplica):** Dolor anterior del hombro por tendinopatía/tenosinovitis de la **porción larga** (corredera bicipital), casi siempre acompañando a patología del manguito/pinzamiento/SLAP; dolor en la **fosa antecubital** con flexión y **supinación** resistidas (tendinopatía distal); rehabilitación conservadora o post-quirúrgica según la ruta y la autorización del equipo tratante.
+>
+> **⛔ Cuándo NO / derivar:** Sospecha de **rotura DISTAL** (chasquido, equimosis antecubital, debilidad de supinación, cordón que no se "engancha") → **valoración ortopédica sin demora (URGENCIA de derivación):** la decisión de reparación puede ser sensible al tiempo. **No cargar ni "probar" el tendón**; un hook test "normal" **no descarta** la lesión (poco sensible en desgarros parciales). Rotura **proximal** ("Popeye"): no es urgencia, pero sí requiere valoración (lesiones asociadas, demandas). Desgarro parcial confirmado: **no se carga como tendón intacto** → restricciones individualizadas con el equipo tratante. Dolor que no es del bíceps (manguito, SLAP/labrum, pinzamiento, pronador redondo, epicondilalgia, **dolor referido cervical C5–C6**, atrapamiento nervioso). Banderas rojas (ver sección).
+>
+> **⚠️ Precauciones:** La porción larga rara vez se lesiona sola → explorar manguito, labrum/SLAP y columna cervical. Proteger de **compresión** (surco bicipital/pinzamiento en overhead y en la posición de "abrazo"; en el codo, compresión del tendón distal contra el radio en pronación). Post-tenodesis/tenotomía/reinserción distal: **no** flexión/supinación resistida ni brazo de palanca largo ni overhead hasta autorización del cirujano; las restricciones de **cada procedimiento son independientes** (no trasladar una a otra).
+
+### Puerta de seguridad clínica — antes de elegir cualquier ejercicio o dosis
+
+Clasificar SIEMPRE antes de cargar. Una **EVA baja no vuelve seguro cargar** un tendón, y una **prueba clínica negativa aislada** (hook test, Speed, Yergason) **no descarta** una lesión importante. Las siete presentaciones del bíceps se agrupan en las cinco categorías de la puerta de seguridad:
+
+| Categoría de seguridad | Presentación del bíceps | Conducta |
+|---|---|---|
+| **1. Tendinopatía compatible, sin señales de alarma** | Tendinopatía/tenosinovitis **proximal** · tendinopatía **distal** | Ruta de tendinopatía por región; semáforo + respuesta a 24 h. |
+| **2. Lesión aguda o sospecha de desgarro parcial** | **Desgarro parcial** del tendón distal (sospechado/confirmado) | Reevaluar, ajustar carga y **coordinar valoración**. El parcial confirmado **NO se carga como tendón intacto** → restricciones individualizadas del equipo tratante. |
+| **3. Rotura completa o avulsión** | **Rotura proximal** ("Popeye") · **rotura distal completa** | **Distal: valoración ortopédica sin demora** (sensible al tiempo). Proximal: valoración, por lo común conservadora, individualizar. **No cargar ni "probar".** |
+| **4. Rehabilitación postquirúrgica** | **Reinserción distal** · **tenodesis** · **tenotomía** | **Manda el equipo tratante** (rango, apoyo, resistencia, estiramiento, tiempos). Restricciones **independientes** por procedimiento. |
+| **5. Otra patología / derivación** | Manguito, SLAP, pinzamiento, cervical C5–C6, pronador, atrapamiento nervioso, trombosis, infección | Derivar / coordinar valoración. |
+
+**Tres niveles de actuación, explícitos:**
+- **Emergencia inmediata** — compromiso neurovascular (mano fría/pálida, pulso ausente), embolia pulmonar, infección con deterioro → **911 / atención inmediata**.
+- **Suspender y derivar para valoración prioritaria el MISMO día** — sospecha de rotura distal, sospecha de trombosis, re-rotura/fallo de reparación, déficit neurológico o de fuerza nuevo.
+- **Reevaluar, ajustar carga y coordinar valoración cuando corresponda** — reacción recurrente a 24 h, falta de progreso, duda diagnóstica, rigidez matutina que empeora.
+
+**No usar el signo de Homans** para excluir trombosis. **No hacer pruebas de carga, saltos o provocación** ante sospecha de fractura, rotura o compromiso neurovascular. (D marco institucional; B el principio diagnóstico.)
+
+### Primero — las cuatro presentaciones del bíceps y qué proteger
+
+Ubicar región (hombro vs codo) y tipo (tendinopatía/desgarro parcial vs rotura) **antes** de elegir ruta y dosis. El contraste clave, sin universalizar: **la rotura de la porción larga proximal con frecuencia se maneja conservadora (individualizar según lesiones asociadas, función y demandas); ante sospecha de rotura distal, valoración ortopédica sin demora (puede ser sensible al tiempo), y la decisión quirúrgica vs conservadora la toma el equipo tratante.** Registrar: lado y dominancia, ocupación/gesto deportivo (overhead, levantamiento, trabajo manual), tiempo de evolución, mecanismo (sobreuso vs esfuerzo excéntrico súbito con "pop"), dolor nocturno, síntomas del manguito/labrum, antecedentes (tendinopatía previa, infiltración, tabaquismo, uso de esteroides anabólicos, metabólico). Si hubo cirugía, confirmar procedimiento, tiempos y restricciones con el cirujano **antes** de iniciar o progresar.
+
+| Presentación | Dónde duele, qué la distingue y qué proteger |
+|---|---|
+| **Porción larga proximal — tendinopatía / tenosinovitis** (HOMBRO) | Dolor anterior del hombro sobre la corredera bicipital, que baja por la cara anterior del brazo; peor en overhead, al levantar peso con el codo flexionado y supinado, y al dormir sobre el hombro. **Rara vez aislada:** casi siempre coexiste con tendinopatía/desgarro del manguito, pinzamiento subacromial o lesión SLAP del labrum → explorar los tres. La histopatología del tendón extirpado se ha descrito como **degenerativa (tendinosis), no inflamatoria**. Proteger de **compresión/pinzamiento**: overhead, abducción + rotación externa máxima, y la posición de "abrazo" (aducción horizontal + rotación interna) comprimen el tendón. Ruta: tendinopatía proximal (M1–M5). |
+| **Porción larga proximal — ROTURA ("signo de Popeye")** (HOMBRO) | Esfuerzo o chasquido con **bulto que se desplaza hacia la parte baja del brazo** (el vientre muscular retrae distal) + equimosis; dolor que suele ceder en días/semanas. **Con frecuencia se maneja de forma conservadora** con buen resultado funcional: déficit funcional menor (pérdida de supinación orientativa ~10–20%, flexión ~16%, cifras de resumen pendientes de cotejo, sin debilidad relevante de prensión/pronación/extensión de codo); la queja principal suele ser estética. **PERO la decisión se individualiza** según lesiones asociadas (manguito/SLAP), función, síntomas y demandas. La **tenodesis/tenotomía es decisión quirúrgica** (joven, alta demanda, dolor/calambre persistente o rechazo del defecto estético) → ruta aparte, manda el equipo tratante. **No es una urgencia, pero requiere valoración.** |
+| **Tendón distal — tendinopatía / desgarro PARCIAL** (CODO) | Dolor en la fosa antecubital, con **flexión de codo y SUPINACIÓN del antebrazo resistidas** dolorosas, y dolor a la palpación del tendón distal. Diferenciar de epicondilalgia (origen epicondíleo), pronador redondo y dolor referido. Un **desgarro parcial confirmado** puede manejarse conservador o quirúrgico — **lo decide el equipo tratante** (sin un porcentaje de sección impuesto aquí); si se autoriza conservador, lleva **restricciones individualizadas**, no las fases automáticas del tendón intacto. Proteger de **compresión**: el tendón distal se comprime contra el radio/espacio radiocubital en **pronación**, sobre todo cargada (mecanismo propuesto, B) → cuidar la pronación de rango final bajo carga al inicio. Ruta: tendinopatía distal / desgarro parcial con restricciones individualizadas. |
+| **Tendón distal — ROTURA COMPLETA** (CODO) | Esfuerzo excéntrico súbito (frenar una carga que cae) con **"pop", dolor agudo, equimosis en el pliegue del codo y debilidad de la supinación** (± flexión); el vientre retrae **hacia arriba** ("Popeye invertido"). **Sospecha → valoración ortopédica SIN DEMORA (URGENCIA de derivación):** la decisión de reparación puede ser **sensible al tiempo** (la retracción tardía dificulta la reinserción); la decisión quirúrgica vs conservadora la toma el equipo tratante. Sin reparación se pierde fuerza de supinación de forma marcada (orientativamente hasta ~40–50% de supinación y ~30–40% de flexión; cifras de resumen, pendientes de cotejo). Un **hook test "normal" no la descarta.** **No entra en la ruta de tendinopatía.** |
+
+**TENSIÓN vs COMPRESIÓN — regla mecánica que gobierna el ejercicio por ruta.** La tendinopatía mejora con **tensión** graduada y empeora con **compresión** repetida; qué comprime cambia según el tendón:
+
+| Estructura | Qué genera TENSIÓN (carga terapéutica graduada) | Qué genera COMPRESIÓN (limitar al inicio) |
+|---|---|---|
+| Porción larga proximal (hombro) | Flexión de codo y supinación con el hombro en posición neutra/plano escapular; progresión a brazo de palanca largo y overhead por criterios. | Overhead y abducción + rotación externa máxima (pinzamiento), posición de "abrazo" (aducción horizontal + rotación interna) y dormir sobre el hombro comprimen el tendón en la corredera/arco subacromial → limitar al inicio. |
+| Tendón distal (codo) | Flexión de codo y **supinación** resistidas, graduadas de isométrico a pesado lento. | **Pronación de rango final bajo carga** (comprime el tendón contra el radio en el espacio radiocubital; mecanismo propuesto, B) → cuidar al inicio. |
+
+Limitar la compresión **al inicio** es la regla; **no es un veto permanente**: el rango y las posiciones se recuperan de forma progresiva por tolerancia, criterios y respuesta matutina. La diferenciación tendinopatía proximal vs distal y el principio de evitar compresión son (B): razonamiento mecánico con evidencia limitada específica del bíceps.
+
+### Semáforo del dolor (modelo de Silbernagel) y respuesta a 24 h
+
+Propuesta clínica conservadora para este protocolo, pendiente de aprobación; **los números son orientativos, NO un corte automático por EVA**. Aplica a las **tendinopatías del bíceps (proximal y distal) manejadas con carga**. **NO se aplica** a la rotura, a la reparación/tenodesis/tenotomía, **ni a un desgarro parcial confirmado**: una lesión parcial requiere **diagnóstico y restricciones individualizadas** acordadas con el equipo tratante — **no se "autoriza carga" por color**. En tendinopatía se permite **molestia tolerable durante la carga** si se normaliza y **no aumenta la rigidez matutina**; el dolor aislado durante el ejercicio no es señal de daño. **Manda el criterio cualitativo** (molestia tolerable **no creciente**, técnica/función conservadas, respuesta a 24 h, rigidez matutina), no el número aislado. Las banderas rojas prevalecen sobre cualquier color.
+
+| Nivel | Decisión |
+|---|---|
+| VERDE (EVA orientativa 0–3/10) | Molestia leve tolerable **no creciente** durante la carga, con **técnica y función conservadas**, que cede a su nivel previo en 24 h y **sin más rigidez matutina**. Mantener o **progresar una sola variable** si cumple criterios de fase. |
+| AMARILLO (EVA orientativa >3 a 5/10) | Molestia tolerable y no creciente que tarda en irse o reacción leve a 24 h. **No progresar automáticamente**; mantener o ajustar según irritabilidad; si empeora al día siguiente, reducir carga y reevaluar. |
+| ROJO (EVA orientativa >5/10 o deterioro) | Dolor creciente durante/después, **la rigidez matutina empeora**, pérdida de función, compensaciones o síntoma que dura más de 24 h: suspender el estímulo provocador, reducir carga y reevaluar. Chasquido, pérdida de fuerza de supinación/flexión, equimosis nueva o signos de alarma exigen **derivación aunque el EVA sea bajo**. |
+| ESTADO DESCONOCIDO | Si no se conoce la respuesta a 24 h, **NO clasificar como verde** ni autorizar progresión. |
+
+El **modelo** de monitoreo del dolor de Silbernagel (dolor tolerable que se normaliza al día siguiente y no escala, con la rigidez matutina como guía) es **(A)** para tendinopatía de carga en general; los **cortes numéricos son (D)** política conservadora propia, **no cortes validados**; su aplicación al bíceps es extrapolación **(B)**. Este semáforo **no se aplica** a rotura, reparación/tenodesis/tenotomía ni a desgarro parcial confirmado.
+
+### RUTA PROXIMAL (porción larga del bíceps, HOMBRO) — tendinopatía: línea de tiempo
+
+Las semanas son guía; se avanza por criterios, no por fecha. El eje es **descargar la corredera, fortalecer manguito y escápula** (para que el hombro no "cargue" el tendón largo) y reintroducir flexión/supinación y overhead de forma graduada. Tratar siempre el manguito/escápula y descartar SLAP.
+
+| Ventana | Hito |
+|---|---|
+| M1 · SEM 1–3 | Analgesia, isométricos y activación de manguito/escápula sin pinzamiento. |
+| M2 · SEM 4–8 | Carga lenta de flexión/supinación en posición neutra + fuerza de rotadores y escápula en rango medio. |
+| M3 · SEM 9–14 | Fuerza progresiva, brazo de palanca más largo y elevación por debajo del arco de pinzamiento. |
+| M4 · SEM 15–18 | Fuerza/energía overhead y cadena cinética. |
+| M5 · SEM 19+ | Readaptación al gesto overhead/deportivo o laboral. |
+
+### RUTA PROXIMAL · SEM 1–3 · M1 — Analgesia e isométricos sin pinzamiento
+
+**Apoyo / muletas:** Brazo de uso normal en rangos indoloros. Evitar overhead doloroso, la posición de "abrazo" cargada y dormir sobre el hombro.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa._
+>
+> **Carga del tendón — isométricos (en posición neutra, sin pinzamiento)**
+>
+> - **Flexión de codo isométrica con el brazo al costado** — Codo ~90°, antebrazo en posición media/supinación suave, empujar contra una resistencia fija a intensidad submáxima tolerable, hombro en neutro (sin overhead). **Opción**, no obligatorio; **no se promete efecto analgésico** (evidencia mixta) — usar según respuesta.
+>     - Series × tiempo: 5 × 30–45 s
+>     - Intensidad: esfuerzo submáximo individualizado
+>     - Descanso: 1–2 min
+>     - Frecuencia: diaria o días alternos según respuesta a 24 h
+> - **Supinación isométrica suave del antebrazo** — Con el codo al costado y flexionado, sostener una supinación submáxima contra resistencia fija, sin dolor. Dosificación individualizada.
+>
+> **Manguito y escápula — para descargar la porción larga**
+>
+> - **Isométricos de rotadores (externa/interna)** — Codo al costado, rango neutro, intensidad submáxima indolora; fortalecer el manguito reduce la dependencia del tendón largo del bíceps.
+>     - Series × tiempo: 4–5 × 20–45 s
+>     - Intensidad: submáxima, indolora
+>     - Frecuencia: diaria según tolerancia
+> - **Control escapular (retracción, serrato, trapecio inferior)** — Activación en rango corto indoloro, sin encoger el trapecio superior.
+>     - Series × repeticiones: 2–3 × 10
+>
+> **Movilidad y complemento**
+>
+> - **Movilidad indolora de hombro por debajo del arco doloroso, codo, muñeca y cuello** — Mantener movilidad sin provocar el tendón ni pinzar. Dosificación individualizada.
+>
+> **🚫 TODAVÍA NO**
+>
+> No subir el brazo por encima de la cabeza con dolor (pinzamiento) ni cargar con el brazo elevado. No flexión/supinación resistida con brazo de palanca largo todavía. No estiramiento provocador del bíceps llevando el hombro a extensión + codo extendido + pronación (tensa y comprime). No dormir sobre el hombro.
+
+- **Criterios para avanzar:** Dolor en descenso en vida diaria, isométricos tolerados sin reacción a 24 h ni más rigidez matutina, activación básica de manguito/escápula en neutro.
+
+### RUTA PROXIMAL · SEM 4–8 · M2 — Carga lenta en neutro + rotadores y escápula en rango medio
+
+**Apoyo / muletas:** Uso normal del brazo.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa._
+>
+> **Carga lenta de flexión/supinación (tempo controlado, hombro neutro)**
+>
+> - **Curl de bíceps con mancuerna, sentado, brazo al costado** — Tempo lento concéntrico-excéntrico, codo pegado al tronco (brazo de palanca corto), rango sin dolor; empezar ligero y subir en escalones pequeños. En el bíceps la carga es **graduada individualizada** (no hay un HSR validado específico): tempo lento y progresión por tolerancia.
+>     - Tempo: 3 s sube / 3 s baja
+>     - Series × repeticiones: 3 × 12–15
+>     - Frecuencia: 2–3 veces/semana en días alternos
+> - **Curl con supinación (de neutro a supinación) con mancuerna o liga** — Añade el componente supinador del bíceps; mismo tempo, brazo al costado.
+>     - Tempo: 3 s por fase
+>     - Series × repeticiones: 2–3 × 10–12
+>
+> **Manguito y escápula en rango medio**
+>
+> - **Rotación externa e interna con liga, codo al costado** — Rango medio controlado, sin compensar con el tronco.
+>     - Series × repeticiones: 2–3 × 10–15
+>     - Tempo: 2–3 s por fase
+> - **"Full can" en rango medio y remo** — Elevación en el plano de la escápula con pulgar arriba por debajo del nivel que pinza; remo con retracción escapular.
+>     - Series × repeticiones: 2–3 × 10–12
+>
+> **Agentes y coadyuvantes**
+>
+> - **Láser / TECAR atérmica antes o después de la carga** — Objetivo analgésico puntual; no sustituye la carga. Dosificación individualizada según equipo y manual.
+>
+> **🚫 TODAVÍA NO**
+>
+> No overhead cargado ni press por encima del hombro. No curl con brazo de palanca largo (hombro flexionado) todavía. No gesto de lanzamiento. No subir carga de golpe.
+
+- **Criterios para avanzar:** Tolera carga lenta de flexión/supinación en neutro y fuerza de rotadores/escápula en rango medio sin dolor nocturno nuevo ni reacción a 24 h; elevación indolora hasta ~90° en plano escapular.
+
+### RUTA PROXIMAL · SEM 9–14 · M3 — Fuerza progresiva, palanca más larga y elevación bajo el arco
+
+**Apoyo / muletas:** Uso normal del brazo.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa._
+>
+> **Fuerza de flexión/supinación progresiva (brazo de palanca creciente)**
+>
+> - **Curl de pie / predicador / con barra, carga progresiva** — Subir carga en escalones pequeños manteniendo tempo lento; introducir mayor brazo de palanca (hombro algo flexionado) **solo si no reproduce el dolor anterior**. El curl excéntrico de palanca larga con el hombro flexionado a ~90° es una **progresión de tendinopatía** (B, series de casos/clínicas); no confundir con la restricción post-tenodesis (ahí está vetado).
+>     - Tempo: 3 s sube / 3 s baja (excéntrico enfatizado si se tolera)
+>     - Series × repeticiones: 3 × 8–12
+>     - Frecuencia: 2–3 veces/semana con recuperación
+> - **Supinación resistida progresiva (destornillador/llave con mancuerna o banda)** — Progresar la carga del componente supinador; rango sin dolor.
+>     - Series × repeticiones: 3 × 10–12
+>
+> **Fuerza del hombro sobre la cabeza (por debajo del dolor)**
+>
+> - **Elevación/press controlado en el rango tolerado** — Ampliar rango por encima del hombro con carga ligera-moderada sin pinzamiento; progresar carga antes que altura si pellizca al final.
+>     - Series × repeticiones: 3 × 8–12
+>     - RPE: 5–7/10
+>
+> **🚫 TODAVÍA NO**
+>
+> No lanzamientos ni gesto overhead máximo. No cargas máximas que deterioren la técnica o reproduzcan el dolor anterior. No forzar el estiramiento del bíceps de golpe.
+
+- **Criterios para avanzar:** Fuerza de flexión/supinación y de hombro toleradas con palanca creciente, rango funcional indoloro, sin reacción a 24 h; fuerza de rotadores y de flexión/supinación en progreso objetivo (comparar con el lado sano y en términos absolutos).
+
+### RUTA PROXIMAL · SEM 15–18 · M4 — Energía overhead y cadena cinética
+
+**Apoyo / muletas:** Uso normal del brazo.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa._
+>
+> **Potencia y cadena**
+>
+> - **Pliometría de brazo (lanzar/atrapar balón)** — Progresar de rango medio a amplio y de velocidad baja a alta; integrar piernas-core-brazo. Volumen (repeticiones/contactos) antes que velocidad.
+>     - Series × repeticiones: 3 × 8–10
+>     - Frecuencia: 2–3 veces/semana en días no consecutivos
+> - **Fuerza overhead de mantenimiento** — Conservar la fuerza lograda como base mientras se añade potencia.
+>     - Series × repeticiones: 3 × 6–8
+>
+> **🚫 TODAVÍA NO**
+>
+> No competir ni ejecutar el gesto overhead máximo antes de tolerar la pliometría con buen control escapular y sin reacción a 24 h.
+
+- **Criterios para avanzar:** Tolera pliometría y cadena cinética sin dolor ni reacción, con control escapular bajo velocidad y fatiga.
+
+### RUTA PROXIMAL · SEM 19+ · M5 — Readaptación al gesto overhead/deportivo
+
+**Apoyo / muletas:** Uso normal del brazo.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa._
+>
+> **Gesto específico**
+>
+> - **Drills del deporte o del trabajo (lanzamiento, saque, levantamiento overhead)** — Progresión de volumen, velocidad, complejidad y fatiga hacia el gesto real; retorno gradual. Dosificación individualizada.
+>
+> **🚫 TODAVÍA NO**
+>
+> No volver a la competencia ni al gesto laboral máximo sin cumplir los criterios de retorno (fuerza, ausencia de dolor anterior, control overhead).
+
+- **Criterios para avanzar:** Cumple criterios de retorno y tolera el gesto específico progresivo sin reacción a 24 h.
+
+### RUTA PROXIMAL — rotura de la porción larga ("Popeye") y tenodesis/tenotomía (decisión quirúrgica, manda el equipo tratante)
+
+Ruta **distinta** de la tendinopatía. La **rotura de la porción larga con frecuencia se maneja de forma conservadora**: el dolor agudo suele ceder en días/semanas y el déficit funcional es menor (pérdida de supinación orientativa ~10–20%, cifra de resumen pendiente de cotejo, sin debilidad relevante de prensión/pronación/extensión de codo), **pero la decisión se individualiza** según lesiones asociadas (manguito/SLAP), función, síntomas y demandas. El **manejo CONSERVADOR es lo habitual** en adultos de demanda baja/media: control del dolor y edema, recuperar movilidad y luego **carga graduada de flexión/supinación y del hombro** una vez cede la fase aguda (no estiramiento ni carga brusca al inicio). El bulto estético **disminuye pero no desaparece** del todo. La **cirugía (tenodesis o tenotomía)** se reserva a casos seleccionados (joven, alta demanda, calambre/dolor persistente o rechazo del defecto estético) y es **decisión médica**. **No es una urgencia, pero requiere valoración.**
+
+**Tras tenodesis/tenotomía la ruta la gobierna el cirujano:** típicamente se **restringe la flexión y la supinación de codo activas/resistidas y el brazo de palanca largo las primeras semanas** (el tiempo exacto lo fija el cirujano), y **no se carga el bíceps aunque el hombro lo tolere**. Las restricciones de **tenotomía, tenodesis y reparación distal son INDEPENDIENTES entre sí** — no trasladar el cronograma de una a otra ni el de tendinopatía ni el semáforo del dolor. Confirmar el procedimiento y las restricciones antes de iniciar o progresar. La rehabilitación post-quirúrgica detallada **no se cubre en esta ruta** → coordinar con el equipo tratante.
+
+### RUTA DISTAL (tendón del bíceps en el codo) — tendinopatía / desgarro parcial: línea de tiempo
+
+Las semanas son guía; se avanza por criterios, no por fecha. El eje es **carga graduada de flexión y supinación** cuidando la compresión en pronación de rango final. Aplica a **tendinopatía distal**. Un **desgarro parcial confirmado** autorizado a manejo conservador por el equipo tratante puede usar este menú **como referencia, con restricciones INDIVIDUALIZADAS** (no se asumen automáticamente las fases del tendón intacto; manda la autorización y los límites del médico). **Confirmar antes que no sea una rotura completa** (ver banderas rojas): la rotura completa no entra aquí, y un **hook test "normal" no la descarta**.
+
+| Ventana | Hito |
+|---|---|
+| M1 · SEM 1–3 | Analgesia e isométricos de flexión/supinación en posición neutra. |
+| M2 · SEM 4–8 | Carga lenta de flexión y supinación; introducir pronación por tolerancia. |
+| M3 · SEM 9–14 | Fuerza pesada progresiva y excéntricos de palanca larga por criterios. |
+| M4 · SEM 15+ | Potencia, gesto de levantamiento/trabajo manual y retorno. |
+
+### RUTA DISTAL · SEM 1–3 · M1 — Analgesia e isométricos (flexión y supinación)
+
+**Apoyo / muletas:** Uso normal del brazo en rangos indoloros. Evitar levantar o frenar cargas con el codo flexionado y supinado (gesto provocador) y la pronación forzada cargada.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa._
+>
+> **Carga del tendón — isométricos en neutro**
+>
+> - **Flexión de codo isométrica con el brazo al costado** — Codo ~90°, antebrazo en posición media, empujar contra resistencia fija a intensidad submáxima tolerable. **Opción**, no obligatorio; **no se promete efecto analgésico** — usar según respuesta.
+>     - Series × tiempo: 5 × 30–45 s
+>     - Intensidad: esfuerzo submáximo individualizado
+>     - Descanso: 1–2 min
+>     - Frecuencia: diaria o días alternos según respuesta a 24 h
+> - **Supinación isométrica submáxima** — Codo al costado y flexionado, sostener supinación contra resistencia fija (el bíceps es el principal supinador); rango neutro, sin dolor.
+>     - Series × tiempo: 5 × 20–45 s
+>     - Intensidad: submáxima, indolora
+>
+> **Movilidad y complemento**
+>
+> - **Movilidad indolora de codo (flexo-extensión) y de muñeca/hombro** — Mantener movilidad sin provocar el tendón; evitar el extremo de pronación cargada. Dosificación individualizada.
+> - **Fuerza de hombro y prensión — mantenimiento** — Conservar capacidad del miembro sin provocar la fosa antecubital. Dosificación individualizada.
+>
+> **🚫 TODAVÍA NO**
+>
+> No cargas pesadas de flexión/supinación. No frenar cargas que caen (excéntrico brusco, el mecanismo de rotura). No pronación forzada bajo carga (comprime el tendón contra el radio). No romper la regla del dolor matutino. Si el diagnóstico es un desgarro parcial confirmado, respetar los límites individuales del equipo tratante, no estas fases por defecto.
+
+- **Criterios para avanzar:** Dolor controlado en vida diaria, isométricos de flexión/supinación tolerados sin reacción a 24 h ni más rigidez matutina.
+
+### RUTA DISTAL · SEM 4–8 · M2 — Carga lenta de flexión y supinación
+
+**Apoyo / muletas:** Uso normal del brazo.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa._
+>
+> **Carga lenta (tempo controlado) — graduada individualizada**
+>
+> - **Curl de bíceps con mancuerna o liga, brazo al costado** — Tempo lento concéntrico-excéntrico, rango sin dolor; subir carga en escalones pequeños. Carga **graduada individualizada** (no hay HSR validado específico del bíceps distal).
+>     - Tempo: 3 s sube / 3 s baja
+>     - Series × repeticiones: 3 × 12–15
+>     - Frecuencia: 2–3 veces/semana en días alternos
+> - **Supinación resistida con mancuerna o banda (giro de destornillador)** — Trabajar el componente supinador con el codo al costado; de neutro a supinación completa indolora.
+>     - Tempo: 3 s por fase
+>     - Series × repeticiones: 3 × 10–12
+> - **Pronación suave progresiva** — Reintroducir la pronación cargada **de forma gradual por tolerancia** (se limitó al inicio por compresión); rango sin dolor.
+>     - Series × repeticiones: 2 × 10–12
+>
+> **Agentes y coadyuvantes**
+>
+> - **Láser / TECAR atérmica antes o después de la carga** — Objetivo analgésico puntual; no sustituye la carga. Dosificación individualizada según equipo y manual.
+>
+> **🚫 TODAVÍA NO**
+>
+> No excéntricos pesados de palanca larga todavía. No frenar cargas pesadas (excéntrico brusco). No pronación forzada de rango final bajo carga alta. No subir carga de golpe.
+
+- **Criterios para avanzar:** Tolera carga lenta de flexión y supinación sin reacción a 24 h ni más rigidez matutina; pronación cargada reintroducida sin dolor.
+
+### RUTA DISTAL · SEM 9–14 · M3 — Fuerza pesada y excéntricos de palanca larga (por criterios)
+
+**Apoyo / muletas:** Uso normal del brazo.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa._
+>
+> **Fuerza pesada progresiva**
+>
+> - **Curl pesado (barra/predicador/mancuerna), tempo lento** — Subir carga en escalones pequeños manteniendo técnica; de más repeticiones a más carga por tolerancia (p. ej. hacia 3 × 8).
+>     - Tempo: 3 s sube / 3 s baja
+>     - Series × repeticiones: 3 × 8–12
+>     - Frecuencia: 2–3 veces/semana con recuperación
+> - **Excéntrico de flexión/supinación con palanca larga** — Enfatizar la fase de bajada controlada (hombro algo flexionado) **solo si no reproduce el dolor**, reproduciendo de forma graduada la demanda del gesto; introducir por criterios, no por fecha.
+>     - Tempo: 4 s excéntrico
+>     - Series × repeticiones: 3 × 8–10
+> - **Supinación cargada en rango completo** — Progresar la carga del supinador hacia el gesto real (apretar/girar herramientas).
+>     - Series × repeticiones: 3 × 8–12
+>
+> **🚫 TODAVÍA NO**
+>
+> No frenar cargas máximas que caen ni esfuerzos de supinación máxima bajo fatiga antes de tolerar la carga pesada controlada. No romper la regla del dolor (si amanece peor, bajar un escalón).
+
+- **Criterios para avanzar:** Fuerza pesada de flexión/supinación tolerada a tempo lento sin reacción a 24 h; excéntrico de palanca larga tolerado; fuerza de flexión/supinación en ascenso objetivo (comparar lado sano y absoluto).
+
+### RUTA DISTAL · SEM 15+ · M4 — Potencia, gesto de levantamiento y retorno
+
+**Apoyo / muletas:** Uso normal del brazo.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa._
+>
+> **Potencia y gesto específico**
+>
+> - **Levantamiento/arrastre y gesto de trabajo manual progresivo** — Reproducir la demanda real (cargar, girar, frenar cargas) subiendo volumen e intensidad de forma gradual y separada; cadena cinética completa.
+>     - Frecuencia: 2–3 veces/semana en días no consecutivos
+> - **Fuerza de mantenimiento de flexión/supinación** — Conservar la fuerza lograda como base.
+>     - Series × repeticiones: 3 × 6–10
+>
+> **🚫 TODAVÍA NO**
+>
+> No volver al trabajo manual pesado o al deporte de levantamiento máximo antes de cumplir los criterios de retorno (fuerza de supinación/flexión, gesto tolerado sin reacción a 24 h).
+
+- **Criterios para avanzar:** Cumple criterios de retorno; tolera el gesto específico y la carga máxima progresiva sin reacción a 24 h.
+
+### RUTA DISTAL — ROTURA COMPLETA: sospecha → valoración ortopédica sin demora (manda el equipo tratante)
+
+Ruta **distinta** de la tendinopatía. Ante "pop" + equimosis antecubital + debilidad de supinación (± flexión) + retracción del vientre hacia arriba ("Popeye invertido") → **derivar para valoración ortopédica sin demora (URGENCIA de derivación):** la decisión de reparación puede ser **sensible al tiempo** (la retracción tardía dificulta la reinserción), por eso **no se difiere la valoración**; la ventana exacta **no es un corte fijo** y la fija el equipo tratante. El **hook test** orienta pero **no es definitivo de forma aislada** (poco sensible en desgarros parciales; un resultado "normal" no descarta) → el diagnóstico se confirma con el conjunto clínico ± imagen / equipo tratante. Sin reparación se pierde fuerza de **supinación** de forma marcada (orientativamente hasta ~40–50%; cifra de resumen, pendiente de cotejo) y algo de flexión y resistencia; en pacientes **sedentarios de baja demanda** puede valorarse manejo conservador, pero es **decisión médica**, no de fisioterapia. **No cargar ni "probar" el tendón** en sospecha de rotura: suspender y derivar.
+
+**Tras la reinserción quirúrgica, la ruta la gobierna el cirujano:** protección inicial (férula/ortesis articulada con límites, a veces evitando la extensión/pronación completas al inicio), **sin flexión ni supinación activas/resistidas del tendón reparado hasta autorización**, y progresión por fases que fija el cirujano según la técnica de fijación (botón cortical/anclas) y la calidad de la reinserción. Las restricciones de la **reparación distal son independientes** de las de tenodesis/tenotomía proximal (no trasladar una a otra). No trasladar aquí el cronograma de tendinopatía ni el semáforo del dolor. La rehabilitación post-quirúrgica detallada **no se cubre en esta ruta** → coordinar con el equipo tratante.
+
+### Criterios de retorno (por ruta)
+
+Hitos distintos; cumplir **todos** antes de progresar, no por fecha ni por una sola prueba. Si faltan mediciones objetivas, derivar/coordinar evaluación; la escala clínica Sinergia **no certifica aptitud deportiva/laboral**.
+
+| Criterio | Meta propuesta |
+|---|---|
+| Fuerza / capacidad (proximal) | Flexión de codo y rotadores del hombro comparados con el lado sano **y en términos absolutos** (una contralateral desentrenada infla la simetría). El ~90% de simetría es **una referencia a veces citada que NO se adopta como alta universal**; priorizar la fuerza medida y la capacidad absoluta. Control escapular y elevación overhead indolora. |
+| Fuerza / capacidad (distal) | **Fuerza de supinación** y de flexión de codo comparadas con el lado sano y en absoluto; prensión indolora. Para retorno a trabajo manual pesado/deporte de levantamiento: **medición objetiva o derivación**, no solo la escala clínica Sinergia ni la simetría. |
+| Gesto específico | Tolera el gesto real (overhead/lanzamiento en proximal; levantar, frenar y girar cargas en distal) sin dolor ni reacción a 24 h. |
+| Dolor en vida diaria | Dolor mínimo o nulo en actividades de vida diaria antes de iniciar carga máxima/deporte (≈1–2/10 es **propuesta del programa (D), no un corte validado**). |
+| Si fue rotura/cirugía | Además: autorización del equipo tratante / cirujano; tiempos definidos por el cirujano (no por fecha de este documento). |
+
+Una extremidad contralateral desentrenada puede inflar la simetría; el ~90% **no se adopta como alta universal (T04)**, y la simetría no sustituye la fuerza medida ni la capacidad absoluta. Para el retorno de alta demanda, medir con método objetivo válido o derivar.
+
+### Valoración, fuerza Sinergia 0–10 y criterios funcionales
+
+| Dominio | Registro |
+|---|---|
+| Dolor y rigidez | EVA en reposo y durante/después de la carga; **rigidez/dolor matutino** (termómetro de sobrecarga); localización (corredera bicipital anterior del hombro vs fosa antecubital); dolor nocturno (hombro); respuesta inmediata y a 24 h. No depender solo del EVA. |
+| Inspección y palpación | Hombro: dolor a la palpación de la corredera bicipital, arco doloroso, signos de manguito/SLAP. Codo: dolor a la palpación del tendón distal, fosa antecubital; **buscar el cordón con el hook test** y la asimetría del contorno ("Popeye" en proximal, "Popeye invertido" en distal), equimosis. Signos de infección en tendón reparado. |
+| Pruebas especiales — **no definitivas de forma aislada** | Las pruebas del bíceps **orientan pero NO confirman ni descartan por sí solas**; son de **baja sensibilidad** (una prueba negativa es frecuente aun habiendo lesión): **Speed** y **Yergason** (dolor en la corredera bicipital con flexión/supinación resistida — **orientación cualitativa**) y el **hook test** distal (poco sensible en desgarros parciales → un resultado "normal" **no descarta** una rotura). **No se citan cifras de sensibilidad/especificidad:** no cambian la conducta (basta el mensaje de baja sensibilidad) y no se verificaron a texto completo → se retiran para no dar una falsa precisión. Interpretar en conjunto con el cuadro clínico ± imagen / equipo tratante; un resultado negativo aislado **no descarta** una lesión importante. (B) |
+| ROM | Hombro: elevación/rotaciones activas y pasivas, tolerancia al arco de pinzamiento. Codo: flexión/extensión y **pronosupinación** activa y pasiva por separado; documentar tolerancia a la supinación y a la pronación de rango final. En reparado, respetar el límite autorizado. |
+| Fuerza Sinergia 0–10 | Por músculo y lado: **bíceps (flexión de codo y supinación del antebrazo)**, braquial, braquiorradial, pronadores, prensión; en la ruta proximal además rotadores del hombro (externa/interna), deltoides y estabilizadores escapulares. Referencia clínica válida = 10. **No es MRC/Daniels, dinamometría ni LSI**; no asumir contralateral sano. Registrar "no evaluado" y motivo si está restringido. Separar fuerza medida, resistencia y calidad técnica. |
+| Capacidad funcional | Flexión/supinación bajo carga comparadas con el lado sano y en absoluto; en hombro, elevación overhead y control escapular. Pruebas de potencia/gesto solo cuando autorizado. Para alta demanda, medición objetiva/derivación. |
+| Diferencial | Explorar manguito, labrum/SLAP, pinzamiento y columna cervical (proximal); epicondilalgia, pronador redondo, atrapamiento nervioso (distal). No certificar aptitud con escala clínica. |
+
+### Reglas de dosificación y carga del tendón
+
+Elegir típicamente 3–5 tareas por fase según déficit e irritabilidad (no cuota obligatoria). El bíceps **no tiene un protocolo HSR dedicado validado**: la carga es **graduada individualizada** con tempo lento (p. ej. 3 s conc / 3 s exc), progresando de más repeticiones a más carga por tolerancia y subiendo el peso **en escalones pequeños**, habitualmente 2–3 veces/semana con recuperación (B/D, extrapolación del marco de carga lenta pesada, no demostrada en bíceps). **No se impone la escalera 15RM→6RM** de otros tendones: se individualiza. Los **isométricos** (p. ej. 5 × 30–45 s a intensidad submáxima) son una **opción**, **no obligatoria**; **no se promete efecto analgésico** (evidencia mixta) — usar según respuesta (B). RM = carga del **máximo nº de repeticiones técnicamente realizables**; **no es RPE ni EVA**; RPE = esfuerzo percibido; RIR = repeticiones en reserva. Progresar **una sola variable a la vez**; registrar carga externa (kg/banda), rango, series, reps, RIR/RPE, técnica y respuesta inmediata y a 24 h, con la **rigidez matutina** como criterio rector. Si no hay cifra apropiada, "dosificación individualizada"; no inventar. En rotura/reparación/tenodesis/tenotomía la carga, el tempo y la progresión los gobierna el **equipo tratante**, y las restricciones de cada procedimiento son **independientes**.
+
+| Principio | Aplicación |
+|---|---|
+| Región (proximal vs distal) | Proximal: descargar la corredera (tratar manguito/escápula), limitar overhead/pinzamiento al inicio, progresar palanca y overhead por criterios. Distal: cargar flexión y **supinación**; cuidar la **pronación de rango final cargada** al inicio (compresión contra el radio). |
+| Tensión vs compresión | Cargar en tensión graduada; limitar al inicio las posiciones que comprimen (ver tabla de la sección Primero); no es veto permanente. |
+| Supinación (distal) | El bíceps es el principal supinador → incluir supinación resistida graduada; es el déficit clave tras lesión/rotura distal. |
+| Progresión de carga | Subir en pasos pequeños; no aumentar volumen e intensidad a la vez; el excéntrico de palanca larga y el "frenar cargas" se introducen tarde y por criterios. |
+| Desgarro parcial confirmado | **No** usar automáticamente estas fases del tendón intacto: restricciones individualizadas acordadas con el equipo tratante; el semáforo no "autoriza carga". |
+| Isométricos | Rango neutro, submáximos; opción, no obligatorios; sin promesa de analgesia. |
+| Regla del dolor y recuperación | Guiarse por el semáforo + respuesta matutina (solo en tendinopatía); días de recuperación entre sesiones pesadas. |
+
+### Agentes físicos — matriz de decisión
+
+Adyuvantes, **no sustitutos de la carga**. Clasificación en 4 niveles: **(1) indicado** según evidencia · **(2) coadyuvante de uso condicionado** · **(3) sin evidencia específica suficiente** · **(4) contraindicado**. Revisar piel, sensibilidad, perfusión, anticoagulación, dispositivos electrónicos, **material de osteosíntesis/implantes** (botón cortical, anclas, tornillo de tenodesis) y estado tisular. En tendón reparado o tenodesis, confirmar con el cirujano antes de aplicar modalidades sobre la zona.
+
+| Modalidad | Decisión y seguridad |
+|---|---|
+| Carga / ejercicio (carga graduada, isométricos) | **Indicado** como tratamiento de primera línea; (B) por extrapolación del marco de carga de tendón (sin ensayo dedicado de bíceps). Los agentes la acompañan, no la reemplazan. |
+| Láser / fotobiomodulación | **Coadyuvante de uso condicionado:** objetivo analgésico puntual en el foco, antes o después de la carga; evidencia específica escasa → no rutinario, objetivo definido y manual verificado; protección ocular; evitar sospecha de infección o zona tumoral. |
+| TECAR / radiofrecuencia / diatermia | Solo **atérmica** para analgesia como acompañante; **nunca térmica**. **No** aplicar radiofrecuencia/diatermia/TECAR térmica sobre **material de tenodesis/reinserción (tornillo, botón cortical, anclas)**, prótesis o marcapaso. En tendón reparado reciente, evitar sobre la zona sin autorización. No extrapolar compatibilidad de onda corta a TECAR. |
+| Ultrasonido terapéutico | No rutinario; pulsado como acompañante puntual; **no** térmico sobre tejido reciente, material de fijación ni tendón reparado/tenodesis sin verificación. **No US rutinario para edema** (sin evidencia). |
+| Ondas de choque | **Evidencia específica del bíceps escasa/ausente; evidencia insuficiente.** **No extrapolar** la indicación de tendinopatía **calcificante del manguito** al bíceps. Si se considera, es por **valoración especializada**, como coadyuvante cuando la carga no basta, **sin dosis afirmada aquí**. **No** en sospecha de rotura, desgarro agudo ni sobre tendón reciente reparado/tenodesis. |
+| Crioterapia (hielo) | Selectiva tras la sesión para analgesia, 10–15 min orientativos, con barrera y vigilancia cutánea; evitar hipersensibilidad al frío o alteración sensitiva. |
+| Punción seca | Solo si está indicada y permitida por la política del equipo; no sobre tendón reparado ni material implantado sin autorización. |
+| Vendaje elástico terapéutico (kinesio) | Coadyuvante puntual para descargar el tendón mientras se fortalece alrededor (B, series de casos); no sustituye la carga ni la evidencia es fuerte. |
+| Presoterapia / calor / masaje | No rutinarios; **contraindicados ante sospecha de trombosis** (no masaje, calor, estiramiento ni presoterapia): derivar. |
+
+No modificar políticas de seguridad del equipo; la compatibilidad de equipos específicos de Sinergia no ha sido comprobada. No usar agentes para ocultar signos de complicación. No acupuntura/ventosas.
+
+### 🚩 Banderas rojas y actuación
+
+Todas las fases; suspender intervención y documentar. Las banderas rojas prevalecen independientemente del EVA o del semáforo.
+
+#### ROJO — derivación / valoración sin demora (sensible al tiempo)
+
+| Sospecha | Hallazgos y actuación |
+|---|---|
+| Rotura DISTAL completa del bíceps | "Pop" en esfuerzo excéntrico (frenar una carga) + dolor agudo en la fosa antecubital + **equimosis** + **debilidad de supinación** (± flexión); el vientre retrae hacia arriba ("Popeye invertido"). El **hook test orienta pero no es definitivo aislado** (poco sensible en desgarros parciales; un "normal" no descarta). **No cargar, movilizar ni probar.** Derivar para **valoración ortopédica sin demora**: la reparación puede ser sensible al tiempo (la retracción tardía complica la reinserción); la ventana no es un corte fijo y la fija el equipo tratante. No es la ruta de tendinopatía. (URGENCIA) |
+| Compromiso neurovascular | Mano fría, pálida o azulada, pulso disminuido/ausente, pérdida súbita o progresiva de fuerza/sensibilidad (incl. déficit del nervio interóseo posterior o del cutáneo antebraquial lateral tras trauma/cirugía), o dolor desproporcionado: atención inmediata. (URGENCIA) |
+| Embolia pulmonar | Disnea súbita, dolor torácico, síncope, hipoxemia o deterioro respiratorio: llamar **911**; no enviar conduciendo. (URGENCIA) |
+| Infección en tendón reparado/tenodesis | Herida/zona caliente, hinchada, con secreción/pus, dehiscencia + fiebre o deterioro general: contactar al cirujano de inmediato; **911** si hay colapso o disnea. (URGENCIA) |
+
+#### ROJO — suspender y derivar el mismo día
+
+| Sospecha | Hallazgos y actuación |
+|---|---|
+| Trombosis venosa profunda (sospecha) | Hinchazón unilateral nueva del brazo/antebrazo, dolor/sensibilidad, calor; **puede no doler**. **Suspender la sesión** y **derivar a evaluación médica urgente el MISMO día, de inmediato**. **No masaje, estiramiento, ejercicio provocador, calor ni presoterapia**; no usar Homans para descartar. Si aparece disnea súbita, dolor torácico o síncope → **911**. |
+| Dolor cervical referido / radiculopatía (C5–C6) | Dolor del hombro/brazo con síntomas neurológicos (parestesias, debilidad por miotoma, reflejos), dolor que no reproduce con la carga local del bíceps: reevaluar columna cervical y derivar. |
+| Re-rotura / fallo de la reparación (reparado) | Nueva pérdida de fuerza de supinación/flexión, chasquido o cambio de contorno tras esfuerzo: suspender, proteger y valoración el mismo día. |
+| Masa/infección atípica | Dolor nocturno no mecánico, masa que crece, síntomas sistémicos: suspender y derivar. |
+
+**⚠️ ÁMBAR:** la **rigidez matutina empeora semana a semana** (va sobrecargado → bajar la carga y avisar); falta de progreso, reacción recurrente a 24 h, dolor creciente o pérdida progresiva de rango/fuerza: reevaluar, bajar un escalón de carga y coordinar con el médico tratante. No forzar el tendón ni "empujar" a través de una reacción que escala. En rotura/reparación/desgarro parcial, cualquier duda → equipo tratante.
+
+### SOAP y control de sesión
+
+| Apartado | Registrar |
+|---|---|
+| S | Dolor y su localización (corredera anterior del hombro vs fosa antecubital), **rigidez/dolor matutino**, dolor nocturno (hombro), respuesta a 24 h de la sesión previa, función percibida (overhead, levantar/girar), carga reciente y nuevas órdenes médicas. |
+| O | ROM de hombro y de codo/pronosupinación por separado; inspección/palpación (corredera, fosa antecubital, contorno/"Popeye", equimosis); fuerza Sinergia por grupo/lado (bíceps flexión y **supinación**, rotadores, prensión); pruebas diferenciales **interpretadas en conjunto, no aisladas** (manguito/SLAP, hook test, Speed/Yergason, epicondilalgia); en reparado, estado de herida y límite autorizado. |
+| A | Región y presentación (tendinopatía proximal / rotura proximal / tendinopatía o desgarro parcial distal / rotura distal / postquirúrgico), fase orientativa e irritabilidad, déficits reales (supinación), criterios cumplidos y necesidad de derivar. |
+| P | Solo lo indicado/realizado: ejercicio, tempo, carga, rango, series, reps, tiempo, RPE/RIR, agentes y educación; diferenciar clínica/casa y respuesta a 24 h. |
+
+No autogenerar hallazgos ni tratamientos. Antes de la sesión, confirmar presentación/ruta, órdenes (en postquirúrgico), semáforo (solo tendinopatía) y respuesta previa para cada actividad. En alta documentar objetivos alcanzados, criterios de retorno y plan de mantenimiento de fuerza; el alta de vida diaria no equivale a autorización deportiva/laboral de alta demanda.
+
+### Fuentes
+
+- O'Driscoll SW, Goncalves LB, Dietz P. **The Hook Test for Distal Biceps Tendon Avulsion.** Am J Sports Med. 2007;35(11):1865–1869. PMID 17687121. https://pubmed.ncbi.nlm.nih.gov/17687121 . Sustenta (cualitativo): el hook test (enganchar el dedo bajo el tendón distal en la fosa antecubital; cordón ausente = sospecha de **avulsión completa**) orienta la rotura completa, pero en la cohorte quirúrgica original **quedó "intacto" en todos los desgarros PARCIALES** → **un hook "normal" NO descarta un desgarro parcial**; series posteriores muestran, además, **menor sensibilidad** que la reportada al inicio. Conducta: **no usarlo como prueba aislada definitiva; un resultado "normal" no descarta.** **Se retiran las cifras finas de exactitud** (cohorte pequeña / solo resumen, no cambian la conducta); PMID confirmado por WebSearch (corrige el "17921416" de la matriz Rev.02). (A para rotura completa en cohorte pequeña; B la limitación en parciales)
+- Holtby R, Razmjou H. **Accuracy of the Speed's and Yergason's tests in detecting biceps pathology and SLAP lesions: comparison with arthroscopic findings.** Arthroscopy. 2004;20(3):231–236. PMID 15007311. Sustenta (cualitativo): frente a artroscopia, Speed y Yergason son de **baja sensibilidad y especificidad moderada** → **no cambian mucho la probabilidad pre-test** y **no son definitivas de forma aislada** (el mensaje clínico es la baja sensibilidad, no el número). **Las cifras puntuales de sensibilidad/especificidad se RETIRARON del lector** (Rev.03 §4 H10): aunque corroboradas por resumen, **no cambian la conducta** y no se leyeron a texto completo → no se citan para no dar falsa precisión. Identidad y PMID confirmados por WebSearch (solo resumen). (B)
+- Mariani EM, et al. **Muscular strength after rupture of the long head of the biceps.** [estudio controlado de fuerza, 10 conservadores / 5 quirúrgicos vs 20 sanos]. PMID 3707303. Sustenta: tras rotura de la porción larga manejada conservadora, pérdida de **~11% de supinación y ~16% de flexión** (quirúrgicos ~7–8%) → déficit funcional **menor**; base del rango orientativo "~10–20%". Identidad verificada; texto completo no leído → cifras [verificar]. (B)
+- Churgay CA. **Diagnosis and treatment of biceps tendinitis and tendinosis.** Am Fam Physician. 2009;80(5):470–476. Sustenta: manejo conservador de primera línea de la tendinopatía bicipital; rotura de la porción larga **con frecuencia conservadora**. (C, revisión narrativa)
+- **Long Head of the Biceps Tendon Pain: Differential Diagnosis and Treatment.** J Orthop Sports Phys Ther. 2009;39(2). doi:10.2519/jospt.2009.2802 . Sustenta: la porción larga rara vez se lesiona aislada (coexiste con manguito/SLAP/pinzamiento); objetivo rehabilitador = restaurar estabilidad dinámica del hombro, fortalecer manguito y escápula para descargar el tendón largo. (B/C)
+- **Histopathology of long head of biceps tendon removed during tenodesis demonstrates degenerative histopathology and not inflammatory changes.** PMC8882305. Sustenta: el tendón de la porción larga sintomático muestra cambios **degenerativos (tendinosis)**, no inflamatorios (congruente con el marco de tendinopatía de carga). (B)
+- StatPearls. **Biceps Tendon Rupture.** NCBI Bookshelf NBK513235. Sustenta: la rotura de la porción larga proximal suele recuperarse con tratamiento no quirúrgico sin déficit relevante de fuerza de hombro/codo; tenotomía/tenodesis en seleccionados; rotura distal → **consideración quirúrgica sin demora** por pérdida de supinación; nonoperative reservado a baja demanda. (C, referencia)
+- Physiopedia. **Rupture Long Head Biceps.** Sustenta: manejo conservador habitual de la rotura proximal en demanda baja/media; defecto estético ("Popeye") que disminuye pero persiste; cirugía por estética o alta demanda. (C)
+- **Efficacy of conservative treatment strategies for partial distal biceps tendon ruptures: a case-control study.** J Shoulder Elbow Surg. PMID 40441406. Sustenta: desgarro parcial distal manejado sin cirugía con éxito ~47% a 6 meses (n=78; inyección/fisioterapia/esperar, sin diferencia significativa); sin evidencia clara de progresión del parcial a rotura completa. Cifras [verificar] (solo resumen). (B)
+- **Current concepts in the aetiology, assessment and management of partial distal biceps tendon tears.** PMC11562466. Y **Partial tear of the distal biceps tendon: current concepts** PMC9111923. Sustentan: la decisión conservador vs quirúrgico en el parcial la toma el equipo tratante (se **retira** el umbral fijo <50%/>50% como corte impuesto); evidencia escasa para el mejor programa de fisioterapia → carga graduada individualizada; mecanismo de compresión del tendón distal contra el radio en pronación (propuesto). Detalles [verificar]. (B/C)
+- **Operative Versus Nonoperative Outcomes: distal biceps tendon rupture** (cohorte) + revisión de fuerza. Sustenta: pérdida de supinación **hasta ~40–50%** (y ~30–40% de flexión) tras rotura distal no reparada; mejores resultados de fuerza con reparación; la **retracción tardía dificulta la reinserción** (base de "derivar sin demora"), pero **no hay corte temporal fijo validado** (estudios pequeños, p. ej. ~18 pacientes <4 vs >4 semanas con función similar a 1 año). Se retira la ventana "~2–3 semanas" como corte impuesto. Cifras [verificar] (solo resumen). (B)
+- Case report. **Rehabilitation With Eccentric Training Using Kettlebell and Kinesio Taping in a Young Volleyball Player With Proximal Biceps Tendinopathy.** PMC11262752. Sustenta: carga excéntrica de palanca larga (hombro flexionado ~90°) + vendaje como coadyuvante en tendinopatía proximal. (D/C, reporte de caso — no generalizable)
+- Marco de carga de tendón (referencia transversal, **no específica de bíceps**): Beyer 2015 (HSR Aquiles, PMID 26018970), Kongsgaard 2009 (HSR rotuliano, PMID 19793213), Silbernagel 2007 (monitoreo del dolor, PMID 17307888). Sustentan el **tempo lento 3-3, progresión de carga en escalones y el modelo del semáforo** como marco; **no demostrado en el bíceps** → extrapolación (B). El corte numérico del semáforo es (D) propuesta conservadora propia, no validado.
+
+#### Nota interna (oculta del lector) — Rev.02: qué se corrigió, aportes y pendientes
+
+- **Base:** candidato previo `scratchpad/hsr/cand/H10_biceps.md` (CREAR, un `##`, dos rutas). Se ELEVÓ (no se reescribió): se conservó estructura, fases, dosis, agentes, SOAP y banderas; se aplicaron las correcciones Rev.02 de Carlos + T01–T06.
+- **Correcciones Rev.02 aplicadas:**
+  1. **De-universalizar la rotura PROXIMAL:** ya no se afirma "habitualmente benigna" como regla; "con frecuencia conservadora, PERO individualizar (lesiones asociadas, función, demandas)". (encuadre, tabla de presentaciones, banda de ruta)
+  2. **De-universalizar la rotura DISTAL:** ya no es "cuadro quirúrgico" universal; "**sospecha → valoración ortopédica sin demora** (sensible al tiempo); la decisión quirúrgica vs conservadora la toma el equipo tratante; no toda rotura distal se opera". (encuadre, tabla, banda de ruta, bandera roja)
+  3. **Puerta de seguridad clínica (T01) añadida** como sección nueva: 5 categorías mapeadas a las 7 presentaciones (tendinopatía proximal/distal · desgarro parcial confirmado · rotura completa · tenodesis · tenotomía · reinserción distal) + 3 niveles de actuación (emergencia / mismo día / reevaluar). No Homans, no pruebas de carga ante sospecha de rotura.
+  4. **Semáforo: eliminada la autorización automática de carga para desgarros parciales.** Antes el semáforo aplicaba "a los desgarros parciales manejados sin cirugía"; ahora aplica solo a **tendinopatías**, y el parcial confirmado requiere **diagnóstico y restricciones individualizadas** (no se "autoriza carga" por color). Semáforo alineado a T02 (ESTADO DESCONOCIDO, >3–5 ámbar, banderas prevalecen, números = propuesta conservadora).
+  5. **Hook / Speed / Yergason no definitivas aisladas** (T01: prueba negativa aislada no descarta). Añadida fila de "pruebas especiales" en Valoración con cifras verificadas (Speed ~32/75, Yergason ~43/79, hook poco sensible en parciales ~18%) y nota de que un negativo no excluye; también en encuadre, banda de ruta distal y banderas rojas.
+  6. **Retirado el umbral de sección <50%/>50%** como corte impuesto para decidir conservador/quirúrgico del parcial → lo decide el equipo tratante.
+  7. **Retirada la ventana quirúrgica "~2–3 semanas"** como corte fijo → "puede ser sensible al tiempo, derivar sin demora; la ventana no es un corte validado" (WebSearch: sin consenso; estudio pequeño <4 vs >4 sem similar a 1 año).
+  8. **Ondas de choque:** se retiró la extrapolación de "calcificante del manguito" al bíceps; evidencia insuficiente, sin dosis, valoración especializada (T05: no extrapolar agentes entre tendones).
+  9. **Restricciones de tenotomía / tenodesis / reparación distal declaradas INDEPENDIENTES** entre sí (no trasladar una a otra ni la tendinopatía ni el semáforo).
+  10. **[verificar] resueltos:** la CONDUCTA ya no depende de ninguna cifra no verificada (umbral de sección y ventana quirúrgica RETIRADOS; "derivar sin demora" / "no cargar parcial como intacto" / "pruebas no definitivas" son cualitativas y están confirmadas). Las cifras finas que se conservan como contexto están GROUNDED + atribuidas + marcadas `[verificar; solo resumen]` en el cuerpo Y en Fuentes: supinación proximal ~10–20%/flexión ~16% (Mariani 1986, PMID 3707303), distal hasta ~40–50%/~30–40% (cohorte/revisión), Speed ~32/75 · Yergason ~43/79 (Holtby 2004, PMID 15007311), hook ~18% en parciales (O'Driscoll + series). Resueltos sin cifra: histopatología degenerativa (afirmación cualitativa atribuida); mecanismo de compresión "(propuesto, B)"; corte del semáforo = (D); 90% de simetría = NO alta universal (T04); 1–2/10 diario = propuesta (D). Ninguna cifra `[verificar]` sostiene una instrucción clínica dura.
+- **Candados conservados:** fuerza Sinergia 0–10 sin equivalencias; agentes con vetos íntegros (material de tenodesis/botón cortical/anclas → no RF/TECAR térmica/US térmico; no US para edema; punción solo permitida; trombosis → mismo día sin Homans; 911 solo EP/vital); menú de consulta no acumulativo; progresión por criterios; rutas quirúrgicas "manda el equipo tratante" sin cronograma post-quirúrgico detallado (se deriva); no HSR validado para bíceps → "carga graduada individualizada"; no 15RM→6RM impuesto.
+- **Pendientes / decisiones para Carlos:** (1) ¿incluir las cifras de Speed/Yergason en el lector (ya incluidas como contexto de "no definitivas") o solo el mensaje cualitativo? (2) confirmar los déficits de supinación orientativos contra fuente local/cirujano; (3) ¿ruta post-quirúrgica DETALLADA (reinserción distal, tenodesis/tenotomía) como sección propia, o mantener la derivación al equipo tratante? (hoy se deriva — seguro); (4) validar todas las dosis (B/D; bíceps sin HSR dedicado); (5) política de punción seca; (6) ¿un `##` con dos rutas (elegido) o dos `##` separados? (afecta cuántas tarjetas aparecen en 📋 Protocolos).
+- **AUTO-REVISIÓN:** cada tarjeta abre con `> **✅ YA PUEDE…`; cada ejercicio con cifra lleva sub-lista de dosis indentada; los sin cifra terminan en "Dosificación individualizada."; cada fase cierra con `> **🚫 TODAVÍA NO**` + `- **Criterios para avanzar:**`; ninguna cifra fina queda sin `[verificar]` o sin grado/atribución; semáforo marcado no aplicable a rotura/reparación/parcial confirmado; banderas rojas con (URGENCIA) visible, 911 solo EP/compromiso vital, trombosis mismo día sin Homans; sin HSR/6RM impuesto; rutas quirúrgicas e independientes sin trasladar cronogramas.
+
+#### Nota interna (oculta del lector) — Rev.03: deltas aplicados sobre la Rev.02
+
+- **DELTA de cierre (correcciones):** quitada la equivalencia % de Fuerza Sinergia en la fila de valoración ("5/10 ≈ estimación del 50% de esa referencia" → solo "Referencia clínica válida = 10"; se conserva "No es MRC/Daniels/dinamometría/LSI"); **isométricos unificados a "esfuerzo submáximo individualizado"** (se retiró "~70% del esfuerzo máximo tolerable" de las dos píldoras —hombro y codo—), conservando el "no se promete efecto analgésico" ya presente en ambos bloques. Sin cambios a dosis de carga/fases/vetos/semáforos/agentes/`seguridadClinica`.
+- **DELTA PRINCIPAL (§4 H10, item 4) — RETIRADAS las cifras diagnósticas de Speed y Yergason** (y las finas del hook) del lector: en la fila "Pruebas especiales" de Valoración, en Fuentes (Holtby) y en Fuentes (O'Driscoll). Antes decía `Speed ~32%/75%`, `Yergason ~43%/79%`, `hook ~18% en parciales`. Ahora las pruebas quedan como **orientación CUALITATIVA de baja sensibilidad, no definitivas aisladas**, sin sens/esp. Razón: **no cambian la conducta** (la conducta es "una prueba negativa aislada NO descarta una rotura") y no se verificaron a texto completo → regla transversal §4. Las cifras de Holtway/O'Driscoll ESTÁN corroboradas por resumen (WebSearch), pero igual se retiran porque no aportan a la conducta (criterio "o" de la orden). Esto **resuelve el pendiente (1) de la Rev.02** ("¿incluir las cifras o solo el mensaje cualitativo?" → solo cualitativo).
+- **Verificación de PMIDs (§6)** al tocar esas citas: **Holtby & Razmjou, Arthroscopy 2004;20(3):231–236 = PMID 15007311** (confirmado; la Rev.02 ya lo tenía bien). **O'Driscoll et al., AJSM 2007;35(11):1865–1869 = PMID 17687121** (confirmado; DOI 10.1177/0363546507305016). La `matriz/H10.md` de Rev.02 citaba por error "PMID 17921416" para el hook → **CORREGIDO** en el cuerpo (el candidato ya usaba 17687121); dejar constancia para alinear la matriz.
+- **Items §4 H10 ya cumplidos desde Rev.02 (confirmados, sin cambio):** (1) proximal ≠ distal (dos rutas separadas + tabla de contraste); (2) flexión de codo / supinación / demandas del hombro contempladas por ruta (tensión-vs-compresión, supinación como déficit clave distal, overhead proximal); (3) prueba negativa aislada no descarta (reforzado con el retiro de cifras); (5) **NO** modelo HSR de Aquiles/rotuliano — "carga graduada individualizada, no hay HSR validado específico del bíceps"; Beyer/Kongsgaard citados como marco transversal "no demostrado en el bíceps → extrapolación (B)"; sin 15RM→6RM; (6) reparaciones/tenodesis/tenotomía fuera de la ruta, "manda el equipo tratante", restricciones independientes. Semáforo ya alineado al **modelo FINAL** (0–3 / >3–5 / >5 / desconocido + 24 h + EVA baja no ignora bandera roja) → sin cambio.
+- **Base patch:** NO aplica. H10 es área NUEVA (CREAR); no corrige ninguna subsección de un área base → no se creó `base_patches/H10.md`.
+- **Pendientes Rev.03 para Carlos:** (1) alinear `matriz/H10.md` de Rev.02 (PMID del hook 17921416→17687121); (2) confirmar que se prefiere el mensaje cualitativo de Speed/Yergason/hook sin cifras (ya aplicado); los pendientes Rev.02 (2)–(6) siguen vigentes (déficits de supinación, ruta post-qx detallada vs derivar, validar dosis B/D, punción seca, un `##` vs dos).
+
+
 ## 🦾 CODO — epicondilalgia, post-fractura/luxación, LCU/Tommy John, bursitis olecraniana y túnel cubital
 
 > **Material de referencia, NO prescripción automática.** Las fases se avanzan por **CRITERIOS** (dolor, ROM, fuerza, tolerancia a la carga), no por calendario; los tiempos son hitos orientativos. Individualizar por edad, demanda deportiva/laboral, tipo de tejido, manejo conservador vs post-quirúrgico y `seguridadClinica`. Evidencia 2021–2026 + fundacionales citados por nombre. Los números finos marcados **[verificar]** provienen de resúmenes y deben cotejarse con el texto completo.
@@ -2130,37 +2746,335 @@ No autogenerar hallazgos ni tratamientos. Antes de la sesión confirmar tipo/dir
 - **El motor cambia por cuadro:** en las tendinopatías (epicondilalgias) es la **CARGA progresiva**; en trauma (fractura/luxación) es el **movimiento activo temprano controlado**. Los agentes físicos son coadyuvantes.
 - **El codo es muy propenso a la RIGIDEZ y a la osificación heterotópica (OH):** (1) movilizar pronto y de forma controlada tras trauma; (2) **NO forzar con estiramiento pasivo agresivo** (empeora la OH y la rigidez).
 - **Recuperar la EXTENSIÓN es prioridad** tras trauma: el codo tiende a quedar en **flexo** (déficit de extensión), lo más incapacitante funcionalmente.
-- **Termómetro de la tendinopatía:** la **rigidez/dolor matutino** y el dolor a las 24 h post-carga mandan; dolor **estable ≤3–5/10 que no empeora a las 24 h** = progresar; dolor creciente, hinchazón o pérdida de ROM = retroceder.
+- **Termómetro de la tendinopatía (política institucional conservadora, no umbral universal validado):** la **rigidez/dolor matutino** y la respuesta a las **24 h** post-carga mandan. **VERDE 0–3/10** durante y a 24 h, que regresa al basal y no sube semana a semana → progresar por criterios (una variable). **AMARILLO >3 hasta 5/10** → reevaluar y ajustar carga/rango/volumen/intensidad; **no progresar automáticamente**. **ROJO >5/10**, o dolor creciente, hinchazón, pérdida de ROM, o que no vuelve al basal a las 24 h → interrumpir la actividad provocadora y retroceder. **DESCONOCIDO** (no se conoce la respuesta a 24 h) → no clasificar como verde ni progresar. Una **EVA baja NO autoriza** cargar ante bandera roja, sospecha de rotura o déficit funcional/neural.
 - **ROM normal del codo (goniometría):** extensión 0° / flexión ~140–150°; pronación ~80–85° / supinación ~85–90°. **Arco funcional (Morrey):** flexión 30°–130° y 50°–50° de pronosupinación cubren la mayoría de las AVD → objetivo mínimo realista.
 
 ---
 
 ### 2. Epicondilalgia MEDIAL (codo de golfista; tendinopatía de la masa flexora-pronadora)
 
+Candidato clínico para revisión; **no es prescripción automática ni autorización por fecha**. Adultos con dolor del epicóndilo medial por sobrecarga del **origen flexor-pronador común** (pronador redondo, flexor radial del carpo, palmar largo, flexor superficial de los dedos y flexor cubital del carpo). Menos frecuente que la lateral y con **mucha menos evidencia dedicada**: el marco de carga se **extrapola de la epicondilalgia lateral** (ver el protocolo de epicondilalgia lateral, área aparte) y de los principios generales de carga del tendón — es **extrapolación (B)**, no un paquete validado por ensayos en el lado medial; la eficacia y las dosis de la lateral **no se trasladan como evidencia directa de la medial**. La **carga progresiva es el tratamiento**; los agentes físicos y las órtesis **solo acompañan**. Se progresa por **CRITERIOS, no por calendario**. Lo PRIMERO es diferenciar: el lado medial del codo comparte espacio con el **nervio cubital** (síndrome del túnel cubital, que coexiste con frecuencia) y con el **ligamento colateral cubital (LCU/UCL)**, y la masa flexo-pronadora es además un **estabilizador dinámico del valgo** — de modo que un dolor medial, sobre todo en lanzadores, obliga a triar estos tres a la vez. Si existe una **rotura/avulsión** del origen flexor-pronador, una **lesión parcial confirmada** o una **reinserción quirúrgica**, la ruta cambia: **manda el equipo tratante** y las restricciones se **individualizan** (no se traslada la escalera de tendinopatía del tendón intacto).
+
 > **📋 Encuadre**
 >
-> **🎯 Indicaciones:** Tendinopatía de la masa flexora-pronadora (codo de golfista, epicondilalgia medial), en el origen flexor-pronador común; análoga a la lateral pero menos frecuente. Diagnóstico principalmente clínico; ~85–95% responden a conservador [verificar].
+> **🎯 Indicaciones (cuándo aplica):** Tendinopatía por sobreuso del origen flexo-pronador en el epicóndilo medial (codo de golfista/epitrocleítis): dolor a la **flexión de muñeca y pronación resistidas** y a la palpación **5–10 mm distal y anterior** al epicóndilo medial. Diagnóstico principalmente clínico; la mayoría responde a tratamiento conservador (cifras de revisión ~85–95%, hasta >95% en StatPearls; ~81% asintomáticos a 6 meses cuando se combina con fisioterapia), aunque la observación aislada puede tardar entre 6 meses y 2 años (cifras de revisión, texto completo no leído; (C)).
 >
-> **⛔ Contraindicaciones / cuándo derivar:** Clave diferencial = coexistencia frecuente con neuropatía del nervio cubital → SIEMPRE explorar el cubital; si hay síntomas cubitales, tratar también el túnel cubital (sección 7). Corticoide con las mismas reservas que en la lateral (empeora a largo plazo). Imagen/electrodiagnóstico reservados a duda, sospecha de cubital o fracaso terapéutico.
+> **⛔ Cuándo NO / derivar:** Síntomas del **nervio cubital** (parestesias 4º–5º dedo, debilidad de intrínsecos, Tinel/flexión del codo positivos → **sección 7**: tratar también y derivar si hay déficit motor/atrofia). **Inestabilidad del LCU / dolor en valgo del lanzador** (moving valgus / milking positivos, sensación de fallo → **sección 4**: no cargar como tendinopatía). **Patología intraarticular / artrosis** (bloqueo, crepitación dolorosa, derrame, cuerpo libre → imagen, derivar). **Rotura/avulsión aguda** del flexo-pronador, **lesión parcial confirmada** u **operado** (ruta aparte, manda el cirujano; restricciones individualizadas). Corticoide con las **mismas reservas** que en la lateral: alivio a corto plazo (<12 semanas) pero **peores resultados y más recurrencia a medio-largo plazo** (StatPearls para la medial; evidencia fuerte en la lateral — Smidt 2002, Coombes 2013).
 >
-> **⚠️ Precauciones:** Mismo esquema que la lateral = carga progresiva de flexores-pronadores (isométrico → excéntrico → concéntrico-excéntrico → HSR) + abordar contribuyentes proximales. NO estiramiento ni valgo provocador agresivo si hay irritación cubital; evitar maniobras que compriman el cubital. No retornar al swing/lanzamiento antes de fuerza simétrica (prensión indolora ≥90% contralateral).
+> **⚠️ Precauciones:** Mismo marco de carga de la lateral cambiando el grupo al **flexo-pronador** (isométrico → carga resistida lenta/excéntrica → fuerza y agarre → energía elástica/gesto), **individualizando la dosis** (no copiar cifras de otra ruta). Si hay **irritación cubital**: no estiramiento ni **valgo provocador agresivo**, evitar la **flexión mantenida del codo** y el apoyo sobre el codo, y mantener los deslizamientos neurales **muy suaves sin provocar síntomas**. En el OPERADO/lesión parcial o rotura: nada de radiofrecuencia/diatermia/TECAR térmica ni ultrasonido térmico sobre la reparación/anclas, ni sobre marcapaso/dispositivo (ver **sección 10** del área). No retornar al swing/lanzamiento antes de fuerza y agarre recuperados y gesto tolerado sin reacción a 24–48 h.
 
-Análoga a la lateral pero en el origen flexor-pronador común (epicóndilo medial). Menos frecuente. **Clave diferencial: coexistencia frecuente con afectación del nervio cubital** (síndrome del túnel cubital) → siempre explorar el cubital.
+#### Primero — qué cuadro es y qué diferenciar antes de cargar
 
-#### Diagnóstico clínico
-Diagnóstico **principalmente clínico**: dolor con **flexión resistida de muñeca y pronación resistida del antebrazo**, más dolor a la palpación **5–10 mm distal y anterior al epicóndilo medial** (origen flexor común). El **test de Polk** ayuda a diferenciar medial vs lateral. Las pruebas provocadoras son útiles pero **carecen de validación estandarizada** → juicio clínico (revisión UK de epicondilitis medial 2024; revisión "current concepts" 2025). Imagen (eco/RM/electrodiagnóstico) reservada a duda diagnóstica, sospecha de cubital o fracaso terapéutico. Las **calcificaciones** se asociaron a más dolor, antecedente de infiltración y **neuropatía cubital combinada** [verificar].
+Registrar lado dominante, demanda laboral/deportiva y **gesto provocador** (swing de golf, lanzamiento, raqueta, trabajo manual repetitivo), tiempo de evolución, tratamientos previos (incluida infiltración), **irritabilidad** (facilidad con que se provoca el dolor, intensidad y tiempo que tarda en ceder) y el **síntoma matutino** (rigidez/dolor al despertar = termómetro del tendón). No inferir el diagnóstico solo del sitio del dolor: en el lado medial conviven varias estructuras y la conducta cambia con cada una. Una **prueba clínica negativa aislada no descarta** una lesión importante, y una **EVA baja no significa que sea seguro cargar** el tendón.
 
-#### Manejo
-- **~85–95% responden a tratamiento conservador** [verificar]; recuperación típica 3–6 meses.
-- Mismo esquema que la lateral: **carga progresiva de flexores-pronadores** (isométrico → excéntrico → concéntrico-excéntrico → HSR). Protocolo representativo (ensayo registrado 2026, NCT07582510): sem 1–2 isométricos 4–5×30–45 s; sem 3–4 excéntrico 3×15; sem 5–6 concéntrico-excéntrico 3–4×10–12; sem 7–8 HSR ~70–85% 1RM [verificar].
-- **Manejo de carga** (la lesión aparece cuando intensidad/frecuencia/volumen exceden la capacidad de recuperación) + abordar **contribuyentes proximales** (columna torácica rígida, manguito débil, mecánica de golf/lanzamiento que vuelca fuerza al codo).
-- Educación, ergonomía; ortesis de contrafuerza medial como coadyuvante; corticoide con las **mismas reservas** que en la lateral (empeora a largo plazo).
-- **Si hay síntomas cubitales** (parestesias 4º–5º dedo, Tinel/flexión positivos): tratar también el túnel cubital (sección 7) y evitar maniobras que lo compriman.
+| Cuadro | Qué lo distingue, cómo se provoca y conducta |
+|---|---|
+| **Tendinopatía MEDIAL (masa flexo-pronadora)** — RUTA de esta subsección | Dolor en el epicóndilo medial y 5–10 mm **distal/anterior**, al **agarrar, flexionar la muñeca y pronar resistido**; dolor al **estiramiento pasivo** del flexo-pronador (codo extendido + antebrazo supinado + muñeca/dedos en extensión). Sobrecarga del origen flexor común (sobre todo pronador redondo y flexor radial del carpo). Mejor pronóstico; tratamiento = **carga progresiva**. |
+| **Inestabilidad del LCU/UCL (valgo del lanzador)** → ver **sección 4** | Dolor medial con **estrés en valgo** y en la fase de armado/aceleración del lanzamiento; sensación de fallo o "dead arm"; **moving valgus** (dolor en el "arco doloroso" ~120°→70°) y **milking** positivos. El LCU (fascículo anterior) es el **estabilizador ESTÁTICO** primario al valgo; su lesión **NO es tendinopatía** → no cargar como tal, proteger y derivar si hay inestabilidad (la RM-artrografía tiene la mayor exactitud por imagen). |
+| **Túnel cubital (neuropatía del nervio cubital)** → ver **sección 7** | **Parestesias/entumecimiento en 4º–5º dedos**, dolor medial, debilidad de intrínsecos en casos avanzados; se agrava con la **flexión mantenida del codo** y al apoyarse en el codo; **Tinel** sobre el surco y **test de flexión del codo** positivos. **Coexiste con la epicondilalgia medial con frecuencia (~20% en revisiones y series quirúrgicas; una referencia clínica aislada cita hasta ~60%, cifra atípica no corroborada).** Tratar también (educación/modificación de actividad, férula nocturna, deslizamientos suaves); **derivar si hay déficit motor/atrofia** o compromiso axonal (la neuritis cubital concomitante se asocia a peores resultados). |
+| **Artrosis / patología intraarticular** (radiocapitelar o cubitohumeral, cuerpo libre, plica) | **Bloqueo mecánico**, crepitación dolorosa, derrame, pérdida de ROM, antecedente de trauma/luxación. No cargar como tendinopatía → imagen y derivar/valorar. |
+| **Rotura/avulsión aguda del flexo-pronador**, **lesión parcial confirmada** o **reinserción OPERADA** | Dolor agudo con un esfuerzo + **pérdida brusca de fuerza** de flexión/pronación/agarre o defecto palpable/equimosis = **bandera roja** (ver **sección 9**); o tendón reinsertado con anclas = **ruta quirúrgica**, manda el cirujano. No aplicar la escalera de tendinopatía sin orden; una lesión parcial autorizada a conservador lleva **restricciones individualizadas**, no las fases del tendón intacto. |
 
-#### Fases por criterios — epicondilalgia medial
-Idénticas en lógica a la lateral: **Fase 1** control de síntomas (isométricos indoloros, descarga, tratar cubital si aplica) → **Fase 2** carga progresiva flexor-pronadora → **Fase 3** retorno al gesto (swing de golf, lanzamiento) con criterio de **prensión indolora ≥90% contralateral** y gesto tolerado sin recaída a 24–48 h. *NO:* estiramiento/valgo provocador agresivo si hay irritación cubital; retorno al swing antes de recuperar fuerza simétrica.
+**El flexo-pronador es un estabilizador DINÁMICO del valgo** (complemento del LCU, que es el estático primario). **Qué músculo del grupo predomina está en discusión** en la literatura cadavérica: el estudio de Park & Ahmad 2004 señaló al **flexor cubital del carpo (FCU)** como el principal y al flexor superficial de los dedos (FDS) como secundario, mientras que un estudio de 2009 y un póster posterior apuntan al **FDS** (o a que ningún músculo aislado cambia de forma significativa la estabilidad); son series cadavéricas pequeñas con montajes distintos (identidad verificada por búsqueda; texto completo no leído). Lo que **sí es consistente** y clínicamente relevante: (1) en un lanzador/golfista con dolor medial hay que **triar LCU + flexo-pronador + nervio cubital a la vez**, porque se superponen; (2) **recuperar la fuerza del flexo-pronador ayuda a proteger el LCU** (nativo o reconstruido), por lo que su carga es un objetivo compartido, y una lesión no reconocida de estos estabilizadores dinámicos **aumenta el estrés sobre el LCU**. No asumir una jerarquía FCU/FDS fija: trabajar el conjunto flexo-pronador.
 
----
+**Tensión vs compresión — qué cambia el ejercicio y el timing:**
+
+- **Tensión del tendón flexo-pronador:** la carga **tensa** el origen con la **flexión de muñeca y la pronación resistidas** y con el **agarre fuerte**; la posición de máxima **tensión pasiva** es codo extendido + antebrazo supinado + muñeca y dedos en extensión. Se identifica, se controla al inicio y se recupera por tolerancia (no es veto permanente).
+- **Valgo medial (gesto):** el lado medial recibe **tracción en valgo** en la fase de armado/aceleración del lanzamiento y en el downswing del golf; ese es el estímulo de alta demanda que se reintroduce **al final**, por criterios.
+- **Compresión del nervio cubital:** la **flexión mantenida del codo**, el apoyo sobre el codo y la presión directa **comprimen** el cubital en su túnel. Si hay irritación cubital, **evitar** las posiciones y maniobras que lo comprimen (flexión sostenida de codo, valgo agresivo, estiramiento máximo) y mantener los deslizamientos neurales **muy suaves, sin provocar síntomas persistentes**.
+
+**Exploración (detalle de pruebas, maniobras y exactitud en la sección 8 del área):** dolor a la **flexión de muñeca y pronación resistidas** y palpación **5–10 mm distal/anterior** al epicóndilo medial (origen flexor común); el **test de Polk** orienta medial vs lateral (sin validación fuerte → juicio clínico). Cribar **siempre** el nervio cubital (Tinel sobre el surco, test de flexión del codo, sensibilidad 4º–5º dedo, fuerza de intrínsecos) y, en demanda de valgo, el **LCU** (moving valgus / milking). Las pruebas provocadoras del lado medial **carecen de validación estandarizada** y una negativa aislada no descarta → juicio clínico; **no usar una prueba provocadora como confirmación diagnóstica aislada**. Imagen (eco/RM/electrodiagnóstico) reservada a duda, sospecha de cubital o fracaso terapéutico; algunas revisiones asocian las **calcificaciones** intratendinosas con más dolor, antecedente de infiltración y neuropatía cubital combinada (observación de revisión, no confirmada a texto completo; (C)).
+
+**Cuándo NO evaluar provocando ni cargar:** irritabilidad muy alta con dolor que no cede, **inestabilidad en valgo** o déficit motor del cubital sin cribar/derivar, bloqueo mecánico/derrame, herida/operado sin orden del cirujano, sospecha de fractura/rotura o compromiso neurovascular, o sospecha de infección (ver banderas, sección 9). Ante sospecha de rotura/fractura/compromiso neurovascular, **no** hacer pruebas de carga/provocación.
+
+#### Semáforo del tendón y respuesta a 24 h (epicondilalgia medial)
+
+Propuesta clínica de este protocolo, pendiente de aprobación; aplica el **principio de monitoreo del dolor del tendón** (descrito para el Aquiles) como propuesta conservadora de la clínica, **no validado en epicondilalgia medial**. No decide un número aislado, sino la **misma lógica unificada de la clínica (T02)**: síntoma que **no crece**, técnica y función conservadas, **regreso al basal y sin reacción relevante a las 24 h** (vigilar la **rigidez/dolor matutino** y la tendencia semana a semana). Las **banderas rojas prevalecen** sobre el semáforo (p. ej. inestabilidad en valgo, déficit neural progresivo, dolor súbito con esfuerzo + pérdida de fuerza): escalar por hallazgos clínicos con independencia del EVA. Los números son **propuesta conservadora, no un corte automático**.
+
+| Nivel | Decisión |
+|---|---|
+| VERDE 0–3/10 durante y a la mañana siguiente, que regresa al basal en 24 h y no sube semana a semana; técnica y función conservadas | Carga tolerada; mantener o progresar **UNA** sola variable si cumple criterios de avance. |
+| AMARILLO >3–5/10, molestia tolerable que no crece; recupera el basal en 24 h, sin deterioro funcional ni más rigidez | **No progresar** automáticamente; mantener o ajustar (dosis, carga, rango o velocidad) según irritabilidad; si empeora al día siguiente, reducir carga y reevaluar. |
+| ROJO >5/10, o la molestia MATUTINA empeora semana a semana, o aparece dolor nocturno/en reposo progresivo, nueva debilidad/inflamación o reacción persistente | Suspender el ejercicio provocador, bajar un escalón de carga y reevaluar; descartar sobrecarga o diferencial. **Dolor súbito con esfuerzo + pérdida de fuerza**, **inestabilidad en valgo** o **síntomas neurales nuevos/progresivos** obligan a derivar aun con EVA baja. |
+| ESTADO DESCONOCIDO: no se conoce la respuesta a 24 h | No clasificar como verde ni progresar; reevaluar la respuesta antes de avanzar. |
+
+**Este semáforo NO autoriza carga sobre rupturas/avulsiones del flexo-pronador, lesiones parciales confirmadas no autorizadas a conservador, ni reparaciones quirúrgicas:** en esos casos manda el equipo tratante y las restricciones se individualizan (T01). El semáforo no sirve para "probar" una actividad prohibida.
+
+#### Línea de tiempo — hitos orientativos (epicondilalgia medial)
+
+Las semanas son guía; se avanza por **criterios**, no por fecha. Separan las "semanas de la escalera de carga" de los "tiempos de rehabilitación".
+
+| Ventana | Hito |
+|---|---|
+| M1 · SEM 1–2 | Control del dolor y carga **isométrica** de flexo-pronadores; tratar el cubital si coexiste. |
+| M2 · SEM 3–6 | Carga **resistida lenta / excéntrica** de flexión de muñeca y pronación; agarre. |
+| M3 · SEM 7–10 | **Fuerza** resistida progresiva, agarre, pronación y cadena proximal (flexo-pronador como estabilizador de valgo). |
+| M4 · SEM 11+ | **Energía elástica** y **gesto** por etapas (swing de golf / lanzamiento por intervalos), por criterios. |
+
+#### FASE 1 · ALTA IRRITABILIDAD — control del dolor y carga isométrica (orientativo sem 1–2)
+
+**Apoyo / manejo de carga:** uso normal del brazo evitando el **agarre fuerte repetido** y la **pronación cargada** (p. ej. destornillar, cargar con la palma hacia abajo). Órtesis de contrafuerza medial o férula de muñeca neutra como adyuvante opcional para actividades provocadoras (ver sección 10). Si coexiste irritación cubital, **modificar actividad** (no apoyar el codo, evitar flexión sostenida) desde ya.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, irritabilidad y criterios; no es una rutina acumulativa._
+>
+> **Carga isométrica del flexo-pronador (según respuesta)**
+>
+> - **Isométrico de flexión de muñeca** — Antebrazo apoyado, palma arriba (supinación), codo en flexión cómoda; sostener la muñeca en flexión suave contra resistencia submáxima indolora o con molestia aceptable por el semáforo. Resistencia con la otra mano, banda o mancuerna ligera sostenida estática. **Opción**, no obligatorio; **no se promete efecto analgésico** (evidencia mixta en tendón de miembro superior) — usar según respuesta.
+>     - Series × sostén: 5 × 45 s
+>     - Intensidad: esfuerzo submáximo individualizado
+>     - Descanso: 1–2 min
+>     - Frecuencia: 1–2 veces/día según tolerancia
+> - **Isométrico de pronación** — Antebrazo apoyado, codo ~90°; sostener la pronación contra resistencia suave (mano contraria, banda o palo/mancuerna corta por un extremo). Submáximo, sin reproducir dolor.
+>     - Series × sostén: 3–5 × 30–45 s
+>     - Descanso: 1–2 min
+> - **Agarre isométrico submáximo** — Apretar un objeto blando a intensidad baja-media sin reproducir dolor; antebrazo apoyado.
+>     - Series × sostén: 3–5 × 30–45 s
+>
+> **Cadena proximal (hombro, escápula y tronco), indolora**
+>
+> - **Manguito rotador — isométricos** — Rotación externa/interna con codo al costado contra pared/banda, sin dolor; aborda el déficit proximal frecuente y prepara la transmisión de fuerza del gesto.
+>     - Series × sostén por dirección: 2–3 × 10 s
+> - **Control escapular y core** — Retracción/descenso escapular, serrato (empuje en protracción) y estabilidad del tronco sin cargar la muñeca; en lanzadores, base de la cadena cinética.
+>     - Series × repeticiones: 2 × 10
+>
+> **Movilidad, nervio y manejo del dolor**
+>
+> - **Movilidad activa de codo, antebrazo y muñeca** — Flexo-extensión de codo, prono-supinación y muñeca en rango cómodo, **sin llegar al tope ni reproducir dolor** (deslizamiento articular, no estiramiento pasivo máximo).
+>     - Series × repeticiones por dirección: 2 × 10
+> - **Deslizamiento neural del cubital (solo si coexiste irritación cubital)** — Muy suave, en rango que **no** provoque parestesias persistentes; si el cuadro está muy irritable, omitir. Dosificación individualizada.
+> - **Agentes y hielo** — Agentes analgésicos antes/después de la sesión y hielo tras el esfuerzo, como adyuvantes (ver sección 10). Dosificación individualizada.
+>
+> **🚫 TODAVÍA NO**
+>
+> No agarrar/apretar fuerte, no cargar con la palma hacia abajo (pronación resistida), no estirar a tope el flexo-pronador ni hacer movimientos rápidos/balísticos. **No valgo provocador** (estrés medial) ni gesto de swing/lanzamiento. Si hay irritación cubital, **no** flexión sostenida del codo, apoyo sobre el codo ni deslizamiento neural que provoque síntomas. No romper la regla del dolor matutino.
+
+- **Criterios para avanzar:** isométrico tolerado sin aumentar el dolor matutino ni la reacción a 24 h; irritabilidad en descenso; gesto provocador controlado en la vida diaria; síntomas cubitales (si los hubo) estables o en mejoría.
+
+#### FASE 2 · TOLERANCIA — carga resistida lenta y excéntrica (orientativo sem 3–6)
+
+**Apoyo / manejo de carga:** uso normal; introducir carga lenta en escalones chicos, respetando el semáforo y el síntoma matutino. Progresar **una sola variable por vez**.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit y criterios; progresar una sola variable por vez._
+>
+> **Carga lenta del flexo-pronador**
+>
+> - **Flexión de muñeca con banda o mancuerna ligera** — Antebrazo apoyado, palma arriba (supinación); subir y bajar controlado con énfasis en la bajada; progresar carga en escalones pequeños. Alternativas de material: banda, mancuerna, polea baja, barra/mancuerna con muñeca fuera del borde de la camilla.
+>     - Series × repeticiones: 3 × 15
+>     - Tempo: 3 s sube / 3 s baja
+>     - Frecuencia: 3 días/semana
+> - **Excéntrico aislado de flexores de muñeca** — Subir asistiendo con la otra mano y **bajar lento solo con la mano afectada**, si la fase concéntrica aún provoca. El ejercicio resistido (incluido el excéntrico) es el componente mejor respaldado por extrapolación de la lateral y por una revisión sistemática 2025 de excéntrico en epicondilalgia medial (See/Loo/Jaafar, PRISMA, 5 bases hasta ene-2025): **puede** reducir dolor y mejorar función dentro de manejo multimodal, pero con **certeza baja y SIN superioridad demostrada** (solo resumen; sin cifras de efecto disponibles).
+>     - Series × repeticiones: 3 × 15
+>     - Tempo de descenso: 3 s
+> - **Excéntrico con barra flexible (FlexBar) — "reverse Tyler twist"** — Variante que orienta la carga excéntrica a los **flexores de muñeca y pronadores** (la "Tyler twist" clásica carga los extensores/lateral); opción si se dispone del dispositivo. Descrita en una serie de casos de codo de golfista (añadido de excéntrico a tratamiento previo fallido, ~3 × 15 diario × 6 sem; población pequeña, sin control): "efectivo en la mayoría" (C/B, solo resumen).
+>     - Series × repeticiones: 3 × 15
+>     - Tempo de descenso: 3–4 s
+> - **Pronación con carga ligera** — Girar la palma hacia abajo con mancuerna corta por un extremo, martillo o palo; antebrazo apoyado; sin dolor.
+>     - Series × repeticiones por dirección: 2–3 × 12–15
+>     - Tempo: controlado
+>
+> **Agarre y antebrazo**
+>
+> - **Fuerza de agarre progresiva** — Agarre suave a moderado sin reproducir dolor; gripper graduable, masilla/putty o toalla; progresar resistencia.
+>     - Series × repeticiones: 3 × 10–15
+>
+> **Cadena del hombro, escápula y tronco**
+>
+> - **Manguito y escápula con banda** — Rotación externa/interna y remo-retracción con banda ligera; base proximal para la carga distal; en lanzadores, integrar core y cadera.
+>     - Series × repeticiones por dirección: 2–3 × 10–12
+>
+> **🚫 TODAVÍA NO**
+>
+> No movimientos rápidos o balísticos, no subir la carga de golpe, no **valgo** ni pliometría de brazo ni gesto deportivo/laboral máximo. No entrenar sobre un tendón que **empeora a la mañana siguiente**. Si hay irritación cubital, mantener la contención (sin flexión sostenida de codo ni valgo).
+
+- **Criterios para avanzar:** tolera la carga resistida progresiva sin romper la regla del dolor, con síntoma matutino estable o en mejoría; recupera arco de codo/antebrazo/muñeca sin dolor; agarre en ascenso.
+
+#### FASE 3 · CAPACIDAD — fuerza, agarre, pronación y cadena proximal (orientativo sem 7–10)
+
+**Apoyo / manejo de carga:** uso normal; aumentar intensidad de forma controlada; medir el agarre comparando con el otro brazo. En lanzadores/golfistas, construir el flexo-pronador como **estabilizador dinámico del valgo** antes de reintroducir el gesto.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit y criterios; no es una rutina acumulativa._
+>
+> **Fuerza resistida progresiva del flexo-pronador**
+>
+> - **Flexión de muñeca resistida progresiva** — Aumentar la carga de forma **gradual, según tolerancia y respuesta del tendón** (semáforo + síntoma matutino), con tempo controlado y énfasis en la bajada. **NO hay un esquema de repeticiones/RM fijo validado para el codo** (no se adopta la progresión 15→6 RM de los protocolos de carga lenta-pesada de otros tendones): individualizar carga, series y repeticiones. Material: mancuerna, banda, polea, barra. Dosificación individualizada.
+> - **Pronación/supinación resistida progresiva** — Cargar el antebrazo en el plano del gesto (más la **pronación**), mancuerna por un extremo o palo con peso; tempo controlado.
+>     - Series × repeticiones por dirección: 3 × 12–15
+> - **Flexo-extensión de codo con carga** — Bíceps/tríceps con mancuerna, rango completo tolerado; integra la carga del brazo. Dosificación individualizada.
+>
+> **Agarre y antebrazo**
+>
+> - **Fuerza de agarre** — Comparar con el lado no afectado (dinamómetro si se dispone) y progresar sin reproducir dolor. Aproximar la simetría es una **referencia**, no un corte de alta validado; el contralateral puede no ser referencia válida (codo dominante, uso asimétrico, lesión previa). La caída de agarre suele ser **menos marcada que en la lateral** (en un estudio comparativo de 25 vs 25 casos, los déficits medios de agarre fueron menores en la medial; estudio pequeño y antiguo, (B/C)). Dosificación individualizada.
+> - **Desviación radial/cubital y rodillo de antebrazo** — Cargar el antebrazo en los planos del gesto; opción de rodillo con peso. Dosificación individualizada.
+>
+> **Cadena del hombro, escápula y cinética (estabilizador de valgo)**
+>
+> - **Fuerza de manguito, escápula y serrato** — Progresar RE/RI, trapecio medio/inferior y serrato; corregir déficit proximal antes de la fase de gesto.
+>     - Series × repeticiones por dirección: 3 × 10–12
+> - **Patrón del lanzador (p. ej. "Thrower's Ten") en el gesto de valgo** — En lanzadores, trabajo dirigido de flexo-pronadores y cadena cinética para **compartir la carga en valgo** con el LCU; progresión por fases. Es un protocolo clínico de lanzador (handouts quirúrgicos, no ECA; remitido a la sección 4); (C).
+>     - Series × repeticiones: 2–3 × 10–15
+>
+> **🚫 TODAVÍA NO**
+>
+> No gesto deportivo/laboral máximo, no **valgo** ni pliometría de brazo sin criterios de fuerza/control, no cargas máximas sobre tendón reactivo. En el LANZADOR, no iniciar el programa de lanzamiento por intervalos antes de cumplir los criterios de fuerza/agarre y, si hubo sospecha de LCU, de su autorización (sección 4).
+
+- **Criterios para avanzar:** fuerza de flexo-pronadores y agarre **aproximándose a la del lado no afectado** (referencia, no corte validado; el contralateral puede no estar sano); tolera la carga resistida progresiva sin reacción; cadena proximal controlada; sin síntomas cubitales provocados.
+
+#### FASE 4 · ENERGÍA ELÁSTICA Y GESTO — swing / lanzamiento por etapas (orientativo sem 11+)
+
+**Apoyo / manejo de carga:** uso normal; introducir velocidad y rebote solo tras tolerar la carga resistida progresiva; **volumen antes que intensidad**. El retorno al swing/lanzamiento es una **progresión por criterios** (tolerancia, mecánica, ausencia de reacción), no una fecha.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, demanda y criterios; progresión supervisada._
+>
+> **Energía elástica**
+>
+> - **Carga rápida controlada / pliometría de brazo ligera** — Movimientos más veloces con almacenamiento-liberación de energía (p. ej. lanzar-recibir balón ligero, rebotes contra pared), solo tras tolerar la carga resistida progresiva. Progresar volumen antes que intensidad.
+>     - Series × repeticiones: 2–3 × 6–10
+>
+> **Gesto del deporte o trabajo por etapas**
+>
+> - **Swing de golf por etapas** — Reproducir el swing progresando amplitud, velocidad y potencia; empezar por medios swings sin bola → con bola → recorrido completo, por tolerancia. Dosificación individualizada.
+> - **Programa de lanzamiento por intervalos (lanzadores)** — Progresión por CRITERIOS de distancia/volumen/intensidad (tiros cortos → distancia → desde el montículo), **no por fecha**; la causa más común de recaída es el retorno prematuro. Si hubo compromiso del LCU, requiere su autorización/ruta (sección 4). Dosificación individualizada.
+> - **Simulación del gesto laboral** — Reproducir el gesto específico progresando velocidad, carga, complejidad y fatiga; supervisado. Dosificación individualizada.
+>
+> **🚫 TODAVÍA NO**
+>
+> No volver al gesto máximo ni a competencia/trabajo pesado sin cumplir los criterios de retorno (arco completo sin dolor, fuerza/agarre aproximados al lado no afectado como referencia, tolerancia a carga + energía elástica sin romper la regla del dolor, gesto por etapas tolerado). En el lanzador, no competir sin completar el programa por intervalos ni sin descartar/autorizar el LCU.
+
+- **Criterios para avanzar:** cumple los criterios de retorno (ver tabla); tolera el gesto por etapas sin reacción a 24 h ni empeoramiento matutino.
+
+#### Microciclos de ejemplo (epicondilalgia medial)
+
+Ejemplos de **distribución** semanal (clínica / casa / gesto), **no** la suma de todos los ejercicios del menú. Elegir 3–5 tareas por fase según déficit e irritabilidad; contabilizar la carga TOTAL (clínica + casa + gimnasio + trabajo + deporte).
+
+**Fase irritable (M1)**
+
+| Día | Contenido |
+|---|---|
+| Diario (casa) | Isométrico de flexión de muñeca y de pronación 3–5 × 30–45 s submáximo, según respuesta; movilidad indolora. |
+| 2–3 guiadas (clínica) | Isométricos supervisados + manguito/escápula/core indoloros; manejo del dolor; si cubital, educación/modificación de actividad y deslizamiento muy suave. |
+| Transversal | Evitar agarre fuerte/pronación cargada/valgo; registrar respuesta matutina. |
+
+**Fase de fuerza (M2–M3)**
+
+| Día | Contenido |
+|---|---|
+| Lun / Mié / Vie | Carga resistida lenta/excéntrica de flexión de muñeca + pronación 3 × 15 tempo 3:3; agarre progresivo; manguito/escápula. |
+| Martes / Jueves | Cadena proximal y core; movilidad; recuperación del tendón (no carga pesada en días consecutivos). |
+| Transversal | Progresar **una** variable por vez; respetar semáforo y síntoma matutino. |
+
+**Fase de gesto (M4)**
+
+| Día | Contenido |
+|---|---|
+| 2–3/sem fuerza | Mantener fuerza de flexo-pronadores, agarre y cadena como base. |
+| 2/sem gesto (separadas ~48 h) | Energía elástica → swing/lanzamiento por etapas, volumen antes que intensidad; supervisar técnica y respuesta a 24 h. |
+| Transversal | En lanzador, programa por intervalos por criterios; frenar ante reacción matutina. |
+
+#### Criterios de progresión, retorno al gesto y alta (epicondilalgia medial)
+
+No certificar el retorno por tiempo ni por una sola prueba aislada; si faltan mediciones objetivas para una demanda alta, **derivar/coordinar evaluación**. La escala clínica Sinergia **no** certifica aptitud deportiva. Diferenciar niveles de retorno: AVD → trabajo liviano → trabajo pesado → gesto deportivo → competencia.
+
+| Dominio | Criterio |
+|---|---|
+| Movimiento | Arco completo de codo, antebrazo y muñeca sin dolor. |
+| Fuerza / agarre | Fuerza de flexo-pronadores y **agarre cercanos a los del lado no afectado** (comparación clínica o con dinamómetro). **No es un corte de alta validado:** el contralateral puede no ser referencia válida. Para demanda alta, medir de forma objetiva o derivar; un valor clínico alto no autoriza por sí solo el gesto máximo. |
+| Tolerancia a carga | Aguanta carga resistida progresiva y energía elástica sin romper la regla del dolor ni empeorar el síntoma matutino. |
+| Gesto | Tolera el swing/lanzamiento por etapas (amplitud, velocidad, carga, fatiga) sin reacción a 24 h. En lanzador, **programa de lanzamiento por intervalos** superado por criterios. |
+| Nervio cubital | Sin síntomas cubitales provocados por el gesto; si los hubo, estables/resueltos y sin déficit motor. |
+| LCU (si aplica) | En demanda de valgo, **LCU descartado o autorizado** (sección 4) antes del retorno al lanzamiento. |
+| Operado / lesión parcial | Decisión compartida fisio–cirujano–paciente y **firma del cirujano** para liberar el retorno. |
+
+#### Valoración y fuerza Sinergia 0–10 (epicondilalgia medial)
+
+| Dominio | Registro |
+|---|---|
+| Dolor | EVA en reposo y con la actividad provocadora; localización (epicóndilo medial, 5–10 mm distal/anterior, difuso); respuesta inmediata y a 24 h; **síntoma matutino** (rigidez/dolor al despertar) como termómetro del tendón. |
+| Inspección y palpación | Palpar el origen flexor común (5–10 mm distal/anterior al epicóndilo medial); descartar calor/tumefacción/derrame; valorar el surco cubital. |
+| ROM | Codo (flexo-extensión), antebrazo (prono-supinación) y muñeca (flexo-extensión, desviaciones), activo y pasivo por separado; comparar con el lado sano; registrar dolor al estiramiento pasivo del flexo-pronador. |
+| Pruebas de provocación | Flexión de muñeca y **pronación resistidas** (tendón); Polk (medial vs lateral, sin validación fuerte); **cribado cubital** (Tinel, test de flexión del codo, sensibilidad 4º–5º dedo, intrínsecos) y **valgo** (moving valgus/milking) según demanda. Detalle y exactitud en la sección 8. Evitar provocaciones máximas en cuadro muy irritable; una prueba negativa aislada no descarta. |
+| Fuerza Sinergia 0–10 | Por grupo y lado: **flexores de muñeca, pronadores, agarre** (dinamómetro si se dispone) y cadena proximal (manguito, escápula). Referencia clínica válida = 10. **No** es MRC/Daniels, dinamometría ni LSI; no asumir el contralateral sano. Registrar "no evaluado" y el motivo si la prueba está restringida. |
+| Cribado neural | Sensibilidad 4º–5º dedo, fuerza de intrínsecos, Tinel/flexión del codo; si hay déficit motor progresivo o atrofia → derivar (sección 7/9). |
+| Diagnóstico funcional | Orientado a déficit (irritabilidad, capacidad de carga del flexo-pronador, déficit de agarre, déficit proximal, gesto limitado, estabilidad de valgo en lanzador); no autogenerar hallazgos. |
+
+#### Reglas de dosificación y carga del tendón flexo-pronador
+
+Elegir 3–5 tareas por fase según déficit, no una cuota obligatoria. La fuerza/carga del tendón se progresa típicamente 3 días/semana con recuperación; la movilidad y la activación pueden ser más frecuentes. Progresar **una variable a la vez** (carga, repeticiones, velocidad o rango) y por **criterios**, no por calendario. Registrar la respuesta inmediata y a 24 h y el síntoma matutino. Mantener separados y no confundir: **EVA** = dolor; **RPE** = esfuerzo percibido 0–10; **RIR** = repeticiones en reserva; **RM** = carga del máximo nº de repeticiones técnicamente realizables (no es RPE ni EVA, ni %1RM/CVM sin medición); **Fuerza Sinergia 0–10** = comparativa, sin equivalencias. Cuando una tarjeta ofrece opciones, elegir la indicada y no sumar dosis por defecto. Si no hay cifra apropiada, escribir "dosificación individualizada"; no inventar.
+
+| Peldaño / parámetro | Aplicación |
+|---|---|
+| Isométrico | Carga submáxima **según respuesta** (p. ej. 5 × 45 s, propuesta B del marco), descanso 1–2 min; activar y, cuando ayude, analgesia (no garantizada en tendón de miembro superior). Posición de codo/antebrazo que reduzca la tensión al inicio. |
+| Isotónico lento / carga resistida progresiva | Tempo lento controlado con énfasis excéntrico; **progresar la carga de forma gradual según tolerancia** (no hay esquema de RM fijo validado para el codo; la progresión 15→6 RM de otros tendones NO se adopta como obligatoria). Frecuencia con descanso (~3 días/semana, propuesta B). |
+| Excéntrico | Énfasis en la bajada de la **flexión de muñeca**; útil cuando la fase concéntrica aún provoca; componente mejor respaldado (extrapolado de la lateral y de una revisión sistemática 2025 de excéntrico en medial, certeza baja, sin superioridad; solo resumen). |
+| Pronación | Cargar la pronación (y supinación) por ser el gesto clave del lado medial; progresar como el resto, por tolerancia. |
+| Agarre | Comparar con el lado no afectado (dinamómetro si se dispone); aproximar la simetría como **referencia, no corte de alta validado**; progresar sin reproducir dolor. |
+| Energía elástica / gesto | Introducir velocidad/rebote solo tras tolerar la carga resistida; volumen antes que intensidad; swing/lanzamiento por etapas y por criterios. |
+| Cadena proximal / estabilizador de valgo | Integrar manguito, escápula, serrato y, en lanzadores, la cadena cinética desde fases tempranas; recuperar el flexo-pronador **también ayuda a proteger el LCU**. |
+| Esquema escalonado de referencia | El esquema "sem 1–2 isométrico → sem 3–4 excéntrico → sem 5–6 concéntrico-excéntrico → sem 7–8 carga pesada" coincide con el **protocolo de carga progresiva del ensayo registrado NCT07582510** (Benha University, *telerrehabilitación vs fisioterapia supervisada en epicondilalgia medial*: carga domiciliaria del flexo-pronador, isométrico → excéntrico → carga lenta pesada, 3 veces/semana × 8 semanas). **Es un ensayo EN RECLUTAMIENTO (inicio may-2026, sin resultados publicados):** se cita su **diseño como propuesta orientativa del laboratorio (B)**, NO como respaldo de eficacia. **Evitar fijar "%1RM" como objetivo clínico sin medición.** Las subdosis finas (series × reps por semana) son elaboración del laboratorio, no cifras del registro. (ClinicalTrials.gov no es accesible desde el entorno; identidad y diseño verificados por búsqueda del registro.) |
+
+#### Agentes físicos y órtesis (epicondilalgia medial) — ver la sección 10 del área
+
+Adyuvantes, **no sustitutos de la carga progresiva**; clasificados por nivel de evidencia (T05: 1 indicado · 2 coadyuvante condicionado · 3 sin evidencia específica suficiente · 4 contraindicado). La ausencia de contraindicación no implica indicación. Rige la **sección 10** del área y el campo `seguridadClinica`/alerta de metal; **no se extrapola la recomendación de agentes de otro tendón.** Específico del lado medial:
+
+| Modalidad | Nivel (T05) · decisión y seguridad |
+|---|---|
+| Carga / ejercicio | **Nivel 1.** Tratamiento de primera línea (marco extrapolado de la lateral; evidencia medial directa limitada, sin superioridad de una modalidad, (B)). Los agentes la acompañan, no la reemplazan. |
+| Órtesis de contrafuerza medial / férula de muñeca neutra | **Nivel 2.** **Ensayo individual, solo si se dispone del dispositivo**; adyuvante opcional para descargar durante actividades provocadoras; beneficio pequeño y a corto plazo (extrapolado de la lateral), y la fisioterapia tiende a superarla a largo plazo. No sustituye la carga. Contrafuerza sobre la masa flexo-pronadora; férula de muñeca en **neutra** (no en extensión, que es la lateral). |
+| Láser / fotobiomodulación | **Nivel 2–3.** Opción analgésica como adyuvante; a diferencia de las modalidades térmicas no calienta el metal, **pero su uso cerca de anclas/implante NO se declara "compatible" sin revisar el manual del equipo y la política institucional (§10)**; objetivo definido, protección ocular; evitar sobre infección/zona tumoral. |
+| TECAR / RF / diatermia | **Nivel 2 (atérmico) / 4 (térmico en zonas vetadas).** Solo **atérmico** analgésico y **lejos** de la zona reparada; **NO térmico** sobre anclas/material de fijación ni sobre marcapaso/dispositivo. El modo atérmico no es garantía. |
+| Ultrasonido terapéutico | **Nivel 3.** Sin evidencia específica suficiente en epicondilalgia medial; **no se recomienda por dolor sin respaldo** (no sustituye la carga). Si se usa, sujeto a §10 (no térmico sobre anclas/tejido reciente/dispositivo). |
+| Crioterapia / TENS | **Nivel 2.** Hielo tras la sesión y TENS analgésico para facilitar la carga; piel íntegra y sensibilidad adecuada; no enmascarar banderas. |
+| Punción seca | **Nivel 3 — no recomendada de rutina; EXCLUIDA del protocolo rutinario en proximidad al nervio cubital (riesgo neural).** El origen flexo-pronador del epicóndilo medial es **anatómicamente vecino del surco/nervio cubital**, por lo que la punción en esa zona **no forma parte de la ruta rutinaria** de la epicondilalgia medial; no usarla de rutina ni para "provocar" el nervio. Solo de forma **excepcional, individualizada, cribada y autorizada**, nunca sobre ni junto al trayecto cubital, con cautela por anticoagulación. Sin ventosas ni acupuntura. |
+| Ondas de choque | **Nivel 2–3.** No sobre reparación reciente; en tendinopatía crónica recalcitrante solo como indicación independiente y valoración especializada (ver §10: no sobre anticoagulación, embarazo, malignidad en zona, ni dentro de ~3 m de implante electrónico). |
+
+No modificar las políticas de seguridad del equipo; la compatibilidad de equipos específicos de Sinergia no se ha comprobado. No usar agentes para ocultar signos de complicación.
+
+#### Banderas rojas del lado medial — ver la sección 9 del área
+
+Aplican las **banderas rojas del área (sección 9)** y la seguridad transversal. **Tres niveles de actuación** (T01): **Emergencia inmediata** (compromiso neurovascular agudo, sospecha de síndrome compartimental → urgente) · **Suspender y derivar para valoración prioritaria el MISMO día** (déficit neural nuevo/progresivo, sospecha de rotura con pérdida de fuerza, sospecha de infección) · **Reevaluar, ajustar carga y coordinar valoración cuando corresponda** (reacción persistente al semáforo sin bandera dura). Específicas a vigilar en el lado medial:
+
+- **Inestabilidad del LCU / valgo del lanzador:** dolor medial en valgo, sensación de fallo, "dead arm" → no cargar como tendinopatía; proteger y derivar (sección 4).
+- **Déficit del nervio cubital progresivo:** debilidad/atrofia de intrínsecos, pérdida sensitiva mantenida en 4º–5º dedo o compromiso axonal → **derivar** (sección 7/9); no "empujar" a través de síntomas neurales crecientes.
+- **Rotura/avulsión aguda del flexo-pronador:** dolor agudo con esfuerzo + pérdida brusca de fuerza de flexión/pronación/agarre, defecto palpable o equimosis → bandera roja, no es tendinopatía; no hacer pruebas de carga/provocación.
+- **Infección / artritis séptica del codo**, dolor nocturno/en reposo progresivo o síntomas sistémicos → no tratar con agentes, derivar.
+
+#### SOAP y control de sesión (epicondilalgia medial)
+
+| Apartado | Registrar |
+|---|---|
+| S | Dolor y su localización (epicóndilo medial/distal), **rigidez/dolor matutino**, respuesta a 24 h de la sesión previa, síntomas cubitales (4º–5º dedo), gesto provocador (swing/lanzamiento/trabajo), carga reciente y nuevas órdenes médicas. |
+| O | ROM codo/antebrazo/muñeca por plano, fuerza Sinergia por grupo/lado (flexo-pronadores, pronación, agarre, cadena proximal), palpación del origen flexor, pruebas de provocación y **cribado cubital/valgo** según demanda; pruebas solo si la irritabilidad lo permite. |
+| A | Presentación (tendinopatía medial vs diferencial cubital/LCU/artrosis/rotura/parcial/operado), fase orientativa e irritabilidad, déficits reales, criterios cumplidos y necesidad de derivar. |
+| P | Solo lo indicado/realizado: ejercicio, posición (antebrazo apoyado, palma arriba, codo cómodo), resistencia, series, reps, sostén, tempo, RPE, agentes, órtesis y educación; diferenciar clínica/casa y la respuesta a 24 h. |
+
+No autogenerar hallazgos ni tratamientos. Antes de la sesión, confirmar presentación, cribado cubital/valgo, órdenes (en operado), semáforo y respuesta previa para cada actividad. En el alta documentar objetivos alcanzados, criterios de retorno y plan de mantenimiento de fuerza; el alta de vida diaria no equivale a autorización deportiva.
+
+#### Fuentes
+
+- **Medial Epicondylitis: A Review of Clinical Presentation, Diagnosis, and Management (United Kingdom).** PMC12931734. https://pmc.ncbi.nlm.nih.gov/articles/PMC12931734/ . Sustenta: diagnóstico principalmente clínico; manejo escalonado centrado en el conservador (reposo relativo, fisioterapia, fortalecimiento graduado); cirugía reservada al fracaso del conservador; corticoide alivio a corto plazo. Identidad verificada por búsqueda (2026-12-22); texto completo no abierto → solo resumen. (B/C)
+- **Medial Epicondylitis — StatPearls** (NBK557869) y **Journal of Orthopaedic Reports 2023.** Sustentan: conservador exitoso en ~85–95% (StatPearls: >95%); observación aislada 6 meses–2 años; ~81% asintomáticos a 6 meses con fisioterapia; infiltración tras 6–12 sem de fracaso; **corticoide = alivio <12 sem, peores resultados y más recurrencia a medio-largo plazo** ("ha caído en desuso"). Identidad verificada por búsqueda; solo resumen. (C)
+- **Current concepts of medial epicondylitis.** https://orthopedicreviews.openmedicalpublishing.org/article/84275 ; **Non-traumatic Medial-Sided Elbow Pain: A Comprehensive Review.** PMC12619105. Sustentan: marco diagnóstico, coexistencia con neuropatía cubital y asociación de calcificaciones con más dolor/infiltración/neuropatía cubital. Identidad verificada por búsqueda; solo resumen → observación de revisión. (C)
+- **Eccentric Exercise Therapy for Medial Epicondylitis: A Systematic Review of Clinical Outcomes** (See, Loo & Jaafar; University of Malaya; PRISMA, 5 bases hasta ene-2025). https://knova.um.edu.my/research_publications_2026_2030/99 . Sustenta: el excéntrico **puede** reducir dolor y mejorar función dentro de manejo multimodal; **certeza BAJA y SIN superioridad demostrada**, pide ECA más grandes; sin cifras de efecto en el resumen. Identidad verificada por búsqueda; solo resumen. Base directa (limitada) del lado medial. (B)
+- **Clinical outcomes of the addition of eccentrics for rehabilitation of previously failed treatments of golfer's elbow.** PubMed 24944855. https://pubmed.ncbi.nlm.nih.gov/24944855/ . Sustenta la variante **"reverse Tyler twist" (FlexBar)** como añadido excéntrico (~3 × 15 diario × 6 sem) en epicondilalgia medial crónica que había fallado tratamiento previo; "efectivo en la mayoría"; serie pequeña, sin control. Identidad verificada por búsqueda; solo resumen. (C/B)
+- **Dynamic contributions of the flexor-pronator mass to elbow valgus stability** (Park & Ahmad, *Am J Sports Med* 2004). PubMed 15466738 · Weill Cornell VIVO. Sustenta: el flexo-pronador contribuye a la estabilidad dinámica al valgo; este estudio señaló al **FCU como principal** y al FDS como secundario. **DISCUTIDO:** un estudio de 2009 (PubMed 19487136) y un póster posterior apuntan al **FDS** (o a que ningún músculo aislado cambia significativamente la estabilidad) → la jerarquía FCU/FDS no está resuelta; el punto clínico (cargar el flexo-pronador ayuda a proteger el LCU) es consistente. **Review of Anatomy of the Medial UCL Complex of the Elbow,** *Curr Rev Musculoskelet Med* 2020 (10.1007/s12178-020-09609-z): LCU (fascículo anterior) = estabilizador **estático** primario al valgo. Series cadavéricas pequeñas; identidad verificada por búsqueda; solo resumen. (A/B; jerarquía intramuscular contestada)
+- **Chronic medial and lateral epicondylitis: a comparison of pain, disability, and function** (Pienimäki et al., 2002). PubMed 11887110. Sustenta: en 25 vs 25 casos crónicos, los **déficits de agarre fueron MENORES en la medial** que en la lateral; estudio pequeño y antiguo. Identidad verificada por búsqueda; solo resumen. (B/C)
+- **Impact of concomitant ulnar neuritis on surgical outcomes of medial epicondylitis** (revisión sistemática 2025, PMC12400455). https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12400455/ . Sustenta: la neuritis cubital concomitante se asocia a peores resultados → cribar y tratar el cubital; cirugía al fallar el conservador. Identidad verificada por búsqueda; solo resumen. (C)
+- **NCT07582510 — Telerehabilitation vs Supervised Physiotherapy for Medial Epicondylitis** (Benha University). Registro ClinicalTrials.gov. **EXISTE y está EN RECLUTAMIENTO** (inicio 14-may-2026; finalización primaria estimada ~nov-2026; **sin resultados publicados**). Diseño: ECA, carga domiciliaria progresiva del flexo-pronador (isométrico → excéntrico → carga lenta pesada), 3 veces/semana × 8 semanas, vs fisioterapia supervisada en clínica; desenlace primario PREE; secundarios dolor, agarre, ecografía MSK, adherencia, QuickDASH; n≈60. Se cita su **diseño como propuesta (B)**, NO como respaldo de eficacia (es un ensayo sin resultados). (ClinicalTrials.gov no es resoluble desde este entorno; identidad y diseño verificados por búsqueda del registro.) También existe un ensayo análogo LATERAL (NCT07576829, HSR de muñeca + estabilización de hombro). (B · protocolo registrado, sin resultados)
+- **Diagnóstico diferencial del lado medial (nervio cubital, LCU, artrosis):** se **remite a las secciones 4 (LCU/Tommy John), 7 (túnel cubital), 8 (pruebas/exactitud) y 9 (banderas rojas) del área**, que ya recogen O'Driscoll 2005 (moving valgus), los tests de Tinel/flexión del codo, Polk y sus fuentes. No se reproduce ni se modifica esa bibliografía aquí.
+- **Base de extrapolación lateral:** CPG de epicondilalgia lateral (JOSPT 2022/2023), Cochrane 2024 (terapia manual + ejercicio) y los ensayos de corticoide vs fisioterapia (Smidt Lancet 2002; Coombes JAMA 2013) **están citados en las Fuentes del área de codo y del protocolo lateral**; aquí se usan como marco extrapolado (B), no se recitan. El ejercicio resistido es el componente mejor respaldado en la lateral; la dosis óptima **no está definida** ni en lateral ni en medial.
+
+**Nota interna (oculta del lector) — Candidato H11 Rev.02, 2026-12-22.** Revisión de literatura **dirigida**, NO sistemática; WebFetch a bases médicas y a ClinicalTrials.gov **bloqueado/no resoluble** en el entorno → afirmaciones de resúmenes verificadas por WebSearch del registro/estudio, declaradas "solo resumen". **Alcance:** AMPLIACIÓN de la subsección `### 2. Epicondilalgia MEDIAL` del área de codo; **se conserva su encabezado `### 2`**. Es un REEMPLAZO de las líneas ~2138–2162; no toca las secciones 0/3/4/5/7/8/9/10 ni las Fuentes/Incertidumbres del área (se remite a ellas). **Correcciones Rev.02 ejecutadas sobre el candidato Rev.01 (se elevó, no se reescribió):** (1) **NCT07582510 — se CORRIGE el error de Rev.01**: Rev.01 decía que "no se pudo localizar/confirmar"; en realidad **EXISTE y está en reclutamiento** (Benha University, telerrehabilitación vs PT supervisada, isom→excéntrico→carga lenta pesada 3×/sem × 8 sem, PREE, n≈60, inicio may-2026, SIN resultados) → se cita su **diseño como propuesta (B)**, nunca como respaldo de eficacia; se retiran "%1RM" y el rótulo "HSR" como objetivo clínico; se reafirma "no 15→6 RM en el codo". (2) **Jerarquía FCU/FDS del estabilizador dinámico de valgo — se CORRIGE la sobreafirmación de Rev.01** ("FCU primario, FDS secundario" presentado como resuelto): la literatura cadavérica está **dividida** (Park&Ahmad 2004 FCU; 2009 + póster FDS/ninguno) → se reformula a "jerarquía no resuelta; cargar el conjunto flexo-pronador protege el LCU". (3) **Coexistencia cubital** cambiada de "~25–60%" a "~20% (hasta ~60% una referencia atípica)" por el peso de la evidencia (reviews/series quirúrgicas ~19–20%). (4) **Semáforo** unificado a T02 exacto (VERDE 0–3 / AMARILLO >3–5 / ROJO >5 + **ESTADO DESCONOCIDO**) y con **exclusión explícita de rotura/avulsión, lesión parcial no autorizada y reparación** (resuelve el MENOR #3 del auditor). (5) **Agentes:** se **ELIMINA la recomendación de ultrasonido pulsado por dolor** (reclasificado nivel 3, sin respaldo); el **láser ya no se declara "compatible con anclas/implante"** sin revisar manual/política (condicionado a §10); **punción seca NO de rutina** y lejos del trayecto cubital; clasificación por 4 niveles T05. (6) Cifras de conservador (~85–95%, 6 m–2 a, 81% a 6 m), corticoide (StatPearls medial + lateral), grip menor que lateral (Pienimäki 2002), excéntrico SR 2025, reverse Tyler (PubMed 24944855) — **resueltos** (verificados a nivel resumen, grado declarado); calcificaciones reformuladas como observación de revisión (C). (7) **Tres niveles de actuación T01** añadidos a banderas; T01 (EVA baja ≠ seguro; negativa aislada no descarta) y T04 (carga total, retorno escalonado) reforzados. **Marcadores de verificación pendientes sin resolver: 0 (todos resueltos o convertidos en grado de evidencia/propuesta explícita).** **Candados cumplidos:** candidato, no producción; carga = motor, agentes adyuvantes con vetos; fuerza Sinergia 0–10 sin equivalencias; banderas por encima del semáforo; ruta operada/rotura/parcial cede al cirujano con restricciones individualizadas; RM = carga del máx nº de reps. **Secciones NO tocadas (confirmado contra el archivo real):** el área NO tiene `### 1` (la lateral es un `##` aparte, ~línea 2362) ni `### 6`; intactas 0, 3, 4, 5, 7, 8, 9, 10, Fuentes e Incertidumbres — se **remite** sin duplicar ni degradar. **Pendientes / decisiones para Carlos:** (a) validar dosis/semáforo/criterios como política; (b) decidir el destino de la "nota de adaptación medial" del área lateral standalone (~línea 2636): dejarla como puntero a esta subsección o recortarla para no duplicar (es OTRA área `##`, NO se tocó); (c) confirmar inventario de equipos (FlexBar, dinamómetro Jamar, poleas); (d) seguir el ensayo NCT07582510 y actualizar el grado si publica resultados. **AUTO-REVISIÓN hecha:** cada tarjeta ✅ empieza con `> **✅ YA PUEDE…`; cada ejercicio con cifra lleva su sub-lista de dosis (los sin cifra → "Dosificación individualizada"); cada fase tiene `> **🚫 TODAVÍA NO**` y criterio de avance como item fuera del blockquote; `#### FASE …` dispara banda navy; `#### Fuentes` (nivel 4) + esta nota (texto en negrita, sin encabezado propio) se ocultan al integrarse porque el siguiente encabezado es `### 3.` (nivel 3 ≤ 4) — se mantiene como texto para no romper el salto de `strip_meta`.
+
+**Delta Rev.03 (cierre Master Senior, 2026-12-22) — qué cambió respecto a Rev.02.** Pase de DELTAS, no reescritura: se **conserva** todo lo bueno de Rev.02. Los 6 ítems §4 de la orden Rev.03 para H11 estaban en su mayoría ya resueltos en Rev.02 (diferencial flexo-pronador / n. cubital / LCU; sin traslado mecánico de la lateral, marcado extrapolación (B); carga de flexión de muñeca / pronación / agarre revisada; dosis progresivas individualizadas, sin 15→6 RM ni %1RM; **NCT07582510 ya citado solo como diseño/propuesta (B), nunca como respaldo de eficacia** —líneas del "Esquema escalonado de referencia" y de Fuentes, sin cambio—). **Cambio NETO aplicado:** (6) **punción seca reclasificada a Nivel 3 y EXCLUIDA del protocolo rutinario en proximidad al nervio cubital** por riesgo neural (antes "Nivel 2 condicionado, no de rutina… lejos del trayecto cubital", que era ambiguo porque el origen flexo-pronador es anatómicamente vecino del surco cubital); solo excepcional, individualizada, cribada y autorizada, nunca sobre/junto al trayecto cubital. **Base patch autorizado (`rev03/base_patches/H11.md`):** el "Termómetro de la tendinopatía" de la **Sección 0 del área** (línea ~2133 de `docs/biblioteca_rehab_ortopedia.md`), que dice "dolor estable ≤3–5/10 … = progresar", colapsa verde+amarillo y **difiere del semáforo institucional FINAL** (Verde 0–3 / Amarillo >3–5 "no progresar automáticamente" / Rojo >5 / Desconocido) → se PROPONE alinearlo (no se edita el repo). Las contradicciones INTERNAS del §2 base (líneas ~2146/2155: "mismo esquema que la lateral → HSR", NCT07582510 presentado como "protocolo representativo" con "HSR ~70–85 % 1RM", "fuerza simétrica ≥90 % contralateral" como corte duro) quedan **resueltas al reemplazar el candidato el §2 completo** → no requieren edición de base aparte. **Transversales reverificados:** semáforo FINAL + 24 h con EVA baja que no ignora bandera roja/neuropatía cubital (ya en el candidato); Fuerza Sinergia 0–10 sin conversión; agentes 4 niveles (T05); cross-links con la epicondilalgia lateral (H05). Marcadores pendientes sin resolver: 0.
+
+**Rev.03-cierre (correcciones Master Senior).** Quitada la equivalencia % de Fuerza Sinergia en la fila de valoración ("5/10 ≈ 50% de esa referencia" → solo "Referencia clínica válida = 10"; se conserva "No es MRC/Daniels/dinamometría/LSI"); **isométrico de flexión de muñeca unificado a "esfuerzo submáximo individualizado"** (se retiró "submáxima (~70% del máximo tolerado)"), conservando el "no se promete efecto analgésico" ya presente (el isométrico de pronación ya decía "Submáximo", sin %). Sin cambios a dosis de carga/fases/vetos/semáforos/agentes/`seguridadClinica`.
 
 ### 3. Rehabilitación POST-FRACTURA y POST-LUXACIÓN de codo + RIGIDEZ
 
@@ -2390,9 +3304,10 @@ Propuesta clínica de este protocolo, pendiente de aprobación; aplica el **prin
 
 | Nivel | Decisión |
 |---|---|
-| VERDE ≤3/10 durante y ≤3/10 a la mañana siguiente, sin subir semana a semana; técnica y función conservadas | Carga tolerada; mantener o progresar UNA variable si cumple criterios de avance. |
-| AMARILLO 4–5/10, molestia que persiste más allá del día, o reacción a 24 h | Reducir o mantener (dosis, carga, rango o velocidad), no progresar; revisar técnica, volumen y gesto provocador; reevaluar a 24 h. |
-| ROJO >5/10, o la molestia MATUTINA empeora semana a semana, o aparece dolor nocturno/en reposo progresivo | Suspender el ejercicio provocador y valorar; bajar un escalón de la escalera de carga; descartar sobrecarga o diferencial. Dolor súbito con esfuerzo + pérdida de fuerza, o síntomas neurales nuevos/progresivos, obligan a derivar aun con EVA baja. |
+| VERDE 0–3/10 durante y ≤3/10 a la mañana siguiente, sin subir semana a semana; técnica y función conservadas | Continuar según tolerancia y criterios clínicos; mantener o progresar UNA variable si cumple criterios de avance. |
+| AMARILLO >3 hasta 5/10, molestia que persiste más allá del día, o reacción a 24 h | Reevaluar y ajustar carga, rango, volumen o intensidad; no progresar; revisar técnica, volumen y gesto provocador; reevaluar a 24 h. |
+| ROJO >5/10, o la molestia MATUTINA empeora semana a semana, o aparece dolor nocturno/en reposo progresivo | Interrumpir la actividad provocadora y reevaluar; bajar un escalón de la escalera de carga; descartar sobrecarga o diferencial. Dolor súbito con esfuerzo + pérdida de fuerza, o síntomas neurales nuevos/progresivos, obligan a derivar aun con EVA baja. |
+| DESCONOCIDO — información insuficiente (no se conoce la respuesta a 24 h, el síntoma matutino o la irritabilidad) | NO autorizar progresión sin valoración. |
 
 ### La escalera de carga del tendón — marco de progresión por irritabilidad / tolerancia / capacidad
 
@@ -2400,101 +3315,120 @@ No se progresa por calendario sino por criterios (respuesta del tendón y del s�
 
 | Peldaño | Objetivo y evidencia |
 |---|---|
-| 1 · Isométrico | Sostener la posición con carga submáxima. Puede ayudar a bajar el dolor a corto plazo y permitir activar sin provocar; el efecto analgésico no es constante en tendón de miembro superior (propuesta). Fase de ALTA IRRITABILIDAD. |
+| 1 · Isométrico | Sostener la posición con carga submáxima **por debajo del umbral individual de dolor**, para activar sin provocar. **No se promete analgesia:** por debajo del umbral la carga isométrica no modifica el dolor (ni lo empeora ni lo reduce de forma fiable) y como tratamiento único su eficacia es dudosa; usar según la respuesta a 24 h, no como analgésico. Fase de ALTA IRRITABILIDAD. |
 | 2 · Isotónico lento / carga resistida progresiva | Carga resistida progresiva, lenta y controlada, con énfasis en la bajada (excéntrico), **según tolerancia**; busca recuperar capacidad del tendón. El ejercicio resistido (isométrico/concéntrico/excéntrico) de los extensores es el componente mejor respaldado en epicondilalgia lateral, **pero la dosis óptima no está definida en la literatura**; tempo y frecuencia son propuesta de la clínica (B), NO el protocolo de carga lenta-pesada (HSR) del tendón de Aquiles. Fase de TOLERANCIA y CAPACIDAD. |
 | 3 · Energía elástica | Movimiento más rápido con almacenamiento-liberación de energía; volumen antes que intensidad. Fase de CAPACIDAD alta. |
 | 4 · Gesto | El movimiento real del deporte o trabajo, por etapas y por criterios. Retorno. |
 
 ### RUTA A · ALTA IRRITABILIDAD — control del dolor y carga isométrica (orientativo sem 1–2)
 
-**Protección y manejo de carga:** uso normal del brazo evitando el agarre fuerte repetido y la carga con palma hacia abajo. Órtesis de contrafuerza o férula de muñeca como adyuvante opcional para actividades provocadoras (ver matriz).
+**Puerta de seguridad antes de cargar (confirmar en "Primero"):** diferenciar (1) tendinopatía lateral compatible sin señales de alarma → esta ruta (si el cuadro es **MEDIAL / flexo-pronador**, usar el **protocolo de epicondilalgia medial, H11** —comparte marco de carga, semáforo, banderas y referencias; solo cambia el grupo muscular y el diferencial neural clave: nervio **cubital** en la medial en vez de **radial/PIN** en la lateral); (2) lesión aguda o sospecha de desgarro parcial; (3) rotura/avulsión del tendón extensor; (4) reinserción quirúrgica (RUTA B, manda el cirujano); (5) otra causa de dolor de codo que requiere valoración/derivación (túnel radial, nervio interóseo posterior **PIN**, referido cervical C6–C7, inestabilidad/artropatía radiocapitelar). Una EVA baja NO autoriza cargar un tendón y una prueba negativa aislada NO descarta lesión. Tres niveles de actuación: **emergencia inmediata** (compromiso neurovascular, fractura-luxación, EP) · **suspender y derivar el MISMO día** (sospecha de rotura/avulsión, déficit neurológico nuevo, TVP de miembro superior) · **reevaluar, ajustar carga y coordinar valoración** (irritabilidad alta, duda diagnóstica). Ante **déficit motor progresivo** (p. ej. debilidad de extensión de dedos/pulgar) NO aplicar técnicas neurales provocadoras ni pruebas de provocación/carga: cribar y derivar.
+
+**Protección y manejo de carga:** uso normal del brazo **modulando** (no suprimiendo) la carga provocadora: evitar el agarre fuerte repetido y la carga con palma hacia abajo, fraccionar tareas de teclado/herramienta en pausas, y controlar la posición de máxima tensión del tendón extensor (**codo extendido + agarre fuerte + muñeca en extensión**). El reposo absoluto NO es el objetivo. Órtesis de contrafuerza o férula de muñeca como adyuvante **opcional** solo para las actividades provocadoras (ver matriz). La carga es el tratamiento; los agentes y la órtesis solo acompañan. Clasificar la respuesta con el **semáforo institucional conservador** del tendón: **Verde 0–3/10** (continuar según tolerancia y criterios clínicos), **Amarillo >3 hasta 5/10** (reevaluar y ajustar carga, rango, volumen o intensidad; no progresar), **Rojo >5/10** (interrumpir la actividad provocadora y reevaluar) y **Desconocido = información insuficiente** (NO autorizar progresión sin valoración). La respuesta posterior y **a las 24 h** es parte de la decisión: si no vuelve al basal (~24 h), reevaluar la dosis y no progresar automáticamente. Es una **política institucional conservadora, NO un umbral universal validado** para todos los tendones; y una **EVA baja NUNCA** permite ignorar una bandera roja, una sospecha de rotura o un déficit funcional importante. (La tabla de semáforo de la subsección BASE del área se alinea a este modelo final —cierra el hueco 3–4 y añade la fila Desconocido. NO se toca el semáforo de la RUTA B quirúrgica.)
 
 > **✅ YA PUEDE — ejercicios y dosificación**
 >
-> _Menú de consulta: elegir por déficit, irritabilidad y criterios; no es una rutina acumulativa._
+> _Menú de consulta: elegir por déficit, irritabilidad y criterios; no es una rutina acumulativa. Elegir la posición de codo que menos tense/provoque al inicio._
 >
-> **Carga isométrica del tendón (analgésica)**
+> **Carga isométrica del tendón extensor (según respuesta, sin prometer analgesia)**
 >
-> - **Isométrico de extensores de muñeca** — Aguantar la muñeca extendida contra resistencia suave, antebrazo apoyado, codo en flexión cómoda (menos tensión que con codo extendido); carga submáxima indolora o con molestia aceptable por el semáforo.
+> - **Isométrico de extensores de muñeca (codo en flexión cómoda)** — Aguantar la muñeca extendida contra resistencia suave con el antebrazo apoyado; el codo en flexión tensa menos el extensor que el codo extendido. Dosificar **por debajo del umbral individual de dolor**: en epicondilalgia lateral la carga isométrica **por encima** del umbral aumenta el dolor durante y hasta ~30 min después, mientras que **por debajo** no lo modifica —ni lo empeora ni lo reduce de forma fiable— (Coombes 2016). No se promete analgesia; como tratamiento ÚNICO su eficacia es dudosa (Vuvan 2020: solo 1 de 3 desenlaces primarios mejoró, sin cambio en agarre indoloro ni en la percepción global). Opción, no obligatorio; usar según la respuesta a 24 h.
 >     - Series × sostén: 5 × 45 s
+>     - Intensidad: por debajo del umbral individual de dolor
 >     - Descanso: 1–2 min
 >     - Frecuencia: 1–2 veces/día según tolerancia
-> - **Agarre isométrico submáximo** — Apretar un objeto blando a intensidad baja-media sin reproducir dolor; antebrazo apoyado.
+> - **Isométrico sostenido con liga/FlexBar o toalla enrollada** — Variante sin pesas: sujetar la barra/liga con la muñeca extendida y sostener, o empujar la muñeca contra una superficie; útil cuando no hay mancuerna. Mismo criterio: por debajo del umbral de dolor.
 >     - Series × sostén: 3–5 × 30–45 s
+> - **Agarre isométrico submáximo** — Apretar un objeto blando (pelota/putty) a intensidad baja-media **sin reproducir dolor**, antebrazo apoyado.
+>     - Series × sostén: 3–5 × 30–45 s
+> - **Prono-supinación isométrica suave** — Sostener la palma arriba y abajo contra resistencia leve sin provocar; prepara el plano del gesto.
+>     - Series × sostén por dirección: 2–3 × 20–30 s
 >
 > **Cadena proximal (hombro y escápula), indolora**
 >
-> - **Manguito rotador — isométricos** — Rotación externa e interna con codo al costado contra pared/banda, sin dolor; aborda déficit proximal frecuente en dolor lateral de codo.
+> - **Manguito rotador — isométricos** — Rotación externa e interna con el codo al costado contra pared/banda, sin dolor; aborda déficit proximal frecuente en dolor lateral de codo (evidencia heterogénea).
 >     - Series × sostén por dirección: 2–3 × 10 s
-> - **Control escapular** — Retracción y descenso escapular suaves, serrato (empuje en protracción) sin cargar la muñeca.
+> - **Control escapular** — Retracción y descenso escapular suaves y empuje en protracción (serrato), sin cargar la muñeca.
 >     - Series × repeticiones: 2 × 10
 >
-> **Movilidad y manejo del dolor**
+> **Movilidad, neurodinámica suave y manejo del dolor**
 >
-> - **Movilidad activa de codo, antebrazo y muñeca** — Flexo-extensión de codo, prono-supinación y muñeca en rango cómodo, **sin llegar al tope ni reproducir dolor**; mantener deslizamiento articular (no es estiramiento pasivo máximo).
+> - **Movilidad activa de codo, antebrazo y muñeca** — Flexo-extensión de codo, prono-supinación y muñeca en rango cómodo, **sin llegar al tope ni reproducir dolor**; conservar deslizamiento articular (no es estiramiento pasivo máximo).
 >     - Series × repeticiones por dirección: 2 × 10
-> - **Agentes y hielo** — Agentes analgésicos antes/después de la sesión y hielo tras el esfuerzo. Dosificación individualizada.
+> - **Deslizamiento neural radial MUY suave (solo si hay componente neural tolerable y SIN déficit motor)** — Movimiento oscilatorio de pequeño rango del nervio radial (sin llevar a tensión ni reproducir síntomas), si el cuadro lo tolera. Si domina el dolor neural/distal (sospecha de túnel radial/PIN), la carga del tendón no lo trata: cribar y derivar. **Contraindicado como provocación ante déficit motor progresivo.** Dosificación individualizada.
+> - **Terapia manual adyuvante (opcional)** — Movilización con movimiento (deslizamiento lateral de Mulligan) durante un agarre indoloro puede abrir una ventana de menor dolor para cargar; es adyuvante de respaldo dispar (ver subsección de terapia manual), no el tratamiento. Dosificación individualizada.
+> - **Agentes y hielo** — Agentes analgésicos antes/después de la sesión y hielo tras el esfuerzo (ver matriz de agentes; no sustituyen la carga). Dosificación individualizada.
 >
 > **🚫 TODAVÍA NO**
 >
-> No agarrar ni apretar fuerte, no cargar con la palma hacia abajo (pronación resistida), no estirar a tope los extensores ni hacer movimientos rápidos/balísticos. Evitar la posición de máxima tensión: codo extendido + agarre fuerte + muñeca extendida. No forzar un deslizamiento neural si el cuadro está irritable.
+> No agarrar ni apretar fuerte, no cargar con la palma hacia abajo (pronación resistida), no estirar a tope los extensores ni hacer movimientos rápidos/balísticos. Evitar la posición de máxima tensión: codo extendido + agarre fuerte + muñeca extendida. No cargar el isométrico **por encima** del umbral de dolor. No forzar un deslizamiento neural si el cuadro está irritable; NUNCA provocar lo neural ante déficit motor progresivo.
 
-- **Criterios para avanzar:** isométrico tolerado sin aumentar el dolor matutino ni la reacción a 24 h; irritabilidad en descenso; gesto provocador controlado en la vida diaria.
+- **Criterios para avanzar:** isométrico tolerado por debajo del umbral de dolor sin aumentar el dolor matutino ni la reacción a 24 h; irritabilidad en descenso; gesto provocador controlado en la vida diaria.
 
 ### RUTA A · TOLERANCIA — carga isotónica lenta y excéntrica (orientativo sem 3–6)
 
-**Protección y manejo de carga:** uso normal; introducir carga lenta en escalones chicos, respetando el semáforo y el síntoma matutino.
+**Protección y manejo de carga:** uso normal; introducir carga resistida lenta en escalones chicos, respetando el semáforo y el síntoma matutino, cargando **dentro de niveles aceptables de dolor** (no suprimir, no por encima del umbral que deja reacción a 24 h). El componente de **ejercicio resistido de los extensores** (isométrico/concéntrico/excéntrico) es el mejor respaldado en epicondilalgia lateral, **pero la dosis óptima NO está definida** en la literatura (Raman 2012; CPG Lucado 2022): el tempo, las series y la frecuencia de abajo son **propuesta orientativa de la clínica (D)**, NO el esquema de carga lenta-pesada (HSR) validado del tendón de Aquiles. **No se adopta** la progresión 15→6 RM de otros tendones; de hecho, un ensayo de factibilidad de carga **lenta pesada** en el codo lateral tuvo mala adherencia (solo 6 de 19 la toleraron, por agravamiento del dolor; Brox 2024), lo que refuerza progresar por tolerancia y no trasladar esquemas pesados de otros tendones.
 
 > **✅ YA PUEDE — ejercicios y dosificación**
 >
-> _Menú de consulta: elegir por déficit y criterios; progresar una sola variable por vez._
+> _Menú de consulta: elegir por déficit y criterios; progresar una sola variable por vez. Variantes por material (liga/FlexBar, mancuerna, cable/máquina) — usar la que esté disponible, no todas a la vez._
 >
-> **Carga lenta del tendón extensor**
+> **Carga resistida lenta del tendón extensor (concéntrico + excéntrico lento)**
 >
-> - **Extensión de muñeca con banda o mancuerna ligera** — Antebrazo apoyado, palma hacia abajo; énfasis en la bajada. Progresar carga en escalones pequeños.
->     - Series × repeticiones: 3 × 15
+> - **Extensión de muñeca con banda, mancuerna ligera o cable** — Antebrazo apoyado, palma hacia abajo; énfasis en la bajada (excéntrico), tempo lento. Progresar carga en escalones pequeños. Variantes: banda elástica, mancuerna corta, polea/cable, o máquina de muñeca si se dispone (no asumir inventario).
 >     - Tempo: 3 s sube / 3 s baja
->     - Frecuencia: 3 días/semana
-> - **Excéntrico aislado de extensores** — Subir asistiendo con la otra mano y bajar lento solo con la mano afectada, si la carga concéntrica aún provoca.
+>     - Series × repeticiones: 3 × 10–15
+>     - Frecuencia: ~3 días/semana con recuperación (o diaria a carga baja según tolerancia)
+> - **Excéntrico aislado de extensores — "Tyler twist" con FlexBar (ruta LATERAL)** — Con la barra de goma: cargar en torsión usando la **mano sana** y descargar lentamente **solo con la mano afectada** (excéntrico aislado de extensores). Es la variante lateral estándar; la torsión inversa ("reverse Tyler twist") es para la epicondilalgia **medial** (flexo-pronadores), no para la lateral (para esa adaptación ver el **protocolo de epicondilalgia medial, H11**). Útil cuando la fase concéntrica aún provoca. Respaldo: ECA pequeño como añadido al tratamiento estándar (Tyler 2010, 21 pacientes), con evidencia posterior mixta (un ensayo de 28 pacientes no halló ventaja del excéntrico aislado); se ofrece como opción dentro de un programa, no como superioridad probada.
+>     - Tempo de descenso: 3–4 s
+>     - Series × repeticiones: 3 × 15
+> - **Excéntrico aislado con mancuerna (alternativa sin FlexBar)** — Subir asistiendo con la otra mano y bajar lento con la afectada; misma lógica.
 >     - Series × repeticiones: 3 × 15
 >     - Tempo de descenso: 3 s
 >
-> **Agarre y antebrazo**
+> **Antebrazo en el plano del gesto**
 >
-> - **Fuerza de agarre progresiva** — Agarre suave a moderado sin reproducir dolor; progresar resistencia.
->     - Series × repeticiones: 3 × 10–15
-> - **Prono-supinación con carga ligera** — Girar la palma con mancuerna corta o palo, antebrazo apoyado; sin dolor.
+> - **Prono-supinación con carga ligera** — Girar la palma con mancuerna corta descentrada, martillo o palo, antebrazo apoyado; sin dolor. Trabaja el antebrazo en el plano del gesto laboral/deportivo.
 >     - Series × repeticiones por dirección: 2–3 × 12–15
+> - **Desviación radial con martillo o mancuerna descentrada** — Movimiento de desviación radial controlado (plano del revés de raqueta / uso de herramienta); carga ligera.
+>     - Series × repeticiones: 2–3 × 12–15
 >
-> **Cadena del hombro y escápula**
+> **Agarre y cadena del hombro/escápula**
 >
+> - **Fuerza de agarre progresiva** — Agarre suave a moderado (pelota/putty/grip trainer) sin reproducir dolor; progresar resistencia. Monitorear con el **agarre indoloro** (ver subsección de dinamometría).
+>     - Series × repeticiones: 3 × 10–15
 > - **Manguito y escápula con banda** — Rotación externa/interna y remo-retracción con banda ligera; base proximal para la carga distal.
 >     - Series × repeticiones por dirección: 2–3 × 10–12
 >
+> **Movilidad y estiramiento (con regla de timing)**
+>
+> - **Estiramiento suave de extensores de muñeca** — Codo extendido + muñeca en flexión con pronación (± desviación cubital) estira el extensor; **esta es también la posición de tensión del tendón**, así que al inicio se hace **indoloro, suave y breve**, con el codo ligeramente flexionado si a codo extendido provoca. Introducir solo cuando la irritabilidad baja; no estirar a tope sobre un tendón reactivo. En la lateral el problema es la **tensión** (no la compresión como en el Aquiles insercional): el estiramiento no se "veta" pero se gradúa por tolerancia.
+>     - Tiempo: 15–30 s, 2–3 repeticiones, indoloro
+>
 > **🚫 TODAVÍA NO**
 >
-> No movimientos rápidos o balísticos, no subir la carga de golpe, no pliometría de brazo ni gesto deportivo/laboral máximo. No entrenar sobre un tendón que empeora a la mañana siguiente.
+> No movimientos rápidos o balísticos, no subir la carga de golpe, no pliometría de brazo ni gesto deportivo/laboral máximo, no estirar a tope. No entrenar sobre un tendón que empeora a la mañana siguiente. No forzar la carga pesada "estilo HSR" que deje reacción a 24 h.
 
-- **Criterios para avanzar:** tolera la carga resistida progresiva sin romper la regla del dolor, con síntoma matutino estable o en mejoría; recupera arco de codo/muñeca sin dolor.
+- **Criterios para avanzar:** tolera la carga resistida progresiva sin romper la regla del dolor, con síntoma matutino estable o en mejoría; recupera arco de codo/muñeca sin dolor; el agarre indoloro mejora o deja de provocar.
 
 ### RUTA A · CAPACIDAD — fuerza, agarre y cadena proximal (orientativo sem 7–10)
 
-**Protección y manejo de carga:** uso normal; aumentar intensidad de forma controlada; medir agarre comparando con el otro brazo.
+**Protección y manejo de carga:** uso normal; aumentar intensidad de forma controlada por tolerancia y respuesta del tendón; medir el agarre (indoloro y, si se dispone, con dinamómetro) comparando con el otro brazo como **referencia, no corte de alta**.
 
 > **✅ YA PUEDE — ejercicios y dosificación**
 >
-> _Menú de consulta: elegir por déficit y criterios; no es una rutina acumulativa._
+> _Menú de consulta: elegir por déficit y criterios; no es una rutina acumulativa. Progresar la carga, no el nº de RM (no hay esquema de RM validado para el codo)._
 >
 > **Fuerza resistida progresiva del tendón extensor**
 >
-> - **Extensión de muñeca resistida progresiva** — Aumentar la carga de forma **gradual, según tolerancia y respuesta del tendón** (semáforo + síntoma matutino), con tempo controlado y énfasis en la bajada. NO hay un esquema de repeticiones/RM fijo validado para el codo (no se adopta la progresión 15→6 RM de los protocolos de carga lenta-pesada de otros tendones): individualizar carga, series y repeticiones. Dosificación individualizada.
+> - **Extensión de muñeca resistida progresiva (mancuerna, banda pesada, cable o máquina)** — Aumentar la carga de forma **gradual, según tolerancia y respuesta del tendón** (semáforo + síntoma matutino), con tempo controlado y énfasis en la bajada. **NO** hay un esquema de repeticiones/RM fijo validado para el codo (no se adopta la escalera 15→6 RM de los protocolos de carga lenta-pesada de otros tendones): individualizar carga, series y repeticiones. Dosificación individualizada.
 > - **Flexo-extensión de codo con carga** — Bíceps/tríceps con mancuerna, rango completo tolerado; integra la carga del brazo.
 >     - Series × repeticiones: 3 × 10–12
 >
-> **Agarre y antebrazo**
+> **Agarre y antebrazo en los planos del gesto**
 >
-> - **Fuerza de agarre** — Comparar con el lado no afectado (dinamómetro si se dispone) y progresar sin reproducir dolor. Aproximar la simetría es una **referencia**, no un corte de alta validado; el contralateral puede no ser una referencia válida (codo dominante, uso asimétrico, lesión previa). Dosificación individualizada.
-> - **Prono-supinación y desviación radial/cubital con carga** — Cargar el antebrazo en los planos del gesto.
+> - **Fuerza de agarre** — Comparar con el lado no afectado (dinamómetro si se dispone; usar el **agarre indoloro** como medida de síntoma —más sensible al cambio— y el **agarre máximo** como medida de capacidad: no son lo mismo) y progresar sin reproducir dolor. Aproximar la simetría es una **referencia**, no un corte de alta validado; el contralateral puede no ser válido (codo dominante, uso asimétrico, lesión previa). Dosificación individualizada.
+> - **Prono-supinación y desviación radial/cubital con carga** — Cargar el antebrazo en los planos del gesto (revés de raqueta, giro de herramienta).
 >     - Series × repeticiones por dirección: 3 × 12–15
 >
 > **Cadena del hombro y escápula**
@@ -2502,15 +3436,20 @@ No se progresa por calendario sino por criterios (respuesta del tendón y del s�
 > - **Fuerza de manguito y escápula** — Progresar manguito (RE/RI), trapecio medio/inferior y serrato; corregir déficit proximal antes de la fase elástica.
 >     - Series × repeticiones por dirección: 3 × 10–12
 >
+> **Movilidad completa**
+>
+> - **Estiramiento de extensores a mayor rango según tolerancia** — Progresar el estiramiento del extensor (codo extendido + flexión/pronación) a rango completo cuando ya es indoloro; sigue graduado por tolerancia.
+>     - Tiempo: 20–30 s, 2–3 repeticiones
+>
 > **🚫 TODAVÍA NO**
 >
 > No gesto deportivo o laboral máximo, no pliometría de brazo sin criterios de fuerza/control, no cargas máximas sobre tendón reactivo.
 
-- **Criterios para avanzar:** fuerza de extensores y agarre aproximándose a la del lado no afectado (referencia, no corte validado; el contralateral puede no estar sano); tolera la carga resistida progresiva sin reacción; cadena proximal controlada.
+- **Criterios para avanzar:** fuerza de extensores y agarre aproximándose a la del lado no afectado (referencia, no corte validado; el contralateral puede no estar sano); tolera la carga resistida progresiva sin reacción; cadena proximal controlada; agarre indoloro cercano a lo funcional.
 
 ### RUTA A · ENERGÍA ELÁSTICA Y GESTO — retorno por etapas (orientativo sem 11+)
 
-**Protección y manejo de carga:** uso normal; introducir velocidad y rebote solo tras tolerar la carga resistida progresiva; volumen antes que intensidad.
+**Protección y manejo de carga:** uso normal; introducir velocidad y rebote solo tras tolerar la carga resistida progresiva; volumen antes que intensidad; el retorno al gesto se grada por etapas (velocidad → carga → complejidad → fatiga), no por fecha. Contabilizar la carga TOTAL (clínica + casa + trabajo + deporte); no sumar todos los ejercicios del menú.
 
 > **✅ YA PUEDE — ejercicios y dosificación**
 >
@@ -2518,18 +3457,65 @@ No se progresa por calendario sino por criterios (respuesta del tendón y del s�
 >
 > **Energía elástica**
 >
-> - **Carga rápida controlada / pliometría de brazo ligera** — Movimientos más veloces con almacenamiento-liberación de energía (p. ej. lanzar-recibir balón ligero), solo tras tolerar la carga resistida progresiva. Progresar volumen antes que intensidad.
+> - **Carga rápida controlada / pliometría de brazo ligera** — Movimientos más veloces con almacenamiento-liberación de energía (p. ej. lanzar-recibir balón ligero, oscilaciones rápidas con FlexBar), solo tras tolerar la carga resistida progresiva. Progresar **volumen (repeticiones/contactos) antes que intensidad**.
 >     - Series × repeticiones: 2–3 × 6–10
+> - **Agarre pesado/sostenido por etapas** — Cargar el agarre a intensidades crecientes (herramientas, raqueta) por etapas, sin reproducir dolor ni reacción a 24 h.
+>     - Dosificación individualizada.
 >
 > **Gesto del deporte o trabajo**
 >
-> - **Simulación del gesto por etapas** — Reproducir el gesto específico progresando velocidad, complejidad, carga y fatiga; supervisado. Dosificación individualizada.
+> - **Simulación del gesto de raqueta/golf por etapas** — Reproducir el gesto específico (revés de tenis, swing de golf) progresando velocidad, complejidad, carga y fatiga; supervisado. Incorporar la educación técnica/material (tamaño de empuñadura, tensión de cuerdas, mecánica del revés) de la subsección de deporte. Dosificación individualizada.
+> - **Simulación del gesto laboral por etapas** — Reproducir herramientas/tareas reales (destornillador, teclado/mouse prolongado, carga manual) por etapas, con las pausas y ergonomía de la subsección de trabajo. Dosificación individualizada.
 >
 > **🚫 TODAVÍA NO**
 >
-> No volver al gesto máximo ni a competencia/trabajo pesado sin cumplir los criterios de retorno (arco completo sin dolor, fuerza aproximada a la del lado no afectado como referencia —no corte validado—, tolerancia a carga pesada + energía elástica sin romper la regla del dolor).
+> No volver al gesto máximo ni a competencia/trabajo pesado sin cumplir los criterios de retorno (arco completo sin dolor, fuerza y agarre indoloro aproximados a la del lado no afectado como referencia —no corte validado—, tolerancia a carga pesada + energía elástica sin romper la regla del dolor).
 
-- **Criterios para avanzar:** cumple criterios de retorno; tolera el gesto por etapas sin reacción a 24 h ni empeoramiento matutino.
+- **Criterios para avanzar:** cumple criterios de retorno; tolera el gesto por etapas sin reacción a 24 h ni empeoramiento matutino. El alta para la vida diaria no equivale a autorización del gesto deportivo/laboral máximo.
+
+### RUTA A · Terapia manual y neurodinámica — adyuvantes a la carga
+
+Adyuvantes, **no** el tratamiento: abren una ventana de menor dolor para poder cargar y moverse; la carga progresiva sigue siendo el motor. El respaldo es **dispar**: la CPG de JOSPT 2022 (Lucado) recomienda la movilización/manipulación articular local del codo para reducir el dolor y mejorar el **agarre indoloro** a corto plazo (y permite movilización cervical/torácica/de muñeca como adyuvante si hay deficiencias en esas regiones), mientras que una revisión Cochrane 2024 encuentra que la terapia manual y/o el ejercicio reducen el dolor y la discapacidad solo **ligeramente** y con **certeza baja**, con efectos **que no se sostienen** a largo plazo; y un consenso de expertos (OPTimisE, Bateman 2021) **excluyó** la terapia manual de su paquete óptimo. Conclusión práctica: usar por tolerancia, integrada a la carga, a corto plazo, no de forma aislada ni prolongada.
+
+| Técnica | Cómo y para qué | Precaución |
+|---|---|---|
+| Movilización con movimiento (deslizamiento lateral de Mulligan) | Deslizamiento lateral del antebrazo sobre el húmero mientras la persona hace un **agarre indoloro**; busca hipoalgesia inmediata y mejora del agarre indoloro para facilitar la carga. Respaldo a corto plazo (CPG 2022; Bisset 2006, fisioterapia de manipulación + ejercicio superior a "esperar"), de magnitud pequeña y no sostenida (Cochrane 2024). | Si reproduce o aumenta el dolor, suspender; no sustituye la carga. |
+| Deslizamiento neural del nervio radial | Oscilaciones suaves de pequeño rango cuando hay componente neural tolerable; descarga mecanosensibilidad. | Si domina el dolor neural/distal (túnel radial/PIN) la carga no lo trata: cribar y derivar. **PROHIBIDO provocar lo neural ante déficit motor progresivo** → derivación. |
+| Masaje/tejido blando, fricción transversa, punción seca | Coadyuvantes puntuales de dolor/tono, solo si pertinentes, cribados y autorizados; punción seca no de rutina. | Sin ventosas ni acupuntura (política del equipo). Ver matriz de agentes. |
+
+### RUTA A · Agarre — dinamometría y progresión (medida de seguimiento, no equivale a Fuerza Sinergia)
+
+El **agarre indoloro** (*pain-free grip*) es una medida de síntoma **más válida y sensible al cambio** que el agarre máximo en epicondilalgia lateral (Stratford 1993: el agarre indoloro y la función indolora fueron las medidas más válidas de cambio, el agarre máximo la menos válida; la CPG 2022 lo usa como desenlace y Vuvan 2020 lo midió como primario): registrarlo como seguimiento. Es distinto del **agarre máximo** (capacidad) y **ninguno equivale a la Fuerza Sinergia 0–10** ni a una prueba isocinética.
+
+- **Qué medir:** (1) *agarre indoloro* = fuerza a la que aparece el primer dolor; (2) *agarre máximo* = fuerza máxima tolerada. **No confundirlos.** Estandarizar siempre la **misma posición de codo** (registrar si es con codo extendido —más provocador— o flexionado) y el mismo dinamómetro, porque el valor cambia con la posición (protocolo ASHT: codo a 90°, antebrazo/muñeca neutros, promediar 3 intentos).
+- **Para qué:** seguir la tendencia semana a semana del agarre indoloro (termómetro de irritabilidad/función) y comparar con el lado no afectado como **referencia, no corte de alta** (el contralateral puede no ser válido: codo dominante, uso asimétrico, lesión previa).
+- **Progresión del agarre como ejercicio:** pelota/putty → grip trainer regulable → agarre con carga/herramienta, siempre **sin reproducir dolor** y respetando la respuesta a 24 h. Un valor alto no autoriza por sí solo el gesto máximo; para demanda alta, medir de forma objetiva o derivar.
+- **Separar de la Fuerza Sinergia 0–10:** la escala clínica Sinergia es comparativa por grupo y lado (referencia = 10); el dinamómetro de mano es una medida aparte, y ni una ni otro equivalen a MRC/Daniels, dinamometría isocinética o LSI. No convertir una en la otra.
+
+### RUTA A · Exposición al trabajo (ergonomía) y al deporte (raqueta/golf/herramientas)
+
+El tendón mejora con **exposición graduada** a su demanda real, no con evitación indefinida. Reintroducir el gesto laboral/deportivo por etapas, cuidando la **posición de máxima tensión** (codo extendido + agarre fuerte + muñeca extendida) y la carga acumulada (volumen × intensidad × frecuencia). Registrar la **tolerancia ocupacional** (cuánto tiempo/carga de la tarea antes de dolor) como medida funcional.
+
+**Trabajo (teclado/mouse, herramientas):**
+- Teclado y ratón en **muñeca neutra**; evaluar ratón vertical/ergonómico y soporte de antebrazo; evitar extensión mantenida de muñeca.
+- **Micro-pausas** frecuentes en tareas repetitivas de agarre/tecleo; fraccionar la carga en lugar de sesiones largas continuas.
+- Herramientas: empuñadura de grosor adecuado (ni muy fina ni muy gruesa), reducir fuerza de prensión innecesaria, considerar herramientas antivibración y alternar tareas.
+- Progresión: volver a la tarea pesada por etapas (duración → carga → repetitividad), vigilando la respuesta matutina y a 24 h.
+
+**Deporte (raqueta, golf):**
+- **Tenis/raqueta:** revisar mecánica del revés (evitar revés a una mano con muñeca inestable si provoca), **tamaño de empuñadura** y **tensión de cuerdas** (cuerdas muy tensas y empuñadura inadecuada aumentan la carga del extensor); progresar peloteo por etapas (volumen antes que potencia).
+- **Golf:** revisar agarre y secuencia del swing; progresar práctica por etapas.
+- No volver a competir/jugar al máximo sin cumplir criterios de retorno; el alta para la vida diaria no equivale a autorización del gesto deportivo máximo.
+
+### RUTA A · Educación de carga, reposo y corticoide
+
+Mensajes clave para la persona y el equipo (sustentan la adherencia y la expectativa realista):
+- **Dolor ≠ daño:** se permite molestia tolerable que no crece durante la carga, siempre que no empeore el síntoma matutino ni la reacción a 24 h. El reposo absoluto desacondiciona el tendón; la estrategia es **modular**, no suprimir, la carga.
+- **Expectativa de tiempo:** la recuperación suele tomar **semanas a meses** de carga bien dosificada; la mejoría es gradual y puede fluctuar. La mayoría de las epicondilalgias laterales tienen buen pronóstico.
+- **Corticoide:** la infiltración de corticoide dio **mejoría más rápida a las 6 semanas pero PEORES resultados y más recurrencia al año** frente a placebo/manejo activo (Coombes 2013: recuperación a 1 año 83% con corticoide vs 96% con placebo; recurrencia 54% vs 12% —≈4×—; añadir fisioterapia no cambió el resultado a 1 año) (Bisset 2006: la infiltración fue mejor a las 6 sem pero la mayoría recayó y a las 52 sem fue peor que la fisioterapia). No es la ruta de carga y puede empeorar el curso a largo plazo; decisión médica informada.
+- **Órtesis (contrafuerza / férula de muñeca):** adyuvante **opcional** de beneficio pequeño y a corto plazo (Shahabi 2020); ensayo individual si se dispone del dispositivo; la fisioterapia tiende a superarla a largo plazo. No sustituye la carga (ver matriz de agentes).
+- **No se traslada el esquema HSR pesado de otros tendones** (no se adopta de forma automática el peldaño pesado final de **~6RM** de la escalera de carga lenta-pesada de Aquiles/rotuliano): la carga lenta pesada de alta intensidad fue mal tolerada en el codo lateral en un ensayo de factibilidad (Brox 2024); la carga se gradúa por tolerancia.
+- **La carga es el tratamiento; los agentes y la órtesis solo acompañan.**
 
 ### RUTA B — reinserción tendón-hueso con anclas (post-operado): qué cambia
 
@@ -2657,9 +3643,11 @@ No certificar el retorno por tiempo ni por una sola prueba aislada; si faltan me
 | Inspección y palpación | Palpar epicóndilo lateral (tendinopatía) frente a punto 3–5 cm distal sobre el supinador (sospecha de túnel radial); descartar calor/tumefacción/derrame. |
 | ROM | Codo (flexo-extensión), antebrazo (prono-supinación) y muñeca (flexo-extensión, desviaciones), activo y pasivo por separado; comparar con el lado sano; registrar dolor al estiramiento pasivo de extensores. |
 | Pruebas de provocación | Extensión resistida de muñeca (Cozen), extensión resistida del dedo medio (Maudsley) y estiramiento pasivo con codo extendido (Mill) para el componente lateral; flexión/pronación resistida para el medial. Reproducción de dolor orienta el tendón; dolor y debilidad distales con extensión del dedo medio y supinación resistida orientan al nervio radial. Aplicar según irritabilidad; evitar provocaciones máximas en cuadro muy irritable. |
-| Fuerza Sinergia 0–10 | Por grupo y lado: extensores de muñeca, flexo-pronadores, agarre (dinamómetro si se dispone), prono-supinadores, y cadena proximal (manguito, escápula). Referencia clínica válida = 10; 5/10 ≈ 50% de esa referencia. No es MRC/Daniels, dinamometría ni LSI; no asumir el contralateral sano. Registrar "no evaluado" y el motivo si la prueba está restringida. |
+| Fuerza Sinergia 0–10 | Por grupo y lado: extensores de muñeca, flexo-pronadores, agarre (dinamómetro si se dispone), prono-supinadores, y cadena proximal (manguito, escápula). Referencia clínica válida = 10. No es MRC/Daniels, dinamometría ni LSI; no asumir el contralateral sano. Registrar "no evaluado" y el motivo si la prueba está restringida. |
 | Cribado neural/cervical | Sensibilidad de la mano, fuerza de extensión de dedos/pulgar (PIN), y cribado cervical (Spurling, dermatomas/miotomas C6–C7) si el patrón sugiere origen neural o referido. |
 | Diagnóstico funcional | Orientado a déficit (irritabilidad, capacidad de carga del tendón, déficit de agarre, déficit proximal, gesto limitado); no autogenerar hallazgos. |
+| Agarre (dinamometría) | **Agarre INDOLORO** (fuerza a la que aparece el 1er dolor; más sensible al cambio) y **agarre MÁXIMO** (capacidad) — **no confundirlos**; con el MISMO dinamómetro y la MISMA posición de codo registrada (protocolo ASHT, 3 intentos promediados). Seguir la tendencia semana a semana y comparar con el lado no afectado como **referencia, no corte de alta**. No equivale a la Fuerza Sinergia 0–10 ni a prueba isocinética. Detalle y progresión en "RUTA A · Agarre — dinamometría y progresión". |
+| Función y tolerancia ocupacional | PROM de seguimiento (**PRTEE** o DASH) si está disponible, para medir dolor/función percibida en el tiempo (la CPG 2022 usa PRTEE/DASH). **Tolerancia ocupacional/deportiva:** tiempo o carga de la tarea provocadora que se aguanta antes de dolor, y respuesta a 24 h. Orienta el retorno por etapas; no autogenerar. |
 
 ### Reglas de dosificación y carga del tendón
 
@@ -2740,6 +3728,68 @@ No autogenerar hallazgos ni tratamientos. Antes de la sesión confirmar órdenes
 **Nota interna (disciplina de evidencia T4):** revisión de literatura dirigida, NO revisión sistemática completa. En esta sesión se verificó la **identidad** (título/autores/revista/año/DOI/PMID) de la CPG 2022, Cullinane 2014 (PMID 23881334; el 23709519 citado antes era otra revisión de epicondilitis lateral/medial), Raman 2012, Coombes 2013 y Shahabi 2020 contra PubMed, y se leyeron **resúmenes/sumarios** — **NO** los textos completos (el PDF de la CPG en orthopt.org/jospt.org no resolvió). Por ello NO se fijan grados de recomendación del CPG. Dosificaciones conservadas del original como **propuesta (B)**: isométrico 5×45 s, isotónico lento tempo 3-3 3×15, ~70% en el operado. **RETIRADO:** la progresión HSR 15→6 RM (extrapolada de otros tendones) y los porcentajes de recurrencia/recuperación del corticoide; el umbral de retorno ≥85–90% se reexpresa como referencia no validada, no como alta. Todo es propuesta para validación de Carlos y, en operados, del equipo quirúrgico. No es autorización para uso clínico/producción ni automatización; preservar seguridadClinica y PROTO_LIB. Mantener bibliografía oculta del lector según convención.
 
 - Guía original Sinergia: "Codo — epicóndilo lateral (codo de tenista), guía master senior" (Carlos Fernando Aranda González, 3 páginas), referencia interna de Drive. Se conservan: clasificación tendinopatía vs reinserción (RUTA A / RUTA B), escalera de carga (isométrico → isotónico lento → energía elástica → gesto), posición de máxima tensión, semáforo ≤3/10, dosis 5×45 s y excéntrico 3-3 3×15, agentes (láser/TECAR atérmica/US pulsado/hielo) y señales de alarma. Se AMPLÍA: diferencial neural (túnel radial/PIN) y cervical, cribado antes de cargar, nota diferenciada de epicondilalgia medial con diferencial de nervio cubital, cadena proximal (hombro/escápula), organización por irritabilidad/tolerancia/capacidad y matriz de agentes/banderas en registro profesional. Se CORRIGE (Rev02): la cita del CPG se fija a la identidad verificada (DOI 10.2519/jospt.2022.0302, PMID 36453071) sin grados; Cullinane y Raman se separan; se retiran las cifras del corticoide y la progresión HSR 15→6 RM; el objetivo ≥85–90% pasa a referencia no validada (T3); el isométrico y la carga resistida se marcan "según respuesta/tolerancia"; se añaden EP, TVP de miembro superior y lesión aguda/fractura-luxación a banderas (T2); la órtesis se marca como ensayo individual si se dispone.
+
+- **CPG — Lucado AM, Day JM, Vincent JI, MacDermid JC, Fedorczyk J, Grewal R, Martin RL. "Lateral Elbow Pain and Muscle Function Impairments." J Orthop Sports Phys Ther. 2022;52(12):CPG1–CPG111.** DOI 10.2519/jospt.2022.0302 · PMID 36453071 · https://pubmed.ncbi.nlm.nih.gov/36453071/ . Identidad VERIFICADA esta sesión (título/autores/revista/año/DOI/PMID; corte de literatura previo a nov-2021). Fuente PRINCIPAL del protocolo. Respalda cualitativamente: ejercicio resistido de muñeca/antebrazo, abordaje de la cadena del miembro superior, uso de **PRTEE/DASH** como desenlace, y la **movilización/manipulación articular local del codo** para dolor y **agarre indoloro** a corto plazo (más movilización cervical/torácica/de muñeca como adyuvante si hay deficiencias regionales; movilización de tejido blando/fricción transversa como opción). **Grados de recomendación NO fijados:** un extracto secundario mostró la movilización articular como grado B, pero el texto completo/tablas de grados NO fue accesible (PDF/host no resuelto); no se afirma lectura íntegra ni se fijan letras de grado (consistente con la política del área). (A/B dirección verificada; grados "solo resumen").
+- **Coombes BK, Wiebusch M, Heales L, Stephenson A, Vicenzino B. "Isometric Exercise Above but not Below an Individual's Pain Threshold Influences Pain Perception in People With Lateral Epicondylalgia." Clin J Pain. 2016;32(12):1069–1075.** DOI 10.1097/AJP.0000000000000365 . Identidad VERIFICADA (resumen). 24 participantes, isométrico de extensión de muñeca (10 × 15 s); una sesión 20% por ENCIMA y otra 20% por DEBAJO del umbral individual de dolor. La carga **por encima** aumentó el dolor durante (DM ~1.0/10) e inmediatamente y a 30 min; la carga **por debajo** NO lo modificó (igual que control); sin cambios en umbral de presión ni agarre indoloro. (B, mecanístico). Sustenta **dosificar el isométrico por debajo del umbral y NO prometer analgesia**; el "~20% / +5% cada 2 sem" del Rev01 se **RETIRÓ** (dato de intensidad no confirmado; CORR §3).
+- **Vuvan V, Vicenzino B, Mellor R, Heales LJ, Coombes BK. "Unsupervised Isometric Exercise versus Wait-and-See for Lateral Elbow Tendinopathy." Med Sci Sports Exerc. 2020;52(2):287–295.** PMID 31425384 · https://pubmed.ncbi.nlm.nih.gov/31425384/ . Identidad VERIFICADA (resumen). 40 participantes; programa isométrico diario no supervisado 8 sem vs esperar. Mejoró PRTEE (SMD ~−0.92, IC −1.58 a −0.26) y el peor dolor a las 8 sem, **pero NO el agarre indoloro ni la percepción global de cambio** (GROC 29% vs 26%); los autores concluyen que, con 1 de 3 desenlaces primarios significativo, **es dudosa su eficacia como tratamiento ÚNICO**. Sustenta el isométrico como **opción, no analgésico garantizado**. (A/B; el detalle fino de % de intensidad NO se afirma — texto completo no leído).
+- **Tyler TF, Thomas GC, Nicholas SJ, McHugh MP. "Addition of isolated wrist extensor eccentric exercise to standard treatment for chronic lateral epicondylosis: a prospective randomized trial." J Shoulder Elbow Surg. 2010;19(6):917–922.** PMID 20579907 (por PubMed) · DOI 10.1016/j.jse.2010.04.041 . Identidad VERIFICADA (revista/año/vol/páginas/muestra/intervención por resumen). ECA pequeño (21 pacientes: 11 excéntrico FlexBar + 10 estándar) con mejoría de todas las medidas al añadir el excéntrico aislado; **evidencia posterior MIXTA** (un ensayo de 28 pacientes no halló ventaja del excéntrico aislado). Las magnitudes "81%/79%" provienen de páginas promocionales y **NO se afirman** (RECHAZADAS). Opción dentro de un programa (B). **Terminología:** "Tyler twist" = cara LATERAL (extensores); "reverse Tyler twist" = MEDIAL (flexo-pronadores).
+- **Bateman M, Saunders B, Littlewood C, Hill J. "Development of an optimised physiotherapist-led treatment protocol for lateral elbow tendinopathy: a consensus study using an online nominal group technique." BMJ Open. 2021;11(12):e053841.** DOI 10.1136/bmjopen-2021-053841 · PMC8712984 . Identidad VERIFICADA (resumen; año corregido a **2021**, no 2022; técnica de grupo nominal, consenso ≥70% OMERACT; 10 fisios + 2 gestores + 3 pacientes). El paquete óptimo consensuado incluyó **consejo/educación, ejercicio terapéutico y órtesis** y **EXCLUYÓ electroterapia, acupuntura y TERAPIA MANUAL**; principio de "cargar dentro de niveles ACEPTABLES de dolor". (C, consenso). El **detalle fino de series/reps del protocolo NO se afirma** (no leído a texto completo); los rangos de dosis del candidato (3×10–15, sostenes isométricos largos) son **propuesta orientativa de la clínica (D)**, coherentes con el principio de carga tolerable, no eficacia probada.
+- **Stratford PW, Levy DR, Gowland C. "Evaluative properties of measures used to assess patients with lateral epicondylitis at the elbow." Physiother Can. 1993;45:160–164.** Identidad VERIFICADA (resumen/citas secundarias). El **agarre indoloro** y la **función indolora** fueron las medidas de cambio MÁS válidas; el agarre máximo, la MENOS válida/sensible. Smidt et al. reportan alta fiabilidad inter-observador de ambos (ICC ~0.97–0.98) y recomiendan el indoloro. Sustenta "agarre indoloro como seguimiento, más sensible que el máximo; no confundirlos". (B; corrige la atribución del Rev01 a "Vicenzino").
+- **Wallis JA, Bourne AM, Jessup RL, Johnston RV, Frydman A, Cyril S, Buchbinder R. "Manual therapy and exercise for lateral elbow pain." Cochrane Database Syst Rev. 2024;(5):CD013042.** DOI 10.1002/14651858.CD013042.pub2 (publicado 28-may-2024; búsqueda a 31-ene-2024; 12 ensayos, 1124 participantes). Identidad VERIFICADA (página Cochrane). **Certeza BAJA:** frente a mínimo/ningún tratamiento, la terapia manual y/o el ejercicio reducen **ligeramente** el dolor y la discapacidad, con poca o ninguna mejoría en calidad de vida ni "éxito"; los beneficios **pueden no persistir** y los datos de eventos adversos son escasos. Sustenta "adyuvante, integrado a la carga, no aislado ni prolongado". La **DM exacta del Rev01 (~−0.53) se RETIRÓ** (no verificada a texto completo; innecesaria).
+- **Coombes BK, Bisset L, Brooks P, Khan A, Vicenzino B. "Effect of corticosteroid injection, physiotherapy, or both on clinical outcomes in patients with unilateral lateral epicondylalgia: a randomized controlled trial." JAMA. 2013;309(5):461–469.** DOI 10.1001/jama.2013.129 · PMID 23385272 · https://pubmed.ncbi.nlm.nih.gov/23385272/ . Identidad y **cifras verificadas (resumen PubMed)**: recuperación/mejoría a 1 año 83% con corticoide vs 96% placebo; recurrencia 54% vs 12% (RR placebo-vs-corticoide ~0.23, dirección coherente); añadir 8 sem de fisioterapia NO cambió el resultado a 1 año (recurrencia 29% con vs 38% sin fisio, NS). (A; resumen). Sustenta el corticoide como peor a largo plazo, educación, no ruta de carga. (Rev02 **restaura** las cifras que el área había retirado, ahora verificadas vía resumen).
+- **Bisset L, Beller E, Jull G, Brooks P, Darnell R, Vicenzino B. "Mobilisation with movement and exercise, corticosteroid injection, or wait and see for tennis elbow: randomised trial." BMJ. 2006;333(7575):939.** PMC1633781 . Identidad VERIFICADA (resumen/editorial). 198 pacientes; a las 6 sem el corticoide fue mejor pero la mayoría recayó (47 de 65 éxitos iniciales recayeron); a las 52 sem la infiltración fue PEOR que la fisioterapia (manipulación de codo + ejercicio); la fisioterapia superó a "esperar" a corto plazo. (A/B; cifras por resumen/editorial, texto completo no leído). Sustenta la MWM + ejercicio a corto plazo y el corticoide peor a largo plazo.
+- **Brox JI, Johnsen SH, Roe Y, Hoksrud AF, Sveinall C, Engebretsen KB. "Heavy slow resistance training, radial extracorporeal shock wave therapy or advice for patients with tennis elbow: a randomised controlled feasibility trial." BMJ Open. 2024;14(12):e085916.** NCT04803825 . Identidad VERIFICADA Y **CORREGIDA** (el Rev01 citó "Sveinall C et al." como 1er autor y un PMCID que no correspondía; el 1er autor es **Brox**). Ensayo de **FACTIBILIDAD** de 3 brazos (carga lenta pesada / ondas radiales / consejo), 60 aleatorizados; **la carga lenta PESADA fue mal tolerada: solo 6 de 19 (32%) la cumplieron, por agravamiento del dolor → "no adecuada para el codo de tenista en la forma probada"**. NO es ensayo de eficacia con potencia; NO afirma superioridad. (B/C, factibilidad). **Refuerza el veto a trasladar el esquema HSR pesado 15→6 RM al codo.**
+- **Shahabi S et al. "The effects of counterforce brace on pain in subjects with lateral elbow tendinopathy: a systematic review and meta-analysis of RCTs." Prosthet Orthot Int. 2020;44(5):341–354.** DOI 10.1177/0309364620930618 · PMID 32284219 . (Ya en el área; identidad verificada). Beneficio pequeño y a corto plazo de la órtesis; adyuvante, ensayo individual, no tratamiento.
+- **Unificación y cross-links con epicondilalgia medial (H11) — Rev.03.** El marco de referencias se **comparte sin duplicar**: la **CPG Lucado 2022** (lateral) es la fuente principal de este lado y la **base de extrapolación** del medial; **Cochrane 2024 (Wallis, CD013042)**, **Coombes JAMA 2013** y **Bisset BMJ 2006** son marco común (terapia manual/ejercicio y corticoide). El excéntrico con FlexBar se nombra igual en ambos lados: **"Tyler twist" = LATERAL/extensores** (Tyler 2010, PMID 20579907, citado aquí) y **"reverse Tyler twist" = MEDIAL/flexo-pronadores** (serie de casos de golfer's elbow, PMID 24944855, citada en H11). Cada lado conserva su **evidencia específica** sin recitar la del otro. Diferencial neural clave **por lado: radial/PIN** en la lateral, **cubital** en la medial. Cross-link **bidireccional**: este protocolo remite a H11 para la adaptación flexo-pronadora y H11 remite aquí para el marco lateral extrapolado.
+
+#### Nota interna (oculta del lector) — aportes, diff y pendientes (H05 Rev.02, ampliación RUTA A)
+
+**Qué cambia Rev.02 respecto a Rev.01 (correcciones de CORR_H05 §3 + T01–T06):**
+- **(§3 valoración)** INTEGRÉ la dinamometría de agarre: la fila de la tabla de valoración pasa de comentario a **fila REAL (AÑADIR, no reemplazar)**, COMPACTA, que remite a la subsección única "RUTA A · Agarre — dinamometría y progresión" → **sin duplicar** (fila = qué registrar; subsección = método + progresión). Añadí una 2ª fila de **función/tolerancia ocupacional (PRTEE/DASH)**. La fila existente de Fuerza Sinergia ya cubre extensores/flexo-pronadores/agarre/prono-supinadores → no se duplica. "Agarre indoloro ≠ agarre máximo" explícito en fila, subsección y fases.
+- **(§3 isométrico / T03 / T06)** ELIMINÉ el "~20% del máximo, +5%/2 sem [verificar]"; queda "por debajo del umbral individual de dolor", anclado en Coombes 2016 (verificado: por debajo no cambia el dolor, por encima lo aumenta). Reforcé "no se promete analgesia" con Vuvan 2020 (verificado: dudoso como tratamiento único).
+- **(§3 diferenciales / T01)** Añadí la **puerta de seguridad de 5 categorías + 3 niveles de actuación** al inicio de ALTA IRRITABILIDAD, y **prohibición explícita** de técnicas neurales provocadoras / pruebas de provocación ante **déficit motor progresivo** (en el texto, en la 🚫 y en la tabla de neurodinámica). Diferenciales (túnel radial/PIN/cervical/articular) ya en "Primero"; no se duplican, se refuerzan.
+- **(§3 progresión)** Enriquecí extensión de muñeca (banda/FlexBar/mancuerna/cable/máquina), excéntrico Tyler twist LATERAL (con corrección vs reverse = medial y nota de evidencia mixta), desviación radial, prono-supinación, agarre progresivo, cadena hombro/escápula, trabajo con herramientas y exposición deportiva (raqueta/golf). Estiramiento con **regla de timing** (posición de tensión → graduar; en la lateral manda la tensión, no la compresión del Aquiles insercional).
+- **(§3 veto HSR / T03)** MANTENGO el veto a la escalera 15→6 RM del codo y lo **refuerzo** con Brox 2024 (HSR pesado mal tolerado en el codo). Rangos de carga resistida = propuesta de la clínica (D), no eficacia.
+- **(Terapia manual)** Reencuadrada con respaldo **dispar** verificado: CPG 2022 la recomienda a corto plazo / Cochrane 2024 certeza baja no sostenida / consenso OPTimisE la excluyó. Adyuvante, no motor.
+
+**Resolución de TODOS los `[verificar]` del Rev01 (T06):**
+- Intensidad isométrico ~20%/+5% → **ELIMINADA** (cifra no confirmada; CORR §3).
+- Frecuencia "3 días/semana (o diaria) [verificar]" → **RESUELTA** como propuesta de la clínica (D); pastilla sin `[verificar]`.
+- Magnitudes/durabilidad MWM [verificar] → **RESUELTAS** cualitativamente (CPG recomienda corto plazo; Cochrane certeza baja no sostenida; Bisset superior a esperar); DM −0.53 RETIRADA.
+- Sveinall identidad [verificar] → **RESUELTA y CORREGIDA**: Brox 2024 BMJ Open 14(12):e085916, NCT04803825; HSR mal tolerado (no "factible/superior").
+- Bisset 2006 cifras [verificar] → **RESUELTAS** (198 pts; 47/65 recaídas; 52 sem peor que fisio) por resumen/editorial.
+- Dosis de consenso Bateman [verificar]/año → **RESUELTA**: año corregido a 2021; detalle fino de reps NO se afirma (texto completo no leído) → rangos quedan como propuesta (D).
+- Tyler magnitudes [verificar] → **RECHAZADAS** (promocionales); identidad verificada; evidencia mixta declarada.
+- Coombes 2013 cifras (retiradas en el área) → **RESTAURADAS y VERIFICADAS** vía resumen PubMed (83% vs 96%; 54% vs 12%).
+- Grado del CPG → **NO se fija** letra de grado (tablas no leídas a texto completo); se declara abiertamente, sin pastilla colgante sobre una instrucción clínica.
+- **Quedan "solo resumen" (NO `[verificar]` colgante sobre instrucción):** ningún texto completo fue accesible (hosts de PubMed/JOSPT/BMJ/Cochrane no resolvieron para PDF íntegro); todas las identidades se verificaron por WebSearch (título/autores/revista/año/DOI-PMID + conclusión del resumen). Se declara "solo resumen" por fuente; no se afirma lectura íntegra de ninguna.
+
+**Pendientes / decisiones humanas para Carlos:**
+1. Dosificación del isométrico: ¿5×45 s del original (D) o sostenes más cortos tipo mecanístico? (se quitó el % de intensidad; queda "por debajo del umbral").
+2. Rangos de carga resistida (3×10–15, ~3 días/sem) como propuesta (D); **veto 15→6 RM mantenido** (reforzado por Brox 2024).
+3. ¿Incorporar las 2 filas nuevas de valoración (agarre dinamometría + PRTEE/tolerancia ocupacional) a la tabla del área? (Rev02 las entrega como "AÑADIR fila" reales).
+4. Coherencia menor (NO tocada, fuera del reemplazo): el peldaño 1 de "La escalera de carga" dice que el isométrico "puede ayudar a bajar el dolor" — suena más analgésico que lo verificado (Coombes 2016: por debajo = sin cambio); sugerir alinear esa frase en una pasada aparte. RUTA B FASE 3 conserva "~70%" (fuera de alcance; si se revisara, mismo criterio de retirar % no confirmado — decisión aparte).
+5. Validar que la nota de epicondilalgia medial del área siga coherente con "Tyler twist (lateral) / reverse (medial)" (no modificada).
+6. Agentes/órtesis y `seguridadClinica`: NO modificados; vetos intactos; órtesis como ensayo individual.
+
+**AUTO-REVISIÓN (hecha):** (a) 4 fases de RUTA A reemplazadas + 4 subsecciones insertadas + 2 filas de valoración AÑADIDAS, todo con anclaje a los `###` reales; RUTA B NO tocada. (b) Cada tarjeta empieza con `> **✅ YA PUEDE…`; cada ejercicio con cifra lleva su sub-lista de píldoras (4–5 espacios); `🚫 TODAVÍA NO` dentro del blockquote; criterios como item fuera del blockquote. (c) **CERO `[verificar]` colgantes** en el texto del lector (todos resueltos/eliminados/resueltos como "solo resumen" en Fuentes). (d) Veto 15→6 RM mantenido y reforzado; isométrico por debajo del umbral, sin promesa de analgesia; prohibición neural ante déficit motor progresivo; agarre indoloro ≠ máximo. (e) Fuentes y nota interna bajo `### Fuentes` (se ocultan); sin HTML inventado; sin PHI.
+
+#### Nota interna (oculta del lector) — Rev.03, deltas aplicados (§4 H05 + transversales)
+
+**Qué cambia Rev.03 respecto a Rev.02 (SOLO deltas; se conserva todo lo bueno de Rev.02):**
+- **(Cierre — equivalencia % de Fuerza Sinergia retirada)** En la separación "agarre vs Fuerza Sinergia 0–10" se quitó "5/10 ≈ 50% de esa referencia, NO 50% de un máximo medido" → queda "referencia = 10"; se conserva la aclaración de que ni el agarre ni el dinamómetro equivalen a MRC/Daniels/isocinética/LSI. Sin cambios a dosis/fases/vetos/semáforos/agentes/`seguridadClinica`.
+- **(Semáforo FINAL — transversal)** La fase de ALTA IRRITABILIDAD ahora fija explícitamente el **modelo institucional conservador final**: Verde 0–3 · Amarillo **>3 hasta 5** · Rojo >5 · **Desconocido = información insuficiente → NO progresar**, con la respuesta a 24 h, "EVA baja NO ignora bandera roja" y la aclaración de que es política conservadora, no umbral validado. El **hueco 3–4** de la tabla BASE (amarillo "4–5/10") y la **fila Desconocido ausente** se corrigen vía `base_patches/H05.md` (NO se toca el semáforo de la RUTA B quirúrgica).
+- **(Cross-links con H11 — §4-6)** Cross-link **bidireccional** explícito a **epicondilalgia medial (H11)** en la puerta de seguridad y en el bullet del excéntrico (Tyler twist LATERAL ↔ reverse Tyler twist MEDIAL). **Unificación de referencias** en Fuentes: CPG Lucado 2022 / Cochrane 2024 / corticoide (Coombes 2013, Bisset 2006) como marco compartido; cada lado cita su evidencia específica (Tyler 2010 PMID 20579907 aquí; golfer's elbow PMID 24944855 en H11). Diferencial neural por lado: radial/PIN (lateral) vs cubital (medial).
+- **(Veto 6RM — §4-1)** Reforzado: se nombra expresamente que NO se adopta de forma automática el **peldaño pesado final de ~6RM** de la escalera de Aquiles/rotuliano (Brox 2024 = mala tolerancia de la carga lenta pesada en el codo). Se mantiene intacto el veto ya presente en Rev.02.
+- **(Analgesia isométrica — §4-2)** Ya conforme en Rev.02 (Coombes 2016 "por debajo del umbral = sin cambio" + Vuvan 2020 "dudoso como tratamiento único"; "sin prometer analgesia"); se propone además alinear el **peldaño 1 de la escalera BASE** ("Puede ayudar a bajar el dolor a corto plazo") en `base_patches/H05.md` (secundario).
+- **(Valoración — §4-3/4)** Ya conforme en Rev.02: **agarre indoloro vs máximo**, **dinamometría si se dispone** (dato de seguimiento, NO equivale a Fuerza Sinergia 0–10 ni se convierte a %/1RM/LSI), **PRTEE/DASH**, **tolerancia ocupacional**; **extensores de muñeca, prono-supinadores** y **demanda funcional del MS** (cadena proximal + ergonomía/deporte).
+- **(Tendinoso vs neural — §4-5)** Ya conforme en Rev.02: puerta de seguridad de 5 categorías + 3 niveles de actuación, diferencial **radial/PIN**, prohibición de técnicas neurales provocadoras ante **déficit motor progresivo**.
+- **(RUTA B)** INTACTA: no se toca ruta quirúrgica, semáforo B, agentes ni `seguridadClinica`; no se levanta ningún veto.
+
+**Verificación científica (§6):** no se añaden cifras nuevas ni dosis/grados inventados; se reusan referencias ya verificadas por **resumen** en Rev.02 (Coombes 2016, Vuvan 2020, Brox 2024, Lucado 2022, Stratford 1993, Shahabi 2020, Cochrane/Wallis 2024, Coombes 2013, Bisset 2006, principio Silbernagel). No se abrió texto completo (hosts bloqueados). Entregables Rev.03: `base_patches/H05.md`, `matriz_rows/H05.md`, `evidencia/H05.md`, `casos_nuevos/H05.md`.
+
+**AUTO-REVISIÓN Rev.03 (hecha):** (a) 5 ediciones quirúrgicas sobre el candidato Rev.02 (semáforo final en ALTA IRRITABILIDAD; cross-link H11 en puerta de seguridad y en excéntrico; 6RM explícito en Educación; bullet de unificación en Fuentes) + esta nota. (b) CERO `[verificar]` colgantes nuevos; sin cifras inventadas. (c) Veto 6RM mantenido/reforzado; isométrico sin promesa de analgesia; neural prohibido ante déficit motor progresivo; agarre indoloro ≠ máximo; dinamometría = dato aparte (no Fuerza Sinergia). (d) RUTA B, agentes y seguridadClinica NO tocados. (e) base_patch documenta la tabla BASE (ANTES→DESPUÉS), no edita el repo.
+
 ## 🖐️ MUÑECA Y MANO — túnel carpiano, De Quervain, radio distal, escafoides, TFCC, dedo en gatillo, rizartrosis
 
 ### Seguridad clínica transversal (agentes físicos / implantes / SDRC)
@@ -4403,6 +5453,1158 @@ No autogenerar hallazgos ni tratamientos. Antes de la sesión, confirmar órdene
 
 **Nota interna (Rev02):** revisión de literatura dirigida, no revisión sistemática completa. Sin acceso web en esta sesión: no se abrió el texto completo de ningún artículo; se usan solo los enlaces de identidad verificada por el laboratorio y lo demás queda como no verificado. **Citas/cifras retiradas por no verificables (T4):** se retiró el DOI `10.3310/FXII0508` y el enlace `NBK578366` de FASHIoN (se dejó la fuente primaria de sciencedirect, S0140673618312029, para no confundirla con un comentario/corrección de PubMed); se **retiró por completo de la bibliografía activa el "PhysioFIRST RCT"** (`PMC13479264`, identificador no verificable) — el mensaje que sostenía (el fortalecimiento dirigido de glúteo/control lumbopélvico mejora dolor y fuerza) se conserva como **propuesta clínica (B)**, no como evidencia citable; se retiró el enlace springer `10.1007/s40141-026-00548-3` y las cifras finas de FADIR (sens/esp) y de retorno al deporte (tasas/tiempos), dejando solo el enunciado cualitativo. **Correcciones de seguridad de esta Rev02** (no estirar cápsula anterior ni combinar extensión + RE tras cierre/plicatura/displasia/microinestabilidad; retirar la frase ambigua «rotación interna de 20° a 90°»; separar NWB/toque de pie/% de carga; reiterar la restricción de flexores/SLR activos) están basadas en el **conflicto interno del propio documento y en la orden quirúrgica**, NO son dosis ni grados demostrados por una fuente — se presentan como política conservadora (D) y decisión del cirujano (C). Dosificaciones, semáforo, rangos por fase y ventanas son propuestas para validación de Carlos y del equipo quirúrgico. No es autorización para uso clínico/producción ni automatización; preservar seguridadClinica y PROTO_LIB. Mantener la bibliografía en la fuente maestra, oculta del lector según convención.
 - Guía original Sinergia: Guia_Master_Labrum_Cadera_SemanaSemana.pdf (3 páginas), referencia interna de Drive. Se conservan las dos rutas (conservador y post-artroscopia), la línea de tiempo del operado, el semáforo, los agentes físicos por fase, los criterios de retorno y las señales de alarma. Se elevó a registro profesional, se separó la morfología cam/pincer y los procedimientos. **Cambios Rev02:** en RUTA B SEM 3–6 se eliminó el permiso genérico de «estiramientos de cápsula anterior/flexores/ITB» y se sustituyó por «movilidad y flexibilidad en rango autorizado» con el veto de cápsula anterior y de extensión + RE tras cierre/plicatura capsular/displasia/microinestabilidad hasta autorización específica (repetido en TODAVÍA NO, tabla de rutas, ligas, progresión y criterios); en SEM 0–3 se retiró la frase ambigua «rotación interna de 20° a 90°» y se remite al límite EXACTO del cirujano por dirección; se separó la descarga en NWB/toque de pie/% de carga (el «30%» no equivale a pie-a-piso) y se quitó el plazo universal de ~6 semanas condral; se marcaron como del original —no universales— las ventanas de ~4 sem sin flexores/SLR activos y de 30 min sentado; se reiteró la restricción de flexión activa/SLR (y activación indirecta) mientras siga vigente y la protección capsular aunque no duela; se separó desbridamiento de reparación; se afinó el semáforo (T1) y la conducta ante TVP (T2); los cuestionarios iHOT/HOS/HAGOS se usan por objetivo, no como corte de alta (12.4–12.6/T3).
+## 🕺 CADERA — tendinopatía glútea (glúteo medio/menor) / síndrome doloroso del trocánter mayor (GTPS)
+
+Clínica Sinergia · MASTER SENIOR · candidato clínico para revisión (Rev.03), 2026-12-22. Consulta profesional; **no** es prescripción automática ni autorización por fecha. Aplicable a adultos. La **carga progresiva es el tratamiento** (fortalecer el abductor y recuperar el control de la aducción en tareas funcionales) y la **educación de manejo de carga** es intervención de **primera línea** con evidencia directa; los agentes físicos (láser, TECAR, ondas de choque) solo acompañan, no sustituyen al ejercicio. Lo PRIMERO es una **puerta de seguridad**: distinguir la **tendinopatía glútea / GTPS** de otras causas de dolor lateral de cadera (**bursopatía** trocantérica aislada, **patología intraarticular de cadera** —artrosis, labrum/pinzamiento FAI—, **dolor lumbar referido**, **desgarro parcial o completo** del glúteo, **fractura por estrés del cuello femoral**), porque el manejo cambia y algunas son derivación. El concepto rector es la **COMPRESIÓN**: el tendón del glúteo medio/menor se aplasta contra el trocánter mayor en **aducción de cadera** (cruzar piernas, dormir sobre el costado, "colgarse de una cadera" al estar de pie, estiramientos de banda iliotibial/piriforme) — por eso la **educación anti-compresión** y el trabajo de abducción/control pélvico en rango **neutro** son el inicio, no el estiramiento. El termómetro más fiable es el **dolor o la rigidez de la mañana siguiente** y el **dolor al apoyar en una pierna / al acostarse sobre el lado**: si amanece peor, hubo sobrecarga aunque durante el ejercicio no doliera. Se progresa por **criterios, no por calendario** (M1–M5 son orientativos). **No todo paciente requiere carga pesada, pliometría ni carrera**: la evidencia directa (ensayo LEAP, Mellor 2018) respalda **educación + ejercicio progresivo de abductores a cargas moderadas con control funcional de la aducción**; la carga lenta pesada (HSR) del glúteo es **adaptación** (tolerable en un estudio de factibilidad sin grupo control, no probada superior) y las fases de impacto/deporte aplican **solo a quien necesita ese nivel funcional** (ver niveles de retorno). El **desgarro reparado quirúrgicamente** es una **ruta aparte** donde **manda el equipo tratante** (cirujano) sobre carga, rango, abducción resistida y tiempos; no se le traslada el cronograma de tendinopatía. Las dosis son propuestas del laboratorio, no un paquete validado en ensayos; requieren visto bueno de Carlos.
+
+> **📋 Encuadre**
+>
+> **🎯 Indicaciones (cuándo aplica):** adulto con dolor lateral de cadera sobre el trocánter mayor, de inicio gradual, que empeora al **acostarse sobre ese lado**, al **estar de pie "colgado" de una cadera**, al cruzar las piernas, al subir escaleras o tras caminar; dolor a la palpación del trocánter y/o reproducción con el apoyo en una sola pierna y la abducción resistida. Cuadro compatible con tendinopatía del glúteo medio/menor (GTPS), sin desgarro mayor ni bandera roja.
+>
+> **⛔ Cuándo NO / derivar:** debilidad marcada de abducción o Trendelenburg franco de inicio (sospecha de **desgarro** → valoración/imagen); dolor inguinal profundo con la carga/impacto en población de riesgo (sospecha de **fractura por estrés del cuello femoral** → no cargar, no provocar con saltos, derivar urgente el mismo día); dolor que baja por la pierna con síntomas neurológicos (referido lumbar/radicular); cadera caliente, roja, con fiebre y rechazo a cargar (**cadera séptica** → urgencia); tendón reparado (ruta del equipo tratante).
+>
+> **⚠️ Precauciones:** evitar la **compresión en aducción** al inicio (no cruzar piernas, no dormir sobre el lado, almohada entre rodillas, no estirar banda iliotibial/piriforme en aducción); progresar por respuesta a 24 h y rigidez matutina, una variable a la vez; prótesis de cadera o material de osteosíntesis frecuentes a esta edad → vetos de agentes térmicos sobre el implante.
+
+### Primero — puerta de seguridad: clasificar antes de cargar (qué es GTPS y qué proteger)
+
+**Antes de elegir cualquier ejercicio o dosis**, clasificar el cuadro en una de cinco categorías y actuar según el nivel que corresponda. Una EVA baja NO significa que sea seguro cargar el tendón; una prueba clínica negativa aislada NO descarta una lesión importante.
+
+| Categoría | Qué es | Conducta |
+|---|---|---|
+| 1 · Tendinopatía glútea / GTPS compatible, sin señales de alarma | Dolor lateral sobre el trocánter, gradual, mecánico, fuerza de abducción esencialmente conservada | Esta ruta (educación anti-compresión + carga progresiva por criterios). |
+| 2 · Lesión aguda o sospecha de **desgarro parcial** | Dolor tras caída/sobrecarga brusca, debilidad de abducción leve-moderada, eco/RM sugestiva | **No** usar automáticamente las fases del tendón intacto; restricciones **individualizadas**; confirmar extensión por imagen; coordinar con el médico. |
+| 3 · **Rotura completa o avulsión** | Debilidad marcada de abducción, Trendelenburg franco, brecha palpable | **No cargar como tendinopatía**; proteger y **derivar** para valoración/imagen; la decisión quirúrgica la toma el equipo tratante. |
+| 4 · Rehabilitación **postquirúrgica** (reinserción del glúteo) | Tendón reparado, abierta o endoscópica | **Ruta aparte**: manda el equipo tratante (rango, apoyo, resistencia, estiramiento, tiempos). |
+| 5 · Otra patología / derivación | **Patología intraarticular de cadera** (artrosis, lesión del labrum / pinzamiento femoroacetabular, cuerpos libres), **dolor lumbar referido/radicular**, **fractura por estrés del cuello femoral**, cadera séptica, sospecha de TVP | Valorar/derivar según el hallazgo; no tratar como tendón. |
+
+**Tres niveles de actuación (explícitos):** **(A) Emergencia inmediata** — compromiso neurovascular, embolia pulmonar, cadera séptica con deterioro general → atención urgente / **911** si hay riesgo vital. **(B) Suspender y derivar para valoración prioritaria el MISMO día** — sospecha de fractura por estrés del cuello femoral, rotura completa, déficit neurológico progresivo, sospecha de TVP estable. **(C) Reevaluar, ajustar carga y coordinar valoración cuando corresponda** — reacción a 24 h que escala, falta de progreso, rigidez matutina/dolor nocturno crecientes. **No** realizar pruebas de carga, saltos o maniobras provocadoras ante sospecha de fractura, rotura o compromiso neurovascular. **No** usar el signo de Homans para excluir TVP.
+
+El "síndrome doloroso del trocánter mayor" (GTPS) es hoy, en la mayoría de los casos, una **tendinopatía del glúteo medio y/o menor** en su inserción en el trocánter mayor (con o sin bursa secundaria), **no** una bursitis aislada. Registrar: lado, tiempo de evolución, cómo empezó (cambio de carga, caminatas largas, nuevo ejercicio, caída sobre la cadera), qué lo agrava (acostarse sobre el lado, estar de pie "colgado" de una cadera, cruzar piernas, escaleras, correr), carga semanal reciente, calzado/superficie, y antecedentes (menopausia, metabólico, dolor lumbar, cirugía o prótesis de cadera, corticoides, quinolonas). GTPS **predomina en mujeres de mediana edad** (en el estudio poblacional MOST, odds ~3.4 veces frente a varones); **no es exclusiva de posmenopáusicas** (es un mito del cuadro); el OR ~3.4 es una cifra de resumen, pendiente de cotejo a texto completo.
+
+| Presentación / diferencial | Cómo se distingue y qué proteger |
+|---|---|
+| **Tendinopatía glútea / GTPS** (esta ruta) | Dolor lateral **sobre el trocánter mayor**, gradual, peor al **acostarse sobre el lado**, al estar de pie cargando una cadera, al cruzar piernas, escaleras y tras caminar. Dolor a la palpación del trocánter; dolor reproducido al **apoyar en una sola pierna** y con la **abducción resistida**. Abducción puede doler pero la fuerza se conserva en lo esencial. Ruta: carga progresiva + educación anti-compresión (M1–M5). |
+| Bursopatía trocantérica (bursitis aislada) | Antes se asumía como la causa; hoy la bursa suele ser **secundaria** a la tendinopatía, no el motor del cuadro. Manejo base igual (descompresión + carga); evitar centrar el tratamiento solo en "desinflamar la bursa". |
+| **Patología intraarticular de cadera** (artrosis / labrum / pinzamiento FAI / cuerpos libres) | Dolor más **inguinal/profundo** (ingle, "en C"), rigidez, **ROM de cadera limitado/doloroso** (sobre todo **rotación interna** y flexión + rotación interna/FADIR), dolor con carga articular; a veces bloqueo/chasquido doloroso (cuerpos libres) o pinzamiento con la flexión profunda. No es dolor lateral puro sobre el trocánter. → valorar imagen/derivar si domina. |
+| Dolor referido lumbar / radicular | Dolor que **baja por la pierna**, cambia con posturas lumbares, con síntomas neurológicos (hormigueo, debilidad por raíz). Explorar columna y tensión neural; no tratar como tendón. |
+| **Desgarro del glúteo — parcial** | Dolor tras caída/sobrecarga, **debilidad de abducción leve-moderada**; eco/RM sugestiva. Si se confirma y se autoriza manejo conservador → restricciones **individualizadas** (no las fases del tendón intacto); coordinar con el médico. (BANDERA si hay debilidad marcada) |
+| **Desgarro del glúteo — completo / avulsión** | **Debilidad marcada de abducción**, **Trendelenburg franco** de inicio, dolor con rotación externa resistida; puede seguir a caída. Sospecha → **derivar/valorar imagen**, no cargar como tendinopatía. (BANDERA) |
+| **Fractura por estrés del cuello femoral** | Dolor **inguinal profundo con la carga/impacto**, en población de riesgo (corredoras, tríada de la atleta, corticoides, baja densidad ósea). **No cargar, no provocar con saltos**; suspender y derivar para imagen el mismo día. (BANDERA) |
+| Cadera en resorte (coxa saltans) | Chasquido/resorte lateral (banda iliotibial) o interno (iliopsoas) con el movimiento; puede coexistir. Manejo de control de carga/técnica. |
+| Meralgia parestésica | **Ardor/parestesia** en cara anterolateral del muslo (nervio femorocutáneo lateral), **no** dolor mecánico sobre el trocánter. No es tendón. |
+
+**Pruebas orientativas (ningún test aislado diagnostica; la combinación clínica manda):** **no** se diagnostica por la palpación sola ni por el apoyo monopodal de 30 s aislado. La revisión sistemática con metanálisis de Kinsella 2024 (15 tests, 6 estudios, muestras pequeñas) concluye que la mayoría de las pruebas tienen **alta especificidad pero sensibilidad baja-moderada**, que la **palpación aislada es insuficiente** para el diagnóstico y que la **combinación de palpación trocantérica + abducción resistida** (y agrupar pruebas en secuencia) **mejora la probabilidad diagnóstica**; reconoce limitaciones metodológicas. En el estudio de Grimaldi 2017 (65 pacientes, RM de referencia): la **palpación del trocánter** es la prueba más **sensible** y con la **razón de verosimilitud negativa más baja (LR− ≈ 0.43)** → si NO duele a la palpación, hace poco probable la tendinopatía (útil para descartar); el **dolor al apoyarse 30 s en una sola pierna (single-leg stance)** es muy **específico** (sensibilidad ~38 %, especificidad ~100 %); **palpación positiva + dolor en apoyo monopodal** da un **LR+ ≈ 12.2** (probabilidad post-test ~98 %; intervalos de confianza pendientes de cotejo a texto completo, cifras tomadas de resúmenes verificados). Un test de palpación negativo ayuda a descartar; la combinación palpación + apoyo monopodal / abducción resistida positiva ayuda a confirmar; un single-leg stance negativo aislado **no** descarta. La imagen (RM/eco) **descarta rupturas y otros diagnósticos**, pero hay tendinopatía en RM en personas **sin dolor**: no decide la progresión ni "estadifica" la carga.
+
+**Tensión vs compresión (clave del protocolo):** el tendón del glúteo medio/menor se **comprime contra el trocánter mayor en aducción de cadera**; la combinación de **compresión + tensión alta** es la más lesiva. Pesa sobre todo la **aducción MANTENIDA** (sostenida en el tiempo): dormir toda la noche sobre el lado, permanecer sentado con las piernas cruzadas, estar de pie largo rato "colgado de una cadera" o un estiramiento sostenido en aducción comprimen el tendón de forma prolongada y son **más provocadores que un cruce de piernas breve**. Por eso se revisa de forma explícita la **tolerancia al decúbito lateral** (cuánto tiempo aguanta acostado sobre el lado afectado —o sobre el sano sin almohada— antes de despertar o tener que cambiar de postura) como medida de irritabilidad y de progreso. Posiciones de **compresión a evitar al inicio**: cruzar las piernas (sentado o de pie), dormir **sobre el lado** (el de abajo se comprime directo; si se duerme sobre el lado sano, la pierna de arriba **cae en aducción** y también comprime → por eso **almohada entre las rodillas**), estar de pie "colgado de una cadera" (dejar caer la pelvis en aducción), sentarse con las rodillas juntas en asiento bajo, y los **estiramientos de banda iliotibial/piriforme en aducción**. La **tensión** (abducción activa/resistida) es terapéutica cuando se dosifica, empezando en **rango neutro** (sin aducción). La tolerancia a la aducción se recupera **progresivamente**: limitar la compresión al inicio **no es un veto permanente**. Educación anti-compresión = pilar de la fase inicial.
+
+### Semáforo del dolor (semáforo institucional unificado) y respuesta a 24 h
+
+Propuesta clínica unificada para este protocolo (misma que en el resto del lote), pendiente de aprobación. Aplica al **tendón irritado (tendinopatía/GTPS)**; **no** se usa para "probar" un tendón reparado ni para descartar complicaciones. Se permite **molestia tolerable durante la carga** siempre que se normalice y que **no aumente la rigidez matutina ni el dolor al acostarse sobre el lado**. **Manda el criterio cualitativo** (molestia **no creciente**, técnica y función conservadas, respuesta a 24 h, rigidez matutina, dolor nocturno al apoyar el lado), no el número aislado: los cortes son una propuesta conservadora, no un permiso automático por EVA. **Las banderas rojas prevalecen** sobre cualquier color.
+
+| Nivel | Decisión |
+|---|---|
+| VERDE ≤3/10 | Molestia leve tolerable **no creciente** durante la carga, técnica/función conservadas, que cede a su nivel previo en 24 h, **sin más rigidez matutina** y **sin más dolor nocturno al acostarse sobre el lado**. Mantener o progresar **una sola** variable si cumple criterios. |
+| AMARILLO >3–5/10 | Molestia tolerable y no creciente que tarda en irse o reacción leve a 24 h. Mantener la carga, **no subir automáticamente**, repetir la semana y reevaluar respuesta matutina y nocturna; si empeora al día siguiente, reducir carga y reevaluar. |
+| ROJO >5/10 o deterioro | Dolor alto durante o después, **la rigidez matutina o el dolor al acostarse sobre el lado empeoran**, pérdida de función, compensaciones, nueva debilidad/inflamación, o el síntoma dura más de 24 h: suspender el estímulo provocador, bajar un escalón de carga y reevaluar en 48–72 h. Debilidad nueva de abducción, dolor inguinal profundo con carga o signos de alarma exigen derivación aunque el EVA sea bajo. |
+| ESTADO DESCONOCIDO | Si no se conoce la respuesta a 24 h (sesión nueva, ejercicio nuevo, primera carga), **NO** clasificar como verde ni autorizar progresión: mantener, observar la mañana siguiente y decidir después. |
+
+El **modelo de monitoreo del dolor** (Thomeé / Silbernagel) permite molestia que **vuelve a su nivel basal a la mañana siguiente y no escala semana a semana** (regla cualitativa, verificada); el **umbral numérico varía entre adaptaciones** (algunas aceptan hasta ~5/10 en la carga, otras ≤3/10) y **no hay un corte único validado**. El corte **verde ≤3/10** es la **política institucional conservadora unificada de Sinergia** (D), no un número del modelo original. Su aplicación a GTPS es (B) extrapolación razonada; se conserva la **rigidez matutina y el dolor nocturno al apoyar el lado como termómetros principales**. Este semáforo **no se aplica** a la ruta reparada.
+
+### Línea de tiempo — hitos orientativos (tendinopatía / GTPS)
+
+Las semanas son guía; **se avanza por criterios, no por fecha**. En GTPS la mejoría clínica suele tardar **semanas a meses**; en el ensayo de referencia (LEAP) el beneficio de educación + ejercicio ya era claro a las **8 semanas** y se mantenía a las 52. Las fases M3–M5 (fuerza pesada, impacto, carrera/deporte) **solo aplican a quien necesita ese nivel funcional**.
+
+| Ventana | Hito |
+|---|---|
+| M1 · SEM 1–2 | Calmar irritabilidad, **educación anti-compresión**, isométricos de abducción en **neutro**. |
+| M2 · SEM 3–6 | Carga lenta en cadena cerrada y **control pélvico** (sin aducción); introducción de abducción cargada; **apoyo unipodal y reentrenamiento de escaleras** con control de pelvis. |
+| M3 · SEM 7–12 | **Fuerza de abductores** (carga lenta pesada si se requiere), progresión a unilateral/de pie. |
+| M4 · SEM 13–18 | **Control dinámico de la aducción** y energía elástica (impacto bajo, más tardío por la compresión). |
+| M5 · SEM 19–24 | Readaptación: carrera, pendientes, cambios laterales, gesto; **marcha sin Trendelenburg** (solo si el objetivo lo exige). |
+
+### SEM 1–2 · M1 — Calmar la irritabilidad, educación anti-compresión e isométricos en neutro
+
+**Apoyo / muletas:** Marcha normal. No se requiere descarga; sí **modular las posturas y cargas que comprimen** (aducción) sin reposo absoluto.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa._
+>
+> **Educación anti-compresión (el pilar de esta fase)**
+>
+> - **Higiene de posturas** — No cruzar las piernas (sentado ni de pie); al dormir, **de espaldas o sobre el lado sano con una almohada firme entre las rodillas** para que la pierna de arriba no caiga en aducción (si duele sobre el lado afectado, no dormir sobre él); de pie, **peso repartido en ambos pies** sin "colgarse de una cadera"; evitar asientos muy bajos con rodillas juntas. Es intervención de primera línea, no un consejo accesorio. Dosificación individualizada.
+>
+> **Carga del tendón — isométricos de abducción en neutro**
+>
+> - **Isométrico de abducción de cadera en neutro** — De pie empujando el muslo contra una pared/banda, o acostado de espaldas empujando contra un cinturón/banda, manteniendo la cadera en **neutro o leve abducción (nunca en aducción)**; contracción sostenida submáxima tolerable. **Opción**, no obligatorio; **no se promete efecto analgésico** (evidencia mixta) — usar según respuesta a 24 h.
+>     - Series × tiempo: 5 × 30–45 s
+>     - Intensidad: submáxima tolerable (esfuerzo moderado, **no** máximo; no es % de 1RM medido)
+>     - Descanso entre series: ~1–2 min
+>     - Frecuencia: diaria o días alternos
+>
+> **Capacidad del resto de la cadena**
+>
+> - **Fuerza de core, cuádriceps y pierna sana — mantenimiento** — Trabajo que no provoque el tendón (sin posiciones de aducción); conservar la capacidad del miembro. Dosificación individualizada.
+>
+> **🚫 TODAVÍA NO**
+>
+> No correr, saltar ni hacer cambios laterales. No **estiramientos de banda iliotibial ni de piriforme en aducción** (comprimen el tendón). No **side plank / plancha lateral** con la cadera inferior en aducción si está irritable. No dormir sobre el lado afectado. No "colgarse de una cadera" de pie. No romper la regla del dolor matutino/nocturno.
+
+- **Criterios para avanzar:** Dolor controlado en vida diaria, isométrico de abducción tolerado sin aumento de rigidez matutina ni de dolor al acostarse sobre el lado, y educación anti-compresión aplicada.
+
+### SEM 3–6 · M2 — Carga lenta en cadena cerrada y control pélvico (introducción)
+
+**Apoyo / muletas:** Marcha normal.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa._
+>
+> **Carga lenta en cadena cerrada / control pélvico (sin aducción)**
+>
+> - **Puente de glúteo (bipodal → progresar a unipodal)** — Tumbado boca arriba, elevar la pelvis con tempo lento; mantener las rodillas a la anchura de la cadera (sin dejar caer en aducción). Progresar a una pierna cuando lo tolere. Trabaja glúteo mayor/medio en cadena cerrada sin comprimir.
+>     - Tempo: 3 s sube / 3 s baja
+>     - Series × repeticiones: 3 × 10–15
+>     - Frecuencia: 3 veces/semana
+> - **Sentarse-pararse (sit-to-stand) controlado** — De una silla, levantarse y sentarse con tempo lento, rodillas alineadas sobre los pies (sin valgo/aducción). Carga funcional de glúteo y cuádriceps.
+>     - Tempo: 3 s / 3 s
+>     - Series × repeticiones: 3 × 10–12
+> - **Abducción de cadera con banda, de pie, en neutro** — De pie, llevar la pierna en **abducción** contra una banda ligera **desde neutro hacia afuera** (sin cruzar la línea media / sin aducción). Controlar la pelvis (no "colgarse").
+>     - Tempo: controlado
+>     - Series × repeticiones: 3 × 12–15
+>     - Frecuencia: 3 veces/semana
+> - **Ascenso/control pélvico ("hip hike") controlado** — De pie sobre la pierna afectada en un escalón bajo, **subir la hemipelvis contraria** con el glúteo (sin dejarla caer en aducción); enseña control pélvico en apoyo monopodal. Empezar bajo.
+>     - Series × repeticiones: 3 × 8–10/lado
+> - **Step-up bajo / sentadilla a caja** — Subir a un escalón bajo o sentadilla a cajón con control del valgo; progresar altura por tolerancia.
+>     - Tempo: 3 s / 3 s
+>     - Series × repeticiones: 3 × 8–12
+> - **Subir y bajar escaleras con control (reentrenamiento del gesto)** — Escaleras = tarea cotidiana provocadora en GTPS (demanda de abductor en apoyo monopodal con control de la pelvis). Empezar con pocos escalones y barandal si hace falta, **sin dejar caer la pelvis en aducción** al apoyar; progresar número de escalones y luego quitar el apoyo de la mano. Reintroducir el **bajar** (más excéntrico/compresivo) una vez tolerado el subir.
+>     - Series × repeticiones: 2–3 × 6–10 escalones/lado (orientativo)
+>     - Frecuencia: 2–3 veces/semana o integrado en la vida diaria
+>
+> **🚫 TODAVÍA NO**
+>
+> No abducción en **aducción** ni cruzar la línea media con carga. No side plank en aducción. No correr ni saltar. No subir carga de golpe. No progresar si empeora la rigidez matutina o el dolor nocturno al apoyar el lado.
+
+- **Criterios para avanzar:** Tolera el volumen de carga lenta sin reacción a 24 h, control pélvico iniciado (menos "caída" en aducción en apoyo monopodal), sin aumento de rigidez matutina. _(Los agentes físicos analgésicos, si se usan, van en la matriz de agentes; no son parte de la tarjeta de ejercicio.)_
+
+### SEM 7–12 · M3 — Fuerza de abductores (carga lenta pesada si se requiere), unilateral / de pie
+
+**Apoyo / muletas:** Marcha normal.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa. La carga pesada es para quien necesita más capacidad (trabajo físico, deporte); no es obligatoria para recuperar la vida diaria._
+>
+> **Fuerza de abductores (progresiva; carga lenta pesada opcional)**
+>
+> ⚠️ _El esquema de **carga lenta pesada / HSR** que sigue (tempo 3-3, 15RM → 8–12RM) es una **adaptación / propuesta institucional (nivel B/D) extrapolada** del HSR de otros tendones (rotuliano/Aquiles) y de un estudio de factibilidad de glúteo sin grupo control (Grigat 2025); **no es evidencia directa**. La evidencia directa en GTPS (ensayo LEAP, Mellor 2018) es de **educación + ejercicio progresivo de abductores a cargas MODERADAS que el paciente tolera**, no de este esquema pesado. Presentar como opción, no como estándar probado._
+>
+> - **Abducción de cadera cargada (máquina abductora / cable / banda pesada / tobillera)** — Abducción desde neutro hacia afuera con carga creciente; tempo lento; subir el peso **en escalones pequeños, nunca de golpe**; de pie o en máquina sentada (si la máquina parte de aducción profunda, limitar el rango inicial para no comprimir). Es la carga de tensión dirigida al glúteo medio/menor.
+>     - Tempo: 3 s sube / 3 s baja
+>     - Progresión de carga: de 3 × 12–15 (≈15RM) hacia 3–4 × 8–12 (≈8–12RM) según capacidad **(dosis extrapolada/propuesta institucional B/D, no validada en GTPS; ver aviso arriba)**
+>     - Frecuencia: 2–3 veces/semana
+> - **Zancada / split squat (apoyo dividido)** — Carga unilateral de glúteo y cuádriceps con control del valgo; mancuernas o barra; progresar carga con técnica.
+>     - Tempo: 3 s / 3 s
+>     - Series × repeticiones: 3 × 8–12
+> - **Peso muerto a una pierna (RDL unilateral)** — Bisagra de cadera a una pierna para glúteo mayor/medio y control pélvico; mancuerna/kettlebell; mantener la pelvis nivelada (sin dejarla caer en aducción).
+>     - Tempo: 3 s / 3 s
+>     - Series × repeticiones: 3 × 8–10/lado
+> - **Step-up alto / subida a escalón con carga** — Progresar altura y carga; control del valgo y de la pelvis en el apoyo.
+>     - Series × repeticiones: 3 × 8–10/lado
+> - **Puente de glúteo con carga / empuje de cadera (hip thrust)** — Cadena cerrada pesada para glúteo mayor; rodillas a la anchura de la cadera.
+>     - Tempo: 3 s / 3 s
+>     - Series × repeticiones: 3 × 8–12
+>
+> **Capacidad de la cadena**
+>
+> - **Fuerza de cuádriceps, isquios y core** — Sentadilla, bisagra y trabajo de tronco según déficit, para sostener la futura carrera (si aplica); sin provocar el tendón.
+>     - Series × repeticiones: 2–3 × 8–12
+>
+> **🚫 TODAVÍA NO**
+>
+> No pliometría, carrera ni cambios de dirección todavía. No cargar abducción desde aducción profunda si reproduce la compresión. No subir volumen e intensidad a la vez. No romper la regla del dolor (si amanece peor o duele más al acostarse sobre el lado, bajar un escalón).
+
+- **Criterios para avanzar:** Fuerza de abductores tolerada a tempo lento, progresión unilateral/de pie establecida, control pélvico sólido en apoyo monopodal, sin reacción a 24 h ni empeoramiento matutino/nocturno; fuerza de abductores en ascenso objetivo (comparar lados y en términos absolutos). _(Si el objetivo del paciente es la vida diaria sin dolor, el programa puede concluir aquí; las fases de impacto/carrera son para quien las necesita.)_
+
+### SEM 13–18 · M4 — Control dinámico de la aducción y energía elástica (impacto bajo)
+
+**Apoyo / muletas:** Marcha normal. _Fase solo para quien requiere impacto/deporte._
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa._
+>
+> **Control dinámico de la aducción / energía elástica**
+>
+> - **Control del aterrizaje y la desaceleración (sin dejar caer la rodilla/pelvis en aducción)** — Aterrizajes de baja amplitud y frenadas controladas, cuidando que la rodilla no colapse hacia dentro ni la pelvis caiga en aducción. Preparar el gesto antes que la velocidad. En GTPS introducir el impacto **más tarde y más despacio** por el componente **compresivo** del tendón.
+>     - Frecuencia: 2–3 veces/semana
+> - **Pliometría de bajo volumen (pogos/saltos suaves)** — Rebote de baja amplitud; **volumen (contactos) antes que altura/velocidad**; superficie regular; sesiones no consecutivas; vigilar la respuesta a 24 h y el control de la pelvis.
+>     - Frecuencia: 2–3 veces/semana
+> - **Pasos/zancadas laterales controlados (bajo nivel)** — Desplazamiento lateral con banda controlando el valgo y la pelvis; preparar el cambio de dirección.
+>     - Series × repeticiones: 2–3 × 8–10/lado
+>
+> **Base de fuerza**
+>
+> - **Fuerza pesada de abductores de mantenimiento** — Conservar la fuerza lograda como base mientras se añade el control dinámico/impacto.
+>     - Series × repeticiones: 3 × 6–8
+>     - Frecuencia: 2 veces/semana
+>
+> **🚫 TODAVÍA NO**
+>
+> No correr a alta intensidad antes de tolerar saltos y control de aterrizaje. No cambios de dirección rápidos con la pelvis descontrolada. No aumentar volumen e intensidad a la vez. Vigilar la mañana siguiente y el dolor nocturno al apoyar el lado; frenar si suben.
+
+- **Criterios para avanzar:** Tolera impacto de bajo volumen sin reacción a 24 h, controla el aterrizaje sin colapso en aducción, conserva la fuerza pesada de base.
+
+### SEM 19–24 · M5 — Readaptación: carrera, pendientes, cambios laterales, gesto
+
+**Apoyo / muletas:** Marcha normal. _Fase solo para quien requiere carrera/deporte; no es un objetivo universal._
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa._
+>
+> **Readaptación a correr y al deporte**
+>
+> - **Programa de carrera progresivo** — Alternar caminar y trotar; progresar **volumen total antes que velocidad o pendiente**; días no consecutivos; volver al nivel tolerado si hay dolor matutino, dolor nocturno al apoyar el lado o reacción a 24 h. Requiere cumplir primero los criterios de fuerza y control pélvico.
+>     - Frecuencia: 2–3 veces/semana
+> - **Cuestas / pendientes y cambios de dirección** — Introducir pendiente y cambios laterales de forma gradual, cuidando el control pélvico (sin caída en aducción). Progresar complejidad, velocidad y fatiga por separado.
+>     - Frecuencia: 2 veces/semana
+> - **Gesto específico del deporte** — Progresión gradual de velocidad, complejidad y fatiga del gesto propio. Dosificación individualizada.
+>
+> **Mantenimiento de fuerza**
+>
+> - **Fuerza de abductores de mantenimiento** — Conservar fuerza y capacidad del glúteo tras ceder el dolor; la tendinopatía recae si se abandona la fuerza.
+>     - Series × repeticiones: 3 × 6–10
+>     - Frecuencia: 2 veces/semana
+>
+> **🚫 TODAVÍA NO**
+>
+> No competir ni correr al máximo antes de cumplir los criterios de retorno (fuerza de abductores, control pélvico / **marcha sin Trendelenburg**, carrera sin dolor matutino ni nocturno). No abandonar la fuerza tras ceder el dolor.
+
+- **Criterios para avanzar:** Cumple los criterios de retorno (ver sección específica); tolera carrera, pendientes y gesto sin reacción a 24 h ni empeoramiento nocturno/matutino.
+
+### Microciclos de ejemplo (distribuir, no sumar)
+
+Los ejercicios son un **menú**: se eligen 3–6 tareas por fase según irritabilidad, déficit, objetivos y equipamiento, distribuidas entre clínica, casa y (si aplica) gimnasio/deporte. **No** se completan todas ni se suman. Contabilizar la exposición **total** (clínica + domicilio + trabajo + vida diaria + entrenamiento). Ejemplos orientativos (D):
+
+**Microciclo irritable (M1 / inicio de M2)**
+
+| Día | Enfoque | Ejemplo |
+|---|---|---|
+| Diario | Educación anti-compresión | Higiene postural, sueño con almohada, postura de pie neutra (transversal, todos los días). |
+| Días alternos | Isométrico en neutro (opción) | Abducción isométrica 5 × 30–45 s submáx; observar respuesta a 24 h. |
+| 2–3×/sem | Cadena / capacidad sin provocar | Core, cuádriceps, pierna sana (sin aducción). |
+
+**Microciclo de fuerza (M2–M3)**
+
+| Día | Enfoque | Ejemplo |
+|---|---|---|
+| Lun | Fuerza abductores + cadena cerrada | Abducción cargada en neutro + puente/sit-to-stand (tempo lento). |
+| Mié | Control pélvico / unilateral | Hip hike, step-up, RDL unilateral; control del valgo. |
+| Vie | Fuerza abductores (progresión de carga) | Abducción cargada subiendo peso en escalones pequeños; recuperación entre sesiones pesadas. |
+
+**Microciclo de energía elástica / retorno (M4–M5, solo si el objetivo lo exige)**
+
+| Día | Enfoque | Ejemplo |
+|---|---|---|
+| Día 1 | Fuerza de base (mantenimiento) | Abducción pesada 3 × 6–8. |
+| Día 2 | Impacto de bajo volumen + control de aterrizaje | Pogos suaves (volumen antes que altura) + control de la pelvis. |
+| Día 3 | Carrera progresiva / gesto | Caminar-trotar (volumen antes que velocidad), cuestas graduales. |
+
+### Ruta distinta — desgarro del glúteo (parcial/completo) y tendón reparado
+
+Ruta **diferente** de la tendinopatía. (a) **Desgarro parcial confirmado y autorizado a manejo conservador** → restricciones **individualizadas** por el médico; **no** usar automáticamente las fases del tendón intacto; progresar más despacio y por criterios, vigilando la debilidad de abducción. (b) **Desgarro de espesor completo / avulsión** o **desgarro sintomático reparado quirúrgicamente** (reinserción del glúteo medio/menor al trocánter, abierta o endoscópica) **no** sigue el cronograma de tendinopatía: el **equipo tratante (cirujano)** manda sobre la carga permitida, el rango, el **momento de iniciar abducción activa y resistida**, el uso de ortesis/descarga y los tiempos; la reinserción tendinosa requiere **proteger la cicatrización** y suele restringir la abducción activa resistida en las primeras semanas. Confirmar siempre el procedimiento y las restricciones específicas antes de iniciar o progresar. La **sospecha de desgarro no operado con debilidad marcada / Trendelenburg** se **deriva para valoración**, no se carga como tendinopatía.
+
+### Criterios de retorno — por niveles funcionales (no una sola meta)
+
+Diferenciar niveles de retorno: **vida diaria** · **trabajo liviano** · **trabajo pesado** · **carrera** · **deporte/rendimiento**. **No** exigir carrera ni salto a quien no los necesita; el alta de vida diaria no equivale a autorización deportiva. Cumplir **todos** los criterios del nivel buscado antes de progresar, no por fecha ni por una sola prueba. Si faltan mediciones objetivas para impacto/deporte, derivar/coordinar evaluación; la escala clínica Sinergia no certifica aptitud deportiva.
+
+| Criterio | Meta propuesta |
+|---|---|
+| Vida diaria | Dolor mínimo (≈1–2/10) o nulo al **acostarse sobre el lado**, al cruzar brevemente las piernas, al estar de pie/sentado prolongado y en actividades cotidianas (propuesta del programa, no un corte validado). **Es el objetivo suficiente para muchos pacientes.** |
+| Fuerza / capacidad del abductor | Fuerza de abducción comparada con el lado contralateral **y en términos absolutos** (una contralateral desentrenada infla la simetría; un déficit bilateral puede dar un falso 100 %). El ~90 % de simetría es **referencia habitual, no un alta universal**. Para retorno a impacto/deporte: **medición objetiva o derivación**, no la escala clínica Sinergia. |
+| Control pélvico / marcha / escaleras | **Marcha sin Trendelenburg**, apoyo monopodal controlado (la pelvis no cae en aducción), **subir y bajar escaleras con control pélvico** (sin caída en aducción) y tolerancia a estar de pie / caminar sin dolor creciente. |
+| Carrera / impacto (si aplica) | Corre y salta sin dolor ni rigidez aumentada la mañana siguiente, con progresión de volumen antes que velocidad/pendiente. |
+| Cuestionario funcional | **VISA-G** como **seguimiento** de la función en GTPS (evolución cada 4–6 semanas); **no tiene un corte de alta ni una diferencia mínima clínicamente importante validados** (psicometría de calidad baja-moderada) — no fijar un umbral de puntos. |
+
+Una extremidad contralateral desentrenada puede inflar la simetría; el ~90 % es referencia habitual, no alta universal, y la simetría **no sustituye** la fuerza medida ni la capacidad absoluta, ni se usa como criterio único (no imponer LSI 90 % universal). Para el retorno de impacto/deporte, cuando se exige fuerza porcentual, medir con método objetivo válido o derivar.
+
+### Valoración, fuerza Sinergia 0–10 y criterios funcionales
+
+| Dominio | Registro |
+|---|---|
+| Dolor y rigidez | EVA en reposo y durante/después de la carga; **rigidez matutina** y **dolor al acostarse sobre el lado** (termómetros de sobrecarga); localización (sobre el trocánter mayor); dolor al apoyar en una pierna, al subir escaleras y al cruzar piernas; respuesta inmediata y a 24 h. No depender solo del EVA. |
+| Tolerancia funcional | **Dolor al dormir** y **tolerancia al decúbito lateral** (cuánto tiempo aguanta sobre el lado afectado —o sobre el sano sin almohada— antes de despertar/cambiar de postura; medida directa de irritabilidad y de progreso); **tolerancia a sedestación y a bipedestación prolongadas** y a la **aducción mantenida** (piernas cruzadas, "colgarse de una cadera"); **marcha** (distancia tolerada); **apoyo unipodal** (tiempo y control de pelvis); **escaleras** (subir/bajar con control); carga semanal (caminata/escaleras/carrera). |
+| Inspección y palpación | Dolor a la palpación del trocánter mayor; descartar tumefacción/eritema/calor (infección), equimosis o caída reciente (desgarro). Postura de pie (¿se "cuelga" de una cadera?). |
+| ROM | ROM de cadera (sobre todo **rotación interna** y flexión + rotación interna/FADIR, para distinguir **patología intraarticular** —artrosis, labrum/FAI—); tolerancia a la **aducción** (posición de compresión). Tensión neural si hay sospecha de referido lumbar. |
+| Pruebas orientativas | **Palpación trocantérica** (sensible; descarta si no duele) + **apoyo monopodal 30 s** (específico) + **abducción resistida** (combinación, no test aislado); reconocer limitaciones diagnósticas. |
+| Fuerza Sinergia 0–10 | Por músculo y lado: **glúteo medio (abductor)**, glúteo menor, **glúteo mayor (extensor / rotador externo)**, tensor de la fascia lata; referencia clínica válida = 10. **No** es MRC/Daniels, dinamometría ni LSI; **sin equivalencias** entre escalas; no asumir contralateral sano. Una **debilidad marcada de abducción** orienta a desgarro → derivar. Registrar "no evaluado" y motivo si está restringido. |
+| Capacidad funcional | **Marcha (Trendelenburg)**, apoyo monopodal (tiempo y control pélvico), subir/bajar escaleras, sentadilla/step-up con control del valgo. Pruebas de salto/hop solo cuando autorizado para impacto; para deporte, medición objetiva/derivación. |
+| Seguimiento | **VISA-G** para la evolución de la función (no corte de alta); registrar tolerancia nocturna y carga semanal. |
+
+### Reglas de dosificación y carga del tendón
+
+Separar siempre: **EVA** (dolor) · **RPE** (esfuerzo percibido 0–10) · **RIR** (repeticiones en reserva) · **RM** (carga máxima para N reps técnicamente realizables) · **Fuerza Sinergia 0–10** (comparativa, sin equivalencias) · **dinamometría** · **LSI** (índice de simetría). No confundir 5/10 de fuerza clínica con 50 % de un objetivo. Elegir típicamente 3–6 tareas por fase según déficit e irritabilidad (no cuota obligatoria). **Evidencia directa vs adaptación:** el ensayo LEAP (Mellor 2018) respalda **educación de manejo de carga + ejercicio progresivo de abductores con control funcional de la aducción** a cargas que el paciente tolera; **no** valida un protocolo de RM pesado. La **carga lenta pesada** (tempo 3-3, progresar de más repeticiones a más carga, p. ej. 15RM → 8–12RM en escalones pequeños, 2–3 veces/semana) es **adaptación clínica (B/D)** sobre esa base y sobre los principios generales de tendinopatía: fue **tolerable y segura en un estudio de factibilidad de glúteo sin grupo control** (Grigat 2025, 8–12RM, 12 semanas), pero **no está probada superior** (no hay ECA de HSR de glúteo). **No imponer** carga pesada, pliometría ni carrera a quien no lo requiere. Los **isométricos de abducción en neutro** (p. ej. 5 × 30–45 s submáximos) son una **opción**, **no obligatoria**; **no se promete efecto analgésico** (evidencia mixta). Progresar **una sola variable a la vez**; registrar respuesta inmediata y a 24 h, con la **rigidez matutina y el dolor nocturno al apoyar el lado** como criterios rectores. Si una tarjeta ofrece opciones, elegir la indicada sin sumar dosis por defecto. Si no hay cifra apropiada, "dosificación individualizada"; **no inventar**. En desgarro reparado, la carga, el tempo y la progresión los gobierna el **equipo tratante**.
+
+| Principio | Aplicación |
+|---|---|
+| Compresión en aducción (lo primero) | **Al inicio** evitar posiciones de aducción (cruzar piernas, dormir sobre el lado, "colgarse de una cadera", estiramientos de banda iliotibial/piriforme, abducción cargada que parta de aducción profunda) y trabajar abducción/control pélvico en **neutro**. La tolerancia a la aducción se recupera de forma **progresiva** por criterios; limitar la compresión al inicio **no es un veto permanente**. La combinación compresión + tensión alta es la más lesiva. |
+| Educación de manejo de carga | La **educación anti-compresión + control de la carga diaria** es intervención de **primera línea con evidencia directa** (no accesoria): higiene postural, sueño, escaleras, volumen de caminata/carrera. |
+| Control pélvico / aducción dinámica | Dirigir la fuerza a **sostener la pelvis** en apoyo monopodal (no dejarla caer en aducción) y controlar el valgo en sentadilla/zancada/aterrizaje; tan importante como la fuerza bruta. |
+| Progresión de carga | Subir en pasos pequeños; el tendón reacciona mal al salto brusco de carga. No aumentar volumen e intensidad a la vez. **No** aplicar una progresión universal 15RM→6RM ni pruebas máximas sin justificación. |
+| Carga pesada: para quien la necesita | Reservar la fuerza pesada y el impacto a objetivos de trabajo pesado/deporte; para la vida diaria basta la fuerza funcional. Diferenciar evidencia directa (LEAP, cargas moderadas) de la adaptación HSR. |
+| Isométricos | Abducción en **neutro/leve abducción**, nunca en aducción; opción, analgesia no garantizada. |
+| Pliometría / impacto | Introducir **más tarde** que en otros tendones por el componente compresivo del glúteo; volumen antes que intensidad; superficie regular; controlar la pelvis en la caída. |
+| Regla del dolor y recuperación | Guiarse por el semáforo + rigidez matutina + dolor nocturno al apoyar el lado; dejar días de recuperación entre sesiones pesadas. |
+
+### Agentes físicos — matriz de decisión (clasificación por nivel)
+
+Clasificación en 4 niveles: **(1) indicado** según evidencia · **(2) coadyuvante de uso condicionado** · **(3) sin evidencia específica suficiente** · **(4) contraindicado/veto**. La **ausencia de contraindicación NO implica indicación**; los agentes **no sustituyen la carga progresiva**. Revisar piel, sensibilidad, perfusión, anticoagulación, dispositivos electrónicos y, muy en especial a esta edad, **prótesis de cadera / material de osteosíntesis** antes de cualquier modalidad térmica sobre la zona. No extrapolar recomendaciones de agentes de un tendón a otro. No usar agentes para ocultar signos de complicación (desgarro, fractura por estrés, infección).
+
+| Modalidad | Nivel y decisión |
+|---|---|
+| Carga / ejercicio (abducción progresiva, control pélvico, isométricos) + educación de manejo de carga | **Nivel 1 — indicado (primera línea).** (A) La combinación educación + ejercicio es superior a "esperar" y, a corto-medio plazo, a la infiltración de corticoide (ensayo LEAP). Los agentes la acompañan, no la reemplazan. |
+| Infiltración de corticoide (decisión médica, no agente físico) | Fuera de agentes físicos. **Beneficio a corto plazo**, pero **inferior a educación + ejercicio** en mejoría global; a 52 semanas el ejercicio mantiene ventaja en mejoría global (sin diferencia clara de dolor) (A). **Es decisión del médico tratante, NO un tratamiento rutinario de fisioterapia**: el fisioterapeuta no la indica ni la aplica; no sustituye la carga ni la educación y no debe retrasar su inicio. |
+| Ondas de choque | **Nivel 2–3 — coadyuvante condicionado / evidencia específica limitada.** Posible complemento en GTPS **crónico** que no responde; evidencia específica escasa (a confirmar a texto completo). **No** sobre sospecha de desgarro agudo, fractura por estrés ni prótesis. Valoración especializada. |
+| Láser / fotobiomodulación | **Nivel 2 — coadyuvante condicionado.** Objetivo analgésico puntual, antes o después de la carga; no rutinario, objetivo definido y manual verificado; protección ocular; evitar sobre sospecha de infección. |
+| TECAR / radiofrecuencia / diatermia | **Nivel 2 solo atérmica** (analgesia acompañante) / **Nivel 4 (CONTRAINDICACIÓN) térmica sobre implante.** **NUNCA** radiofrecuencia/diatermia/TECAR térmica **sobre prótesis de cadera, material de osteosíntesis o marcapaso**. No extrapolar compatibilidad de onda corta a TECAR. |
+| Ultrasonido terapéutico | **Nivel 3 — sin evidencia específica suficiente.** **No** de rutina para "la bursa"/edema (contradice/matiza la biblioteca de agentes físicos; se documenta por separado); no dosis sin evidencia + criterio. No térmico sobre material de fijación/prótesis. |
+| Crioterapia (hielo) | **Nivel 2 — coadyuvante.** Selectiva tras la sesión para analgesia, 10–15 min orientativos, con barrera y vigilancia cutánea; evitar hipersensibilidad al frío o alteración sensitiva. |
+| Terapia manual / liberación de banda iliotibial | **Nivel 2 — coadyuvante condicionado.** Alivio puntual, pero **evitar técnicas que compriman el tendón en aducción**; no sustituye la carga ni la educación. |
+| CONTRAINDICACIÓN — presoterapia/calor/masaje ante sospecha de TVP | **Nivel 4.** Ante sospecha de TVP: **no** masaje, estiramiento, calor ni presoterapia; **derivar** a evaluación médica urgente el mismo día (sin Homans). |
+
+No modificar políticas de seguridad del equipo; la compatibilidad de equipos específicos de Sinergia no ha sido comprobada.
+
+### 🚩 Banderas rojas y actuación
+
+Todas las fases; suspender intervención y documentar. Las banderas rojas prevalecen independientemente del EVA o del semáforo.
+
+#### ROJO — emergencia / atención inmediata
+
+| Sospecha | Hallazgos y actuación |
+|---|---|
+| Cadera séptica / infección | Cadera caliente, roja, muy dolorosa, con **fiebre/escalofríos** y rechazo a cargar; en tendón reparado, herida con secreción/pus, dehiscencia + fiebre: atención médica inmediata; activar **911** si hay colapso o deterioro general. (URGENCIA) |
+| Compromiso neurovascular | Pierna/pie frío, pálido o azulado, pulso disminuido/ausente, pérdida súbita o progresiva de fuerza/sensibilidad o dolor desproporcionado: atención inmediata. (URGENCIA) |
+| Embolia pulmonar | Disnea súbita, dolor torácico, síncope, hipoxemia o deterioro respiratorio: llamar **911**; no enviar conduciendo. (URGENCIA) |
+
+#### ROJO — suspender y derivar el mismo día
+
+| Sospecha | Hallazgos y actuación |
+|---|---|
+| Fractura por estrés del cuello femoral | **Dolor inguinal profundo con la carga/impacto**, que empeora al cargar, en población de riesgo (corredoras, tríada de la atleta, baja densidad ósea, corticoides): **no cargar ni impactar, no provocar con saltos/pruebas de carga**, suspender y derivar para imagen (radiografía/RM) el mismo día — una **radiografía inicial negativa NO la excluye** → ante sospecha, derivar y la **RM** es el estudio que la define; el retraso arriesga fractura completa y necrosis. |
+| Desgarro completo del glúteo | **Debilidad marcada de abducción** y **Trendelenburg franco** de inicio (a veces tras caída), dolor con rotación externa resistida: no cargar como tendinopatía; suspender, proteger y derivar para valoración/imagen. |
+| Déficit neurológico (referido lumbar/radicular) | Dolor que baja por la pierna con **debilidad, hormigueo o adormecimiento progresivos**, o alteración de esfínteres/silla de montar (cauda equina → urgencia): suspender y derivar; no tratar como tendón. |
+| TVP (sospecha) | Hinchazón unilateral nueva de la pantorrilla, dolor/sensibilidad, calor; **puede no doler**. **Suspender la sesión** y **derivar a evaluación médica urgente el MISMO día** (no esperar la siguiente cita). **No masaje, estiramiento, ejercicio provocador, calor ni presoterapia**; **no usar Homans para descartar**. Si aparece disnea súbita, dolor torácico o síncope → **911**. |
+
+**⚠️ ÁMBAR (reevaluar, ajustar carga y coordinar):** la **rigidez matutina o el dolor nocturno al acostarse sobre el lado empeoran semana a semana** (va sobrecargado → bajar la carga y avisar); falta de progreso, reacción recurrente a 24 h o dolor creciente: reevaluar, bajar un escalón de carga y coordinar con el médico tratante. **Dolor nocturno que no cede con el cambio de postura, dolor en reposo progresivo, pérdida de peso o antecedente oncológico** → derivar (no asumir tendinopatía). No forzar el tendón ni "empujar" a través de una reacción que escala.
+
+### SOAP y control de sesión
+
+| Apartado | Registrar |
+|---|---|
+| S | Dolor lateral y su localización (trocánter), **rigidez matutina** y **dolor al acostarse sobre el lado**, dolor al apoyar en una pierna / escaleras / cruzar piernas, **tolerancia a dormir / sedestación / bipedestación / marcha**, respuesta a 24 h de la sesión previa, función percibida, carga semanal (caminata/escaleras/carrera) y nuevas órdenes médicas. |
+| O | ROM de cadera (incl. rotación interna y tolerancia a la aducción), palpación del trocánter, apoyo monopodal + abducción resistida (combinación), marcha (Trendelenburg), fuerza Sinergia por grupo/lado (abductores sobre todo), control pélvico en apoyo monopodal; en reparado, estado de herida y límite autorizado. |
+| A | Presentación y **categoría de la puerta de seguridad** (1–5: tendinopatía/GTPS vs diferencial, desgarro parcial/completo, postquirúrgico, derivación), fase orientativa e irritabilidad, déficits reales (fuerza de abductores, control pélvico, compresión tolerada), nivel de retorno buscado, criterios cumplidos y necesidad de derivar. |
+| P | Solo lo indicado/realizado: ejercicio, tempo, carga, rango (evitando/permitiendo aducción), series, reps, tiempo, RPE, agentes y **educación anti-compresión**; diferenciar clínica/casa y respuesta a 24 h. |
+
+No autogenerar hallazgos ni tratamientos. Antes de la sesión, confirmar presentación, descartar banderas, semáforo y respuesta previa para cada actividad. En alta documentar objetivos alcanzados, **nivel de retorno** logrado, criterios y plan de **mantenimiento de fuerza** (la tendinopatía recae si se abandona); el alta de vida diaria no equivale a autorización deportiva.
+
+### Fuentes
+
+- Mellor R, Bennell K, Grimaldi A, Nicolson P, Kasza J, Hodges P, Wajswelner H, Vicenzino B. **Education plus exercise versus corticosteroid injection use versus a wait and see approach on global outcome and pain from gluteal tendinopathy: prospective, single blinded, randomised clinical trial (LEAP).** BMJ. 2018;361:k1662. https://pubmed.ncbi.nlm.nih.gov/29720374/ ; https://pmc.ncbi.nlm.nih.gov/articles/PMC5930290/ . **Identidad verificada (WebSearch).** Sustenta: educación de manejo de carga + ejercicio progresivo de abductores como primera línea, superior a "esperar" y a la infiltración de corticoide en mejoría global a las 8 semanas; a 52 semanas el ejercicio mantiene ventaja en mejoría global sin diferencia clara de dolor frente al corticoide. ~204 aleatorizados. Tasas de mejoría global a 8 sem reportadas en resúmenes secundarios: educación+ejercicio ~77 %, corticoide ~59 %, esperar ~29 % [verificar cifras y diferencias de riesgo a texto completo; solo resumen/blog, no leído literalmente]; nº de sesiones ~14/8 semanas [verificar]. (A; porcentajes finos a confirmar)
+- Kinsella R, et al. **Diagnostic Accuracy of Clinical Tests for Assessing Greater Trochanteric Pain Syndrome: A Systematic Review With Meta-analysis.** J Orthop Sports Phys Ther. 2024;54(1):26–49. DOI 10.2519/jospt.2023.11890 (epub 10 ago 2023). PMID 37561820 (dato de la orden). https://www.jospt.org/doi/10.2519/jospt.2023.11890 . **Identidad verificada (WebSearch).** Sustenta: ningún test aislado diagnostica; la mayoría tienen **alta especificidad y sensibilidad baja-moderada**; la **palpación aislada es insuficiente** y la **combinación con abducción resistida** (y los clusters en secuencia) **mejora la probabilidad diagnóstica**; limitaciones metodológicas (6 estudios, 272 participantes/314 caderas). (A/B; metanálisis diagnóstico, muestras pequeñas)
+- Grimaldi A, Mellor R, Nicolson P, Hodges P, Bennell K, Vicenzino B. **Utility of clinical tests to diagnose MRI-confirmed gluteal tendinopathy in patients presenting with lateral hip pain.** Br J Sports Med. 2017;51(6):519–524. PMID 27633027. https://pubmed.ncbi.nlm.nih.gov/27633027/ . **Identidad verificada (WebSearch).** Sustenta: palpación del trocánter = más **sensible** y **LR− ≈ 0.43** (útil para descartar); apoyo monopodal 30 s = especificidad ~100 %, sensibilidad ~38 %; palpación + apoyo monopodal positivos = **LR+ ≈ 12.2** (prob. post-test ~98 %). Muestra pequeña (65, RM de referencia); intervalos de confianza [verificar a texto completo; cifras de resúmenes]. (A/B)
+- Grimaldi A, Mellor R, Hodges P, Bennell K, Wajswelner H, Vicenzino B. **Gluteal Tendinopathy: A Review of Mechanisms, Assessment and Management.** Sports Med. 2015;45(8):1107–1119. PMID 25969366. https://pubmed.ncbi.nlm.nih.gov/25969366/ . Sustenta: la compresión del tendón glúteo contra el trocánter es máxima en **aducción**; la combinación compresión + tensión alta es la más lesiva; evitar posiciones/estiramientos en aducción (banda iliotibial, piriforme, dormir sobre el lado, cruzar piernas). (B/C; revisión narrativa)
+- Grimaldi A, Ganderton C, Nasser AM. **Gluteal tendinopathy masterclass: Refuting the myths and engaging with the evidence.** Musculoskelet Sci Pract. 2025;76:103253. DOI 10.1016/j.msksp.2025.103253. https://www.mskscienceandpractice.com/article/S2468-7812(25)00001-3/fulltext . **Cita completa verificada (WebSearch).** Sustenta: manejo activo (educación, manejo de carga, ejercicio progresivo, salud general); desmiente mitos (bursa inflamatoria aislada; exclusiva de posmenopáusicas). (C; masterclass/opinión experta)
+- Fearon A, Ganderton C, et al. **Development and validation of a VISA tendinopathy questionnaire for greater trochanteric pain syndrome, the VISA-G.** Man Ther. 2015. https://openresearch-repository.anu.edu.au/items/505b8019-2605-4723-b386-78c6910277da . **Identidad verificada (WebSearch).** Fiabilidad test-retest ICC ~0.83, Cronbach ~0.81. **Sin corte de alta ni DMCI validados** (revisiones: validez de constructo moderada, fiabilidad/error de medida de calidad baja) → usar como **seguimiento** de la función, no como alta por puntos. (B/C) [verificar resuelto: no existe un MCID validado]
+- Segal NA, et al. **Greater trochanteric pain syndrome: epidemiology and associated factors (estudio MOST).** Arch Phys Med Rehabil. 2007. PMID 17678660. https://pubmed.ncbi.nlm.nih.gov/17678660/ . **Identidad verificada (WebSearch).** Sustenta: predominio **femenino** del GTPS (OR ~3.37 en mujeres; cohorte comunitaria 50–79 años); edad/raza no asociadas de forma significativa en ese estudio. Se retira la afirmación "1 de cada 4 mujeres >50" (no trazable a fuente primaria). (B/C) [OR ~3.37 a confirmar a texto completo]
+- Grigat … et al. **Heavy slow resistance training combined with patient education in patients with gluteal tendinopathy: A feasibility study.** Musculoskelet Sci Pract. 2025. PMID 41138648. https://pubmed.ncbi.nlm.nih.gov/41138648/ ; https://www.sciencedirect.com/science/article/pii/S2468781225001730 . **Identidad verificada (WebSearch).** Sustenta: 19 participantes, 12 semanas de HSR supervisada (2.5 sesiones/semana, cargas 8–12RM) + educación; **grupo único, sin control**; alta adherencia, sin eventos adversos graves, dolor bien tolerado, mejoró la fuerza de abductores → **tolerable/seguro, NO establece eficacia**. (B; factibilidad)
+- Pavlova AV, et al. **Effect of resistance exercise dose components for tendinopathy management: a systematic review with meta-analysis.** Br J Sports Med. 2023;57(20):1327–1334. https://bjsm.bmj.com/content/57/20/1327 . **Identidad verificada (WebSearch).** Sustenta: la dosis de ejercicio resistido está **mal reportada** en tendinopatía; mayor intensidad (carga externa añadida) + recuperación adecuada y, en promedio, menor frecuencia, se asocian a mejores resultados; efectos agrupados pequeños; **observacional** (asociaciones, no dosis-respuesta causal). Cubre varias localizaciones, **incluida la glútea**, no específica del glúteo. (A/B; metanálisis de asociaciones)
+- Wilson JJ, Furukawa M, et al. (AAFP) **Hip Pain in Adults: Evaluation and Differential Diagnosis.** Am Fam Physician. 2021. https://www.aafp.org/pubs/afp/issues/2021/0115/p81.html . Sustenta: diferenciales del dolor lateral de cadera (GTPS = tendinopatía/desgarro del glúteo medio, bursa, banda iliotibial); desgarro = debilidad de abducción + Trendelenburg; fractura por estrés del cuello femoral = dolor inguinal profundo con carga en población de riesgo → imagen. (C; revisión de atención primaria)
+
+#### Nota interna (oculta del lector) — aportes, diff Rev.02 y pendientes
+
+**Origen:** área NUEVA (CREAR). No existía sección de cadera/glúteo en `docs/biblioteca_rehab_ortopedia.md`; no se tomó texto de Word/PDF de Sinergia (no provisto). Base del molde = área Aquiles.
+
+**Diff Rev.02 (qué se elevó sobre el candidato previo):**
+1. **Puerta de seguridad T01 explícita** — nueva tabla de 5 categorías (tendinopatía / lesión aguda-desgarro parcial / rotura completa-avulsión / postquirúrgico / otra-derivación) + los **3 niveles de actuación** (emergencia inmediata / suspender-derivar el mismo día / reevaluar-ajustar-coordinar) al inicio de "Primero".
+2. **Diagnóstico por COMBINACIÓN, no test único (Kinsella 2024, NUEVA fuente de la orden)** — se reescribió "Pruebas orientativas": ningún test aislado diagnostica; palpación aislada insuficiente; combinación palpación trocantérica + **abducción resistida** + apoyo monopodal; se añadió la abducción resistida al encuadre, a Valoración y al SOAP-O. Se reconocen las limitaciones diagnósticas (alta especificidad, sensibilidad baja-moderada).
+3. **Cifras de Grimaldi 2017 resueltas** — SLS especificidad ~100 %/sensibilidad ~38 %, palpación LR− ~0.43, palpación+SLS LR+ ~12.2 (prob. post-test ~98 %); marcadas "de resúmenes verificados, CI a texto completo".
+4. **LEAP (Mellor 2018) vs HSR** — se separó explícitamente la **evidencia directa** (educación + ejercicio a cargas moderadas) de la **adaptación HSR** (carga pesada, Grigat factibilidad sin control); se añadió "no imponer carga pesada/pliometría/carrera a quien no lo requiere" en encuadre, reglas de dosificación, fases M3–M5 y retorno por niveles. Tasas 8 sem ~77/59/29 % [verificar, solo resumen].
+5. **Masterclass 2025 cita completa resuelta** (Musculoskelet Sci Pract 2025;76:103253, DOI).
+6. **VISA-G [verificar] resuelto** — confirmado que **no existe MCID ni corte de alta validados** (psicometría calidad baja-moderada); se mantiene solo como seguimiento.
+7. **Epidemiología** — OR mujer ~3.37 (Segal/MOST) verificado; **eliminada** la afirmación "1 de 4 mujeres >50" (no trazable).
+8. **Grigat 2025 y Pavlova 2023** — citas completas y alcance resueltos (19 part./sin control; metanálisis de dosis observacional que incluye glúteo).
+9. **Semáforo T02** — añadida fila **ESTADO DESCONOCIDO**; corregida la afirmación no verificada "más estricta que el ~5/10 del modelo original" → regla cualitativa verificada (vuelve a basal a la mañana siguiente, no escala semana a semana) + umbral numérico variable sin corte único validado + ≤3/10 = política institucional (D).
+10. **Microciclos de ejemplo** — añadida la sección tabulada (irritable / fuerza / energía elástica) que pedía el molde (audit MINOR #1), con "distribuir, no sumar" (T04).
+11. **Agentes físicos** — se **retiró** el bloque "Láser/TECAR" de la tarjeta ✅ YA PUEDE de M2 (audit MINOR #2) y se reorganizó la matriz con la **clasificación de 4 niveles T05** (indicado / coadyuvante condicionado / evidencia insuficiente / contraindicado).
+12. **Retorno por niveles funcionales T04** — vida diaria / trabajo liviano / trabajo pesado / carrera / deporte; "no exigir carrera ni salto a quien no los necesita"; LSI 90 % como referencia, no alta universal.
+13. **Valoración** — añadida la fila de **tolerancia a dormir / sedestación / bipedestación / marcha** (orden §3) y la de pruebas por combinación.
+14. **Lesión parcial vs completa** — diferencial desdoblado; la parcial autorizada a conservador lleva restricciones individualizadas (T01), no las fases del tendón intacto.
+
+**Diff Rev.03 (deltas §4 H03 aplicados sobre el candidato Rev.02):**
+- **Rev.03-cierre (corrección):** quitada la equivalencia % de Fuerza Sinergia en la fila de valoración ("5/10 ≈ estimación del 50 % de dicha referencia" → solo "referencia clínica válida = 10"); se conserva "sin equivalencias" y "no es MRC/Daniels/dinamometría/LSI". Sin cambios a dosis/fases/vetos/semáforos/agentes/`seguridadClinica`.
+1. **(2) Diferencial de patología intraarticular ampliado** — "Artrosis de cadera (OA)" → **"patología intraarticular de cadera (artrosis, labrum / pinzamiento FAI, cuerpos libres)"** en intro, puerta de seguridad (categoría 5), tabla diferencial, ROM de valoración; "Bursitis aislada" → **"Bursopatía trocantérica (bursitis aislada)"**; se nombran explícitamente bursopatía, dolor lumbar referido y patología intraarticular (los 3 que pedía la orden).
+2. **(3) Aducción MANTENIDA + tolerancia a decúbito lateral** — en "Tensión vs compresión" se distingue la **aducción sostenida en el tiempo** (dormir toda la noche sobre el lado, piernas cruzadas prolongado, "colgarse de una cadera") como más provocadora que un cruce breve; se añade **tolerancia al decúbito lateral como medida explícita** (minutos/horas antes de despertar) en la sección de compresión y en la fila de Tolerancia funcional de la valoración.
+3. **(4) Progresión a escaleras** — nuevo ejercicio **"Subir y bajar escaleras con control"** en M2 (subir antes que bajar, barandal→sin barandal, sin caída pélvica en aducción); escaleras añadidas al hito M2, a la Tolerancia funcional y al **criterio de retorno "Control pélvico / marcha / escaleras"**. Apoyo unipodal, marcha y control de pelvis reforzados como milestones.
+4. **(5) HSR marcado como extrapolación** — en M3 se añadió un **aviso explícito** de que el esquema de carga pesada (15RM→8–12RM) es **adaptación/propuesta institucional B/D extrapolada** (no evidencia directa; la directa —LEAP— es de cargas moderadas), y un marcador inline en la línea de dosis.
+5. **(6) Infiltración = decisión médica, NO rutina de fisioterapia** — reforzado en la matriz de agentes: el fisioterapeuta no la indica ni la aplica y no debe retrasar el inicio de carga/educación.
+6. **Transversal:** se suavizó la intensidad del isométrico (de "~70 %" → "esfuerzo moderado, no máximo; no es % de 1RM medido") para no implicar un porcentaje no medido. Semáforo ya alineado al modelo FINAL en Rev.02 (sin cambios). Área nueva → **sin base_patch** (no hay contradicción con área base existente; la discrepancia US-para-edema con la biblioteca de agentes ya se documenta como anexo, sin editar la biblioteca).
+
+**Propuesta local (D):** corte verde ≤3/10 (política unificada), ventanas M1–M5, dosis estructuradas, "dolor nocturno al apoyar el lado" como termómetro, marcha sin Trendelenburg como criterio de retorno, microciclos de ejemplo. Todo para validación de Carlos.
+
+**Pendientes / decisiones humanas (Carlos):** (1) confirmar a texto completo las cifras de Mellor 2018 (tasas de mejoría global y diferencias de riesgo, nº de sesiones) y de Grimaldi 2017 (CI de sens/esp/LR); (2) validar las dosis pesadas propuestas (no hay HSR de glúteo validado por ECA; base = factibilidad Grigat 2025 + principios); (3) rol de la infiltración de corticoide en el flujo (decisión médica, no del fisio); (4) cortes de retorno (≈90 % simetría, 1–2/10) y uso de VISA-G como seguimiento (sin alta por puntos); (5) confirmar PMID 37561820 de Kinsella 2024 en PubMed (identidad y DOI verificados por WebSearch).
+
+**Límites:** revisión dirigida, NO sistemática; WebFetch a bases médicas bloqueado → identidad por WebSearch y afirmaciones desde resúmenes verificados, números finos [verificar] "solo resumen". No constituye autorización para uso clínico/producción ni automatización. Preservar seguridadClinica y PROTO_LIB; no se levantó ningún veto; esta bibliografía queda oculta del lector por convención.
+
+**AUTO-REVISIÓN Rev.02:** (a) cada tarjeta abre con `> **✅ YA PUEDE …` y cada ejercicio con cifra lleva sub-lista de dosis indentada; sin cifra → "Dosificación individualizada"; cada fase tiene su `> **🚫 TODAVÍA NO**` + criterio de avance como item suelto. (b) Puerta de seguridad T01 (5 categorías + 3 niveles) y combinación diagnóstica Kinsella 2024 integradas; ningún test aislado presentado como diagnóstico. (c) Todos los `[verificar]` del candidato previo resueltos o reformulados con su fuente; los que quedan están marcados "solo resumen / confirmar a texto completo" y nunca ocultan una instrucción no confirmada. (d) Semáforo con ESTADO DESCONOCIDO y sin corte EVA automático; banderas prevalecen. (e) Vetos de agentes térmicos sobre prótesis/osteosíntesis y TVP a derivación el mismo día sin Homans, 911 solo para EP/compromiso vascular/colapso — intactos (sin levantar vetos). (f) Retorno por niveles + "no imponer carga pesada/carrera a quien no la requiere"; LEAP (directa) vs HSR (adaptación) separados. (g) EVA/RPE/RIR/RM/Fuerza 0–10/dinamometría/LSI mantenidos separados, sin equivalencias.
+
+## 🕺 CADERA / PELVIS — tendinopatía proximal de isquiotibiales (origen isquiático)
+
+Clínica Sinergia · MASTER SENIOR · candidato clínico para revisión, 2026-12-22 (Rev.03). Consulta profesional; **no** es prescripción automática ni autorización por fecha. Aplicable a adultos. La **carga progresiva es el eje del tratamiento**; los agentes físicos (láser, TECAR, ondas de choque) solo acompañan. Lo PRIMERO es diferenciar: el **tendón irritado (tendinopatía)** se carga de forma graduada, mientras que la **avulsión/rotura aguda** del origen (y la **avulsión apofisaria del isquion en el adolescente**) son **rutas aparte** donde manda el **equipo tratante** (cirujano/médico), y la **fractura por estrés / lesión ósea por estrés** (cuello femoral, pelvis-rama isquiopúbica, sacro) es un **diagnóstico que no se puede pasar por alto** en el corredor con dolor glúteo/isquiático profundo → no se carga ni se impacta: se deriva. El rasgo que gobierna la tendinopatía es la **compresión del tendón proximal contra la tuberosidad isquiática en la flexión profunda de cadera** (más aún con la rodilla extendida = longitud larga): por eso al inicio se **limita la compresión** (sentarse largo en superficie dura, estiramiento de isquios, sentadilla/zancada profunda, peso muerto pesado a longitud larga) y la carga se lleva a **longitud larga de forma progresiva** por tolerancia y criterios — **no es un veto permanente**. El termómetro más fiable es la **rigidez/dolor de la mañana siguiente** y la **tolerancia al sentarse**. Se progresa por **criterios, no por calendario** (M1–M5 orientativas). La **lesión muscular aguda de isquiotibiales** (desgarro del vientre muscular por sprint/estiramiento) **no es esta ruta** → ver "🏃 LESIONES DEPORTIVAS DE TEJIDO BLANDO (conservador)". Las dosis son propuestas del laboratorio, no un paquete validado en ensayos; requieren visto bueno de Carlos.
+
+> **📋 Encuadre**
+>
+> **🎯 Indicaciones (cuándo aplica):** Dolor profundo en el glúteo/isquion de inicio **gradual**, que empeora al **sentarse** (sobre todo en superficie dura), al **correr** (zancada, aceleración, cuestas), al **estirar** los isquiotibiales y con la **flexión profunda de cadera**; dolor a la palpación de la tuberosidad isquiática. Tendinopatía proximal de isquiotibiales en el adulto.
+>
+> **⛔ Cuándo NO / derivar:** Mecanismo **brusco** de estiramiento con "tirón/chasquido", equimosis, debilidad marcada, hueco palpable o retracción (sospecha de **avulsión/rotura** → ruta del equipo tratante); **adolescente** con esqueleto inmaduro y dolor isquiático tras sprint/salto (sospecha de **avulsión apofisaria** → radiografía de pelvis y derivar); **dolor óseo** profundo que empeora con el **impacto/correr** en población de riesgo (alto volumen de carrera, baja densidad ósea, tríada de la atleta / RED-S, amenorrea, corticoides, trastorno de conducta alimentaria) → sospecha de **fractura por estrés** (cuello femoral, pelvis/rama isquiopúbica, sacro): no cargar ni impactar, derivar para imagen (una radiografía negativa NO la excluye); dolor **irradiado** por la pierna, parestesias, déficit neurológico, Slump/SLR claramente positivos (sospecha **lumbar/ciático / síndrome glúteo profundo**); banderas rojas.
+>
+> **⚠️ Precauciones:** Al inicio minimizar la **compresión** (flexión profunda de cadera, estiramiento de isquios, sedestación prolongada en superficie dura); progresar la carga **a longitud larga** por tolerancia, no de golpe; vigilar la **rigidez matutina** y la tolerancia al sentarse; proteger el **nervio ciático** (adyacente al origen) — si aparecen síntomas neurales, revalorar y derivar; ante dolor de patrón **óseo** con impacto, no "probar" el tendón: descartar lesión ósea por estrés.
+
+### Primero — qué presentación es y qué proteger
+
+Ubicar el dolor (profundo en el pliegue glúteo/isquion), el mecanismo (gradual vs brusco), la edad (esqueleto maduro vs adolescente) y los provocadores (sentarse, correr, estirar, flexión profunda) **antes** de elegir ruta y dosis. Registrar: lado, tiempo de evolución, deporte/gesto (corredores de fondo, velocistas, salto, sentadilla profunda, remo, yoga), carga semanal reciente y cambios de carga, superficie y tiempo de sedestación, dolor y rigidez matutina, síntomas neurales (irradiación, parestesias), factores de **salud ósea** (tríada de la atleta / RED-S, amenorrea, baja densidad ósea, trastorno alimentario, corticoides) y antecedentes (tendinopatía/lesión previa de isquios, lumbalgia, infiltración, quinolonas, metabólico). Si hubo mecanismo brusco, equimosis o déficit, **confirmar con imagen/derivación** antes de cargar; si el dolor es de patrón **óseo con impacto**, no cargar y derivar.
+
+| Presentación | Dónde duele, qué la distingue y qué proteger |
+|---|---|
+| Tendinopatía proximal (esta ruta) | Dolor **profundo** en el glúteo bajo / tuberosidad isquiática, de inicio **gradual**, que empeora al **sentarse** (peor en superficie dura y tiempo prolongado), al **correr** (zancada/aceleración/cuestas), al **estirar** los isquiotibiales y en **flexión profunda** de cadera; dolor a la palpación del origen isquiático. Mecánica clave: la **compresión contra el isquion aumenta con la flexión de cadera** (más con rodilla extendida / longitud larga). Ruta: tendinopatía (M1–M5) **limitando la compresión al inicio** y progresando a longitud larga por criterios. |
+| Avulsión / rotura aguda del tendón proximal | Mecanismo **brusco** de estiramiento (esquí acuático, caída con cadera flexionada y rodilla extendida, sprint súbito), **"tirón"/chasquido**, equimosis en glúteo/muslo posterior, **debilidad** para flexionar rodilla/extender cadera, a veces **hueco palpable** o retracción. Otra ruta por completo: **no cargar ni probar**; derivar para valoración e imagen. La **decisión quirúrgica no es automática**: el nº de tendones y los centímetros de retracción son datos que **pondera el equipo tratante** por decisión compartida, no un disparador de cirugía; en **adultos seleccionados (30–70 años) el manejo no operatorio ha sido no inferior al quirúrgico** (Pihl 2024, A). Manda el **equipo tratante**. |
+| Avulsión apofisaria del isquion (adolescente) | **Esqueleto inmaduro** (apófisis isquiática abierta), dolor isquiático **agudo** tras un **sprint/salto** (contracción excéntrica potente que arranca la apófisis). Imita un desgarro de isquios. **Radiografía de pelvis** ante dolor proximal + dolor a la palpación isquiática en adolescente: la avulsión puede estar **desplazada**. El manejo (conservador vs quirúrgico) lo decide el **equipo de ortopedia pediátrica**: el desplazamiento (se cita ~2 cm como referencia, **no un umbral fijo**), los síntomas neurológicos o la no-unión son consideraciones que pueden favorecer la valoración quirúrgica, **no un disparador automático** (series pequeñas/casos, C). **Derivar**; no es esta ruta. |
+| Fractura por estrés / lesión ósea por estrés (cuello femoral · pelvis-rama isquiopúbica · sacro) | **Diagnóstico que no se puede pasar por alto** en el corredor con dolor glúteo/isquiático profundo. Dolor **óseo** que empeora con **carga de impacto/correr** y mejora con el reposo; población de riesgo (alto volumen de carrera, **tríada de la atleta / RED-S**, amenorrea, baja densidad ósea, trastorno alimentario, corticoides). Puede tener **exploración neurológica normal** y **hop test / salto a una pierna positivo**. La **radiografía es a menudo negativa** → la **RM** es el estudio que la define. El **cuello femoral (lado de tensión, superolateral)** es el sitio de mayor riesgo de **desplazamiento** = urgente. **No es esta ruta:** no cargar, no impactar, no hacer pruebas provocadoras; derivar para imagen. |
+| Dolor referido lumbar / ciático · síndrome glúteo profundo | Dolor que **irradia** por el muslo/pierna, parestesias, relación con la postura lumbar, **Slump/SLR** positivos, atrapamiento del **nervio ciático** (adyacente al origen de isquios → "síndrome glúteo profundo"/"síndrome de isquiotibiales"). Puede **coexistir** con la tendinopatía. Si predomina el componente neural o lumbar → **evaluar/derivar** y tratar esa fuente; la carga aislada del tendón no resuelve un atrapamiento neural. |
+| Otros diferenciales | Bursitis isquioglútea (dolor isquiático al sentarse, sin patrón de carga de tendón), impingement isquiofemoral (dolor al caminar, roce del trocánter menor contra el isquion), patología de cadera/articulación sacroilíaca, dolor pélvico/perineal (pudendo). Considerar si el patrón no encaja con tendinopatía de carga. |
+
+**Diferenciar antes de cargar.** Ante mecanismo brusco de estiramiento con chasquido, equimosis extensa, debilidad marcada o hueco palpable, **sospechar avulsión/rotura** y **no entrar en esta ruta**: suspender, no cargar ni "probar", derivar para valoración e imagen. En el **adolescente** con dolor isquiático tras sprint/salto, pedir **radiografía de pelvis** (avulsión apofisaria) antes de tratar como músculo. En el **corredor** (sobre todo de fondo/alto volumen, o con baja densidad ósea / tríada de la atleta–RED-S) con dolor **óseo** profundo que empeora con el impacto, **sospechar fractura por estrés** (cuello femoral, pelvis/rama isquiopúbica, sacro): **no cargar ni impactar, no hacer pruebas provocadoras**, derivar para imagen — una **radiografía negativa NO la excluye** (la RM es el estudio que la define). La identidad de la tendinopatía proximal (dolor profundo del origen, compresión en flexión de cadera, diferenciales lumbar/cadera/SIJ/ciático) es coherente con la revisión clínica de referencia (Goom 2016, B/C). La **decisión quirúrgica** de una avulsión/rotura **no es automática** por número de tendones ni centímetros de retracción: es decisión del **equipo tratante** por decisión compartida — en adultos seleccionados (30–70 años) el tratamiento **no operatorio** ha mostrado ser **no inferior** al quirúrgico a 2 años (Pihl 2024, A).
+
+### Semáforo del dolor (modelo de Silbernagel) y respuesta a 24 h
+
+Propuesta clínica para este protocolo, pendiente de aprobación. Aplica al **tendón irritado (tendinopatía)**; **NO se generaliza** a la avulsión/rotura, a la avulsión apofisaria del adolescente ni a la **fractura por estrés**, ni sirve para "probar" un tendón reparado. En tendinopatía se permite **molestia tolerable durante la carga** siempre que se normalice y que **no aumente la rigidez matutina ni la intolerancia a sentarse**; el dolor aislado durante el ejercicio no es señal de daño. **Manda el criterio cualitativo** (molestia tolerable **no creciente**, técnica/función, respuesta a 24 h, rigidez matutina, tolerancia al sentarse), no el número aislado: los cortes son una propuesta conservadora, no un permiso automático por EVA. Las banderas rojas (mecanismo brusco, dolor óseo con impacto, déficit neural progresivo) prevalecen sobre cualquier color.
+
+| Nivel | Decisión |
+|---|---|
+| VERDE 0–3/10 | Molestia leve tolerable **no creciente** durante la carga, con técnica y función conservadas, que cede a su nivel previo en 24 h, **sin más rigidez matutina** ni peor tolerancia al sentarse al día siguiente. Mantener o progresar una sola variable si cumple criterios. |
+| AMARILLO >3 hasta 5/10 | Molestia que tarda en irse o reacción leve a 24 h. Reevaluar y ajustar (carga/rango/volumen/intensidad); **no subir**, repetir la semana y reevaluar la respuesta matutina y al sentarse. |
+| ROJO >5/10 | Dolor alto durante o después, **la rigidez matutina empeora**, el sentarse se vuelve más doloroso, o el síntoma dura más de 24 h: **interrumpir la actividad provocadora**, bajar un escalón de carga y reevaluar en 48–72 h. Mecanismo brusco, dolor óseo con impacto, nueva debilidad, chasquido o síntomas neurales exigen derivación aunque el EVA sea bajo. |
+| DESCONOCIDO (información insuficiente) | No se puede valorar la respuesta a 24 h / rigidez matutina / tolerancia al sentarse, o la presentación no está clara: **no autorizar progresión sin valoración**. Ante duda entre tendinopatía y lesión grave (avulsión/rotura, avulsión apofisaria, fractura por estrés), tratar como bandera hasta descartar. |
+
+El **modelo** de monitoreo del dolor de Silbernagel (dolor tolerable que se normaliza al día siguiente y no escala semana a semana, con la rigidez matutina como guía) es **(A)** para el modelo general; su **traslado** a la tendinopatía proximal de isquiotibiales es por **extrapolación (B/C)** — un ECA de rehabilitación de PHT (Rich 2025) comparó fisioterapia individualizada vs ondas de choque y **no validó este semáforo**. Los **números** (verde 0–3/10, amarillo >3 hasta 5, rojo >5; desconocido = no progresar sin valoración) son el **modelo institucional conservador Rev.03 (D), no cortes validados ni un permiso automático por EVA**: mandan el criterio cualitativo, la rigidez matutina y la tolerancia al sentarse. Este semáforo **no se aplica** a avulsión/rotura, avulsión apofisaria ni fractura por estrés.
+
+### Línea de tiempo — hitos orientativos (tendón irritado / tendinopatía)
+
+Las semanas son guía; se avanza por **criterios, no por fecha**. Son más lentas que las del único **reporte de caso** publicado (12 semanas en un corredor) y coherentes con la **recuperación gradual a lo largo de meses** observada en el ECA de PHT (Rich 2025, seguimiento 4–52 semanas); la respuesta es muy variable.
+
+| Ventana | Hito |
+|---|---|
+| M1 · SEM 1–2 | Bajar irritabilidad; isométricos de **baja compresión** y modificar el sentarse. |
+| M2 · SEM 3–6 | Carga lenta pesada (HSR) en **rango medio** (poca flexión de cadera). |
+| M3 · SEM 7–12 | Carga pesada progresando **a longitud larga** (RDL, curl pesado, puente de palanca larga). |
+| M4 · SEM 13–18 | Energía elástica y **mecánica de carrera** (aceleraciones submáximas). |
+| M5 · SEM 19–24 | Readaptación: sprint, cambios de dirección y gesto deportivo. |
+
+### SEM 1–2 · M1 — Bajar irritabilidad e isométricos de baja compresión (tendón irritado)
+
+**Apoyo / carga:** Marcha normal; no se requiere descarga. Modular lo provocador: reducir **sentarse prolongado en superficie dura** (cojín, inclinar la pelvis, pausas de pie), evitar estiramiento de isquios, zancada/sentadilla profunda y cuestas; no reposo absoluto.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa._
+>
+> **Carga del tendón — isométricos (baja compresión = cadera poco flexionada)**
+>
+> - **Puente de glúteo bipodal isométrico (cadera cerca de neutro)** — Extensión de cadera sosteniendo arriba con la cadera **poco flexionada** (baja compresión del origen); intensidad submáxima tolerable. **Opción**, no obligatorio; **no se promete efecto analgésico** (evidencia mixta). Según respuesta a 24 h.
+>     - Series × tiempo: 4–5 × 30–45 s
+>     - Intensidad: ~submáxima (RPE 5–7)
+>     - Descanso: ~1–2 min
+>     - Frecuencia: diaria o días alternos
+> - **Isométrico de flexión de rodilla / extensión de cadera en rango acortado-medio** — Contracción sostenida de isquiotibiales con la cadera y la rodilla en una posición que **no comprima** el origen (evitar la longitud larga al inicio); contra banda, pared o camilla. Submáximo, por tolerancia.
+>     - Series × tiempo: 4–5 × 30–45 s
+>     - Intensidad: ~submáxima (RPE 5–7)
+>     - Frecuencia: diaria o días alternos
+>
+> **Movilidad, control y cadena**
+>
+> - **Control lumbopélvico y core sin provocar el isquion** — Antirrotación, bracing, básculas de pelvis sin flexión profunda de cadera. Dosificación individualizada.
+> - **Fuerza de glúteo, aductores, pantorrilla y pierna sana — mantenimiento** — Conservar capacidad del miembro sin comprimir el origen. Dosificación individualizada.
+>
+> **🚫 TODAVÍA NO**
+>
+> No estirar los isquiotibiales. No sentadilla/zancada/peso muerto a flexión profunda ni a longitud larga. No correr, saltar ni sprintar. No Nordic ni excéntricos agresivos a longitud larga. No sentarse largo en superficie dura sin modificar. No romper la regla del dolor matutino.
+
+- **Criterios para avanzar:** Dolor controlado en vida diaria y al sentarse modificado, isométricos tolerados sin aumento de rigidez matutina, respuesta a 24 h estable.
+
+### SEM 3–6 · M2 — Carga lenta pesada (HSR) en rango medio (tendón irritado)
+
+**Apoyo / carga:** Marcha normal. Seguir modificando el sentarse; empezar la carga **con poca flexión de cadera** (rango medio), sin estirar.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa._
+>
+> **Carga lenta pesada (HSR) en rango medio — poca compresión**
+>
+> - **Curl de isquiotibiales en máquina o con banda (prono/sentado), cadera neutra** — Flexión de rodilla resistida con la **cadera cerca de neutro** (baja compresión); tempo lento; progresar carga en escalones pequeños. Base de fuerza antes de la longitud larga.
+>     - Tempo: 3 s concéntrico / 3 s excéntrico
+>     - Series × repeticiones: 3–4 × 12–15
+>     - Intensidad: ~15RM orientativo (RPE 6–7)
+>     - Frecuencia: 2–3 veces/semana
+>     - Descanso: 2–3 min
+> - **Puente / empuje de cadera (hip thrust) en rango medio** — Extensión de cadera resistida **sin flexión profunda** (limitar la profundidad al inicio); bipodal, tempo lento; de puente de suelo a hip thrust con carga según tolerancia.
+>     - Tempo: 3 s sube / 3 s baja
+>     - Series × repeticiones: 3 × 10–15
+>     - Frecuencia: 2–3 veces/semana
+> - **Extensión de cadera en cuadrupedia / patada de glúteo con banda (rango medio)** — Activación de cadena posterior sin longitud larga; control lumbopélvico. Progresar carga por tolerancia.
+>     - Series × repeticiones: 3 × 10–15
+>     - Frecuencia: 2–3 veces/semana
+>
+> **Agentes y coadyuvantes**
+>
+> - **Modificación del sentarse (cojín, inclinación pélvica, pausas)** — Reducir la compresión mantenida del origen durante el día; coadyuvante clave, no sustituye la carga. Dosificación individualizada.
+> - **Láser / TECAR atérmica antes o después de la carga** — Objetivo analgésico puntual; no sustituye la carga. Dosificación individualizada según equipo y manual.
+>
+> **🚫 TODAVÍA NO**
+>
+> No llevar la carga a longitud larga ni a flexión profunda de cadera todavía (RDL completo, buenos días, sentadilla profunda). No estirar. No correr, saltar ni sprintar. No subir la carga de golpe. No progresar si empeora la rigidez matutina o la tolerancia al sentarse.
+
+- **Criterios para avanzar:** Tolera el volumen de HSR en rango medio a tempo lento sin reacción a 24 h ni aumento de rigidez matutina; mejora la tolerancia al sentarse; fuerza de isquios en ascenso objetivo (comparar lados).
+
+### SEM 7–12 · M3 — Carga pesada progresando a longitud larga (tendón irritado)
+
+**Apoyo / carga:** Marcha normal. Aquí se **introduce la longitud larga de forma progresiva** (más flexión de cadera / rodilla más extendida) por tolerancia y respuesta matutina — es el paso clave de este protocolo.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa._
+>
+> **Fuerza pesada progresando a longitud larga**
+>
+> - **Peso muerto rumano (RDL): rango parcial → completo** — Bisagra de cadera con tempo lento; **empezar con rango parcial** (poca flexión de cadera) y **aumentar la profundidad por tolerancia**, llevando el tendón a longitud larga de forma gradual; bilateral primero. La progresión del rango se guía por la respuesta matutina, no por fecha.
+>     - Tempo: 3 s baja / 3 s sube
+>     - Series × repeticiones: hacia 3–4 × 6–8 (progresión 12→8→6RM)
+>     - Rango: parcial → completo por tolerancia
+>     - Frecuencia: 2–3 veces/semana
+> - **RDL / peso muerto a una pierna (long-lever, longitud larga controlada)** — Progresión unilateral de la bisagra a mayor longitud; control lumbopélvico; carga por tolerancia.
+>     - Tempo: 3 s baja / 3 s sube
+>     - Series × repeticiones: 3 × 6–10
+> - **Puente de palanca larga / hip thrust a mayor flexión, hacia pierna más extendida** — Progresar la extensión de cadera hacia posiciones de **mayor longitud** del isquiotibial (pie más lejos, rodilla menos flexionada) según tolerancia.
+>     - Tempo: 3 s sube / 3 s baja
+>     - Series × repeticiones: 3 × 8–12
+> - **Curl de isquiotibiales pesado** — Continuar la flexión de rodilla resistida, subiendo carga en escalones pequeños; prono/sentado.
+>     - Tempo: 3 s / 3 s
+>     - Series × repeticiones: 3 × 8–12
+> - **Nordic / excéntrico a longitud larga (introducción TARDÍA y cautelosa)** — Alto estímulo excéntrico a longitud larga; **introducir solo si tolera bien la longitud larga**, con volumen bajo y rango limitado al inicio; vigilar estrechamente la mañana siguiente. No es obligatorio.
+>     - Series × repeticiones: 2–3 × 3–6 (volumen bajo al inicio)
+>     - Frecuencia: 1–2 veces/semana no consecutivas
+>
+> **Capacidad de la cadena**
+>
+> - **Glúteo, cuádriceps, aductores y core** — Sentadilla/zancada (profundidad por tolerancia), fuerza de glúteo y control pélvico para sostener la futura carrera; sin provocar el origen.
+>     - Series × repeticiones: 2–3 × 8–12
+>
+> **🚫 TODAVÍA NO**
+>
+> No correr a ritmo ni sprintar todavía. No saltar de alta intensidad. No forzar la longitud larga de golpe (progresarla por tolerancia). No estirar de forma pasiva agresiva. No romper la regla del dolor matutino ni la tolerancia al sentarse.
+
+- **Criterios para avanzar:** Tolera la carga pesada **a longitud larga** (RDL hacia rango completo, curl pesado) sin reacción a 24 h ni empeoramiento matutino; progresión unilateral iniciada; fuerza de isquios/cadena posterior en ascenso objetivo (comparar lados y en términos absolutos).
+
+### SEM 13–18 · M4 — Energía elástica y mecánica de carrera (tendón irritado)
+
+**Apoyo / carga:** Marcha normal. Reintroducir rebote y preparar la zancada antes de la velocidad.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa._
+>
+> **Almacenamiento de energía / mecánica de carrera**
+>
+> - **A-skips, marcha/skipping y pogos progresivos** — Introducir rebote de baja amplitud; **volumen (contactos) antes que altura/velocidad**; superficie regular; sesiones no consecutivas. En esta localización, con componente **compresivo** (flexión de cadera en la zancada), introducir el impacto más despacio.
+>     - Frecuencia: 2–3 veces/semana
+> - **Aceleraciones submáximas y mecánica de zancada** — Técnica de carrera a intensidad baja-media; progresar volumen antes que velocidad; sin desaceleraciones bruscas al inicio.
+>     - Dosificación individualizada
+> - **Desaceleración controlada** — Preparar el freno de la zancada a baja intensidad, en terreno regular. Dosificación individualizada.
+>
+> **Base de fuerza a longitud larga**
+>
+> - **HSR pesado de mantenimiento a longitud larga** — Conservar la fuerza lograda (RDL, curl pesado) como base mientras se añade pliometría/carrera.
+>     - Series × repeticiones: 3 × 6–8
+>     - Frecuencia: 2 veces/semana
+>
+> **🚫 TODAVÍA NO**
+>
+> No sprintar al máximo ni cambios de dirección de alta velocidad antes de tolerar el rebote y las aceleraciones. No aumentar volumen e intensidad a la vez. Vigilar la mañana siguiente y frenar si sube la rigidez o la intolerancia al sentarse.
+
+- **Criterios para avanzar:** Tolera pliometría de bajo volumen y aceleraciones submáximas sin reacción a 24 h; conserva fuerza pesada a longitud larga; mecánica de zancada controlada.
+
+### SEM 19–24 · M5 — Readaptación: sprint y gesto deportivo (tendón irritado)
+
+**Apoyo / carga:** Marcha normal.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa._
+>
+> **Sprint y gesto específico**
+>
+> - **Progresión de sprint** — De aceleraciones submáximas a sprint; progresar **volumen e intensidad de forma gradual**, en días no consecutivos; volver al nivel tolerado si hay dolor matutino o reacción a 24 h. Requiere cumplir primero los criterios de fuerza a longitud larga y de carrera.
+>     - Frecuencia: 2–3 veces/semana
+> - **Cambios de dirección, desaceleración y gesto del deporte** — Progresar velocidad, complejidad y fatiga de forma gradual (incluye yoga/sentadilla profunda/zancada para quien lo requiera, reintroducidas por tolerancia). Dosificación individualizada.
+>
+> **Mantenimiento de fuerza**
+>
+> - **HSR / fuerza de isquios a longitud larga de mantenimiento** — Conservar fuerza y capacidad del tendón tras el alta de síntomas.
+>     - Series × repeticiones: 3 × 6–10
+>     - Frecuencia: 2 veces/semana
+>
+> **🚫 TODAVÍA NO**
+>
+> No competir ni sprintar al máximo antes de cumplir los criterios de retorno (fuerza a longitud larga, carrera/sprint sin dolor matutino, tolerancia al sentarse, gesto específico). No abandonar la fuerza tras ceder el dolor.
+
+- **Criterios para avanzar:** Cumple los criterios de retorno (ver sección específica); tolera sprint y gesto sin reacción a 24 h ni empeoramiento matutino/al sentarse.
+
+### Ruta distinta — avulsión / rotura proximal (reparada o no) y avulsión apofisaria del adolescente: manda el equipo tratante
+
+Ruta **diferente** de la tendinopatía. Si hubo **mecanismo brusco de estiramiento** con chasquido, equimosis, debilidad o hueco palpable, o es un **adolescente con avulsión apofisaria del isquion**, **no se aplica el cronograma de tendinopatía**: primero se confirma el diagnóstico (imagen) y se protege la cicatrización/reparación. El **equipo tratante** (cirujano/médico) manda sobre **carga, uso de ortesis/brace, rango de flexión de cadera y de rodilla permitido, estiramiento, resistencia y tiempos**. La **decisión quirúrgica no es automática**: el número de tendones, los centímetros de retracción (avulsión del adulto) y el desplazamiento (avulsión apofisaria del adolescente) son datos que el **equipo tratante** pondera por **decisión compartida**, no disparadores de cirugía. En **adultos seleccionados (30–70 años)** el tratamiento **no operatorio** ha mostrado ser **no inferior** al quirúrgico a 2 años (Pihl 2024, ECA de no inferioridad, A). Tras una **reparación**, un ECA pequeño (Aujla 2025, PHARRLAP) halló que la **carga según tolerancia sin brace** fue **segura y eficaz** frente a un protocolo con brace y carga parcial; **pero esto NO autoriza a Sinergia a rehabilitar sin brace por defecto**: el uso de brace, la carga permitida, el rango de flexión de cadera/rodilla y la progresión **no se adelantan sin la indicación expresa del cirujano** — los protocolos varían y los números son pequeños, así que **manda el equipo quirúrgico** (la rehabilitación sin brace solo se incorpora si el cirujano lo indica). Las semanas son orientativas, no autorizaciones por fecha; existe **alta variabilidad** entre protocolos. **No estirar ni llevar a flexión profunda de cadera temprano** sin autorización: riesgo de fallo de la reparación. Confirmar siempre el procedimiento y las restricciones específicas antes de iniciar o progresar; esta sección **no sustituye** el protocolo del cirujano.
+
+- **Principio rector:** proteger la reparación/cicatrización → recuperar rango permitido → fuerza progresiva (HSR) a longitud creciente **según autorización** → energía elástica y carrera → retorno deportivo, todo por **criterios + visto bueno del equipo tratante**, no por fecha. La progresión a **carga unilateral, longitud larga y sprint no se autoriza por calendario**: requiere criterios cumplidos y autorización.
+
+### Microciclos de ejemplo (distribuir carga; no sumar todo)
+
+Ejemplos orientativos de cómo **repartir** el menú de la fase en la semana. No son una rutina acumulativa; elegir 3–6 tareas por sesión según déficit, irritabilidad y autorización.
+
+**Fase irritable (M1) — ejemplo**
+
+| Día | Clínica / casa |
+|---|---|
+| L | Isométricos de baja compresión (4–5 × 30–45 s) + core + modificar el sentarse |
+| M | Casa: isométricos suaves + glúteo/pantorrilla mantenimiento |
+| X | Isométricos + control lumbopélvico |
+| J | Descanso activo (caminar, bici sin dolor) |
+| V | Isométricos + cadena (pierna sana, aductores) |
+| S/D | Descanso / caminar; vigilar mañana siguiente |
+
+**Fase de fuerza a longitud larga (M3) — ejemplo**
+
+| Día | Clínica / casa |
+|---|---|
+| L | HSR pesado: RDL parcial→completo + curl pesado (3–4 × 6–8, tempo 3-3) |
+| M | Casa: cadena (glúteo, cuádriceps, core); movilidad |
+| X | HSR: RDL unilateral + puente de palanca larga (3 × 6–10) |
+| J | Descanso o carga ligera de cadena |
+| V | HSR: curl pesado + (Nordic volumen bajo si tolera longitud larga) |
+| S/D | Descanso; registrar rigidez matutina y tolerancia al sentarse |
+
+**Fase de energía elástica / carrera (M4) — ejemplo**
+
+| Día | Clínica / casa |
+|---|---|
+| L | Pliometría de bajo volumen (pogos, A-skips) + HSR mantenimiento |
+| M | Aceleraciones submáximas + técnica de zancada |
+| X | Descanso o fuerza de cadena |
+| J | Pliometría (progresar volumen antes que altura) 48 h tras la previa |
+| V | Aceleraciones + HSR a longitud larga de base |
+| S/D | Descanso; vigilar respuesta a 24 h |
+
+### Criterios de retorno a correr y al deporte
+
+Hitos distintos; cumplir **todos** antes de progresar, no por fecha ni por una sola prueba. Tiempo y pruebas nunca aislados. Si faltan mediciones objetivas, derivar/coordinar evaluación; la escala clínica Sinergia no certifica aptitud deportiva.
+
+| Criterio | Meta propuesta |
+|---|---|
+| Fuerza / capacidad del isquiotibial a longitud larga | Carga pesada (RDL, curl) **a longitud larga** tolerada; fuerza de flexión de rodilla y extensión de cadera comparando lados **y en términos absolutos** (una contralateral desentrenada infla la simetría; un déficit bilateral puede dar un falso 100%). El **~90% de simetría (LSI)** es una **referencia tomada de la literatura de retorno al deporte (C), no un corte de alta validado para PHT ni un criterio universal de alta**. Para retorno a impacto/deporte: **medición objetiva o derivación**, no la escala clínica Sinergia. |
+| Tolerancia al sentarse y a la compresión | Tolera sentarse (incluso superficies más duras y mayor tiempo) y la flexión profunda de cadera sin reacción a 24 h ni rigidez matutina creciente. |
+| Carrera / sprint | Corre y acelera sin dolor ni rigidez aumentada la mañana siguiente; progresión de volumen antes que velocidad; sprint y cambios de dirección reintroducidos por tolerancia. |
+| Cuestionario funcional | VISA-H como **seguimiento** de la función (cada 4–6 semanas). Su **diferencia mínima clínicamente importante (DMCI/MCID) ≈22 puntos** y el **mínimo cambio detectable ≈3–4 puntos** (Cacchio 2014) son medidas de **CAMBIO**, **no umbrales de alta**: **no fijar un corte de puntos para dar de alta**. |
+| Dolor en vida diaria | Dolor mínimo (≈1–2/10) o nulo en vida diaria antes de iniciar carrera/sprint — **propuesta institucional (D), no un corte validado**. |
+| Si fue avulsión/rotura o avulsión apofisaria | Además: autorización del **equipo tratante / cirujano** y tiempos que define el cirujano (no por fecha). |
+
+Una extremidad contralateral desentrenada puede inflar la simetría; la simetría no sustituye la fuerza medida ni la capacidad absoluta. Carrera, sprint, agilidad y contacto son fases distintas; no usar la carrera para "demostrar" curación. Para el retorno de impacto/deporte, cuando se exige fuerza porcentual, medir con método objetivo válido o derivar.
+
+### Valoración, fuerza Sinergia 0–10 y criterios funcionales
+
+| Dominio | Registro |
+|---|---|
+| Dolor y rigidez | EVA en reposo y durante/después de la carga; **rigidez/dolor matutino** (termómetro de sobrecarga); **tolerancia al sentarse** (tiempo y superficie); localización (profundo en isquion); provocadores (sentarse, correr, estirar, flexión profunda); respuesta inmediata y a 24 h. Patrón **óseo con impacto** → sospecha de fractura por estrés, no "probar". No depender solo del EVA. |
+| Inspección y palpación | Dolor a la palpación de la tuberosidad isquiática y del origen; descartar equimosis/hueco/retracción (sospecha de avulsión/rotura); en adolescente, sensibilidad apofisaria (imagen). Signos neurales (irradiación). Factores de salud ósea (tríada/RED-S) en el corredor. |
+| ROM y pruebas de carga | Flexión de cadera y de rodilla por separado; tolerancia a la flexión de cadera cargada (compresión) y a la longitud larga; pruebas de carga del tendón (puente de isquios, carga a longitud creciente); **Slump/SLR** para el componente neural. **Si se sospecha fractura por estrés, NO usar pruebas de impacto/provocación (hop/salto): derivar para imagen.** No usar el estiramiento pasivo como "prueba" de progreso. |
+| Fuerza Sinergia 0–10 | Por músculo y lado: isquiotibiales mediales (semitendinoso/semimembranoso) y lateral (bíceps femoral), glúteo mayor, aductores, flexores de cadera, cuádriceps, tríceps sural; referencia clínica válida = 10. No es MRC/Daniels, dinamometría ni LSI; no asumir contralateral sano. Registrar "no evaluado" y motivo si está restringido. |
+| Capacidad funcional | Puente/curl de isquios: **repeticiones, carga y calidad** comparados con el lado sano **y en capacidad absoluta** (no solo % de simetría); tolerancia a RDL a longitud larga; marcha y zancada. Pruebas de salto/sprint solo cuando autorizado para impacto y descartada lesión ósea; para deporte, medición objetiva/derivación. |
+| Evaluación deportiva | Fuerza/capacidad objetiva si se dispone o se deriva; **VISA-H** como seguimiento; tolerancia a carga de carrera/sprint; gesto específico. No certificar simetría con escala clínica. |
+
+### Reglas de dosificación y carga del tendón
+
+Elegir típicamente 3–6 tareas por fase según déficit e irritabilidad (no cuota obligatoria). La **carga lenta pesada (HSR)** usa tempo lento (≈3 s/3 s) y progresa de más repeticiones a más carga (p. ej. 15RM → 8RM) subiendo el peso **en escalones pequeños**, 2–3 veces/semana con recuperación. Existe **un ECA de rehabilitación de PHT** (Rich 2025): **fisioterapia individualizada vs ondas de choque, sin diferencias significativas en los resultados primarios** (ambos grupos mejoraron) — pero **no validó un esquema HSR específico ni unas dosis concretas**. No hay ECA de HSR en esta localización: el método (tempo lento, progresión de reps) se **extrapola** del Aquiles/rotuliano (B) y se apoya en un reporte de caso (C/D); es **adaptación clínica/propuesta local, no un paquete validado**. Los **isométricos** son una **opción**, no obligatoria; **no se promete efecto analgésico** (evidencia mixta). RPE = esfuerzo percibido; RIR = repeticiones en reserva (no equivalentes al RM). Progresar **una sola variable a la vez**; registrar respuesta inmediata y a 24 h, con la **rigidez matutina y la tolerancia al sentarse** como criterios rectores. Si una tarjeta ofrece opciones, elegir la indicada sin sumar dosis por defecto. Si no hay cifra apropiada, "dosificación individualizada". En avulsión/rotura la carga, el tempo y la progresión los gobierna el **equipo tratante**.
+
+| Principio | Aplicación |
+|---|---|
+| Compresión = flexión de cadera (clave) | La compresión del tendón contra el isquion **aumenta con la flexión de cadera**, más con la **rodilla extendida** (longitud larga). **Al inicio** cargar en **rango medio** (poca flexión de cadera): curl de rodilla con cadera neutra, puente/hip thrust en rango medio, extensión de cadera. Evitar al inicio el estiramiento de isquios, la sentadilla/zancada/peso muerto a flexión profunda y la sedestación prolongada en superficie dura. El **rango a longitud larga se restaura de forma progresiva** (M3+) por tolerancia y respuesta matutina — **no es un veto permanente**. |
+| Progresión a longitud larga | Llevar la carga a mayor flexión de cadera / rodilla más extendida de forma gradual (RDL parcial→completo, puente de palanca larga, long-lever). En fases avanzadas se aumenta **progresivamente la flexión de cadera y la extensión de rodilla** (mayor longitud del isquiotibial), guiándose por la respuesta a 24 h y la rigidez matutina, **sin un ángulo fijo prescrito**. Progresar por respuesta, no por fecha. |
+| Separar porciones del isquiotibial | Variar posición de cadera/rodilla para incidir en mediales (semitendinoso/semimembranoso) y lateral (bíceps femoral); trabajar extensión de cadera y flexión de rodilla. |
+| Progresión de carga | Subir en pasos pequeños; el tendón reacciona mal al salto brusco de carga. No aumentar volumen e intensidad a la vez. |
+| Nervio ciático | El ciático es adyacente al origen: si aparecen síntomas neurales (irradiación, parestesias, Slump positivo), revalorar, tratar el componente neural/derivar; no "empujar" carga a través de síntomas neurales. **No recomendar procedimientos invasivos profundos** cerca del origen (proximidad del ciático) como intervención rutinaria. |
+| Pliometría / energía elástica | Introducir **volumen antes que intensidad**; superficie regular; en esta localización, **más lento** por el componente compresivo de la flexión de cadera en la zancada. |
+| Regla del dolor y recuperación | Guiarse por el semáforo + respuesta matutina + tolerancia al sentarse; días de recuperación entre sesiones pesadas y entre sesiones elásticas (48 h). |
+
+### Agentes físicos — matriz de decisión
+
+Adyuvantes, **no sustitutos de la carga**. Clasificación en 4 niveles: **(1) indicado** según evidencia · **(2) coadyuvante de uso condicionado** · **(3) sin evidencia específica suficiente** · **(4) contraindicado**. Revisar piel, sensibilidad, perfusión, anticoagulación, dispositivos electrónicos, material de osteosíntesis/prótesis (p. ej. tras cirugía de cadera o fijación de avulsión) y estado tisular. En tendón reparado/avulsión operada, confirmar con el cirujano antes de aplicar modalidades sobre la zona. No aplicar agentes sobre zona con sospecha de fractura por estrés (derivar).
+
+| Modalidad | Decisión y seguridad |
+|---|---|
+| Carga / ejercicio (HSR, isométricos, pliometría) | Tratamiento de primera línea; un ECA de PHT (Rich 2025) muestra que la fisioterapia individualizada y las ondas de choque dan resultados primarios comparables (ambas mejoran); el esquema de carga específico sigue siendo (B/C) por extrapolación del Aquiles/rotuliano. Los agentes la acompañan, no la reemplazan. |
+| Modificación del sentarse (cojín, inclinación pélvica, pausas) | Coadyuvante **clave**: reduce la compresión mantenida del origen; (B/C) razonamiento mecánico de la revisión de referencia. No sustituye la carga. |
+| Ondas de choque | **Alternativa condicionada, NO superior al ejercicio.** En PHT (Rich 2025, ECA) dieron resultados **comparables a la fisioterapia individualizada** en los primarios (sin diferencia significativa; algunas medidas secundarias las favorecieron) → son una **opción**, no un tratamiento mejor que la carga. Considerarlas sobre todo en casos **crónicos** que no responden a la carga, con valoración especializada; la **carga progresiva sigue siendo la primera línea y el eje** del tratamiento, no un complemento de las ondas. **No** en sospecha de avulsión/rotura, desgarro agudo, tejido reciente reparado ni zona con sospecha de fractura por estrés. |
+| Láser / fotobiomodulación | Objetivo analgésico puntual, antes o después de la carga; no rutinario; objetivo definido y manual verificado; protección ocular; evitar sospecha de infección o zona tumoral. |
+| TECAR / radiofrecuencia / diatermia | Solo **atérmica** para analgesia como acompañante; **nunca térmica**. No aplicar radiofrecuencia/diatermia/TECAR térmica sobre material de osteosíntesis, prótesis o marcapaso. En zona operada reciente, evitar sin autorización. No extrapolar compatibilidad de onda corta a TECAR. |
+| Ultrasonido terapéutico | No rutinario; sin evidencia para esta localización; no térmico sobre material de fijación ni tejido reparado sin verificación. No usar US rutinario para edema (contradice/matiza la biblioteca de agentes físicos; se documenta por separado). |
+| Crioterapia (hielo) | Selectiva tras la sesión para analgesia, 10–15 min orientativos, con barrera y vigilancia cutánea; evitar hipersensibilidad al frío o alteración sensitiva. |
+| Terapia manual / tejidos blandos | Coadyuvante para síntomas; **evitar presión/estiramiento agresivo del origen** que lo comprima; no sustituye la carga. |
+| Punción seca | Solo si indicada y permitida por el marco de la clínica; **precaución alta por la proximidad del nervio ciático** y de estructuras profundas; valoración especializada; consentimiento. |
+| Infiltraciones peritendinosas / procedimientos invasivos profundos | **No rutinarios.** La proximidad del **nervio ciático** al origen hace que infiltraciones profundas, tenotomías o procedimientos percutáneos cerca del origen conlleven riesgo neural; **no recomendarlos como intervención rutinaria** — decisión de medicina especializada, guiada por imagen y con consentimiento. La carga progresiva es el eje. |
+| Estiramiento pasivo de isquios | **No** como tratamiento al inicio: comprime y provoca el origen. Se reintroduce la longitud de forma **activa y cargada**, progresiva, en M3+. |
+| Presoterapia / calor sobre muslo posterior | No rutinarios; **contraindicados ante sospecha de TVP** (no masaje, estiramiento, calor ni presoterapia): derivar. |
+
+No modificar políticas de seguridad del equipo; la compatibilidad de equipos específicos de Sinergia no ha sido comprobada. No usar agentes para ocultar signos de complicación.
+
+### 🚩 Banderas rojas y actuación
+
+Todas las fases; suspender intervención y documentar. Las banderas rojas prevalecen independientemente del EVA o del semáforo.
+
+#### ROJO — emergencia / atención inmediata
+
+| Sospecha | Hallazgos y actuación |
+|---|---|
+| Síndrome de cola de caballo | Dolor lumbar/glúteo con **anestesia en silla de montar**, retención/incontinencia urinaria o fecal, debilidad progresiva bilateral de piernas: atención inmediata. (URGENCIA) |
+| Compromiso neurovascular / déficit neurológico agudo | Pie frío/pálido, pulso disminuido, **pie caído** o pérdida súbita/progresiva de fuerza o sensibilidad, dolor desproporcionado: atención inmediata. (URGENCIA) |
+| Embolia pulmonar | Disnea súbita, dolor torácico, síncope, hipoxemia o deterioro respiratorio: llamar **911**; no enviar conduciendo. (URGENCIA) |
+| Infección en zona operada (avulsión/rotura reparada) | Herida/zona caliente, hinchada, con secreción/pus, dehiscencia + fiebre o deterioro general: contactar al cirujano de inmediato; activar **911** si hay colapso o disnea. (URGENCIA) |
+
+#### ROJO — suspender y derivar el mismo día
+
+| Sospecha | Hallazgos y actuación |
+|---|---|
+| Fractura por estrés / lesión ósea por estrés (cuello femoral · pelvis-rama isquiopúbica · sacro) | Dolor **óseo** profundo que empeora con el **impacto/correr** y mejora con el reposo, en población de riesgo (alto volumen de carrera, **tríada de la atleta / RED-S**, amenorrea, baja densidad ósea, corticoides); puede dar **hop test / salto a una pierna positivo** y exploración neurológica normal. **No cargar, no impactar, no hacer pruebas provocadoras**; derivar para imagen. Una **radiografía NEGATIVA no la excluye** → coordinar evaluación adicional (RM) cuando esté indicada. El **cuello femoral** (lado de tensión, superolateral) es el de mayor riesgo de **desplazamiento** → **derivación urgente**; si hay dolor importante o no tolera el apoyo, **no forzar la carga**. Cribar tríada/RED-S. |
+| Avulsión / rotura aguda del tendón proximal | Mecanismo brusco de estiramiento + chasquido + equimosis + debilidad para flexionar rodilla/extender cadera, con o sin hueco palpable: **no cargar, movilizar ni probar**; derivar para valoración e imagen el mismo día. No es la ruta de tendinopatía. |
+| Avulsión apofisaria del isquion (adolescente) | Esqueleto inmaduro + dolor isquiático agudo tras sprint/salto + dolor a la palpación apofisaria: **radiografía de pelvis** y derivar; no tratar como músculo ni cargar hasta descartar desplazamiento. |
+| TVP (sospecha) | Hinchazón unilateral nueva de muslo/pantorrilla, dolor/sensibilidad, calor; **puede no doler**. **Suspender la sesión** y **derivar a evaluación médica urgente el MISMO día, idealmente de inmediato**. **No masaje, estiramiento, ejercicio provocador, calor ni presoterapia**; no usar Homans para descartar. Si aparece disnea súbita, dolor torácico o síncope → **911**. |
+| Radiculopatía / atrapamiento del ciático progresivo | Dolor irradiado creciente, parestesias, debilidad progresiva, Slump/SLR muy positivos: suspender la carga provocadora y derivar para evaluación neural/lumbar el mismo día. |
+| Dolor no mecánico / bandera sistémica | Dolor nocturno no mecánico, fiebre/escalofríos, pérdida de peso, antecedente oncológico, dolor que no cede con el reposo: suspender y derivar. |
+
+**⚠️ ÁMBAR (reevaluar, ajustar carga y coordinar valoración cuando corresponda):** la **rigidez matutina o la intolerancia al sentarse empeoran semana a semana** (va sobrecargado → bajar la carga y avisar); falta de progreso, reacción recurrente a 24 h, dolor creciente o aparición de síntomas neurales leves: reevaluar, bajar un escalón de carga y coordinar con el médico tratante. No forzar la longitud larga ni "empujar" a través de una reacción que escala.
+
+### SOAP y control de sesión
+
+| Apartado | Registrar |
+|---|---|
+| S | Dolor y su localización (profundo en isquion), **rigidez/dolor matutino**, **tolerancia al sentarse** (tiempo/superficie), respuesta a 24 h de la sesión previa, provocadores (correr, estirar, flexión profunda), síntomas neurales, patrón óseo con impacto, carga semanal y nuevas órdenes médicas. |
+| O | Tolerancia a la carga a longitud creciente, ROM de cadera/rodilla, palpación del origen, Slump/SLR, fuerza Sinergia por grupo/lado, pruebas de carga del isquiotibial (puente/curl, repeticiones/carga vs lado sano), marcha/zancada; en operado, estado de herida y límite autorizado. |
+| A | Presentación (tendinopatía proximal / avulsión-rotura / avulsión apofisaria / fractura por estrés / componente neural), fase orientativa e irritabilidad, nivel de compresión tolerado, déficits reales, criterios cumplidos y necesidad de derivar. |
+| P | Solo lo indicado/realizado: ejercicio, tempo, carga, rango (flexión de cadera / longitud), series, reps, tiempo, RPE, agentes y educación (modificar el sentarse); diferenciar clínica/casa y respuesta a 24 h. |
+
+No autogenerar hallazgos ni tratamientos. Antes de la sesión, confirmar presentación, órdenes (en operado), semáforo y respuesta previa para cada actividad. En alta documentar objetivos alcanzados, criterios de retorno y plan de mantenimiento de fuerza; el alta de vida diaria no equivale a autorización deportiva.
+
+### Fuentes
+
+- Goom TSH, Malliaras P, Reiman MP, Purdam CR. **Proximal Hamstring Tendinopathy: Clinical Aspects of Assessment and Management.** J Orthop Sports Phys Ther. 2016;46(6):483–493. doi:10.2519/jospt.2016.5986 ; https://pubmed.ncbi.nlm.nih.gov/27084841/ . Identidad verificada (PMID 27084841). Sustenta: presentación (dolor profundo del origen isquiático, peor al sentarse/correr/estirar), **compresión del tendón contra la tuberosidad isquiática que aumenta con la flexión de cadera** (reducir compresión al inicio: sentarse, estiramiento, flexión profunda), carga progresiva por etapas (isométrico → carga de fuerza → almacenamiento de energía) y diagnóstico diferencial (lumbar, cadera, SIJ, nervio ciático). Revisión clínica/comentario narrativo; **texto completo no leído** (el ángulo específico ~110° de flexión de cadera NO se confirmó en el resumen → se retiró del cuerpo y se dejó la progresión cualitativa). (B/C)
+- **Rich L, Ford K, Cook J, Hahne AJ.** **Physiotherapy Compared With Shockwave Therapy for the Treatment of Proximal Hamstring Tendinopathy: A Randomized Controlled Trial.** Am J Sports Med. 2025;53(14):3396–3407. doi:10.1177/03635465251391134 ; https://pubmed.ncbi.nlm.nih.gov/41243328/ . Identidad verificada (PMID 41243328). **PRIMER ECA de rehabilitación de PHT** (corrige la afirmación previa de que "no existen ensayos"): n=100, evaluador ciego, 10 clínicas de atención primaria (Victoria, Australia); **6 sesiones de fisioterapia individualizada vs ondas de choque**, ambas con consejo/educación estandarizados. **Sin diferencias significativas en los primarios** (Global Rating of Change y VISA-H a 4/12/26/52 sem) en ningún momento; algunas medidas secundarias favorecieron ondas de choque (satisfacción, salud general); seguimiento 88% a 12 meses; registro ACTRN12621000846820. **NO valida un esquema HSR específico ni dosis concretas** (compara dos paquetes head-to-head). Solo resumen. (A para la comparación; el esquema de dosis sigue siendo B/D)
+- Campos-Villegas C, et al. **Clinical Progression and Load Management For Proximal Hamstring Tendinopathy In A Long-Distance Runner: A Case Report.** Int J Sports Phys Ther. 2024;19(5). doi:10.26603/001c.116578 ; https://pmc.ncbi.nlm.nih.gov/articles/PMC11065772 . Identidad verificada. Programa de 12 semanas en 4 fases (isométrico → concéntrico/excéntrico → almacenamiento de energía, con **aumento progresivo de la flexión de cadera**), usando el dolor tras una prueba de carga diaria como guía de progresión; EVA 7→5→1, VISA-H 23→53→80; movilidad del ciático normal. **Reporte de un solo caso (nivel 5)**; detalle de dosis no confirmado a texto completo. (C/D)
+- Cacchio A, De Paulis F, Maffulli N, et al. **VISA-H: Development and validation of a new VISA questionnaire (VISA-H) for patients with proximal hamstring tendinopathy.** Br J Sports Med. 2014;48(6):448–452. https://pubmed.ncbi.nlm.nih.gov/23470447/ . Identidad verificada (PMID 23470447). Instrumento de **seguimiento** de la función en PHT: consistencia interna Cronbach α ~0.84; fiabilidad test-retest ICC ~0.90–0.95; **mínimo cambio detectable (MDC) ≈3–4 puntos**; **diferencia mínima clínicamente importante (DMCI/MCID) ≈22 puntos**. Ambas son medidas de **CAMBIO**, NO cortes de alta. Cifras confirmadas por **resumen/fuentes secundarias** (texto completo no leído); revisiones COSMIN posteriores: fiabilidad/validez/responsividad suficientes, validez de contenido/estructural de menor calidad. (A para el instrumento)
+- **Pihl E, et al. (PHACT trial).** **Operative versus Nonoperative Treatment of Proximal Hamstring Avulsions.** NEJM Evidence. 2024;3(8):EVIDoa2400056. doi:10.1056/EVIDoa2400056 ; https://pubmed.ncbi.nlm.nih.gov/39023393/ . Identidad verificada (PMID 39023393). **ECA de no inferioridad** (10 centros Suecia/Noruega) en avulsión proximal, adultos **30–70 años** (n=119 aleatorizados + 97 cohorte observacional). Operatorio vs no operatorio; primario PHAT a 2 años: 79.9 vs 78.5; diferencia media −1.2 (IC95% −8.6 a 6.2), **no se cruzó el margen de no inferioridad de 10 puntos** → **no operatorio NO INFERIOR al operatorio** en adultos seleccionados. Eventos adversos 9 (op) vs 3 (no op), NS. Retorno al deporte (comentario secundario) 57% vs 40% [solo fuente secundaria]. **Sustenta: la cirugía NO es indicación automática por nº de tendones ni cm de retracción; es decisión compartida del equipo tratante.** Solo resumen. (A)
+- **Aujla RS, et al. (PHARRLAP).** **Accelerated rehabilitation after proximal hamstring avulsion repair is safe and effective: Outcomes from a randomized controlled trial of two different rehabilitation regimes.** Knee Surg Sports Traumatol Arthrosc. 2025. https://pubmed.ncbi.nlm.nih.gov/40923452/ (seguimiento a 2 años: AJSM 2026, PHARRLAP). Identidad verificada (PMID 40923452). ECA pequeño tras **reparación** de avulsión: acelerado sin brace con carga según tolerancia (n=27) vs braced con carga parcial 6 sem (n=30). Concluye que la **carga según tolerancia sin brace es segura y eficaz** (sin penalización funcional; menos dolor temprano en algunos resúmenes). **Números pequeños, primario a 6 meses, protocolos variables → manda el cirujano.** Solo resumen. (A pequeño/B)
+- Avulsión / rotura proximal de isquiotibiales (revisiones y metaanálisis de manejo; p. ej. PubMed 35549447 "Outcomes following surgical management of proximal hamstring tendon avulsions"). Contexto histórico: se ha citado la reparación en rotura de 3 tendones o 2 tendones con retracción grande, pero **esos números NO son disparadores automáticos de cirugía** (ver Pihl 2024). Alta variabilidad de protocolos; re-rotura baja tras reparación. Identidad general verificada por búsqueda; cifras finas **no leídas a texto completo**. Ruta gobernada por el **equipo tratante**. (B/C)
+- Avulsión apofisaria de la tuberosidad isquiática en el adolescente (series/casos; p. ej. PubMed 23793970). Sustentan: mecanismo de contracción excéntrica potente en sprint/salto; radiografía de pelvis ante dolor isquiático; el manejo (conservador vs quirúrgico) lo decide el **equipo de ortopedia pediátrica** — el desplazamiento (~2 cm citado como referencia, **no umbral fijo**), síntomas neurológicos o no-unión son consideraciones, no disparadores automáticos. Evidencia de **series pequeñas/casos**. (C)
+- **Fractura por estrés del cuello femoral / pelvis / sacro en corredores** (p. ej. "Femoral Neck Stress Fracture in a Female Runner", JOSPT 2018, doi:10.2519/jospt.2018.7479 ; "Sacral Stress Fractures in Long-Distance Runners", AJR 2000; revisión de fracturas por estrés en corredores, Open Access J Sports Med). Sustentan la **bandera roja nueva**: dolor óseo que empeora con impacto en población de riesgo (tríada de la atleta / RED-S, amenorrea, baja densidad ósea); **hop test / salto a una pierna positivo** y a menudo exploración neurológica normal; **radiografía frecuentemente negativa → RM es el estudio de referencia** (una radiografía negativa NO excluye la fractura por estrés); el **cuello femoral (lado de tensión)** es el de mayor riesgo de desplazamiento → derivación urgente. Evidencia de **casos/series/revisión experta**; la lógica de seguridad (no cargar/impactar, derivar para imagen) es estándar de medicina deportiva. (C; acción de seguridad)
+- Silbernagel KG, Thomeé R, Eriksson BI, Karlsson J. **Continued Sports Activity, Using a Pain-Monitoring Model, During Rehabilitation in Patients With Achilles Tendinopathy** (modelo de monitoreo del dolor). Am J Sports Med. 2007. https://pubmed.ncbi.nlm.nih.gov/17307888/ . Sustenta el **modelo** del semáforo (dolor tolerable que se normaliza, rigidez matutina como guía). **Modelo (A) desarrollado en Aquiles; su traslado a isquios proximal es extrapolación (B/C); los cortes numéricos ≤3 / 4–5 / >5 son propuesta institucional conservadora (D), no validados.**
+- Deep gluteal syndrome / diagnóstico diferencial del dolor glúteo profundo (p. ej. Martin et al.; revisiones de deep gluteal syndrome, PMC4718497). Sustentan los diferenciales: atrapamiento del nervio ciático ("síndrome glúteo profundo"/"síndrome de isquiotibiales"), impingement isquiofemoral, bursitis, patología de cadera/SIJ. Identidad general verificada; texto completo no leído. (B/C)
+
+#### Nota interna (oculta del lector) — DELTAS Rev.03 (cierre dirigido)
+
+- **Rev.03-cierre (corrección):** quitada la equivalencia % de Fuerza Sinergia en la fila de valoración ("5/10 ≈ estimación del 50% de dicha referencia" → solo "referencia clínica válida = 10"); se conserva "no es MRC/Daniels/dinamometría/LSI". Sin cambios a dosis/fases/vetos/semáforos/agentes/`seguridadClinica`.
+- **Se conservó todo el trabajo Rev.02; solo se aplicaron deltas Rev.03:**
+  1. **Semáforo alineado al modelo institucional FINAL Rev.03:** VERDE 0–3/10 · AMARILLO **>3 hasta 5/10** (antes "4–5/10", que dejaba un hueco entre 3 y 4) · ROJO >5/10 ("interrumpir la actividad provocadora") · **fila DESCONOCIDO añadida** ("información insuficiente → no autorizar progresión sin valoración"; ante duda tendinopatía vs lesión grave, tratar como bandera). Actualizados los números del párrafo de Silbernagel. Siguen declarados (D); 24 h / rigidez matutina / tolerancia al sentarse mandan sobre el número; EVA baja no ignora bandera roja/avulsión/fractura por estrés.
+  2. **Ondas de choque = alternativa condicionada, NO superior al ejercicio** (§4-6): reformulada la fila de agentes — Rich 2025 mostró resultados **comparables (sin diferencia en primarios)** → son una **opción**, no un tratamiento mejor que la carga; la **carga progresiva sigue siendo la primera línea y el eje**. Sin levantar vetos.
+  3. **No rehab sin brace tras reparación sin indicación del cirujano** (§4-7): reformulada "Ruta distinta" — Aujla 2025 NO autoriza a Sinergia a rehabilitar sin brace por defecto; brace/carga/rango/progresión **no se adelantan sin indicación expresa del cirujano** (manda el equipo quirúrgico). Ruta postquirúrgica respetada, sin levantar restricciones.
+  4. Transversales ya presentes desde Rev.02 (confirmados, no re-editados): diferenciación tendinopatía/lesión muscular aguda/avulsión/apofisaria/origen neural ciático; fractura por estrés pélvica/femoral/sacra + derivación (Rx negativa no excluye → RM); tolerancia a sedestación y compresión proximal; menor vs mayor flexión de cadera (M1 rango medio → M3 longitud larga); progresión a carrera/alta velocidad por criterios (M4–M5); Fuerza Sinergia 0–10 sin conversión; sin %1RM (solo RM orientativo/RPE).
+  5. **Sin base_patch:** H04 es área nueva; no contradice subsecciones del área base (la nota de US-para-edema remite a la biblioteca central de agentes, intocable → anexo, no base_patch). No se tocó Valoración V2, SOAP, PROTO_LIB, seguridadClinica ni la biblioteca de agentes; no se levantó ningún veto.
+
+#### Nota interna (oculta del lector) — aportes, diff y pendientes (Rev.02)
+
+- **Tipo de cambio:** CREAR área nueva. Candidato completo desde el `##`. **NO** sustituye la lesión muscular aguda de isquiotibiales (vive en "🏃 LESIONES DEPORTIVAS DE TEJIDO BLANDO (conservador)") — se remite explícitamente en el encuadre y en la tabla "Primero" (cross-link con nombre inequívoco corregido).
+- **Correcciones Rev.02 aplicadas (orden maestra + auditoría A2):**
+  1. **NUEVA bandera/diferencial (prioritario):** fractura por estrés del **cuello femoral · pelvis-rama isquiopúbica · sacro** añadida al encuadre, a "Primero" (fila nueva), a la "Diferenciar antes de cargar", a Valoración y a "ROJO — suspender y derivar el mismo día". Cuello femoral = can't-miss (lado de tensión → desplazamiento) → **suspender apoyo/impacto/pruebas provocadoras, derivar urgente; radiografía negativa NO excluye → RM**. (Cierra el gap del auditor y el brief §3.)
+  2. **"No existen ensayos de rehabilitación" CORREGIDO** con **Rich 2025** (ECA n=100, fisioterapia individualizada vs ondas de choque, sin diferencias en primarios). Declarado que **NO valida dosis HSR**. Afecta: encuadre de reglas de dosificación, semáforo, línea de tiempo, Fuentes.
+  3. **Pihl 2024** incorporado: no operatorio **no inferior** a operatorio en adultos 30–70 → los umbrales (3 tendones / 2 tendones >~2 cm retracción; desplazamiento apofisario) **dejan de presentarse como indicación quirúrgica automática** → decisión compartida del equipo tratante. (Tabla "Primero", "Diferenciar", "Ruta distinta".)
+  4. **Aujla 2025 (PHARRLAP)** resuelve el `[verificar]` de la vía post-quirúrgica sin brace (WBAT seguro cuando el cirujano autoriza).
+  5. **Ondas de choque** en agentes: `[verificar]` resuelto con Rich 2025 (comparable a fisioterapia); opción razonable en crónico, carga sigue siendo el eje.
+  6. **Procedimientos invasivos profundos cerca del ciático** (infiltraciones/tenotomías/percutáneos): NO rutinarios (fila nueva en agentes + regla del ciático) — brief §3.
+- **`[verificar]` RESUELTOS (todos los del candidato previo):** (a) umbral quirúrgico avulsión adulto → reformulado (no es disparador; Pihl 2024); (b) desplazamiento avulsión apofisaria → declarado consideración del equipo pediátrico, no umbral fijo (series/casos, C); (c) ángulo ~110° de carga → **retirado** (no confirmado en resumen y clínicamente innecesario; se deja progresión cualitativa); (d) cortes del semáforo ≤3 / 4–5 / >5 → declarados **propuesta institucional conservadora (D)**, no validados; (e) DMCI VISA-H ~22 → confirmada por resumen y declarada **medida de cambio, no corte de alta**; MDC ≈3–4 añadido; (f) simetría ~90% → declarada **referencia de RTS (C), no corte de alta de PHT ni universal**; (g) dolor 1–2/10 pre-carrera → declarado **propuesta (D)**; (h) vía post-quirúrgica sin brace → resuelta con Aujla 2025. **No queda ningún `[verificar]` suelto junto a una instrucción clínica no confirmada.**
+- **Referencias verificadas por WebSearch (identidad autor/año/revista; texto completo NO leído → "solo resumen"):** Goom 2016 (PMID 27084841), Rich 2025 (PMID 41243328, AJSM 53(14):3396–3407), Pihl 2024 (PMID 39023393, NEJM Evid EVIDoa2400056), Aujla 2025 PHARRLAP (PMID 40923452, KSSTA), Campos-Villegas 2024 (IJSPT 19(5)), VISA-H Cacchio 2014 (PMID 23470447; MCID 22, MDC ~3–4), avulsión quirúrgica (PMID 35549447), avulsión apofisaria (PMID 23793970), Silbernagel 2007 (PMID 17307888), fractura por estrés cuello femoral (JOSPT 2018) / sacro (AJR 2000).
+- **Candados respetados:** carga = eje, agentes solo acompañan (vetos: no RF/TECAR térmica/diatermia/US sobre material/zona operada/zona con sospecha de fractura por estrés; no US rutinario para edema; punción seca/infiltraciones con precaución alta por el ciático y no rutinarias; estiramiento pasivo NO al inicio; TVP → derivar el mismo día sin Homans, 911 solo EP/compromiso de extremidad; cola de caballo y pie caído como URGENCIA). Avulsión/rotura/apofisaria/fractura por estrés = **rutas aparte, manda el equipo tratante / derivar**, sin trasladar el cronograma de tendinopatía ni autorizar por fecha. T01 tres niveles explícitos (emergencia / suspender-derivar mismo día / ÁMBAR reevaluar-ajustar-coordinar). Fuerza Sinergia 0–10 sin equivalencias (≠ MRC/dinamometría/LSI). Retorno por criterios + medición objetiva/derivación, LSI 90% y VISA-H como referencia/seguimiento sin corte de alta. Menú de consulta (no rutina acumulativa) + microciclos que distribuyen la carga. **NO** se tocó la biblioteca de agentes ni seguridadClinica; la política de ondas de choque queda como propuesta con respaldo de ECA.
+- **Decisiones clínicas que dejo para Carlos:** (1) ratificar el bloque de fractura por estrés (diferencial + bandera) y el cribado tríada/RED-S; (2) validar las ventanas M1–M5 (más lentas a propósito); (3) confirmar con sus cirujanos la redacción de la ruta quirúrgica y la vía sin brace (Aujla pequeño); (4) política institucional de ondas de choque en PHT crónica a la luz de Rich 2025; (5) ratificar los números (D) del semáforo / dolor 1–2/10 como política conservadora o ajustarlos.
+- **AUTO-REVISIÓN (hecha):** verifiqué que cada tarjeta `> **✅ YA PUEDE…` conserva menú en itálica, grupos y ejercicios con sub-lista de dosis, y cada fase su `> **🚫 TODAVÍA NO**` + criterio de avance suelto; que no quedó ningún `[verificar]` en el cuerpo del lector; que las rutas no-tendinopatía (avulsión/rotura/apofisaria/fractura por estrés) van aparte sin cronograma ni autorización por fecha; que el semáforo y los cortes están declarados (D) y no se trasladan a las rutas aparte; que los agentes llevan vetos y ninguna dosis sin evidencia; que las banderas rojas muestran URGENCIA y 911 solo vital, TVP mismo día sin Homans; Fuerza Sinergia 0–10 sin equivalencias; Fuentes y nota interna bajo `### Fuentes` (se ocultan); sin HTML inventado.
+
+## 🩲 INGLE — dolor inguinal por carga: aductor e iliopsoas (clasificar, proteger y rutar; dos rutas distintas)
+
+Clínica Sinergia · MASTER SENIOR · Consulta profesional; **no es prescripción automática ni autorización por fecha**. Aplicable a adultos. La **carga progresiva es el tratamiento**; los agentes físicos (láser, TECAR atérmica, ondas de choque) solo acompañan, no sustituyen el ejercicio. Lo PRIMERO es **ubicar de qué ingle se trata** (acuerdo de Doha, una **clasificación clínica por historia y examen — no un diagnóstico por imagen ni histopatológico definitivo**), porque la carga que mejora una presentación puede empeorar otra, y porque varias "ingles" **no son de carga**: hernia inguinal/del deportista, dolor púbico (sínfisis), patología intraarticular de cadera (FAI/labrum), dolor referido lumbar, **fractura por estrés del cuello femoral** y causas **abdominales/urológicas/ginecológicas** tienen manejo propio. Dentro de las de carga se separan **dos rutas**: **(A) relacionada con el ADUCTOR** —cuyo **programa de carga, agudo y crónico, vive como fuente única de verdad en 🏃 Lesiones deportivas de tejido blando → Dolor inguinal / aductores**, y aquí no se reproduce— y **(B) relacionada con el ILIOPSOAS** (flexor de cadera, con o sin "resorte" interno), que **sí** se desarrolla aquí por ser contenido propio. La evidencia es **más fuerte para el aductor** (Doha, Serner, Copenhagen/Harøy, Hölmich) y **escasa para el iliopsoas** (series de casos, consenso); se marca el grado en cada afirmación. El termómetro de sobrecarga es la **respuesta a 24–48 h y la rigidez/dolor de arranque de la mañana siguiente**; se progresa por **criterios, no por calendario** (las semanas M1–M5 son orientativas). Tres niveles de actuación ante alarma, explícitos: **emergencia inmediata · suspender y derivar para valoración prioritaria el MISMO día · reevaluar, ajustar carga y coordinar valoración cuando corresponda**.
+
+> **📋 Encuadre**
+>
+> **🎯 Indicaciones (cuándo aplica):** Dolor inguinal de **carga** por sobrecarga del aductor (dolor medial, dolor a la aducción resistida) o del iliopsoas (dolor anterior profundo, dolor a la flexión de cadera resistida, a veces chasquido interno), de evolución gradual o de larga data, en adulto, tras descartar causas de alarma y causas no-de-carga.
+>
+> **⛔ Cuándo NO / derivar:** Masa/abultamiento inguinal o dolor que aumenta con Valsalva/tos (hernia) → valoración quirúrgica. Dolor de cadera con bloqueo/chasquido doloroso o pérdida de rango → cadera-relacionado (FAI/labrum), ver **🕺 CADERA — labrum y FAI**. Dolor súbito tipo "tirón" con equimosis o hueco palpable (desgarro/avulsión) → ver **🏃 Lesiones deportivas**. Corredor/deportista con aumento reciente de carga y dolor inguinal/glúteo profundo, **sobre todo con dolor nocturno o en reposo** → sospechar **fractura por estrés del cuello femoral**: **NO provocar con saltos ni pruebas de carga**; suspender impacto, derivar urgente para imagen. Presentación **atípica** (sin patrón mecánico, síntomas sistémicos o viscerales) → pensar en causa abdominal/urológica/ginecológica y derivar. Dolor inguinal **nuevo tras prótesis de cadera (THA)** → **no asumir que es iliopsoas**: descartar complicación protésica e infección; manda el equipo tratante.
+>
+> **⚠️ Precauciones:** Fase irritable: evitar el **estiramiento provocador** y la **palanca larga** antes de tiempo (en el aductor), y la **flexión profunda / sentado prolongado / flexión repetida de cadera** (en el iliopsoas, que comprimen e irritan). Progresar una sola variable; respetar la respuesta a 24 h y la rigidez matutina; el **chasquido interno indoloro es mecánico, no una señal de daño**.
+
+### Primero — qué ingle es y qué proteger (diferenciar antes de cargar)
+
+Ubicar el dolor y confirmar la presentación con el **acuerdo de Doha** — una **taxonomía clínica** (aductor-, iliopsoas-, inguinal- y púbica-relacionada; más la cadera-relacionada y "otras causas") construida sobre **historia y examen físico**, **no** un diagnóstico por imagen ni un diagnóstico histopatológico definitivo. Registrar: lado, tiempo de evolución, deporte/gesto (patear, cambios de dirección, sprint), carga semanal y sus cambios, dolor a la palpación y su localización, dolor a la **aducción resistida** (squeeze) y a la **flexión de cadera resistida**, chasquido (y si duele), y antecedentes (lesión inguinal previa, cirugía de cadera/prótesis, deporte de pivote). El squeeze test (aducción resistida a 0°/45°/90°) y sus datos de confiabilidad están detallados en **🏃 Lesiones deportivas de tejido blando → Pruebas y evaluación**; aquí no se repiten. **No sobre-probar un movimiento doloroso ni usar una prueba negativa aislada para descartar una lesión importante.**
+
+| Presentación | Dónde duele, qué la distingue y qué proteger |
+|---|---|
+| **Aductor-relacionada (RUTA A — la más común)** | Dolor en la ingle **medial**, sobre el origen del aductor largo en el pubis; **dolor a la aducción resistida** (squeeze) y a la palpación del aductor. Sobrecarga por patear, cambios de dirección y acelerones. Lo que **tracciona** el origen: abducción amplia, estiramiento forzado y palanca larga → al inicio se limitan; la carga terapéutica es **aducción progresiva**. **El programa completo (agudo y crónico) vive en 🏃 Lesiones deportivas → Dolor inguinal / aductores**; aquí se clasifica y se remite, no se duplica. |
+| **Iliopsoas-relacionada (RUTA B)** | Dolor **anterior profundo** en la ingle; **dolor a la flexión de cadera resistida** y/o al estirar el flexor; a veces **chasquido interno** al pasar de flexión-abducción-rotación externa a extensión-aducción-rotación interna (coxa saltans **interna**). Lo que **comprime/irrita**: flexión profunda de cadera, sentado prolongado y flexión repetida de extremo de rango; el resorte es mecánico. La carga terapéutica es **flexión de cadera progresiva** en rango medio. Ruta B (M1–M5), desarrollada aquí. Evidencia escasa. |
+| **Inguinal-relacionada ("hernia del deportista")** | Dolor y dolor a la palpación del canal inguinal, **sin hernia palpable** (debe descartarse). Si falla el manejo de carga puede requerir valoración quirúrgica. **No es ruta de carga pura** → coordinar con médico. |
+| **Púbica-relacionada (sínfisis / "osteítis del pubis")** | Dolor a la palpación local sobre la sínfisis del pubis y hueso adyacente; peor con cizalla (carrera, patear, apoyo monopodal). Manejo de carga + control lumbopélvico, **evitando cizalla alta** al inicio; sin prueba de resistencia asignada en Doha. Coexiste a menudo con el aductor. |
+| **Cadera-relacionada (FAI / labrum)** | Dolor de ingle al flexionar/girar, sentarse mucho o ponerse en cuclillas, con bloqueo/chasquido doloroso o pérdida de rango → **otra ruta**: ver **🕺 CADERA — labrum y pinzamiento femoroacetabular (FAI)**. |
+| **Desgarro muscular AGUDO (aductor / isquiotibial proximal)** | Dolor súbito tipo "tirón" con un gesto, a veces equimosis o hueco palpable → **no es esta ruta**. Reposo relativo y progresión por fases guiadas por dolor: ver **🏃 Lesiones deportivas de tejido blando**. Si hay hueco palpable + debilidad marcada + equimosis extensa → sospechar **avulsión/rotura** (puede ser quirúrgica) → derivar. |
+| **Fractura por estrés del cuello femoral** | Corredor/deportista con **aumento reciente de carga** y dolor inguinal/glúteo profundo con el impacto, **sobre todo con dolor nocturno o en reposo**. Es **can't-miss** (riesgo de completarse/desplazarse). **NO provocar con saltos, hops ni pruebas de carga**; suspender impacto y carga y derivar urgente. Ver Banderas rojas. |
+| **Presentación atípica (abdominal / urológica / ginecológica / sistémica)** | Dolor inguinal **sin patrón mecánico claro**, que no se reproduce con las pruebas de carga, o con síntomas viscerales/sistémicos → considerar hernia/patología intraabdominal, cólico renal, prostatitis/epididimitis, patología ovárica/endometriosis, infección o tumor. **No todo dolor inguinal es musculoesquelético** → derivar a valoración médica; no "cargar". |
+| **Iliopsoas tras prótesis de cadera (THA)** | Dolor inguinal anterior nuevo tras una artroplastia → **NO asumir que es iliopsoas**: descartar primero complicación protésica (aflojamiento, inestabilidad, luxación, fractura periprotésica, desgaste) e **infección periprotésica** (can't-miss), y otras causas, **antes** de atribuirlo al pinzamiento del iliopsoas. Ruta aparte: **manda el equipo tratante**; ver sección específica. |
+
+**Diferenciar carga de causas no-de-carga antes de empezar:** una ingle que **no cede con manejo de carga bien dosificado**, o con señales de alarma (masa/Valsalva, dolor óseo nocturno/en reposo, bloqueo articular, síntomas sistémicos o viscerales, sospecha de fractura por estrés por aumento de carga + dolor en reposo), obliga a reconsiderar el diagnóstico (hernia, fractura por estrés del cuello femoral, patología intraarticular, dolor referido, causa abdominal/urológica/ginecológica, infección/tumor) y **derivar**, no a "insistir con más carga". La separación aductor/iliopsoas y la taxonomía de Doha son **(A)** coherentes con el acuerdo internacional de terminología (clínico, no por imagen); la atribución del chasquido interno al iliopsoas es **(B/C)** razonamiento mecánico con evidencia limitada.
+
+### Semáforo del dolor (monitoreo de carga) — orientativo, el criterio cualitativo manda
+
+Propuesta clínica institucional para este protocolo, **pendiente de aprobación**; **los cortes numéricos son una política conservadora propia (D), no cortes universales validados ni un permiso automático por EVA**. **No existe un modelo de monitoreo del dolor validado específicamente para ingle/aductor/iliopsoas** (a diferencia del de Silbernagel en Aquiles); este semáforo es una **extrapolación (B)** del modelo de tendón + el criterio **"clínicamente sin dolor" de Serner** para progresar en el aductor, con **cortes propios (D)**. Aplica a las **rutas de carga (A y B)**, **no** al desgarro agudo, a la hernia, a la patología intraarticular ni al post-quirúrgico. Se permite **molestia tolerable no creciente** durante la carga siempre que se normalice y **no aumente la rigidez/dolor de arranque** al día siguiente; el **chasquido interno indoloro no cuenta como dolor**. **Las banderas rojas prevalecen sobre cualquier color y por encima de la EVA.**
+
+| Nivel | Decisión |
+|---|---|
+| VERDE (EVA orientativa 0–3/10) | Molestia leve tolerable **no creciente** durante la carga, con técnica y función conservadas, que cede a su nivel previo en 24 h y **sin más rigidez de arranque** al día siguiente. Mantener o progresar **una sola** variable si cumple criterios de fase. |
+| AMARILLO (EVA orientativa >3 a 5/10) | Molestia tolerable que tarda en irse o reacción leve a 24 h, **no creciente**, sin deterioro funcional ni más rigidez de arranque. **No progresar automáticamente**; mantener/ajustar según irritabilidad; si empeora al día siguiente, reducir carga y reevaluar. |
+| ROJO (EVA orientativa >5/10 o deterioro) | Dolor alto durante o después, **rigidez/dolor de arranque que empeora**, pérdida de función, compensaciones, reacción que dura más de 24 h, nueva debilidad/inflamación importante o hallazgo de alarma: suspender el estímulo provocador, bajar un escalón de carga (menos peso/volumen/palanca/rango) y reevaluar en 48–72 h. Dolor súbito con hueco/equimosis, masa inguinal nueva, bloqueo articular o dolor óseo nocturno exigen derivación aunque el EVA sea bajo. |
+| ESTADO DESCONOCIDO | Si **no se conoce** la respuesta a 24 h (primera carga, no hay dato de la mañana siguiente): **no clasificar como verde ni autorizar progresión**; mantener y reevaluar con el dato. |
+
+Manda el criterio cualitativo (molestia tolerable no creciente, técnica/función, respuesta a 24 h y rigidez de arranque), **no** el número. Diferenciar el dolor de **esfuerzo** (RPE) del dolor de **tejido** (EVA). Los cortes son (D) propios, **no** validados, y **no se trasladan a desgarro/cirugía**.
+
+---
+
+### RUTA A — aductor (dolor inguinal relacionado con el aductor): dónde vive el programa y qué proteger
+
+Dolor medial sobre el origen del aductor largo en el pubis, con **dolor a la aducción resistida** (squeeze). **El programa de carga del aductor —agudo Y crónico— ya está desarrollado, como fuente única de verdad, en 🏃 Lesiones deportivas de tejido blando → Dolor inguinal / aductores** (taxonomía de Doha, squeeze por ángulos, **programa activo de Hölmich**, **Copenhagen** por palancas corta→media→larga, criterios "clínicamente sin dolor" de Serner, banderas y tiempos orientativos). Esa sección **cubre tanto el desgarro agudo como la carga crónica del aductor** (no es "solo aguda"); **aquí no se reproduce el programa** para no duplicarlo: se clasifica, se protege y se remite.
+
+**Dos presentaciones diferenciadas, NO fundidas (consolidación Rev.03):** dentro de 🏃 el aductor **agudo** y el **crónico** se mantienen como **rutas distintas** y la ruta aguda **se conserva** (no se pierde ni se absorbe en la crónica). La **aguda** (desgarro) sigue el protocolo **criteria-based de Aspetar/Serner** (fases guiadas por dolor + progresión de carrera); la **crónica / de larga evolución (LSAGP)** sigue el **programa activo de Hölmich (± Copenhagen)**. **No se aplica el cronograma del agudo a la crónica ni a la inversa**, ni se "carga como tendinopatía" un desgarro agudo. En H12 se consolida solo la **clasificación de Doha y el principio de carga** del aductor, con cross-link único a 🏃; el **programa dosificado (ambas presentaciones) no se duplica aquí**.
+
+**Qué proteger y en qué orden cargar (principio, no dosis):** el aductor se sobrecarga en **TENSIÓN** del origen pubiano (abducción amplia, estiramiento forzado, palanca larga, patear). Al inicio se limitan esos gestos; la carga terapéutica es **aducción progresiva**, en este orden general (menú, no cuota): **isométricos → isotónico → palanca corta → media → larga → Copenhagen → carrera → cambios de dirección → golpeo → retorno deportivo**. Progresar por respuesta a 24 h y rigidez de arranque, **una sola variable a la vez**, por criterios y no por calendario.
+
+**Copenhagen — individualizar y regresar, NO imponer el nivel máximo:** el ejercicio de aducción de Copenhagen se **dosifica por capacidad y demanda**; se **progresa por palanca** (rodillas → palanca corta → media → larga) y por volumen, y **no se arranca en palanca larga** ni es obligación universal de alta. **Regresar es parte del protocolo**: ante dolor que no cede, reacción a 24 h, rigidez de arranque que crece o pérdida de técnica, **bajar un escalón** — palanca más corta, menor rango, variante **bilateral/asistida** o **sostén isométrico**, menos repeticiones/series — y re-progresar por criterios. En **adulto mayor o paciente de baja demanda** puede bastar isométrico/isotónico de aducción **sin llegar al Copenhagen de palanca larga**. El detalle de la progresión **y de sus regresiones por palanca** vive en 🏃 y se aplica **individualizado**, no como escalón fijo.
+
+**Evidencia — no confundir TRATAMIENTO con PREVENCIÓN:**
+
+- El **programa activo de Hölmich (1999, Lancet; PMID 9989713)** es un **TRATAMIENTO** de la ingle crónica relacionada con el aductor (fuerza estática y dinámica de aductores + abductores + abdominales). **Evidencia directa (A)**; el retorno es **lento esperable** (mediana ~18.5 semanas, rango ~13–26 según resumen del ensayo — **no un plazo de alta ni señal de fracaso**).
+- **Harøy (2019, BJSM; PMID 29891614) es un estudio PREVENTIVO** en futbolistas (ejercicio único basado en el Copenhagen, 3 niveles): reduce el **riesgo** de problemas de ingle ~**41%** (OR 0.59; prevalencia 13.5% vs 21.3%). **Un estudio preventivo NO valida una dosis terapéutica**: usar el Copenhagen como carga de tratamiento es una **extrapolación razonada (B)**, no evidencia directa de tratamiento.
+- El **Copenhagen es una ALTERNATIVA** de carga del aductor según capacidad y demanda, **no una obligación universal de alta**; se **progresa por palanca** (rodillas → corta → media → larga) y se **regresa** (palanca más corta, menor rango, bilateral/asistido o sostén isométrico, menos reps) cuando el nivel no se tolera — **no se impone el nivel máximo**. La **carga lenta pesada (HSR)** aplicada al aductor es **extrapolación (B/D)**: no hay ensayo de HSR dedicado al aductor.
+
+**Ruta distinta — desgarro AGUDO / avulsión del aductor:** el desgarro agudo (dolor súbito tipo "tirón", a veces equimosis) y la **avulsión/rotura** (hueco palpable + debilidad marcada + equimosis extensa; puede ser quirúrgica) **no se manejan con carga de tendinopatía** → ver **🏃 Lesiones deportivas** (protocolo criteria-based de Serner/Aspetar) y **derivar** la avulsión/rotura. No trasladar aquí el cronograma del agudo.
+
+---
+
+### RUTA B — iliopsoas (dolor inguinal anterior relacionado con el iliopsoas) · tendinopatía, bursitis y "cadera en resorte" interna
+
+Dolor **anterior profundo** en la ingle, dolor a la **flexión de cadera resistida**, con o sin **chasquido interno** (coxa saltans interna: el tendón del iliopsoas se desliza sobre la eminencia iliopectínea / cabeza femoral / cápsula anterior al pasar de flexión-abducción-rotación externa a extensión-aducción-rotación interna). Objetivo: **calmar la irritación** (bajar la flexión repetida y el sentado prolongado que comprimen), subir la **capacidad del flexor de cadera** por carga progresiva en rango medio, y **controlar el resorte** (no "romperlo"). **Evidencia escasa**: series de casos y guías clínicas, no ensayos grandes → casi todo es **(B/C/D)**; **un resorte indoloro NO implica lesión estructural** (es un fenómeno mecánico frecuente y benigno); se trata cuando duele o limita.
+
+> **⚠️ NO extrapolar la dosificación del aductor al iliopsoas.** El aductor tiene evidencia directa (Hölmich **A**; Copenhagen/Harøy **A-prevención/B**) y su carga vive en 🏃. El iliopsoas **no tiene ensayo dedicado**: sus cargas son **orientativas de fuentes secundarias (C/D), en rango medio y por tolerancia, individualizadas**. **No se copian al flexor de cadera** las series, palancas ni volúmenes del aductor — **ni el Copenhagen, ni el volumen del programa de Hölmich, ni los tiempos del protocolo del aductor**. Son dos estructuras con mecánica y evidencia distintas.
+
+> **Importante — descartar/compartir con la articulación:** el resorte interno coexiste a menudo con **patología intraarticular de cadera** (labrum/FAI). Si hay **bloqueo, fallo ("giving way"), dolor profundo con pérdida de rango o chasquido doloroso que no mejora con carga**, pensar en labrum/FAI → ver **🕺 CADERA — labrum y FAI** e imagen de cadera. La "cadera en resorte **externa**" (banda iliotibial/glúteo mayor sobre el trocánter, dolor **lateral**) es otra entidad y no va aquí.
+
+#### Línea de tiempo (B · iliopsoas) — hitos orientativos (evidencia escasa)
+
+Las semanas son guía; se avanza por criterios. La tendinopatía establecida del iliopsoas puede necesitar **varios meses** de rehabilitación progresiva (orientativo ~3–6 meses **según fuentes clínicas secundarias —series de casos y guías, no ensayos—; evidencia limitada (C/D)**).
+
+| Ventana | Hito |
+|---|---|
+| M1 · SEM 1–2 | Calmar: bajar flexión repetida y sentado prolongado; isométricos de flexión de cadera indoloros. |
+| M2 · SEM 3–6 | Carga isotónica de flexión de cadera en rango medio + cadena (glúteo, core). |
+| M3 · SEM 7–12 | Fuerza de flexores y excéntrico del psoas por tolerancia; control del resorte. |
+| M4–M5 · SEM 13+ | Energía elástica, carrera y gesto específico; retorno por criterios. |
+
+#### SEM 1–2 · M1 — Calmar la irritación e isométricos de flexión (iliopsoas)
+
+**Apoyo / muletas:** Marcha normal. Clave de esta fase: **reducir la compresión/irritación** — descansos del sentado prolongado y de la flexión repetida de cadera de extremo de rango; el resorte indoloro no se castiga.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa._
+>
+> **Carga del flexor — isométricos en rango medio**
+>
+> - **Flexión de cadera isométrica en rango medio (sentado o en decúbito)** — Sostener la cadera flexionada contra resistencia suave (mano/banda) en rango **medio** (no en flexión profunda), a intensidad submáxima tolerable. Es carga, no provocación; **no se promete analgesia** (evidencia mixta); es **opción**, no obligación.
+>     - Series × tiempo: 5 × 30–45 s
+>     - Esfuerzo: submáximo tolerable (RPE ~3–6/10)
+>     - Descanso: ~1–2 min
+>     - Frecuencia: diaria o días alternos
+>
+> **Cadena y control**
+>
+> - **Glúteo mayor y medio, y core** — Puente, abducción, antirrotación; un glúteo y una pelvis fuertes descargan el flexor. Dosificación individualizada.
+> - **Movilidad suave de cadera en rango cómodo** — Evitar el extremo de flexión profunda y el estiramiento agresivo del flexor al inicio. Dosificación individualizada.
+>
+> **🚫 TODAVÍA NO**
+>
+> No flexión de cadera repetida de alta carga ni elevaciones de pierna recta repetidas (encienden el psoas). No sentado prolongado sin pausas. No estiramiento forzado del flexor. No carrera, sprint ni pliometría. No forzar el resorte para "soltarlo".
+
+- **Criterios para avanzar:** Dolor controlado en vida diaria, isométrico de flexión tolerado sin reacción a 24 h, menos irritación con el sentado; chasquido estable/indoloro.
+- **Criterios para regresar (bajar un escalón):** Dolor de flexión de cadera que crece durante o después, **más rigidez/dolor de arranque** al día siguiente, reacción a 24 h que no cede, o chasquido que empieza a doler → bajar intensidad/volumen del isométrico, acortar el sostén y reforzar el descanso de la compresión. **Alternativa si no se tolera:** solo movilidad indolora en rango cómodo + cadena (glúteo/core) hasta que ceda. Ante bandera roja, suspender y derivar (ver 🚩).
+
+#### SEM 3–6 · M2 — Carga isotónica de flexores y cadena (iliopsoas)
+
+**Apoyo / muletas:** Marcha normal.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa._
+>
+> **Carga de flexión de cadera — isotónica progresiva (rango medio)**
+>
+> - **Flexión de cadera con banda/polea/tobillera de pie o sentado (rango controlado)** — Tempo lento, concéntrico + excéntrico, en rango cómodo; ampliar por tolerancia sin ir al extremo profundo al inicio. Progresar carga en escalones pequeños. La frecuencia es **orientativa, de fuentes clínicas secundarias** (evidencia limitada).
+>     - Tempo: 3 s / 3 s
+>     - Series × repeticiones: 3–4 × 10–15
+>     - Intensidad: ~15RM orientativo
+>     - Frecuencia: 3 veces/semana o diaria a baja carga por tolerancia
+> - **Marcha en sitio / rodilla arriba controlada** — Flexión de cadera dinámica de baja carga, apoyo si lo requiere, sin dolor inguinal ni chasquido doloroso. Dosificación individualizada.
+>
+> **Cadena, rotadores y reintroducción aeróbica**
+>
+> - **Fuerza de glúteo/abductores, rotadores de cadera y core + bici/trote suave** — El trabajo de rotadores y glúteo mejora el reparto de carga (una serie de casos reportó mejoría con un programa de fuerza de rotación de cadera, C/D). Reintroducir aeróbico de bajo impacto indoloro. Dosificación individualizada.
+>
+> **Agentes y coadyuvantes**
+>
+> - **Láser / TECAR atérmica puntual** — Analgésico, no sustituye la carga. Dosificación individualizada según equipo y manual.
+>
+> **🚫 TODAVÍA NO**
+>
+> No sprint, salto ni flexión de cadera cargada en rango profundo. No subir carga y rango a la vez. No estiramiento forzado. No entrenar sobre dolor inguinal creciente ni chasquido que se vuelve doloroso.
+
+- **Criterios para avanzar:** Flexión de cadera cargada en rango medio tolerada sin reacción a 24 h, trote suave indoloro, glúteo y core progresando; resorte controlado/indoloro.
+- **Criterios para regresar:** Flexión de cadera cargada que provoca dolor creciente o reacción >24 h, pérdida de técnica o chasquido que se vuelve doloroso → volver a isométricos / rango más corto y menor carga. **Alternativa:** marcha en sitio de baja carga + cadena (glúteo/core) y re-progresar por criterios.
+
+#### SEM 7–12 · M3 — Fuerza de flexores, excéntrico del psoas y control del resorte (iliopsoas)
+
+**Apoyo / muletas:** Marcha normal.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa._
+>
+> **Fuerza del flexor y excéntrico por tolerancia**
+>
+> - **Flexión de cadera pesada lenta (polea/tobillera) progresiva** — Subir carga en escalones pequeños, tempo lento; ampliar el rango de forma gradual por tolerancia. Es adaptación del principio de carga lenta pesada; **no hay ensayo de HSR dedicado al iliopsoas** → extrapolación (B/D).
+>     - Tempo: 3 s / 3 s
+>     - Progresión de carga: hacia 3–4 × 8 (≈8RM) en escalones pequeños
+>     - Frecuencia: 3 veces/semana con recuperación
+> - **Excéntrico del flexor de cadera por tolerancia** — Fase de descenso controlada (frenar la extensión de la cadera cargada) en rango medio; progresar rango por tolerancia y respuesta a 24 h. Dosificación individualizada.
+> - **Control del resorte (patrón de flexión-extensión lento y controlado)** — Reeducar el paso de flexión-abducción-rotación externa a extensión-aducción-rotación interna de forma lenta, buscando que el chasquido disminuya o deje de doler; no forzar. Dosificación individualizada.
+>
+> **Cadena y carrera**
+>
+> - **Fuerza de glúteo/cuádriceps/core + carrera progresiva** — Reintroducir carrera lineal (volumen antes que velocidad). Dosificación individualizada.
+>
+> **🚫 TODAVÍA NO**
+>
+> No sprint máximo, salto ni gesto explosivo todavía. No subir volumen e intensidad a la vez. No forzar la flexión profunda cargada ni el estiramiento agresivo. No insistir si el chasquido se vuelve doloroso o aparecen síntomas mecánicos articulares (replantear diagnóstico).
+
+- **Criterios para avanzar:** Flexión de cadera pesada tolerada sin reacción a 24 h, flexión resistida más pareja con el otro lado, carrera lineal indolora, resorte controlado/indoloro.
+- **Criterios para regresar:** Carga pesada o excéntrico que da dolor creciente / reacción >24 h, o la carrera reactiva el dolor o la rigidez matutina → bajar carga y rango, pausar o reducir el volumen de carrera. **Alternativa:** bici/trote suave + fuerza en rango medio y re-progresar. Si el chasquido se vuelve doloroso o aparecen síntomas mecánicos articulares (bloqueo/fallo), **replantear el diagnóstico** (labrum/FAI → 🕺 CADERA).
+
+#### SEM 13+ · M4–M5 — Energía elástica, carrera y gesto (iliopsoas)
+
+**Apoyo / muletas:** Marcha normal.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa._
+>
+> **Energía elástica y gesto específico**
+>
+> - **Carrera a mayor intensidad, acelerones, sprint y gesto (patear, rodilla arriba explosiva) progresivos** — Subir velocidad, complejidad y fatiga de forma gradual; volumen antes que intensidad; sesiones no consecutivas. Requiere cumplir criterios. Dosificación individualizada.
+> - **Pliometría de bajo volumen si el gesto lo requiere** — Por contactos, bilateral → unilateral; **no es requisito de alta para todos**. Dosificación individualizada.
+>
+> **Mantenimiento**
+>
+> - **Fuerza de flexores y cadena de mantenimiento** — Conservar capacidad del flexor y del glúteo tras ceder el dolor.
+>     - Series × repeticiones: 3 × 6–10
+>     - Frecuencia: 1–2 veces/semana
+>
+> **🚫 TODAVÍA NO**
+>
+> No competir ni al gesto máximo antes de cumplir criterios. No abandonar la fuerza del flexor y del glúteo al ceder el dolor.
+
+- **Criterios para avanzar:** Cumple los criterios de retorno; tolera carrera y gesto sin reacción a 24 h ni chasquido doloroso.
+- **Criterios para regresar:** Sprint, gesto o pliometría que reactiva el dolor o la rigidez de arranque, o reacción >24 h → retirar impacto/velocidad y volver a carrera y fuerza controladas. **Alternativa:** mantener volumen de carrera lineal + fuerza del flexor/cadena y re-progresar por criterios; no competir hasta reestabilizar.
+
+#### Ruta distinta (B) — dolor inguinal NUEVO tras artroplastia de cadera (THA): no asumir iliopsoas; manda el equipo tratante
+
+El dolor inguinal anterior que aparece **después de una prótesis de cadera** **no se asume iliopsoas**. Es una **ruta aparte por completo** y **manda el equipo tratante** (cirujano/ortopedista); no se le aplica el protocolo de carga de tendinopatía de este documento como si fuera una ingle sana. Puntos clave para la clínica:
+
+- **PRIMERO — descartar lo grave, no asumir el flexor:** un dolor inguinal nuevo tras THA obliga a que el equipo médico/quirúrgico descarte **complicación protésica** (aflojamiento, inestabilidad/luxación, fractura periprotésica, desgaste/reacción al material) e **INFECCIÓN periprotésica** (can't-miss: dolor, fiebre, derrame, elevación de reactantes/VSG-PCR), y otras causas (referido, vascular, intraabdominal), **antes** de atribuirlo a un pinzamiento del iliopsoas. **No** iniciar un programa de "carga del flexor" sin ese descarte.
+- **Si se confirma pinzamiento del iliopsoas** (choque del tendón contra el borde anterior de la copa acetabular prominente, cemento o tornillos): es una entidad reconocida, con frecuencia que **varía según el estudio y el abordaje** (p. ej. ~3.3% radiográfico en una serie de 1,602 caderas primarias; ~4.4% en una revisión; ~5.7% en abordaje anterior directo — cifras de resúmenes, no texto completo). El diagnóstico a menudo se apoya en una **infiltración guiada** (acto médico diagnóstico), no en fisioterapia. Muchos dolores de flexor tempranos post-THA **ceden solos**; suele esperarse un tiempo (orientativo ~1 año) antes de atribuir el dolor al iliopsoas.
+- **Manejo conservador** (modificación de actividad, estiramiento suave, fortalecimiento gradual del flexor y la cadena) resuelve el dolor **en aproximadamente la mitad o menos** (series: ~50% de resolución; abordaje anterior ~47%; revisión 2025 ~16–50%) y **a menudo es insuficiente** a largo plazo. **No prometer resolución con ejercicio.**
+- **SEGURIDAD DE AGENTES — crítico:** hay **prótesis metálica**. **No** radiofrecuencia / TECAR térmica / diatermia / ultrasonido térmico sobre la zona del implante. Ver matriz de agentes y la seguridad clínica transversal.
+- Si el conservador falla, la decisión (revisión acetabular vs tenotomía parcial del psoas vs manejo continuado) es **del equipo quirúrgico**, no de este protocolo.
+
+---
+
+### Microciclos de ejemplo (ambas rutas) — distribuir la carga, no sumarla
+
+El protocolo es un **menú**: en cada microciclo se eligen 3–6 tareas por déficit e irritabilidad, repartidas entre sesión de clínica, trabajo de casa y, al final, campo/deporte. **No** se hacen todos los ejercicios de la fase el mismo día. Para el **aductor**, el detalle de la carga (Hölmich/Copenhagen por palancas) vive en **🏃 Lesiones deportivas → Dolor inguinal / aductores**; aquí se muestra el reparto.
+
+| Perfil | Lun | Mié | Vie | Notas |
+|---|---|---|---|---|
+| Irritable (M1) | Isométricos (aducción o flexión) + core + glúteo | Isométricos + movilidad suave + aeróbico bajo impacto | Isométricos + core | Carga diaria/alterna suave; cero provocación; respuesta a 24 h manda. |
+| Fuerza (M2–M3) | Carga isotónica/pesada de la estructura + Copenhagen (A, ver 🏃) o excéntrico (B) | Cadena (glúteo/core) + bici/trote | Carga pesada + control | Días alternos para la carga pesada; una variable nueva por semana. |
+| Energía elástica / gesto (M4–M5) | Fuerza de mantenimiento | Agilidad/acelerones o sprint progresivo (48 h de separación) | Gesto específico + cadena | Volumen antes que velocidad; sesiones de impacto no consecutivas; pliometría solo si el gesto lo exige. |
+
+### Criterios de retorno (orientativos, por criterios — no por fecha ni una sola prueba)
+
+Cumplir **todos** antes de progresar al gesto/competición; tiempo y pruebas nunca aislados. Si faltan mediciones objetivas para deporte de alto riesgo, **derivar/coordinar evaluación**; la escala clínica Sinergia no certifica aptitud deportiva. **No se exige pliometría/salto/carrera a todos para el alta de vida diaria.**
+
+| Criterio | Meta propuesta |
+|---|---|
+| Dolor y palpación | Palpación del aductor (ruta A) o del iliopsoas/flexor (ruta B) **indolora o mínima**; dolor en vida diaria bajo y estable antes de iniciar carrera/gesto (meta propuesta institucional (D) ≈0–2/10, no un corte validado). |
+| Fuerza / capacidad de la estructura | **Aductor (A):** aducción resistida y squeeze **indoloros** y fuerza recuperando simetría con el lado sano; para impacto/deporte, **medición objetiva** (p. ej. dinamometría de squeeze) o derivación, **no** la escala clínica Sinergia. **Iliopsoas (B):** flexión de cadera resistida indolora y fuerza pareja; el resorte, controlado o indoloro. |
+| Carrera — cuándo y cómo iniciarla | **Requisito para INICIAR carrera:** aducción resistida / squeeze (A) o flexión de cadera resistida (B) **indoloros**, marcha y trote suave sin dolor ni rigidez de arranque aumentada a las 24 h. **Progresión:** lineal primero, **volumen antes que velocidad**; corre y acelera sin dolor ni rigidez matutina. El **protocolo de carrera del aductor** (Aspetar: carrera indolora ~30% → ~60%+ → sprint, progresable casi a diario según el atleta) vive en **🏃 Lesiones deportivas**. |
+| Cambios de dirección (COD) | Iniciar COD **solo** tras tolerar carrera lineal progresiva indolora y aceleraciones sin reacción a 24 h. Introducir **ángulos amplios y baja velocidad primero**; progresar ángulo/velocidad por criterios y respuesta a 24 h. Antes de COD de alta velocidad: squeeze/aducción (A) o flexión de cadera (B) **indoloros**; el **chasquido indoloro no frena** (iliopsoas). |
+| Gesto / demanda deportiva | Patear, sprint máximo, pliometría y gesto específico **al final**, por criterios no por fecha; **48 h entre sesiones de impacto**. Test de agilidad específico del deporte **indoloro**; para el aductor, el hito **"clínicamente sin dolor" de Serner 2020** (menor re-lesión, 5% vs 21%; componentes exactos en el texto completo de Serner y en **🏃 Lesiones deportivas**, solo resumen). **No se exige pliometría/salto a todos para el alta de vida diaria.** Para deporte de alto riesgo: **medición objetiva o derivación**; la escala Sinergia no certifica aptitud deportiva. |
+| Tiempo esperado | Aductor crónico (Hölmich): retorno **lento**, mediana ~18.5 semanas aun con ejercicio (resumen del ensayo) — esperable, **no fracaso**. Iliopsoas establecido: orientativo ~3–6 meses (fuentes secundarias, evidencia limitada). Son referencias, **no autorizaciones por fecha**. |
+
+La simetría de fuerza es **orientativa y no sustituye** la capacidad absoluta ni el gesto indoloro; una extremidad contralateral desentrenada infla la simetría; **no usar 90% de simetría (LSI) como corte universal de alta**. Para retorno de impacto/deporte, cuando se exige fuerza porcentual, medir con método objetivo válido o derivar.
+
+### Valoración, fuerza Sinergia 0–10 y criterios funcionales
+
+| Dominio | Registro |
+|---|---|
+| Dolor y rigidez | EVA en reposo y durante/después de la carga; localización (medial = aductor / anterior profundo = iliopsoas / sínfisis = púbica); **rigidez o dolor de arranque** de la mañana siguiente; chasquido (y si duele); respuesta inmediata y a 24 h. No depender solo del EVA. |
+| Inspección y palpación | Dolor a la palpación del origen del aductor en el pubis, del iliopsoas, de la sínfisis; descartar masa/abultamiento inguinal (hernia) y signos de alarma. |
+| Pruebas de provocación | **Aducción resistida / squeeze** a 0°/45°/90° (positivo = reproduce el dolor familiar; ver 🏃 Lesiones deportivas para ángulos/confiabilidad); **flexión de cadera resistida** y estiramiento del flexor (iliopsoas); maniobra de resorte interno. **No sobre-probar un movimiento doloroso; una prueba negativa aislada no descarta lesión importante. NO pruebas de salto/carga ante sospecha de fractura por estrés.** |
+| ROM | Flexión, extensión, abducción, aducción y rotaciones de cadera, activas y pasivas; documentar el rango que provoca (flexión profunda en iliopsoas, abducción amplia en aductor). Si hay pérdida de rango/bloqueo, pensar en articular. |
+| Fuerza Sinergia 0–10 | Por músculo y lado: **aductores**, **flexores de cadera (iliopsoas)**, abductores/glúteo medio, glúteo mayor, rotadores de cadera, cuádriceps, isquiotibiales, core/abdominales. Referencia clínica válida = 10. **No** es MRC/Daniels, dinamometría, LSI ni 1RM/RM; no asumir contralateral sano. Registrar "no evaluado" y el motivo si la prueba provoca dolor o está restringida. |
+| Capacidad funcional / deportiva | Tolerancia a carrera, acelerones y cambios de dirección; gesto específico (patear); squeeze como fuerza/provocación comparada con el lado sano **y** en términos absolutos; para deporte, medición objetiva/derivación. No certificar aptitud con la escala clínica. |
+| Cuestionario de seguimiento | **HAGOS** (Copenhagen Hip and Groin Outcome Score) u otro cuestionario de ingle/cadera validado, para **seguir la evolución** de dolor, síntomas, función en vida diaria/deporte y calidad de vida a lo largo del tiempo. Es **apoyo de seguimiento según población y validez, NO un criterio aislado de alta** ni sustituto del examen clínico y de los criterios funcionales. |
+
+### Reglas de dosificación y carga
+
+Elegir típicamente 3–6 tareas por fase según déficit e irritabilidad (no cuota obligatoria). Para el **aductor**, la carga detallada (Hölmich/Copenhagen por palancas) vive en **🏃 Lesiones deportivas**. La **carga lenta pesada (HSR)** (tempo lento 3 s/3 s, progresión de más repeticiones a más carga subiendo peso en escalones pequeños, ~3 veces/semana) es un **principio extrapolado (B/D)**: el HSR tiene ensayos dedicados en Aquiles y rotuliano, **no en aductor ni iliopsoas**. Mantener separados y **no confundir**: **EVA** (dolor) · **RPE** (esfuerzo) · **RIR** (reps en reserva) · **RM** (carga con la que se logran como máximo ese nº de repeticiones con técnica; **NO es RPE ni EVA** — "15RM" no equivale a un RPE) · **Fuerza Sinergia 0–10** (comparativa, sin equivalencias) · **dinamometría** · **LSI**. Los **isométricos** (p. ej. 5 × 30–45 s submáximos) son **opción**, no obligatorios; **no se promete analgesia** (evidencia mixta). Progresar **una sola variable a la vez**; registrar respuesta inmediata y a 24 h, con la **rigidez/dolor de arranque** como criterio rector. Si no hay cifra apropiada: "dosificación individualizada", no inventar.
+
+| Principio | Aplicación |
+|---|---|
+| Aductor — tensión vs provocación | El aductor se sobrecarga en **tensión** del origen (abducción amplia, estiramiento, palanca larga, patear). Al inicio limitar estiramiento/abducción forzada y palanca larga; cargar con **aducción progresiva** (isométrico → isotónico → Copenhagen por palancas corta → media → larga). **El Copenhagen es alternativa, no obligación:** individualizarlo — **progresar y regresar por palanca** (bajar a palanca corta, menor rango, bilateral/asistido o sostén isométrico, menos reps si un nivel no se tolera); **no imponer palanca larga** como requisito de alta. Programa detallado en 🏃. |
+| Iliopsoas — compresión/irritación | El iliopsoas se **irrita/comprime** en flexión profunda, sentado prolongado y flexión repetida de extremo de rango. Al inicio bajar esa carga; cargar la flexión de cadera en **rango medio** y ampliar por tolerancia; el **chasquido interno indoloro es mecánico**, no se "rompe" a la fuerza. **Dosis propia, NO la del aductor:** la carga del iliopsoas es **orientativa (C/D) e individualizada**; **no se trasladan** las series, palancas ni volúmenes del aductor (Copenhagen, Hölmich) al flexor de cadera. |
+| Progresión de carga | Subir en pasos pequeños; no aumentar volumen e intensidad (o palanca) a la vez. Volumen antes que velocidad/palanca. |
+| Cadena proximal | Glúteo (mayor/medio), rotadores de cadera, core y abdominales reparten la carga del aductor y del flexor; son parte del programa, no un extra. |
+| Energía elástica / agilidad | Introducir por contactos/repeticiones antes que por velocidad/ángulo; cambios de dirección y patear son la mayor demanda → al final; 48 h entre sesiones de impacto. **No exigir pliometría/saltos a todos para el alta.** |
+| Carga total y regla del dolor | Contabilizar la exposición **total** (clínica + casa + gimnasio + trabajo + vida diaria + deporte); guiarse por el semáforo + respuesta matutina; días de recuperación entre sesiones pesadas; el resorte indoloro no detiene la progresión. |
+
+### Agentes físicos — matriz de decisión
+
+Adyuvantes, **no sustitutos de la carga** (nivel de evidencia: 1 indicado · 2 coadyuvante condicionado · 3 sin evidencia específica · 4 contraindicado/fuera de protocolo). La ausencia de contraindicación **no** implica indicación. Revisar piel, sensibilidad, perfusión, anticoagulación, dispositivos electrónicos, **material de osteosíntesis/prótesis** (clave en iliopsoas post-THA: hay metal) y estado tisular. Ver también la seguridad clínica transversal del documento.
+
+| Modalidad | Decisión y seguridad |
+|---|---|
+| Carga / ejercicio (isométrico, isotónico, Copenhagen/flexores, pliometría) | **Tratamiento de primera línea (1)**; el programa activo del aductor (Hölmich/Copenhagen) tiene respaldo (A/B). Los agentes la acompañan, no la reemplazan. |
+| Láser / fotobiomodulación | **Coadyuvante condicionado (2)**: objetivo analgésico puntual, antes o después de la carga; no rutinario, objetivo definido y manual verificado; protección ocular; evitar sobre sospecha de infección o zona tumoral. |
+| TECAR / radiofrecuencia / diatermia | Solo **atérmica** para analgesia como acompañante (2); **nunca térmica**. **No** aplicar radiofrecuencia/diatermia/TECAR térmica sobre **prótesis de cadera**, material de osteosíntesis o marcapaso (crítico en la ruta post-THA). No extrapolar compatibilidad de onda corta a TECAR. |
+| Ultrasonido terapéutico | **Sin evidencia específica suficiente (3)**; no rutinario; **no** usar US de rutina para edema; no térmico sobre material de fijación/prótesis ni tejido reciente. |
+| Ondas de choque (ESWT) | Posible coadyuvante (2) en **tendinopatía crónica del aductor** que no cede a la carga (evidencia limitada, B/C); valoración especializada. **No** en desgarro agudo, avulsión ni sospecha de fractura por estrés. Sobre prótesis/zona operada, confirmar con el equipo tratante. |
+| Crioterapia (hielo) | Coadyuvante selectivo (2) tras la sesión para analgesia (10–15 min orientativos), con barrera y vigilancia cutánea; evitar hipersensibilidad al frío o alteración sensitiva. |
+| Infiltración (corticoide / guiada) | **Acto médico**, no fisioterapia. En post-THA la infiltración guiada suele ser **diagnóstica**; en tendinopatía la evidencia es mixta y no sustituye la carga. Coordinar con el médico; no promover. |
+| ⛔ Punción seca profunda del triángulo femoral | **Fuera de este protocolo general (4).** El triángulo femoral aloja la **arteria, vena y nervio femorales** → zona de alto riesgo neurovascular; **no forma parte de este protocolo ni se recomienda de rutina**. Si personal específicamente entrenado la considerara para un caso puntual, sería una decisión clínica individualizada **fuera de este protocolo**, nunca rutinaria, y jamás sustituye la carga. |
+| Presoterapia / calor / masaje sobre el muslo-ingle | No rutinarios (3); **contraindicados ante sospecha de TVP** (no masaje, estiramiento, calor ni presoterapia): derivar. |
+
+No modificar políticas de seguridad del equipo; la compatibilidad de equipos específicos de Sinergia no ha sido comprobada. No usar agentes para ocultar signos de complicación ni como sustituto de la carga progresiva.
+
+### 🚩 Banderas rojas y actuación
+
+Todas las fases; suspender intervención y documentar. Las banderas rojas prevalecen independientemente del EVA o del semáforo. **Ante sospecha de fractura, rotura o compromiso neurovascular NO se hacen pruebas de carga, saltos ni provocación.**
+
+#### ROJO — emergencia / atención inmediata
+
+| Sospecha | Hallazgos y actuación |
+|---|---|
+| Hernia complicada (incarcerada/estrangulada) | Masa inguinal/escrotal dolorosa e **irreducible** + dolor intenso + náusea/vómito, o signos de obstrucción: atención urgente inmediata; si hay compromiso sistémico, llamar **911**. (URGENCIA) |
+| Compromiso neurovascular del miembro | Pierna fría, pálida o azulada, pulso disminuido/ausente, pérdida súbita/progresiva de fuerza o sensibilidad, o dolor desproporcionado: atención inmediata. **No** pruebas de carga/provocación. (URGENCIA) |
+| Embolia pulmonar | Disnea súbita, dolor torácico, síncope, hipoxemia o deterioro respiratorio: llamar **911**; no enviar conduciendo. (URGENCIA) |
+
+#### ROJO — suspender y derivar el mismo día
+
+| Sospecha | Hallazgos y actuación |
+|---|---|
+| TVP (sospecha) | Hinchazón unilateral nueva de muslo/pantorrilla, dolor/sensibilidad, calor; **puede no doler**. **Suspender** y **derivar a evaluación médica urgente el MISMO día**. **No** masaje, estiramiento, ejercicio provocador, calor ni presoterapia; **no usar signo de Homans para descartar**. Si aparece disnea súbita, dolor torácico o síncope → **911**. |
+| Fractura por estrés del cuello femoral | Corredor/deportista con **aumento reciente de carga** + dolor inguinal/glúteo profundo con el impacto, **especialmente con dolor nocturno o en reposo**. **NO provocar con saltos, hops ni pruebas de carga** (riesgo de completar/desplazar la fractura). **Suspender impacto y carga**; ante sospecha de fractura del cuello femoral, **evitar el apoyo / descarga** hasta valoración; **derivar urgente el MISMO día** para imagen; la radiografía puede ser normal al inicio → el equipo médico considera imagen adicional (RM). **No esperar a que estén todos los signos.** (URGENCIA) |
+| Hernia inguinal nueva / dolor con Valsalva | Abultamiento inguinal nuevo o dolor que aumenta con tos/Valsalva: valoración quirúrgica; no forzar carga abdominal/aductora sobre ese dolor. |
+| Desgarro / avulsión aguda | Dolor súbito tipo "tirón" con hueco palpable, equimosis extensa y debilidad marcada (aductor o isquiotibial proximal, o avulsión del trocánter menor en adolescente por contracción del iliopsoas): suspender, **no es esta ruta**, valoración el mismo día. No pruebas de provocación. |
+| Dolor inguinal nuevo tras THA | Descartar complicación protésica (aflojamiento/inestabilidad/fractura periprotésica) e **infección periprotésica** (dolor + fiebre + derrame + reactantes elevados): **no asumir iliopsoas**; derivar al equipo tratante. |
+| Dolor óseo nocturno / síntomas sistémicos o viscerales | Dolor de reposo/nocturno progresivo, fiebre, pérdida de peso, dolor púbico desproporcionado en adolescente, o síntomas abdominales/urológicos/ginecológicos: descartar infección, tumor, fractura por estrés, avulsión apofisaria o causa visceral; derivar. |
+
+**⚠️ ÁMBAR (reevaluar, ajustar carga y coordinar valoración cuando corresponda):** la **rigidez/dolor de arranque empeora semana a semana** (va sobrecargado → bajar la carga y avisar); reacción recurrente a 24 h o dolor creciente; **chasquido que se vuelve doloroso, bloqueo o fallo articular o pérdida de rango** (pensar en labrum/FAI → coordinar imagen de cadera); dolor que no cede con carga bien dosificada (reconsiderar diagnóstico — hernia, púbica, referido lumbar, visceral). Reevaluar, bajar un escalón de carga y coordinar con el médico; no "empujar" a través de una reacción que escala.
+
+### SOAP y control de sesión
+
+| Apartado | Registrar |
+|---|---|
+| S | Dolor y su localización (medial/anterior profundo/sínfisis), **rigidez/dolor de arranque** matutino, chasquido (y si duele), respuesta a 24 h de la sesión previa, función percibida, carga semanal/deportiva y nuevas órdenes médicas (incluida cirugía de cadera). |
+| O | Palpación (origen del aductor, iliopsoas, sínfisis; descartar masa), pruebas de provocación (squeeze por ángulos, flexión de cadera resistida, resorte — sin sobre-probar ni provocar ante sospecha de fractura), ROM de cadera, fuerza Sinergia por grupo/lado, tolerancia a carrera/gesto; en post-THA, órdenes y límites del equipo tratante. |
+| A | Entidad de Doha (aductor / iliopsoas / inguinal / púbica / cadera / otra — clasificación clínica), ruta (A o B), fase orientativa e irritabilidad, déficits reales, criterios cumplidos y necesidad de derivar. |
+| P | Solo lo indicado/realizado: ejercicio, tempo, carga, palanca/rango, series, reps, tiempo, RPE, agentes y educación; diferenciar clínica/casa y la respuesta a 24 h. Para el aductor, el programa de carga se toma de 🏃. |
+
+No autogenerar hallazgos ni tratamientos. Antes de la sesión, confirmar entidad, ruta, semáforo, órdenes (en post-THA) y respuesta previa para cada actividad. En alta documentar objetivos alcanzados, criterios de retorno y plan de mantenimiento de fuerza; el alta de vida diaria no equivale a autorización deportiva.
+
+### Fuentes
+
+- Weir A, Brukner P, Delahunt E, Ekstrand J, Griffin D, Khan KM, Lovell G, Meyers WC, Muschaweck U, Orchard J, Paajanen H, Philippon M, Reboul G, Robinson P, Schache AG, Schilders E, Serner A, Silvers H, Thorborg K, Tyler T, Verrall G, de Vos RJ, Vuckovic Z, Hölmich P. **Doha agreement meeting on terminology and definitions in groin pain in athletes.** Br J Sports Med. 2015;49(12):768–774. https://pubmed.ncbi.nlm.nih.gov/26031643/ . Verificado por identidad (WebSearch; solo resumen): consenso de 24 expertos (Doha, nov 2014); taxonomía **clínica por historia y examen** (aductor/iliopsoas/inguinal/púbica-relacionada + cadera + otras), **no imagen ni histopatología**. Sustenta: clasificación y qué prueba define cada entidad (aductor = aducción resistida; iliopsoas = flexión de cadera resistida/estiramiento). (A para la terminología; la guía no estandariza ejecución/reproducibilidad de cada test)
+- Hölmich P, Uhrskou P, Ulnits L, Kanstrup IL, Nielsen MB, Bjerg AM, Krogsgaard K. **Effectiveness of active physical training as treatment for long-standing adductor-related groin pain in athletes: randomised trial.** Lancet. 1999;353(9151):439–443. https://pubmed.ncbi.nlm.nih.gov/9989713/ . Verificado por identidad (WebSearch; solo resumen + resumen AAFP): 68 atletas (síntomas median ~40 sem), entrenamiento activo vs fisioterapia; 23 vs 4 volvieron sin dolor; **mediana de retorno ~18.5 semanas (rango 13–26) según el resumen AAFP del ensayo** (secundario). Sustenta: programa **activo** (fuerza estática/dinámica de aductores + abductores + abdominales) como **TRATAMIENTO** de la ingle crónica del aductor; retorno lento esperable. (A para el principio; cronograma módulo-a-módulo en el texto completo, no leído)
+- Harøy J, Clarsen B, Wiger EG, Øyen MG, Serner A, Thorborg K, Hölmich P, Andersen TE, Bahr R. **The Adductor Strengthening Programme prevents groin problems among male football players: a cluster-randomised controlled trial.** Br J Sports Med. 2019;53(3):150–157. https://pubmed.ncbi.nlm.nih.gov/29891614/ . Verificado por identidad (WebSearch; solo resumen): 18 equipos/339 jugadores (intervención) vs 17/313 (control); ejercicio único basado en el Copenhagen, 3 niveles; **OR 0.59 = ~41% menor RIESGO** (no "reducción de prevalencia"); prevalencia media 13.5% vs 21.3% (OSTRC). **Es PREVENCIÓN**, no tratamiento de la lesión establecida. (A para prevención; B al extrapolar el Copenhagen a tratamiento)
+- Serner A, Weir A, Tol JL, Thorborg K, Lanzinger S, Otten R, Hölmich P. **Return to Sport After Criteria-Based Rehabilitation of Acute Adductor Injuries in Male Athletes: A Prospective Cohort Study.** Orthop J Sports Med. 2020;8(1). doi:10.1177/2325967119897247 ; PMID 32064292. Verificado por identidad (WebSearch; solo resumen): 81 atletas, lesión aductora **AGUDA**; **3 hitos** de retorno (1 clínicamente sin dolor; 2 entrenamiento deportivo controlado; 3 equipo completo); **pain-free mediana grado 0–2 = 13 días (IQR 11–21); grado 3 = 55 días (IQR 31–75)**; re-lesión global 8%; quien alcanzó el hito "sin dolor" tuvo menos re-lesión (**5% vs 21%**). Sustenta el criterio "clínicamente sin dolor" para progresar; los **tiempos y el programa del agudo viven en 🏃 Lesiones deportivas**. (A/B; componentes exactos de cada prueba en el texto completo)
+- Serner A, Jakobsen MD, Andersen LL, Hölmich P, Sundstrup E, Thorborg K. **EMG evaluation of hip adduction exercises for soccer players.** Br J Sports Med. 2014;48(14):1108–1112. https://pubmed.ncbi.nlm.nih.gov/23878259/ . Sustenta la **selección de ejercicios del programa del aductor** (Copenhagen/banda/máquina = alta activación del aductor largo); el detalle y la cifra EMG (~108% nMVC en pierna dominante, no generalizable) viven en **🏃 Lesiones deportivas**, no aquí. (B; EMG en sanos)
+- Johnston CA, Lindsay DM, Wiley JP. **Treatment of iliopsoas syndrome with a hip rotation strengthening program: a retrospective case series.** J Orthop Sports Phys Ther. **1999**;29(4):218–224. https://www.jospt.org/doi/pdf/10.2519/jospt.1999.29.4.218 . **Año corregido a 1999** (el DOI/vol 29 = 1999). Sustenta: programa de fuerza de rotación de cadera + estiramiento mejoró dolor/función en el síndrome del iliopsoas. **Serie de casos retrospectiva, sin control** → evidencia limitada. (C/D)
+- Physiopedia / Radsource — **Iliopsoas Tendinopathy / Snapping hip (coxa saltans interna).** https://www.physio-pedia.com/Iliopsoas_Tendinopathy ; https://radsource.us/iliopsoas-tendinopathy/ . Sustentan: mecanismo del resorte interno, progresión isométrico → resistido → de pie → cargado/específico, cadena (glúteo/rotadores), evitar flexión repetida/sentado prolongado, orientativo ~3–6 meses en tendinopatía establecida; dosis citadas (p. ej. 3–4×10–15) **de fuente secundaria, evidencia limitada**. (C/D; fuentes clínicas secundarias, no ensayos)
+- **Iliopsoas Impingement After Total Hip Arthroplasty: A Review of Diagnosis and Management.** (Cureus 2025) PMC12128184. https://pmc.ncbi.nlm.nih.gov/articles/PMC12128184/ ; con prevalencia de otras series (radiográfica 3.3% en 1,602 caderas, PMID 36720417; revisión ~4.4%, doi 10.1007/s00590-024-04042-1; abordaje anterior ~5.7%) y revisión sistemática 2025 del manejo conservador vs operatorio. Verificado por identidad (WebSearch; solo resumen): prevalencia **~3–6% según estudio/abordaje**; conservador resuelve **~16–50%** (serie JBJS 2017 ~50%; abordaje anterior ~47%) y a menudo insuficiente; esperar ~1 año antes de atribuir; infiltración guiada diagnóstica; decisión quirúrgica del equipo tratante. **Primero descartar complicación protésica e infección**, no asumir iliopsoas. (B; cifras de resúmenes)
+- Delahunt E, McEntee BL, Kennelly C, Green BS, Coughlan GF. **Intrarater reliability of the adductor squeeze test in Gaelic games athletes.** Man Ther. 2011. Sustenta: squeeze test a 0°/45°/90°; 45° suele dar mayores valores y menor variabilidad; confiabilidad intra-examinador alta. Detalle y confiabilidad completos en **🏃 Lesiones deportivas**. (B; estudio de confiabilidad)
+
+#### Nota interna (oculta del lector) — Rev.02: correcciones aplicadas, diff y pendientes
+
+- **Tipo:** CREAR (área `##`). Candidato de laboratorio, **NO producción**, NO prescripción ni autorización por fecha. No se tocó ningún archivo del repo/PROTO_LIB/SOAP/seguridadClinica ni la biblioteca de agentes; todo en scratchpad. No se levantó ningún veto.
+- **CORRECCIÓN PRIORITARIA (T01) — fractura por estrés del cuello femoral SIN prueba de salto:** se eliminó en todas las ubicaciones la recomendación/uso de la "prueba de salto dolorosa o imposible" como criterio diagnóstico (encuadre, tabla "Primero", banderas rojas, dominio "Pruebas de provocación"). Ahora: sospecha por **historia** (aumento de carga + dolor inguinal/glúteo profundo de impacto, sobre todo dolor nocturno/reposo); **NO provocar con saltos/hops/pruebas de carga**; suspender impacto y carga; **evitar apoyo/descarga** ante sospecha de fractura del cuello femoral; derivar urgente el MISMO día; imagen (radiografía puede ser normal → el equipo médico valora RM); **no esperar a que estén todos los signos**.
+- **CONSOLIDACIÓN de la carga crónica del aductor (alcance, finding #1 de la auditoría):** se **eliminó la duplicación** — la RUTA A ya **no re-desarrolla** el programa M1–M5 del aductor (Hölmich/Copenhagen dosificado por fases). Se dejó **una sola fuente de verdad en 🏃 Lesiones deportivas → Dolor inguinal / aductores** (que cubre agudo **y** crónico) y se vinculó por cross-reference. Se **corrigió la caracterización inexacta**: ya **no** se describe 🏃 como "solo agudo". En H12 queda la clasificación (Doha), el principio de diferenciación (tensión), el orden de progresión (isométrico→isotónico→palanca corta/media/larga→Copenhagen→carrera→COD→golpeo→retorno) y los cross-links; **sin duplicar el programa**.
+- **Punción seca profunda del triángulo femoral (T05):** **eliminada del protocolo general** → clasificada **fuera de protocolo (nivel 4)**, zona de alto riesgo neurovascular (arteria/vena/nervio femorales); no rutinaria; si personal entrenado la considerara, decisión individualizada fuera de este protocolo, nunca sustituye la carga.
+- **Hölmich (tratamiento) vs Harøy (prevención) (T06):** explícito en el cuerpo — Hölmich 1999 = tratamiento (A); Harøy 2019 = **prevención** (41% menor riesgo, OR 0.59; prevalencia 13.5% vs 21.3%); un estudio preventivo **no valida una dosis terapéutica**; Copenhagen = **alternativa**, no obligación universal de alta. En iliopsoas: evidencia específica limitada; **resorte indoloro ≠ lesión estructural**.
+- **Dolor inguinal tras THA (T01):** **no asumir iliopsoas** — primero descartar complicación protésica e **infección periprotésica** (can't-miss) y otras causas; prevalencia del pinzamiento corregida a **rango ~3–6%**; conservador ~16–50% y a menudo insuficiente; manda el equipo tratante; vetos de agentes térmicos por prótesis metálica.
+- **Diferencial atípico (T01):** añadida fila/nota de causas **abdominales/urológicas/ginecológicas/sistémicas** cuando la presentación es atípica → **no todo dolor inguinal es musculoesquelético**; derivar.
+- **Doha como clasificación CLÍNICA (T06):** reforzado "por historia y examen, **no** diagnóstico por imagen ni histopatológico definitivo".
+- **Semáforo (T02):** unificado a VERDE 0–3 / AMARILLO >3–5 / ROJO >5-o-deterioro + fila **ESTADO DESCONOCIDO** (no verde, no progresar sin dato de 24 h); cortes declarados explícitamente **(D) propuesta institucional conservadora**, no cortes validados; banderas prevalecen sobre EVA; no trasladado a desgarro/cirugía.
+- **`[verificar]` resueltos:** Hölmich ~18.5 sem → verificado (resumen del ensayo, orientativo, no plazo de alta); Harøy ~41% → corregido a **menor riesgo** (OR 0.59) + prevalencia 13.5%/21.3%; Serner agudo → corregido a **13 d (IQR 11–21) / 55 d (IQR 31–75)** y remitido a 🏃; post-THA ~4.3% → corregido a **rango ~3–6%** y conservador **~16–50%**; Johnston 1998 → **1999**; iliopsoas ~3–6 meses y dosis del flexor → declaradas **orientativas de fuentes secundarias (C/D)**, no validadas; cortes del semáforo y "≈0–2/10" → declarados **(D) institucional explícito**; componentes exactos de Serner "pain-free" → estructura de 3 hitos verificada, umbrales por-prueba en texto completo (solo resumen). El EMG 108% y la dosis acumulada del Copenhagen se trasladaron a 🏃 (viven con el programa). **Pendientes [verificar] (declarados, no ocultos):** issue/journal exacto de Delahunt; texto completo de Harøy/Serner/revisión THA/Johnston no leído (WebFetch a bases médicas bloqueado → identidad verificada por WebSearch, "solo resumen").
+- **Candados de seguridad conservados:** rutas aparte (desgarro agudo/avulsión → 🏃/derivar; iliopsoas post-THA → equipo tratante) con "manda el equipo tratante"; HSR = extrapolación (B/D) sin ensayo dedicado; isométricos opción sin promesa de analgesia; RM ≠ RPE/EVA; Fuerza Sinergia 0–10 sin equivalencias; LSI no como corte universal; agentes adyuvantes con vetos (prótesis/osteosíntesis/marcapaso = no RF/TECAR térmica/US térmico; TVP = no calor/masaje/estiramiento/presoterapia, derivar mismo día, sin Homans; US no para edema); 911 solo emergencia vital; menú de consulta + microciclos que reparten; retorno por criterios + medición objetiva/derivación. Progresión por criterios, no calendario.
+- **Decisiones humanas para Carlos:** (1) confirmar la consolidación aductor→🏃 (o si prefiere mover todo el aductor aquí); (2) emoji/área 🩲 (o integrar bajo CADERA/DEPORTE); (3) validar cortes del semáforo (D) y metas de retorno (D); (4) flujo de coordinación con ortopedistas para post-THA; (5) confirmar dosis orientativas del iliopsoas contra su experiencia/fuentes; (6) revisar que la biblioteca de agentes refleje "punción seca profunda de la ingle fuera de protocolo" (propuesto POR SEPARADO; no se tocó la política central).
+- **REV.03 — DELTAS DEL CIERRE (sobre el candidato Rev.02; copia aislada, NO producción):**
+  - **(1) Ambos cuadros diferenciados:** se mantienen RUTA A (aductor) y RUTA B (iliopsoas) como antes.
+  - **(2) Consolidación de la ruta crónica del aductor preservando la aguda:** resuelta a favor de **fuente única en 🏃** (verificado en la base `biblioteca_rehab_ortopedia.md` §DEPORTE "2. Dolor inguinal / aductores", que cubre **agudo = Aspetar/Serner** Y **crónico/LSAGP = Hölmich ± Copenhagen**). Se explicitó en H12 que **aguda y crónica son rutas distintas, no fundidas**, y que la aguda **no se pierde**. **No hay contradicción con la base → NO se creó `base_patches/H12.md`.** (Resuelve la "decisión humana (1)" que Rev.02 dejó abierta.)
+  - **(3) Diferenciación de entidades:** ya presente (aductor/iliopsoas/pubis-osteítis púbica/inguinal/cadera-FAI/labrum + agudo/THA/atípica); sin cambio.
+  - **(4) Copenhagen individualizado + regresiones:** añadido en RUTA A, en el bullet de evidencia y en la tabla de dosificación — progresar/regresar por palanca (corta↔media↔larga, bilateral/asistido, isométrico, menos reps), **no imponer el nivel máximo**; nota explícita para adulto mayor / baja demanda.
+  - **(5) Criterios de carrera / COD / demanda deportiva:** la tabla de retorno se reescribió con filas explícitas **Carrera (requisito e inicio)**, **Cambios de dirección (COD)** y **Gesto / demanda deportiva** (48 h entre impactos; Serner "pain-free"; medición objetiva/derivación para alto riesgo; detalle del protocolo de carrera del aductor en 🏃).
+  - **(6) NO extrapolar dosis del aductor al iliopsoas:** callout en RUTA B + nota en la tabla de dosificación — el iliopsoas lleva dosis **propia, orientativa (C/D), individualizada**; no se copian series/palancas/volúmenes del aductor (Copenhagen/Hölmich).
+  - **(7) Punción seca del triángulo femoral:** ya estaba **excluida (nivel 4)** en la matriz de agentes (riesgo neurovascular); se conserva marcada como fuera de protocolo. Sin cambio.
+  - **Transversales Rev.03:** semáforo ya en el modelo FINAL (VERDE 0–3 / AMARILLO >3–5 / ROJO >5 / DESCONOCIDO) + respuesta a 24 h + banderas sobre EVA → sin cambio; se añadió **Criterios para regresar + alternativa** a las 4 fases del iliopsoas (simetría con "para avanzar"); se añadió **HAGOS/cuestionario de ingle** como seguimiento, no alta aislada; Fuerza Sinergia 0–10 sin conversión y agentes en 4 niveles se conservan.
+  - **Rev.03-cierre (corrección):** quitada la equivalencia % de Fuerza Sinergia en la fila de valoración ("5/10 ≈ estimación del 50% de esa referencia" → solo "Referencia clínica válida = 10"); se conserva "No es MRC/Daniels/dinamometría/LSI/1RM/RM". Sin cambios a dosis/fases/vetos/semáforos/agentes/`seguridadClinica`.
+- **AUTO-REVISIÓN (hecha):** cada tarjeta de iliopsoas empieza con `> **✅ YA PUEDE …`, cada ejercicio con cifra lleva su sub-lista de dosis (4–5 espacios), hay `> **🚫 TODAVÍA NO**` + criterio de avance por fase; headers de fase inician con SEM para la banda navy; semáforo con ESTADO DESCONOCIDO; agentes con dry-needling marcado ⛔ (rojo) y vetos de prótesis; banderas con URGENCIA, 911 solo vital, TVP mismo día sin Homans, fractura por estrés **sin prueba de salto**; Fuentes + nota interna bajo `### Fuentes` (se ocultan por prefijo); cross-links a 🏃 (programa del aductor, desgarro agudo, squeeze) y 🕺 (FAI/labrum, THA) sin duplicar.
+
+
 ## 🦵 RODILLA — reconstrucción de LCA (aislado)
 
 Clínica Sinergia · MASTER SENIOR · candidato clínico para revisión, 2026-12-09. Consulta profesional; no prescripción automática ni autorización por fecha. Aplicable a adultos con reconstrucción primaria del LCA. Las dosis son propuestas orientativas del laboratorio, no un paquete validado en ensayos. La orden quirúrgica prevalece. Revisiones, lesiones multiligamentarias, fracturas, reparación de aparato extensor y procedimientos condales complejos requieren ruta individual. Confirmar el procedimiento real antes de elegir el protocolo.
@@ -6157,17 +8359,54 @@ No autogenerar hallazgos ni tratamientos. Antes de la sesión confirmar ruta, ó
 
 Clínica Sinergia · MASTER SENIOR · candidato clínico para revisión, 2026-12-10. Consulta profesional; no es prescripción automática, autorización por fecha ni documento validado en ensayos. Aplicable a adultos con tendinopatía rotuliana ("rodilla de saltador") y a desgarre parcial del polo inferior en manejo conservador. La carga progresiva es el tratamiento; los agentes físicos acompañan, no sustituyen. **La rotura completa del tendón y el postoperatorio de reparación NO siguen esta ruta** (manda el cirujano): ver banderas rojas y derivar. Las dosis (series, repeticiones, tempo, intensidad) son propuestas orientativas del laboratorio, no un paquete validado; individualizar. Confirmar diagnóstico y descartar rotura antes de iniciar o progresar.
 
-### Primero — clasificar el cuadro: tipo, localización e irritabilidad
+### Primero — puerta de seguridad: confirmar el mecanismo extensor íntegro y clasificar el cuadro
 
-Localizar DÓNDE y CÓMO duele, y con qué CARGA. El dolor de la tendinopatía rotuliana es local al **polo inferior de la rótula** (inserción proximal del tendón) y **dependiente de la carga de almacenamiento de energía** (saltar, aterrizar, ponerse en cuclillas, sentadilla/decline, bajar escaleras). Diferenciar de dolor femoropatelar difuso, grasa de Hoffa, bursitis y, en adolescentes, Osgood-Schlatter / Sinding-Larsen-Johansson. Registrar la irritabilidad (cuánta carga desencadena el dolor y cuánto tarda en ceder) para elegir la etapa de entrada.
+Antes de elegir cualquier ejercicio o dosis hay que **confirmar que el mecanismo extensor de la rodilla está íntegro** (cuádriceps → tendón del cuádriceps → rótula → tendón rotuliano → tuberosidad tibial) y que el problema es una **tendinopatía por carga**, no un desgarre importante, una rotura o una fractura. Una rotura o una fractura NO siguen esta ruta: **requieren valoración médica y clasificación de la lesión; el manejo (conservador o quirúrgico) lo decide el equipo tratante**, no este protocolo — no todas las fracturas ni toda lesión parcial son quirúrgicas (p. ej., una fractura de rótula no desplazada con mecanismo extensor íntegro suele tratarse sin cirugía; una lesión parcial se maneja de forma conservadora individualizada). El dolor de la tendinopatía rotuliana es local al **polo inferior de la rótula** (inserción proximal del tendón) y **dependiente de la carga de almacenamiento de energía** (saltar, aterrizar, ponerse en cuclillas, sentadilla/decline, bajar escaleras). Registrar la irritabilidad (cuánta carga desencadena el dolor y cuánto tarda en ceder) para elegir la etapa de entrada.
 
-| Cuadro | Rasgos y manejo |
-|---|---|
-| Tendinopatía ("rodilla de saltador") | Dolor en el polo inferior de la rótula al saltar, aterrizar, ponerse en cuclillas o bajar escaleras; sobrecarga por uso, mejor pronóstico; la más común en quien salta. Sigue la ruta de carga progresiva de este protocolo. |
-| Desgarre parcial del polo inferior | Antecedente de un episodio más agudo (no solo desgaste); se maneja parecido pero **respetando la cicatriz**: rango más corto, progresión más lenta y especial cuidado con la flexión profunda bajo carga en las primeras etapas. Confirmar extensión activa conservada y rangos con el fisioterapeuta/cirujano. |
-| Rotura completa o reparación quirúrgica | **NO es esta ruta.** Dolor súbito con incapacidad de extender la rodilla, brecha palpable o rótula ascendida → ver banderas rojas y derivar. Tras cirugía, manda el protocolo del cirujano. |
+**Clasificar SIEMPRE en una de 5 categorías de actuación (puerta de seguridad):**
 
-**Por qué se controla la flexión profunda bajo carga al inicio:** en flexión profunda de rodilla el tendón proximal se comprime contra el polo inferior de la rótula, por lo que las posiciones y cargas de compresión (sentadilla/decline profundos, aterrizajes) son las más provocadoras y se dosifican con cautela mientras el cuadro está irritable. **El rango que se carga se elige por la irritabilidad y por la respuesta a la compresión del polo inferior, NO por un grado fijo universal**; se amplía por respuesta, no por calendario ni por un número igual para todos. El **termómetro del tendón es la rigidez o el dolor de la mañana**: si empeora semana a semana, hay sobrecarga.
+1. **Tendinopatía compatible, sin señales de alarma** → sigue la ruta de carga progresiva de este protocolo.
+2. **Lesión aguda o sospecha de desgarre parcial** → manejo conservador INDIVIDUALIZADO (no las fases automáticas del tendón intacto); confirmar rangos y extensión activa; si hay duda del grado, imagen/derivación.
+3. **Rotura completa o avulsión (del tendón rotuliano o del cuádriceps)** → NO es esta ruta; no cargar, movilizar ni probar; derivación urgente. **(URGENCIA)**
+4. **Rehabilitación postquirúrgica** → manda el cirujano (rango, apoyo, resistencia, estiramiento, tiempos); estos tiempos NO aplican.
+5. **Otra patología que requiere valoración o derivación** → dolor femoropatelar, fractura de rótula, dolor apofisario del adolescente, grasa de Hoffa/bursitis, bandera roja sistémica.
+
+**Tres niveles de actuación, explícitos** (detalle completo en `### 🚩 Banderas rojas y actuación`):
+- **Emergencia inmediata** — compromiso neurovascular, sospecha de embolia pulmonar → urgencias / 911 si es vital.
+- **Suspender y derivar para valoración prioritaria el MISMO día** — sospecha de rotura (rotuliano o cuádriceps), fractura de rótula, desgarre parcial con pérdida de extensión, TVP (derivar el mismo día; **sin usar el signo de Homans** ni la ausencia de dolor para descartar), infección/inflamación atípica.
+- **Reevaluar, ajustar carga y coordinar valoración cuando corresponda** — tendinopatía que no cede, dolor femoropatelar, dolor apofisario estable, dudas diagnósticas.
+
+**Exploración del mecanismo extensor — hacerla SIEMPRE antes de cargar o progresar:** extensión activa de la rodilla contra gravedad y elevación de la pierna recta (SLR); buscar un **lag de extensión** (no completa los últimos grados, típicamente ~10°); palpar una **brecha/defecto** en el tendón; valorar la **posición de la rótula** (ascendida/descendida) y **comparar siempre con la rodilla sana**. **Regla de seguridad (no negociable):** ante **trauma, chasquido, hematoma, defecto palpable, debilidad importante para extender o extensión que claudica**, **no realizar pruebas de carga, saltos ni maniobras de provocación** — suspender, proteger y derivar para valoración el mismo día. Una EVA baja NO autoriza cargar un tendón, y una prueba aislada negativa NO descarta una lesión importante.
+
+| Cuadro (categoría) | Mecanismo / historia | Exploración clave | Conducta |
+|---|---|---|---|
+| Tendinopatía rotuliana · "rodilla de saltador" (cat. 1) | Sobrecarga **gradual** por uso (salto, aterrizaje, sentadilla, decline); sin episodio de rotura. La más común en quien salta; suele ser bilateral. | Dolor al **polo inferior** con carga de almacenamiento; **extensión activa y SLR conservados**; sin brecha; rótula en posición normal. | Ruta de carga progresiva de este protocolo. |
+| Desgarre parcial del polo inferior (cat. 2) | Episodio **más agudo** (no solo desgaste), a veces sobre un tendón ya sintomático. | Dolor y a veces **defecto focal** en el polo inferior; extensión activa conservada pero puede **claudicar o perder algo de fuerza**. | Conservador **individualizado respetando la cicatriz**: rango más corto, progresión más lenta, cuidado con la flexión profunda cargada al inicio; **por criterios**. Confirmar rangos/extensión con fisioterapeuta o cirujano. Duda del grado o pérdida de extensión → **imagen/derivación antes de cargar**. |
+| **Rotura del tendón ROTULIANO — sospecha (cat. 3)** | Trauma o caída, o salto con la rodilla flexionada y el pie fijo; dolor súbito, chasquido, hematoma. | **Incapacidad o déficit de extensión activa / de SLR**, **rótula ASCENDIDA (alta)**, edema y dolor **POR DEBAJO** de la rótula, brecha infrapatelar palpable. | **NO es esta ruta.** No cargar, movilizar ni probar. Derivación ortopédica urgente el mismo día; manda el cirujano. **(URGENCIA)** |
+| **Rotura del tendón del CUÁDRICEPS — sospecha (cat. 3)** | Caída hacia atrás con el pie fijo; más frecuente > ~40 años o con comorbilidad (diabetes, insuficiencia renal, corticoides, quinolonas). | **Incapacidad o déficit de extensión activa / SLR**, **rótula DESCENDIDA (baja)**, edema y dolor **POR ENCIMA** de la rótula, brecha suprapatelar palpable. | **NO es esta ruta.** No cargar ni probar. Derivación urgente el mismo día; manda el cirujano. **(URGENCIA)** |
+| **Fractura de rótula — sospecha (cat. 5/3)** | Golpe directo o caída sobre la rodilla; dolor óseo, no poder extender. | **Brecha ósea palpable** (fractura transversa = dos fragmentos separados) + **pérdida de extensión**; edema/hemartros. | No cargar ni probar; derivar el mismo día y **valorar radiografía**. El **tipo de fractura y el estado del mecanismo extensor** deciden el manejo médico (no desplazada con extensión conservada → suele ser conservador/inmovilización; desplazada o con pérdida de extensión → valoración quirúrgica); **no asumir cirugía automática** — lo clasifica el equipo tratante. |
+| Dolor femoropatelar (cat. 5) | Dolor peri/retropatelar **difuso** con escaleras, cuclillas, carrera o sedestación prolongada; sin punto doloroso en el polo inferior. | Dolor alrededor/detrás de la rótula, no focal en la inserción; sin signos de rotura. | **Otro cuadro** → ver el protocolo femoropatelar (misma región, área aparte); no es esta ruta. |
+| Dolor apofisario del adolescente (cat. 5) | Esqueleto inmaduro; dolor de crecimiento con carga. | **Osgood-Schlatter** (dolor en la tuberosidad tibial) o **Sinding-Larsen-Johansson** (polo inferior de la rótula). | Manejo propio del adolescente (modulación de carga/educación); valorar y diferenciar, no aplicar el cronograma del adulto. |
+
+**Cómo distinguir una rotura de otra y de una fractura:** lo que separa la rotura **rotuliana** de la del **cuádriceps** es la **posición de la rótula** (alta = rotuliana; baja = cuádriceps) y el **nivel del edema/dolor** (debajo vs encima de la rótula). La **pérdida de extensión activa es el hallazgo más específico** de rotura completa del mecanismo extensor; pero una **brecha palpable por sí sola NO distingue** una rotura de otra y, además, es típica de una **fractura transversa de rótula** → ante brecha + pérdida de extensión, derivar y valorar radiografía. **Cautelas de la exploración:** una **SLR conservada NO descarta** la rotura cuando hay otros signos — en un desgarre parcial, o en una rotura con el **retináculo intacto** (especialmente del cuádriceps), la persona puede todavía elevar la pierna recta; la **rótula alta puede ser bilateral** (de ahí comparar con el lado sano); y los desgarres parciales pueden **no mostrar signos claros** y requerir imagen. Ante cualquier duda razonable → **derivar, no cargar**.
+
+**Termómetro del tendón (tendinopatía):** el **dolor o la rigidez de la mañana siguiente**. Si empeora semana a semana, hubo sobrecarga aunque durante el ejercicio no doliera. El rango y la carga se eligen por **irritabilidad y respuesta a la compresión del polo inferior** (ver la subsección siguiente), no por un grado fijo universal ni por calendario.
+
+### Tensión, compresión y el rango de flexión que se carga
+
+El tendón rotuliano tolera bien la **tensión** (tracción a lo largo del cordón), que es lo que construye capacidad. Lo que irrita al polo inferior es la **compresión**: en **flexión profunda de rodilla bajo carga**, el tendón proximal se aplasta contra el polo inferior de la rótula. Por eso las posiciones y cargas de compresión —**sentadilla y decline profundos, aterrizajes, bajar escaleras rápido**— son las más provocadoras y se dosifican con cautela mientras el cuadro está irritable. No es lo mismo el **rango sin carga** (movilidad libre) que el **rango bajo carga** (donde aparece la compresión): se registran y se progresan por separado.
+
+**Regla del rango (propuesta, por tolerancia — NO un grado universal ni los cortes del Aquiles):** el rango que se **carga** se elige por la **irritabilidad y la respuesta a la compresión del polo inferior**, no por un número igual para todos. Se empieza en un rango donde la carga no provoque el polo inferior y se **amplía por respuesta** (reacción a 24 h y rigidez matutina), no por fecha. **No se impone una profundidad mínima de sentadilla ni se exige flexión profunda** como criterio: ampliar a flexión profunda es opcional, según objetivo y tolerancia. En **desgarre parcial**, el rango arranca aún más corto y se amplía más lento, protegiendo la cicatriz. La decisión de mantener, progresar o reducir se toma con el **semáforo del dolor del tendón** (siguiente subsección): los números del semáforo son una **propuesta conservadora, no un corte automático** — mandan la respuesta a 24 h y la rigidez matutina.
+
+| Posición / tarea | Qué predomina | Cómo dosificar (propuesta, clase D) |
+|---|---|---|
+| Isométrico en rango medio (extensión de rodilla sostenida; sentadilla española estática) | **Tensión** controlada, **poca** compresión profunda dinámica | Entrada en cuadro irritable; **opción** analgésica/tolerancia (no garantizada). Rango de sostén cómodo, sin provocar el polo inferior. |
+| Sentadilla / prensa / extensión a **rango controlado** (sin flexión profunda cargada) | Tensión progresiva, compresión moderada | Núcleo del HSR al inicio; progresar carga en escalones pequeños, tempo lento. |
+| Flexión **profunda** cargada (sentadilla profunda, decline profundo), aterrizajes | **Compresión alta** del polo inferior | Tardío y cauteloso, **por tolerancia y respuesta**; ampliar solo si la etapa, el dolor y las 24 h lo permiten. No es obligatorio para dar de alta. |
+
+> **🚫 TODAVÍA NO — regla transversal de rango**
+>
+> No llevar el rango cargado a la flexión profunda provocadora mientras el cuadro esté irritable o la rigidez matutina suba. No forzar profundidad de sentadilla/decline por "alcanzar un grado". En desgarre parcial, no ampliar el rango cargado sin confirmar extensión activa y tolerancia.
 
 ### Semáforo del dolor del tendón — por lógica de respuesta (monitoreo del dolor adaptado) y reacción a 24 h
 
@@ -6175,11 +8414,12 @@ Propuesta de la clínica, pendiente de aprobación; **la decisión se toma por l
 
 | Nivel | Lógica de respuesta (criterio que manda) | Decisión |
 |---|---|---|
-| VERDE | Molestia tolerable que NO crece; se normaliza en 24 h; sin aumento de rigidez/dolor matutino; técnica y función conservadas | Mantener o progresar UNA variable si cumple criterios |
-| ÁMBAR | Molestia que tarda en irse, dolor que crece, función algo peor o reacción leve a 24 h | Reducir dosis/rango/carga; no subir; reevaluar la respuesta y repetir la semana |
-| ROJO | Dolor alto o creciente, rigidez/dolor matutino que empeora, síntoma que dura más de 24 h, o cualquier hallazgo clínico de alarma | Suspender el ejercicio provocador y valorar; bajar un escalón; reevaluar en 48–72 h (urgencia ante bandera roja, sea cual sea el EVA) |
+| VERDE (0–3/10) | Molestia tolerable que NO crece; se normaliza en 24 h; sin aumento de rigidez/dolor matutino; técnica y función conservadas | Mantener o progresar UNA variable si cumple criterios |
+| AMARILLO / ámbar (>3–5/10) | Molestia que tarda en irse, dolor que crece, función algo peor o reacción leve a 24 h | Reducir dosis/rango/carga; no subir; reevaluar la respuesta y repetir la semana |
+| ROJO (>5/10) | Dolor alto o creciente, rigidez/dolor matutino que empeora, síntoma que dura más de 24 h, o cualquier hallazgo clínico de alarma | Suspender el ejercicio provocador y valorar; bajar un escalón; reevaluar en 48–72 h (urgencia ante bandera roja, sea cual sea el EVA) |
+| DESCONOCIDO | Información insuficiente: EVA/respuesta no evaluable, cuadro nuevo sin basal, respuesta a 24 h aún no conocida, o dudas diagnósticas | **No autorizar progresión sin valoración** |
 
-**Umbral numérico (solo propuesta conservadora, NO corte validado):** como referencia de tolerancia crónica se propone VERDE ≤4/10 · ÁMBAR >4–6/10 · ROJO >6/10. El número NO decide por sí solo: un 4/10 no autoriza progresar de forma automática ni un 6/10 aislado es una emergencia médica — mandan la tendencia a 24 h, la rigidez matutina y la función. El modelo original de monitoreo del dolor es del **tendón de Aquiles** (Silbernagel) y suele citar ≤5/10 durante la actividad; algunos esquemas de carga usan ≤3/10 en sentadilla monopodal. Los cortes de aquí son una adaptación de la clínica (propuesta B), a ratificar por Carlos; individualizar por irritabilidad, no prometer evolución lineal del dolor ni extrapolar el modelo a otras lesiones.
+**Umbral numérico (política institucional conservadora, NO corte universal validado):** se adopta para este lote **VERDE 0–3/10 · AMARILLO (ámbar) >3–5/10 · ROJO >5/10 · DESCONOCIDO: información insuficiente → NO autorizar progresión sin valoración.** El número NO decide por sí solo: un 3/10 no autoriza progresar de forma automática ni un 5/10 aislado es una emergencia médica — mandan la tendencia a 24 h (volver al basal), la rigidez matutina y la función; si el síntoma no recupera el estado basal en ~24 h, reevaluar la dosis y **no progresar automáticamente**. Una **EVA baja NUNCA** permite ignorar una bandera roja, una sospecha de rotura ni un déficit funcional importante. El modelo de monitoreo del dolor es del **tendón de Aquiles** (Silbernagel) y suele citar ≤5/10 durante la actividad; estos cortes son una **decisión institucional de Sinergia (propuesta B)**, a ratificar por Carlos — **no un umbral universal científicamente validado para todos los tendones**; individualizar por irritabilidad, no prometer evolución lineal del dolor ni extrapolar el modelo a otras lesiones.
 
 ### Mapa por capacidad — etapas orientativas (M1–M5)
 
@@ -6205,7 +8445,7 @@ Las semanas son GUÍA; se avanza por CRITERIOS de carga, dolor y capacidad, no p
 >
 > - **Isométrico de cuádriceps** — Sentadilla española con liga, o extensión de rodilla en máquina en ángulo medio; contracción sostenida **sin dolor**, en rango sin compresión profunda del polo inferior. Es una **opción según la respuesta de cada paciente** para calmar el dolor y mantener la tolerancia a la carga; el efecto analgésico es variable y **no está garantizado**. No es obligatorio ni el pilar del tratamiento; mantener solo si alivia. La pauta de sostén es un ejemplo (contracción voluntaria máxima = CVM); individualizar por irritabilidad.
 >     - Series × tiempo de sostén: 5 × 45 s
->     - Intensidad: ~70% CVM
+>     - Intensidad: esfuerzo submáximo individualizado
 >     - Descanso entre series: 1–2 min
 >     - Frecuencia: 1–2 veces/día
 >
@@ -6226,7 +8466,7 @@ Las semanas son GUÍA; se avanza por CRITERIOS de carga, dolor y capacidad, no p
 > **Movilidad y agentes**
 >
 > - **Movilidad patelar y de cadera** — Suave, sin provocar el polo inferior. Dosificación individualizada.
-> - **Agentes físicos de apoyo** — Láser/fotobiomodulación en el foco, TECAR atérmica para analgesia, ultrasonido pulsado si hay edema, hielo tras la sesión; acompañan, no sustituyen la carga. Ver matriz. Dosificación individualizada.
+> - **Agentes físicos de apoyo** — Láser/fotobiomodulación en el foco, TECAR atérmica para analgesia, hielo tras la sesión; acompañan, no sustituyen la carga. (El **ultrasonido NO se recomienda para el edema** en esta tendinopatía por falta de evidencia específica de beneficio — ver matriz de agentes; no es una contraindicación, pero no es una indicación propia.) Ver matriz. Dosificación individualizada.
 >
 > **🚫 TODAVÍA NO**
 >
@@ -6262,7 +8502,7 @@ Las semanas son GUÍA; se avanza por CRITERIOS de carga, dolor y capacidad, no p
 >
 > - **Isométrico de cuádriceps** — Opción: mantener **solo si aporta analgesia en este paciente** antes o entre sesiones de carga; sin dolor. No obligatorio.
 >     - Series × tiempo de sostén: 5 × 45 s
->     - Intensidad: ~70% CVM
+>     - Intensidad: esfuerzo submáximo individualizado
 >
 > **Cadena de cadera, glúteo y pantorrilla**
 >
@@ -6360,6 +8600,122 @@ Las semanas son GUÍA; se avanza por CRITERIOS de carga, dolor y capacidad, no p
 
 - **Criterios para avanzar:** cumple los criterios de retorno (ver sección), tolera el gesto deportivo sin dolor ni reacción a 24 h, con autorización y progresión supervisada.
 
+### Arsenal de ejercicios por grupo, material y variante (menú de consulta)
+
+**Menú de consulta: se eligen pocas tareas por sesión según etapa, déficit, irritabilidad y criterios; NO es una rutina acumulativa ni hay que hacerlas todas.** Contabilizar la exposición **total** del tendón (clínica + casa + gimnasio + trabajo + vida diaria + entrenamiento), no solo lo de la sesión. La etapa indicada en cada fila dice a partir de cuándo suele caber; respeta siempre la regla del rango (arriba), el semáforo y la respuesta a 24 h. Las dosis son **orientativas (propuesta de la clínica, clase D)**; individualizar. Sin flexión profunda cargada mientras esté irritable. La **carga es el tratamiento**; los agentes acompañan (ver la matriz de agentes del área, no se repiten aquí). No confundir **EVA** (dolor) con **RPE** (esfuerzo), **RIR** (reps en reserva), **RM** (carga para N reps técnicas) ni con la **fuerza clínica Sinergia 0–10** (comparativa, sin equivalencias). **No se exige prueba máxima ni entrenamiento al fallo.**
+
+**Niveles de retorno (elegir el objetivo real del paciente, no exigir el máximo a todos):** actividades cotidianas → trabajo liviano → trabajo pesado → carrera → deporte → rendimiento. **La pliometría, los saltos y la carrera NO son obligatorios para el alta** de quien no los necesita (ver escenario del paciente sedentario).
+
+**Carga del cuádriceps / tendón — isométricos (etapa reactiva / analgesia-tolerancia; opción, analgesia NO garantizada)**
+
+| Ejercicio y material | Cómo y para qué | Compresión del polo inferior | Dosis orientativa (D) |
+|---|---|---|---|
+| Sentadilla española (Spanish squat) con liga tras las rodillas | Isométrico de cuádriceps en apoyo, tronco vertical; sostener sin dolor. Fácil de graduar en casa. Mantener en **rango cómodo ~70–90°** de flexión (rango descrito para la sentadilla española en la revisión de carga de Malliaras 2015; por tolerancia, no un ángulo obligatorio). | Media; no bajar a flexión profunda provocadora | 5 × 45 s · descanso 1–2 min · 1–2 veces/día · individualizar |
+| Extensión de rodilla isométrica en máquina (rango medio) | Sostén en ángulo medio; aísla el cuádriceps con posición estable. **~30–60°** es el rango descrito como más cómodo en la revisión de Malliaras 2015; **Rio 2015 usó 60°** (n=6, analgesia preliminar). Ángulo por tolerancia, no requisito universal. | Baja-media en rango medio | 5 × 45 s · esfuerzo submáximo individualizado · descanso 1–2 min |
+| Sentadilla isométrica en pared (wall sit) | Alternativa sin equipo; ángulo de rodilla cómodo y tolerable. | Según el ángulo (más flexión = más compresión) | 5 × 30–45 s · 1–2 veces/día |
+
+**Carga del cuádriceps / tendón — isotónicos lentos-pesados (HSR; núcleo, a partir de M2)**
+
+| Ejercicio y material | Cómo y para qué | Compresión del polo inferior | Dosis orientativa (D) |
+|---|---|---|---|
+| Sentadilla (goblet / barra, talones elevados si ayuda) | Patrón base de fuerza; tempo lento, rango controlado al inicio. **La sentadilla es uno de los 3 ejercicios del HSR de Kongsgaard** (con prensa y hack squat). | Media; crece con la profundidad → progresar rango por tolerancia | Tempo 3 s / 3 s · 3 × 12–15 → 3 × 10–12 → 3–4 × 8 → 4 × 6 · días alternos (~3 días/semana) |
+| Prensa de pierna | Permite cargar fuerte con tronco apoyado y rango acotado; buena para progresar carga sin exigir equilibrio. **Uno de los 3 ejercicios del HSR de Kongsgaard.** | Controlable por el tope de flexión | Tempo 3 s / 3 s · 3 × 12–15 → 4 × 6 según etapa |
+| Hack squat (máquina) | Sentadilla guiada; carga alta con control del rango. **Uno de los 3 ejercicios del HSR de Kongsgaard.** | Según profundidad; acotar al inicio | Tempo 3 s / 3 s · 3 × 10–12 → 4 × 6–8 |
+| Extensión de rodilla (leg extension, cadena abierta) | Aísla el cuádriceps; útil para déficit selectivo. Trabajar en **arco controlado sin compresión profunda**, vigilando el polo inferior. | Baja-media en arco medio; evitar el extremo si provoca | Tempo 3 s / 3 s · 3 × 12–15 → 3 × 8–10 |
+| Sentadilla búlgara / split squat (mancuernas o peso corporal) | Fuerza **unilateral** y control; añadir cuando el bilateral sea sólido (M3). | Media; controlar profundidad y valgo | Tempo 3 s / 3 s · 3 × 8–10 por pierna |
+| Sentadilla / prensa / extensión **unilateral** | Corrige asimetrías de capacidad; progresión natural del HSR. | Según variante y rango | 3 × 8–10 por pierna · tempo 3 s / 3 s |
+| Decline squat (cuña ~25°) — **ALTERNATIVA seleccionable, tardía, NO obligatoria** | Aumenta la carga del cuádriceps/tendón y el rango de trabajo. **Fue el brazo comparador excéntrico (sentadilla unilateral excéntrica en tabla de ~25°) del ensayo de Kongsgaard 2009**, no el brazo HSR. Introducir **tarde y con cautela** por mayor compresión del polo inferior; seleccionable por irritabilidad/tolerancia, no un requisito. | **Alta** (especialmente en decline profundo) | Introducir en M3+ por tolerancia · tempo lento · dosificación individualizada |
+| Step-down / sentadilla monopodal a banco | Control excéntrico unilateral y reproducción funcional; también sirve de prueba de carga. | Media-alta según profundidad | 3 × 8–12 por pierna · tempo lento |
+
+**Cadena de cadera y glúteo (sostén, todas las etapas — sin comprometer el tendón)**
+
+| Ejercicio y material | Cómo y para qué | Dosis orientativa (D) |
+|---|---|---|
+| Abducción de cadera (de pie / decúbito lateral / con liga) | Control pélvico y del valgo; sin dolor rotuliano. | 2–3 × 10–12 |
+| Cadera en 4 direcciones con liga proximal | Capacidad multiplanar de cadera; apoyo estable, sin torsión de rodilla. | 2–3 × 10–12 por dirección |
+| Extensión de cadera / puente (bi → unilateral) | Glúteo y cadena posterior sin flexión profunda de rodilla cargada. | 2–3 × 10 |
+| Peso muerto rumano / bisagra de cadera | Cadena posterior e isquiotibiales para soportar salto y carrera. | 2–3 × 8–12 · tempo controlado |
+
+**Pantorrilla y tobillo (mecánica de aterrizaje)**
+
+| Ejercicio y material | Cómo y para qué | Dosis orientativa (D) |
+|---|---|---|
+| Elevación de talón gastrocnemio (de pie, bi → unilateral) | Capacidad del tríceps sural para absorber aterrizajes. | 2–3 × 12–15 → 3 × 10–15 unilateral |
+| Elevación de talón sóleo (sentado, rodilla flexionada) | Sóleo con la rodilla flexionada; complementa el aterrizaje. | 2–3 × 12–15 |
+| Movilidad de dorsiflexión (rodilla-a-pared) | La dorsiflexión limitada empeora la mecánica de aterrizaje y de sentadilla. | 2 × 10 |
+
+**Energía elástica / pliometría (progresiva, a partir de M4; volumen antes que intensidad — solo si el objetivo lo requiere)**
+
+| Ejercicio y material | Cómo y para qué | Compresión / impacto | Dosis orientativa (D) |
+|---|---|---|---|
+| Saltos y aterrizajes (recepciones) de baja amplitud (bi → unilateral) | Reintroducir el almacenamiento-liberación de energía; **recepción/aterrizaje suave y controlado**. | Compresión en la caída → de menos a más | 2–3 × 5–8 · cada tercer día |
+| Desaceleración lineal (frenar en varios pasos) | Preparar el control de la frenada sin giro. | Media | 2 × 5 |
+| Pogos / skipping bajo | Rebote de bajo impacto para energía elástica; superficie regular. | Baja-media | Volumen bajo, 2–3 veces/semana · dosificación individualizada |
+| Cambios de dirección / corte (M5) | Gesto deportivo; progresión de velocidad y complejidad supervisada. | Alta | Dosificación individualizada |
+
+**Movilidad y estiramiento — con sus reglas**
+
+- **Movilidad patelar y de cadera, dorsiflexión de tobillo** — Suave, dentro de rango sin provocar el polo inferior; prepara la mecánica de sentadilla y aterrizaje. Dosificación individualizada.
+- **Estiramiento de cuádriceps / flexor de cadera** — **Opción selectiva** si hay acortamiento que limita el gesto, no un tratamiento del tendón en sí. **Regla:** no estirar llevando la rodilla a **flexión profunda provocadora** cuando el cuadro está irritable (esa posición **comprime** el polo inferior); usar rangos cómodos y sostenidos, y vigilar la respuesta a 24 h. Si el estiramiento reproduce el dolor del polo inferior, suspenderlo. Dosificación individualizada.
+- **Estiramiento de isquiotibiales / cadena posterior** — Según déficit de movilidad que afecte el patrón; sin forzar. Dosificación individualizada.
+
+> **📌 Nota de evidencia (resumen):** los dos ensayos de carga progresiva del tendón rotuliano coinciden en el **orden** (isométrico/tolerancia → isotónico lento-pesado → almacenamiento de energía/pliometría → gesto deportivo) y en **progresar por criterios, no por fecha**: **Kongsgaard 2009** (HSR con sentadilla, prensa y hack squat, 15RM→6RM en días alternos) y **Breda 2021 (JUMPER)** (programa de carga progresiva del tendón en 4 etapas), este último con mejoría de VISA-P algo mayor que el excéntrico aislado a las 24 semanas. Las **dosis** del arsenal son propuesta de la clínica (D) que aproxima ese marco; **VISA-P se usa solo de seguimiento**, no como corte automático de alta.
+
+### Criterios funcionales para progresar a impacto: saltos, aterrizajes, desaceleración y cambios de dirección
+
+El impacto (pliometría, saltos, carrera, cortes) **se introduce por criterios funcionales cumplidos, no por semana del calendario** y **solo si el objetivo del paciente lo requiere** (ver niveles de retorno: no es obligatorio para quien no salta ni corre). Se progresa **una variable a la vez** (altura → volumen → velocidad → unilateralidad → complejidad/dirección), manteniendo el HSR de base y respetando el semáforo y la respuesta a 24 h. Ante ÁMBAR/ROJO o aumento de la rigidez matutina, **retroceder un escalón**.
+
+**Requisitos ANTES de cualquier impacto (puerta de entrada a la etapa elástica):**
+- **Mecanismo extensor íntegro confirmado** (extensión activa/SLR completas, sin brecha, sin lag) — la puerta de seguridad sigue vigente.
+- **Semáforo VERDE sostenido con el HSR pesado**: el trabajo de fuerza no provoca el polo inferior, el síntoma vuelve al basal en 24 h y la rigidez matutina no sube.
+- **Capacidad de fuerza del cuádriceps suficiente y razonablemente simétrica con el lado sano** (Fuerza Sinergia 0–10 comparativa — sin convertir a %, Daniels, dinamometría ni LSI; usar medición objetiva/derivación si se requiere un umbral de retorno deportivo).
+- **Tolerancia a carga unilateral sin dolor del polo inferior** (p. ej. sentadilla búlgara / step-down controlados).
+- **Mecánica de aterrizaje preparada**: control del valgo de rodilla, dorsiflexión de tobillo suficiente, buen patrón de sentadilla.
+
+**Progresión por etapas — cada escalón exige cumplir el anterior sin reacción a 24 h:**
+
+| Escalón | Tarea | Criterio funcional para introducirlo | Criterio para avanzar al siguiente |
+|---|---|---|---|
+| 1. Aterrizajes / recepciones controladas (baja altura, bi → unilateral) | Reaprender a absorber la caída (amortiguación) antes de impulsar | Cumplir los requisitos de la puerta de entrada (arriba) | Aterrizaje **silencioso y controlado**, sin valgo, sin dolor del polo inferior y sin reacción a 24 h |
+| 2. Saltos de baja amplitud (bi → unilateral) | Reintroducir almacenamiento-liberación de energía; **volumen antes que intensidad** | Escalón 1 cumplido; semáforo verde con las recepciones | Salto y recepción controlados; tolerar el volumen objetivo sin reacción a 24 h |
+| 3. Desaceleración lineal (frenar en varios pasos → en menos pasos) | Controlar la frenada sin giro antes de añadir dirección | Escalón 2 cumplido; frenada controlada a baja velocidad | Frenar **sin pérdida de control ni dolor**, progresando la velocidad |
+| 4. Cambios de dirección / corte (M5) | Gesto deportivo: dirección y velocidad progresivas, supervisado | Escalones 1–3 cumplidos; control de la desaceleración | Gesto **a velocidad parcial sin dolor ni reacción a 24 h** antes de pasar a velocidad plena y situación real |
+
+> **🚫 TODAVÍA NO — impacto**
+>
+> No introducir saltos, carrera ni cortes mientras el HSR pesado provoque el polo inferior, la rigidez matutina suba o el mecanismo extensor no esté íntegro. No saltar el orden (recepción → salto → desaceleración → cambio de dirección). No **sumar** pliometría + HSR pesado + gesto el mismo día. No progresar dos variables a la vez (altura y velocidad juntas, por ejemplo). El impacto **no es requisito de alta** para quien no lo necesita.
+
+> **📌 Nota de evidencia (resumen):** la progresión por etapas y **por criterios funcionales** (no por fecha), con el impacto/pliometría introducido tras construir capacidad de fuerza, sigue el marco de **Breda 2021 (JUMPER)** (programa de carga del tendón en 4 etapas: isométrico → isotónico → almacenamiento de energía/pliometría → específico del deporte) y de **Malliaras 2015**. Los criterios y la secuencia de escalones son una **propuesta operativa de la clínica (clase D)** que aproxima ese marco; **no hay un corte numérico validado** para pasar de un escalón a otro — mandan el semáforo, la respuesta a 24 h, la mecánica y el objetivo del paciente.
+
+### Microciclos de ejemplo (distribuir, no sumar)
+
+Ejemplos de cómo repartir el menú en una semana según la etapa; **no se hacen todos los ejercicios ni todos los días**. Elegir pocas tareas por sesión, contabilizar la **carga total** (clínica + casa + gimnasio + trabajo + vida + entrenamiento), dejar recuperación del tendón y guiarse por el semáforo y la respuesta a 24 h. "Casa" = autogestión; "Clínica" = sesión guiada. Clase D (propuesta de distribución).
+
+**Semana en etapa reactiva / irritable (M1)**
+
+| Día | Tarea principal | Dónde |
+|---|---|---|
+| Diario (suave) | Isométrico de cuádriceps (Spanish squat o extensión en rango medio), 5 × 45 s, solo si alivia | Casa |
+| 2–3 días | Cadera/glúteo + pantorrilla de sostén; movilidad; agentes de apoyo si se usan | Clínica/Casa |
+| — | Sin saltos, carrera ni sentadilla profunda | — |
+
+**Semana en fuerza (HSR, M2–M3)**
+
+| Día | Tarea principal | Dónde |
+|---|---|---|
+| Lun / Mié / Vie | HSR del cuádriceps: elegir 1–2 (sentadilla **o** prensa **o** hack **o** extensión), tempo 3-3, rango controlado → completo por tolerancia | Clínica/Casa |
+| Mar / Jue | Cadena de cadera/glúteo + pantorrilla; isométrico si aún alivia | Casa |
+| — | Sin pliometría de alta intensidad; progresar una sola variable | — |
+
+**Semana en energía elástica (M4–M5)**
+
+| Día | Tarea principal | Dónde |
+|---|---|---|
+| Lun / Jue | Pliometría progresiva (volumen antes que intensidad), con día de recuperación entre sesiones | Clínica |
+| Mar / Vie | HSR de base (mantener fuerza), 2 días/semana | Casa |
+| Fin de semana | Gesto deportivo / desaceleración / cambios de dirección supervisados (M5) | Clínica |
+| — | No sumar pliometría + HSR pesado + gesto el mismo día | — |
+
 ### Criterios de retorno — deben cumplirse TODOS
 
 Hitos propuestos; el tiempo y una prueba aislada NUNCA bastan. No autorizar deporte por fecha ni por la escala clínica Sinergia. Para un retorno a salto/impacto (alta demanda), la fuerza se **mide con método objetivo o se deriva**; la escala clínica y el hop no sustituyen la medición.
@@ -6383,7 +8739,7 @@ No autogenerar hallazgos. Valorar según irritabilidad; posponer pruebas provoca
 | Irritabilidad | Cuánta carga provoca el síntoma y cuánto tarda en ceder; orienta la etapa de entrada. |
 | Inspección / palpación | Dolor local al polo inferior de la rótula; descartar brecha palpable (sospecha de rotura), edema, calor. |
 | ROM | Flexión y extensión activa/pasiva por separado; dorsiflexión de tobillo (limita la mecánica de aterrizaje). Confirmar extensión activa conservada. |
-| Fuerza Sinergia 0–10 | Por músculo y lado (cuádriceps, isquiotibiales, glúteos, abductores/rotadores de cadera, gastrocnemio, sóleo); referencia clínica válida = 10, 5/10 ≈ estimación del 50% de esa referencia. NO es MRC/Daniels, dinamometría ni LSI. No asumir contralateral sano (la tendinopatía suele ser bilateral). Registrar no evaluado y motivo si está restringido. |
+| Fuerza Sinergia 0–10 | Por músculo y lado (cuádriceps, isquiotibiales, glúteos, abductores/rotadores de cadera, gastrocnemio, sóleo); referencia clínica válida = 10. NO es MRC/Daniels, dinamometría ni LSI. No asumir contralateral sano (la tendinopatía suele ser bilateral). Registrar no evaluado y motivo si está restringido. |
 | Función | Sentadilla y sentadilla monopodal (decline) como prueba de carga y reproducción del dolor; escalones y aterrizaje cuando esté autorizado; calidad del gesto. |
 | Resultado / deportivo | VISA-P para seguir la evolución; fuerza objetiva y saltos autorizados cuando proceda. No certificar simetría con la escala clínica. |
 
@@ -6395,7 +8751,7 @@ Elegir pocas tareas por sesión según etapa y déficit; no sumar todas las opci
 
 | Herramienta | Aplicación propuesta |
 |---|---|
-| Isométricos | **Opción según la respuesta de cada paciente** para analgesia/tolerancia en etapa irritable, **no obligatoria y sin analgesia garantizada**: p. ej. 5 × 45 s a ~70% CVM, sin dolor, 1–2 veces/día. El efecto analgésico es variable y no superior al isotónico a mediano plazo; mantener solo si alivia. |
+| Isométricos | **Opción según la respuesta de cada paciente** para analgesia/tolerancia en etapa irritable, **no obligatoria y sin analgesia garantizada**: p. ej. 5 × 45 s a esfuerzo submáximo individualizado, sin dolor, 1–2 veces/día. El efecto analgésico es variable y no superior al isotónico a mediano plazo; mantener solo si alivia. |
 | HSR (fuerza lenta-pesada) | Núcleo del tratamiento: tempo lento 3 s concéntrico / 3 s excéntrico (~6 s por repetición), 3 días/semana. Progresión de carga en rango de repeticiones decreciente de ~15RM → 12RM → 10RM → 8RM → 6RM a lo largo de ~12 semanas, anclada al ensayo específico en tendinopatía rotuliana **crónica** de Kongsgaard 2009 (identidad verificada; texto completo no abierto en esta sesión). En Sinergia se expresa como 3 × 12–15 → 3 × 10–12 → 3–4 × 8 → 4 × 6 (propuesta B de la clínica que aproxima esa progresión; ratificar). Empezar en rango controlado sin compresión profunda y ampliar a rango completo según tolerancia. **No extrapolar este protocolo a la rotura/reparación, al modificador de desgarre parcial sin ajuste, ni como criterio de alta universal.** |
 | Rango y compresión | Diferenciar el rango controlado (sin flexión profunda cargada, menor compresión del polo inferior) del rango completo. El rango que se carga se fija por **irritabilidad y respuesta a la compresión del polo inferior, no por un grado universal**; separar siempre el ROM sin carga del ROM bajo carga y ampliar solo cuando la etapa, el dolor y la respuesta a 24 h lo permitan. |
 | Pliometría | Introducir tras construir capacidad de fuerza: volumen antes que intensidad, bilateral antes que unilateral, con recuperación (p. ej. cada tercer día); mantener el HSR de base 2 días/semana. |
@@ -6409,7 +8765,7 @@ Adyuvantes, NO sustitutos de la carga. La evidencia de alta calidad no respalda 
 |---|---|
 | Láser / fotobiomodulación | Apoyo puntual en el foco, no rutinario; objetivo definido y manual verificado, protección ocular; evitar sospecha de infección, zona tumoral y piel no autorizada. |
 | TECAR atérmica | Analgesia de apoyo solo en modo atérmico. NO térmica, radiofrecuencia ni diatermia sobre material de osteosíntesis, prótesis o marcapaso; el modo atérmico no es garantía. No extrapolar la compatibilidad de onda corta a TECAR. |
-| Ultrasonido terapéutico | Pulsado selectivo si hay edema en fase irritable; no rutinario para "cicatrizar" el tendón. NO ultrasonido térmico sobre material/implante sin verificación. |
+| Ultrasonido terapéutico | **Nivel (3) — sin evidencia específica suficiente: NO recomendado** como tratamiento del edema ni para "cicatrizar" el tendón en la tendinopatía rotuliana (falta de beneficio demostrado). **No es una contraindicación** (distinto de un veto médico): si se usara por otra razón puntual, pulsado/atérmico y por tiempo limitado, nunca como núcleo ni sustituto de la carga. **Se conserva la restricción de seguridad: NO ultrasonido TÉRMICO sobre material de osteosíntesis/prótesis/implante sin verificación del manual del fabricante.** |
 | Crioterapia (hielo) | Selectiva tras la sesión para confort, 10–15 min orientativos, con barrera y vigilancia cutánea; evitar hipersensibilidad al frío o isquemia. |
 | Ondas de choque (ESWT) | **No rutinaria y NO sustituto de la carga.** Indicación individual solo en caso **refractario** tras un programa de carga adecuado; requiere cribado y verificación de compatibilidad del dispositivo, y valoración especializada. La evidencia es conflictiva y NO respalda su adición rutinaria al ejercicio; **no se afirma beneficio sobre la calcificación**. NO en desgarre agudo ni sobre reparación reciente. |
 | TENS / electroanalgesia | Analgesia selectiva para facilitar función, piel íntegra; no enmascarar alarmas; revisar dispositivos. |
@@ -6453,7 +8809,7 @@ Antes de cada sesión confirmar la irritabilidad, la respuesta a 24 h de la sesi
 ### Fuentes
 
 - Malliaras P, Cook J, Purdam C, Rio E. Patellar Tendinopathy: Clinical Diagnosis, Load Management, and Advice for Challenging Case Presentations. J Orthop Sports Phys Ther. 2015. https://www.jospt.org/doi/10.2519/jospt.2015.5987 — Sustenta la clasificación por carga, el concepto de compresión del polo inferior en flexión profunda y la progresión isométrico → isotónico → almacenamiento de energía → gesto; no valida todas las dosis de este catálogo. (A para el marco de carga.)
-- Rio E, et al. Isometric exercise induces analgesia and reduces inhibition in patellar tendinopathy. Br J Sports Med. 2015;49(19):1277-1283. https://pubmed.ncbi.nlm.nih.gov/25979840/ — Analgesia isométrica sostenida ~45 min (5 × 45 s a ~70% CVM); muestra muy pequeña (6 deportistas), hallazgo preliminar.
+- Rio E, et al. Isometric exercise induces analgesia and reduces inhibition in patellar tendinopathy. Br J Sports Med. 2015;49(19):1277-1283. https://pubmed.ncbi.nlm.nih.gov/25979840/ — Analgesia isométrica sostenida ~45 min (5 × 45 s a esfuerzo submáximo individualizado); muestra muy pequeña (6 deportistas), hallazgo preliminar.
 - Clifford C, et al. Effectiveness of isometric exercise in the management of tendinopathy: a systematic review and meta-analysis of randomised trials. BMJ Open Sport Exerc Med. 2020. https://pmc.ncbi.nlm.nih.gov/articles/PMC7406028/ — El isométrico no es superior al isotónico para el dolor en tendinopatía crónica (matiza el efecto analgésico).
 - Kongsgaard M, et al. Corticosteroid injections, eccentric decline-squat training and heavy slow resistance training in patellar tendinopathy. Scand J Med Sci Sports. 2009;19(6):790-802. DOI 10.1111/j.1600-0838.2009.00949.x · PMID 19793213. https://pubmed.ncbi.nlm.nih.gov/19793213/ · https://onlinelibrary.wiley.com/doi/10.1111/j.1600-0838.2009.00949.x — Ensayo específico de HSR en tendinopatía **rotuliana crónica** (la fuente propia del HSR rotuliano). Según el artículo, la carga progresa de ~15RM a ~6RM a lo largo de 12 semanas (3×/semana, tempo lento). **Identidad verificada (DOI/PMID/URL de la resolución del laboratorio); texto completo no abierto en esta sesión.** No extrapolar a rotura/reparación, al modificador de desgarre parcial sin ajuste, ni como criterio de alta universal.
 - Management of patellar tendinopathy: a systematic review and network meta-analysis of randomised studies (Challoumas et al.). 2021. https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8634001/ — HSR / isométrico / moderate slow resistance prometedores; sin superioridad clara de un modo sobre otro.
@@ -6465,6 +8821,502 @@ Antes de cada sesión confirmar la irritabilidad, la respuesta a 24 h de la sesi
 - VISA-P: Visentini PJ, et al. The VISA score: an index of severity of symptoms in patients with jumper's knee (patellar tendinosis). J Sci Med Sport. 1998. https://www.semanticscholar.org/paper/The-VISA-score:-an-index-of-severity-of-symptoms-in-Visentini-Khan/22c4288683a69d5bfe6f5e75f8da44d2fd0ca618 — Cuestionario validado de severidad/función del tendón rotuliano (0–100). Validación neerlandesa: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2734752/
 
 **Nota interna (Rev02):** revisión de literatura dirigida, no revisión sistemática completa; los textos completos de revistas NO se abrieron en esta sesión. De las citas de este protocolo, SOLO **Kongsgaard 2009 (PMID 19793213)** tiene su identidad (DOI/PMID/URL) cotejada por el laboratorio (junto con **NICE NG158**, que el laboratorio verificó pero que no se cita en este protocolo); las demás citas (Malliaras, Rio, Clifford, Challoumas, Lim, Silbernagel, Living SR, StatPearls, VISA-P) son de **identidad declarada por el redactor, no cotejada por el laboratorio**. En ningún caso se leyó el texto completo. Dosificaciones, semáforo, rangos por etapa y ventanas son propuestas (B) a ratificar por Carlos (autor clínico de referencia); no es autorización para uso clínico/producción ni automatización; preservar seguridadClinica y PROTO_LIB. Guía original Sinergia: Guia_Master_Rotuliano_SemanaSemana (referencia interna de Drive). **Cambios de Rev01 → Rev02 (resoluciones 06.1–06.6 + T1/T3/T4/T6):** (1) semáforo reescrito **por lógica de respuesta**, con el corte ≤4/>4–6/>6 solo como propuesta conservadora de tolerancia crónica, no número universal (T1); (2) rango de carga ligado a **irritabilidad + compresión del polo inferior + respuesta**, sin grado universal, separando ROM sin carga de ROM cargado; (3) HSR rotuliano anclado a **Kongsgaard 2009** (ensayo rotuliano crónico, 15→6 RM/12 sem según el artículo), retirando la atribución a Beyer (Aquiles) y prohibiendo extrapolar a rotura/reparación/alta universal; (4) isométrico como **opción según respuesta**, sin analgesia garantizada ni 5×45 obligatorio; (5) **VISA-P solo de seguimiento** (no umbral de alta) y **LSI ≥90% reframado a referencia** de retorno deportivo/postquirúrgico, no corte de alta en tendinopatía, con medición objetiva o derivación para impacto (T3); (6) **ESWT** reencuadrada: no rutinaria ni sustituto de carga, indicación refractaria individual con cribado/compatibilidad, sin afirmar beneficio en calcificación; (7) T6: valores de píldora largos separados de su descripción (CVM, condiciones) para eliminar overflow móvil; (8) bandera de rotura: un signo clave (incapacidad de extensión/SLR) basta para disparar la URGENCIA; (9) TVP (T2): derivación urgente el mismo día, idealmente inmediata. Se conservan la clasificación tendinopatía/desgarre parcial, la escalera M1–M5, las banderas rojas y la matriz de agentes conservadora. Bibliografía mantenida en fuente maestra, oculta del lector según convención.
+
+*(Añadir a las fuentes existentes del área; no eliminar las de Rev02.)*
+
+- **Breda SJ, et al. Effectiveness of progressive tendon-loading exercise therapy in patients with patellar tendinopathy: a randomised clinical trial (estudio JUMPER). Br J Sports Med. 2021;55(9):501-509. PMID 33219115.** https://pubmed.ncbi.nlm.nih.gov/33219115/ — ECB ciego al evaluador, 76 pacientes con tendinopatía rotuliana crónica; programa de **carga progresiva del tendón en 4 etapas por criterios** (isométrico → isotónico → almacenamiento de energía/pliometría → específico del deporte) frente a excéntrico aislado. VISA-P a 24 semanas mayor con la carga progresiva (**~28 vs ~18 puntos**; diferencia ajustada ~9, IC 95% ~1–16); sin diferencia a 12 semanas; tendencia no significativa a mayor retorno al deporte. **Sustenta el orden y la progresión por criterios de las fases M1–M5.** Identidad verificada por WebSearch (revista/año/volumen/PMID); **texto completo NO abierto en esta sesión.** (A para el marco de carga progresiva por etapas; cifras finas declaradas "solo resumen".)
+- **Contraste Kongsgaard 2009 vs Breda 2021:** ambos respaldan la carga progresiva del tendón rotuliano y la progresión **por criterios, no por calendario**. Kongsgaard aporta el **HSR pesado** (sentadilla, prensa, hack squat; 15RM→6RM, tempo 6 s, días alternos, 12 sem); Breda aporta un **programa por etapas** con mejor VISA-P que el excéntrico aislado a 24 sem. Ninguno valida un **corte de VISA-P de alta**: VISA-P se usa de **seguimiento**. (A/B; síntesis del laboratorio.)
+- **Knee Extensor Mechanism Injuries. StatPearls [NBK554587]. NCBI Bookshelf.** https://www.ncbi.nlm.nih.gov/books/NBK554587/ — Sustenta la diferenciación del mecanismo extensor: la **pérdida de extensión activa es el hallazgo más específico** de rotura completa (del cuádriceps o del rotuliano); **rótula asimétrica** respecto al lado sano (alta vs baja); **brecha palpable**; y que en desgarres parciales o en rotura del cuádriceps con retináculo intacto el paciente **puede conservar la SLR** (la SLR conservada no descarta). Reemplaza como ancla a las fuentes terciarias (Orthopaedia/Wikipedia) de la versión previa. **Identidad verificada por WebSearch; texto completo no abierto.** (C, referencia profesional indexada.)
+- **Disruption of the extensor mechanism of the knee (revisión). PMID 12609646.** https://pubmed.ncbi.nlm.nih.gov/12609646/ — Revisión del mecanismo extensor (tríada dolor agudo + imposibilidad de extensión activa + brecha palpable); apoya los hallazgos de examen y la frecuencia de diagnóstico tardío. **Identidad verificada por WebSearch; texto completo no abierto.** (C, revisión.)
+- **Fractura transversa de rótula (examen físico):** una **brecha ósea palpable + pérdida de extensión** corresponde también a una fractura transversa de rótula (dos fragmentos separados), no solo a rotura tendinosa → la brecha por sí sola no distingue el cuadro; derivar y valorar radiografía (y confirmar por imagen, pues la radiografía puede verse normal). Respaldo por consenso de enseñanza/ referencia ortopédica (OTA, Johns Hopkins, MSD/Merck, OrthoBullets, material docente universitario), coincidentes en WebSearch. **Resuelve el `[verificar]` previo de identidad de fuente.** (C, consenso de examen físico; fuentes terciarias/profesionales indexadas.)
+- **Ángulos isométricos (RESUELTO):** la **sentadilla española ~70–90°** y la **extensión de rodilla isométrica ~30–60°** se apoyan en la revisión de carga de **Malliaras 2015** (JOSPT, ya citada en esta área; síntesis secundaria del marco de carga), que describe esos rangos como cómodos para la tendinopatía rotuliana; **Rio 2015** usó específicamente **60°** de flexión (n=6, analgesia preliminar). Se presentan como **rango por tolerancia, no ángulo obligatorio**. **Texto completo de Malliaras no abierto; identidad confirmada por WebSearch.** (B para los rangos vía la revisión; A-preliminar para el 60° de Rio.)
+- **Decline squat ~25° y lista de ejercicios HSR de Kongsgaard (RESUELTO):** en Kongsgaard 2009 el **decline a ~25° fue el brazo comparador EXCÉNTRICO** (sentadilla unilateral excéntrica en tabla de 25°), **no** el brazo HSR; el brazo **HSR usó sentadilla, prensa de pierna y hack squat bilaterales** (tempo 6 s, 3–4 series, 15RM→6RM, días alternos, 12 sem), según la descripción del protocolo en la revisión de Malliaras 2015 (JOSPT) y fuentes secundarias coincidentes. **Corrección de evidencia:** la tabla semanal fina 15RM(sem 1)→12RM(2–3)→10RM(4–5)→8RM(6–8)→6RM(9–12) corresponde al **ensayo de Aquiles de Beyer et al.**, no al estudio rotuliano de Kongsgaard; el estudio rotuliano se describe como "3–4 series, 15RM→6RM en días alternos". Por eso en Sinergia el HSR se expresa como **propuesta (D)** que aproxima ese rango, no como transcripción verbatim. **Identidad de Kongsgaard verificada por el laboratorio (Rev02); detalle de ejercicios/decline por síntesis secundaria (WebSearch), texto completo no abierto.** (A para HSR como tratamiento rotuliano; B para el detalle de ejercicios/decline; dosis = D.)
+
+#### Nota interna (oculta del lector) — aportes H02 Rev02, diff, [verificar] resueltos y pendientes
+
+**Qué amplía esta entrega (H02) sobre el área rotuliana Rev02 existente:**
+1. **REEMPLAZA** `### Primero…`: de una tabla de 3 cuadros a una **puerta de seguridad (T01)** con las **5 categorías de actuación** y los **3 niveles** (emergencia / mismo día / reevaluar-coordinar), + diferenciación completa del **mecanismo extensor** (tendinopatía / desgarre parcial / rotura **rotuliana** [patela alta, edema infrapatelar] / rotura del **cuádriceps** [patela baja, edema suprapatelar] / **fractura de rótula** / **dolor femoropatelar** [cross-link] / **dolor apofisario del adolescente**), con **exploración del mecanismo extensor** explícita (extensión activa, SLR, lag ~10°, brecha, posición rótula, comparar lados), la **regla de seguridad trauma/chasquido/hematoma/defecto/debilidad/claudicación → NO cargar ni probar → derivar el mismo día** (CORR §3 + T01), y las cautelas (SLR conservada NO descarta; brecha no distingue y también fractura de rótula; patela alta bilateral). Las roturas quedan **(URGENCIA)** y como **ruta aparte (manda el cirujano)**.
+2. **INSERTA** `### Tensión, compresión y el rango de flexión que se carga`: compresión del polo inferior en flexión profunda cargada; separa **ROM sin carga** de **ROM bajo carga**; **regla de rango por tolerancia/irritabilidad/respuesta, SIN grado universal, SIN imponer profundidad**, **sin copiar los cortes del Aquiles**; tabla posición→tensión/compresión→dosis + tarjeta 🚫 TODAVÍA NO de rango; reenvía al semáforo (números = propuesta, no corte).
+3. **INSERTA** `### Arsenal de ejercicios…`: isométricos (Spanish squat ~70–90°, extensión ~30–60°, wall sit), HSR (sentadilla, goblet, prensa, hack squat, leg extension, split/búlgara, unilateral, **decline 25° como alternativa tardía NO obligatoria**, step-down), cadera/glúteo, pantorrilla/tobillo, pliometría (recepciones), movilidad/estiramiento con reglas de timing; **niveles de retorno** (T04) y **carga total**; RM≠RPE≠EVA≠Fuerza Sinergia (T03). Menú de consulta, no rutina acumulativa; nota de evidencia Kongsgaard/Breda.
+4. **INSERTA** `### Microciclos de ejemplo (distribuir, no sumar)`: 3 semanas tipo con contabilización de carga total.
+5. Las fases **M1–M5, el semáforo, criterios de retorno, valoración, reglas de dosificación, agentes físicos, banderas rojas y SOAP NO se modifican** (fuera del alcance de inserción de H02).
+
+**[verificar] de la versión previa — TODOS RESUELTOS:**
+- Spanish squat ~70–90° → anclado a Malliaras 2015 (revisión); rango por tolerancia. **Resuelto (B).**
+- Extensión isométrica ~30–60° → anclado a Malliaras 2015; Rio 2015 usó 60°. **Resuelto (B / A-preliminar).**
+- Identidad de fuente de examen físico (patela alta/baja, SLR, brecha) → anclada a StatPearls NBK554587 + revisión PMID 12609646 (sustituyen a Orthopaedia/Wikipedia). **Resuelto (C indexado).**
+- Fractura de rótula (brecha no distingue) → anclada a consenso de examen (OTA/Hopkins/MSD/OrthoBullets). **Resuelto (C).**
+- Decline 25° y ejercicios HSR de Kongsgaard → decline = brazo ECC; HSR = sentadilla/prensa/hack; corregido que la tabla semanal 15/12/10/8/6 es de Beyer (Aquiles). **Resuelto (A/B); detalle "solo resumen".**
+
+**Fuente y certeza por afirmación nueva:**
+- Diferenciación rotuliano vs cuádriceps vs fractura (posición de rótula + nivel de edema + SLR/extensión): **C** (StatPearls NBK554587, revisión 12609646, consenso de examen; texto completo no abierto).
+- Orden de carga isométrico→isotónico→almacenamiento→gesto y progresión por criterios: **A/B** (Kongsgaard 2009 + Breda 2021; Malliaras 2015 marco; textos completos no abiertos).
+- Ángulos isométricos: **B** (Malliaras 2015); 60° de Rio **A-preliminar** (n=6).
+- Decline 25° = brazo excéntrico de Kongsgaard: **B** (síntesis secundaria; texto completo no abierto).
+- Todas las **dosis** del arsenal y microciclos (series/reps/tempo/tiempo/distribución): **D** (propuesta de la clínica, orientativa); individualizar.
+
+**Pendientes / decisiones humanas para Carlos:**
+- Confirmar los signos de examen del mecanismo extensor contra una fuente primaria si se desea (las citadas son indexadas profesionales/revisión, no un ECA).
+- Ratificar los ángulos isométricos (adoptarlos tal cual o dejarlos como "rango cómodo por tolerancia").
+- Decidir si el **decline squat** se mantiene como alternativa tardía o se restringe a casos seleccionados.
+- Validar las **dosis orientativas** (clase D) del arsenal y de los microciclos.
+- **(RESUELTO en Rev.03 vía PARCHE DOCUMENTADO del área base — ver `rev03/base_patches/H02.md`):** (a) **Semáforo T02** — el `### Semáforo del dolor del tendón` del área usaba el corte orientativo **≤4 / >4–6 / >6** y 3 estados; Rev.03 lo alinea al modelo institucional FINAL **VERDE 0–3 / AMARILLO (ámbar) >3–5 / ROJO >5 / DESCONOCIDO (información insuficiente → no autorizar progresión sin valoración)** — la lógica de respuesta a 24 h y la prioridad de banderas rojas ya cumplían; cambia el número orientativo y se añade el estado Desconocido. Es política institucional conservadora, NO umbral universal validado. (b) **T05 ultrasonido-para-edema** — la tarjeta de M1 (`### SEM 1–3 · M1`) y la matriz de agentes mencionaban "ultrasonido pulsado si hay edema" como adyuvante propio; Rev.03 lo RETIRA de la recomendación propia y lo RECLASIFICA a **nivel (3) "sin evidencia específica suficiente — no recomendado por falta de beneficio demostrado"** (NO es contraindicación: se CONSERVA la restricción de no usar US térmico sobre material/implante; no se levanta ningún veto). Ambos van como ANTES → DESPUÉS en el base_patch; NO se edita el repo ni la biblioteca central de agentes. Decisión humana para Carlos: ratificar ambos parches antes de cualquier aplicación.
+- Mantener la bibliografía oculta del lector según convención; no tocar `seguridadClinica`, `PROTO_LIB` ni la biblioteca de agentes.
+
+**AUTO-REVISIÓN (Rev02): hecha; correcciones aplicadas:** (1) verifiqué por WebSearch Breda 2021 (JUMPER, BJSM 2021;55(9):501-509, PMID 33219115), Kongsgaard 2009 (HSR = sentadilla/prensa/hack; decline 25° = brazo excéntrico), Rio 2015 (60°), ángulos de Malliaras 2015 (Spanish 70–90°, extensión 30–60°), examen del mecanismo extensor (StatPearls NBK554587) y fractura de rótula (OTA/Hopkins/MSD/OrthoBullets) → **todos los [verificar] quedan resueltos** (anclados con grado o reformulados), ninguno queda enmascarando una instrucción clínica no confirmada; (2) corregí la sobre-atribución de la tabla semanal 15/12/10/8/6 (es de Beyer/Aquiles, no del estudio rotuliano); (3) las dos roturas y la fractura llevan **(URGENCIA)/mismo día** y "manda el cirujano", sin trasladarles el cronograma de tendinopatía (T01); (4) añadí la **regla trauma/hematoma → no pruebas de carga → derivar** y las **5 categorías + 3 niveles** de T01; (5) completé los **6 diferenciales** de CORR §3 (añadí femoropatelar con cross-link, apofisario del adolescente y fractura de rótula); (6) la regla de rango quedó por tolerancia, sin grado universal; (7) el arsenal se declara **menú de consulta, no rutina acumulativa**, con niveles de retorno y carga total (T04), y RM≠RPE≠EVA (T03); (8) no inventé cifras (donde no hay dato apropiado → "dosificación individualizada"); (9) las reconciliaciones fuera de alcance (semáforo T02, US-edema T05) se **documentan como propuestas por separado**, sin tocar el semáforo, los agentes ni seguridadClinica, y sin levantar vetos; (10) Fuentes y esta nota bajo `### Fuentes` (se ocultan del lector); sin HTML inventado; arsenal en tablas para evitar overflow de píldoras en móvil (molde §7).
+
+**DELTAS REV.03 (cierre Master Senior) — qué cambió sobre Rev.02:**
+1. **DELTA 4 (frase absoluta de cirugía) — APLICADO en el candidato.** En `### Primero — puerta de seguridad…` se suavizó "Una rotura o una fractura NO siguen esta ruta: son quirúrgicas y manda el equipo tratante" → "requieren valoración médica y clasificación de la lesión; el manejo (conservador o quirúrgico) lo decide el equipo tratante" + ejemplo de fractura no desplazada con mecanismo íntegro (conservadora). En la fila de fractura de rótula se añadió que el tipo de fractura y el estado del mecanismo extensor deciden el manejo (no cirugía automática). No toda fractura ni toda lesión parcial es quirúrgica.
+2. **DELTA 5 (criterios funcionales de impacto) — APLICADO en el candidato.** Nueva subsección `### Criterios funcionales para progresar a impacto: saltos, aterrizajes, desaceleración y cambios de dirección` (tras el arsenal, antes de los microciclos): puerta de entrada (mecanismo extensor íntegro + semáforo verde con HSR pesado + fuerza simétrica Sinergia 0–10 + tolerancia unilateral + mecánica de aterrizaje) y 4 escalones por criterios (recepción → salto → desaceleración → cambio de dirección), cada uno con criterio de entrada y de avance; una variable a la vez; no obligatorio; no sumar pliometría + HSR pesado + gesto el mismo día. Clase D, marco Breda 2021/Malliaras 2015; sin corte numérico validado.
+3. **DELTA 3 (diferenciación) — YA cubierto en Rev.02, conservado.** Las 5 categorías + diferenciación tendinopatía / dolor femoropatelar (cross-link) / mecanismo extensor (rotuliano patela alta, cuádriceps patela baja, fractura de rótula) / apofisario del adolescente (Osgood-Schlatter en tuberosidad tibial, Sinding-Larsen-Johansson en polo inferior) siguen en `### Primero — puerta de seguridad…`.
+4. **DELTA 1 (semáforo base) y DELTA 2 (US-edema) — van a `rev03/base_patches/H02.md`** (parche documentado del área base, autorizado por Rev.03; NO se edita el repo): T02 semáforo al modelo FINAL (verde 0–3 / amarillo >3–5 / rojo >5 / desconocido) y T05 ultrasonido-para-edema reclasificado a nivel (3) sin evidencia suficiente (sin levantar la restricción de US térmico sobre metal). Antes (Rev.02) estaban "fuera de alcance / candado"; Rev.03 los resuelve como base_patch.
+5. **AUTO-REVISIÓN Rev.03:** (a) no se tocó producción, Valoración V2, SOAP, PROTO_LIB, seguridadClinica ni la biblioteca central de agentes; (b) no se levantó ningún veto (US térmico sobre metal se conserva; US-edema pasa a "no recomendado por falta de beneficio" ≠ contraindicación, distinción §3); (c) no se alteraron rutas postquirúrgicas (siguen "manda el cirujano"); (d) no se inventaron cifras (semáforo = política institucional B; criterios de impacto = D sin corte numérico); (e) la EVA baja no autoriza ignorar bandera roja/rotura/déficit (reforzado en el umbral numérico del base_patch); (f) base_patches con encabezado exacto + ANTES → DESPUÉS + justificación + fuente, para ratificación de Carlos. Pendientes humanos: ratificar los dos base_patches y los criterios de impacto (clase D).
+
+## 🦵 RODILLA — tendón cuadricipital: tendinopatía suprapatelar y lesión del mecanismo extensor (rutas distintas)
+
+Clínica Sinergia · MASTER SENIOR · candidato clínico para revisión (Rev.03 — cierre), 2026-12-22. Consulta profesional; **no es prescripción automática ni autorización por fecha**. Aplicable a adultos. La **carga progresiva es el tratamiento** de la tendinopatía; los agentes físicos (láser, TECAR, ultrasonido) solo acompañan, no sustituyen el ejercicio. **Antes de elegir cualquier ejercicio o dosis, pasar la puerta de seguridad:** distinguir (1) tendinopatía compatible sin señales de alarma · (2) lesión aguda o sospecha de desgarre parcial · (3) rotura completa o avulsión · (4) rehabilitación postquirúrgica · (5) otra patología que requiere valoración o derivación. **Una EVA baja NO significa que sea seguro cargar el tendón; una prueba clínica negativa aislada NO descarta una lesión importante; y conservar la extensión activa o el SLR NO confirma que el tendón esté íntegro** (los retináculos pueden transmitir cierta extensión pese a una lesión tendinosa importante). Lo PRIMERO es **distinguir dónde está el problema**: el tendón del cuádriceps se inserta en el **polo SUPERIOR de la rótula**, así que su dolor es **SUPRApatelar** (por encima de la rótula) — a diferencia de la tendinopatía rotuliana, que duele **debajo** de la rótula (infrapatelar). Es menos frecuente que la rotuliana, más propia de **levantadores de pesas, saltadores y personas mayores**, y **se confunde a menudo con la rotuliana**. Ante **chasquido, hematoma, defecto/hueco suprapatelar, pérdida de fuerza del cuádriceps o retraso (lag) de la extensión** → suspender la carga y derivar: hay que sospechar lesión del mecanismo extensor, que es **ruta aparte donde manda el equipo tratante** (cirujano/médico). En el **desgarre parcial confirmado y autorizado a manejo conservador**, las restricciones son **individualizadas por el médico**; NO se trasladan automáticamente las fases de tendinopatía del tendón íntegro. En el **paciente operado manda el equipo tratante** (rango, apoyo, resistencia, estiramiento y tiempos). Se progresa por **criterios, no por calendario**: las semanas (M1–M5) son orientativas. Las dosis son propuestas del laboratorio, no un paquete validado en ensayos; requieren el visto bueno de Carlos.
+
+> **📋 Encuadre**
+>
+> **🎯 Indicaciones (cuándo aplica):** Tendinopatía del tendón cuadricipital (dolor suprapatelar dependiente de la carga: sentadilla profunda, levantamiento, subir/bajar escaleras, aterrizaje) en el adulto, con el mecanismo extensor íntegro. El **desgarre parcial NO entra de forma automática en este protocolo**: requiere **clasificación individual por el médico** (extensión y grado del desgarre, integridad del mecanismo extensor) y **autorización expresa a manejo conservador**; solo entonces, con **restricciones individualizadas** (no las fases automáticas del tendón íntegro). Una parte de los desgarres parciales se maneja sin cirugía y otra no: lo decide el médico/cirujano.
+>
+> **⛔ Cuándo NO / derivar:** Chasquido o dolor súbito tras un esfuerzo, hematoma, defecto/hueco suprapatelar palpable, pérdida de fuerza del cuádriceps, o **incapacidad / retraso (lag) de la extensión activa / no poder elevar la pierna recta** → sospecha de **lesión del mecanismo extensor (desgarre importante o rotura del tendón cuadricipital)**: no cargar ni probar, derivar el mismo día. **Que el paciente conserve algo de extensión activa o SLR NO descarta la lesión** (los retináculos pueden mantener parte de la extensión). Rotura y postoperatorio de reparación = **ruta aparte** (manda el cirujano). Dolor peri/retropatelar difuso o anterior con escaleras/sedestación prolongada (sospecha femoropatelar), bloqueo mecánico, dolor localizado tras traumatismo directo sobre la rótula (sospecha de fractura de rótula), o dolor infrapatelar (sospecha rotuliana) → reconsiderar el diagnóstico / derivar según el caso.
+>
+> **⚠️ Precauciones:** Al inicio, controlar la **flexión profunda bajo carga** (fondo de sentadilla, prensa/hack profundos, posición de recepción en halterofilia, aterrizajes profundos) y el **estiramiento agresivo del cuádriceps** (talón al glúteo): ambos **tensionan y comprimen** el tendón suprapatelar. Cribar factores sistémicos de rotura tendinosa (diabetes, enfermedad renal/diálisis, gota, hiperparatiroidismo, lupus, corticoides/anabólicos/quinolonas, obesidad, edad avanzada) y el dolor bilateral o espontáneo. **No exigir flexión profunda, impacto ni salto** a quien, por su demanda funcional, no los necesita.
+
+### Primero — distinguir el cuadro: tendinopatía vs desgarre parcial vs rotura del mecanismo extensor vs otros
+
+Ubicar DÓNDE y CÓMO duele, y con qué CARGA, antes de elegir ruta y dosis. El dolor de la tendinopatía cuadricipital es **suprapatelar** (encima de la rótula, en la unión del tendón con el polo superior) y **dependiente de la carga del cuádriceps**, sobre todo en **flexión profunda** (sentadilla/prensa profundas, recepción del levantamiento, bajar escaleras, aterrizar). Registrar: lado, tiempo de evolución, deporte/gesto y nivel (halterofilia, powerlifting, salto/voleibol/baloncesto), carga semanal reciente y cambios de carga, calzado/superficie, dolor y rigidez matutina, antecedentes (tendinopatía previa, infiltración, quinolonas) y **factores sistémicos** (diabetes, enfermedad renal, gota, hiperparatiroidismo, lupus, obesidad, edad). Diferenciar cinco categorías de seguridad: tendinopatía compatible · desgarre parcial · rotura completa/avulsión · postquirúrgico · otra patología (fractura de rótula, femoropatelar, rotuliana). **Evaluar siempre la integridad del mecanismo extensor antes de cargar, graduándola por niveles: ¿puede EXTENDER la rodilla de forma activa?, ¿la sostiene CONTRA GRAVEDAD (sentado, extensión completa de la rodilla)?, ¿resiste una RESISTENCIA manual sin claudicar ni retraso (lag)?** Un déficit en cualquiera de estos niveles —no poder extender, no vencer la gravedad, claudicar contra resistencia, o un lag de extensión— obliga a **suspender la carga y derivar el mismo día**; y **conservar parte de la extensión (incluso contra gravedad o el SLR) NO descarta una lesión del tendón** (los retináculos pueden transmitir cierta extensión pese a una lesión tendinosa importante).
+
+| Cuadro | Dónde/cómo duele, qué lo distingue y qué proteger |
+|---|---|
+| Tendinopatía cuadricipital | Dolor **suprapatelar** (polo superior de la rótula) de inicio gradual, con la carga del cuádriceps, peor en flexión profunda cargada; dolor a la palpación de la inserción suprapatelar. Extensión activa conservada. Más en levantadores, saltadores y mayores. Mejor pronóstico. Ruta: carga progresiva (M1–M5). Se confunde con frecuencia con la **rotuliana** (esa duele debajo de la rótula). |
+| Desgarre parcial del tendón cuadricipital | Antecedente de un episodio más agudo (no solo desgaste), a veces defecto parcial en imagen. La extensión activa puede conservarse **pero eso no garantiza que el tendón esté íntegro**. **Requiere CLASIFICACIÓN INDIVIDUAL por el médico** (grado y extensión del desgarre, estado del mecanismo extensor): **NO es entrada automática a este protocolo.** Se maneja **solo si el médico lo confirma y autoriza conservador**, con **restricciones individualizadas** (rango más corto, progresión más lenta, especial cuidado con la flexión profunda bajo carga): **NO aplicar automáticamente las fases del tendón íntegro.** Una parte de los desgarres parciales se maneja sin cirugía, otros no — lo decide el médico/cirujano. |
+| Rotura completa / reparación quirúrgica (mecanismo extensor) | **NO es esta ruta.** Dolor súbito con chasquido, hematoma, **pérdida o retraso (lag) de la extensión activa**, **hueco suprapatelar palpable**; en la imagen puede verse descenso de la rótula. Tendencia quirúrgica, con mejor resultado en reparación temprana. Manda el **cirujano** sobre carga, rango, estiramiento y tiempos. Ir a la ruta "rotura o reparación del tendón cuadricipital". |
+| Fractura de la rótula | Dolor y defecto localizados tras **traumatismo directo** o contracción violenta; puede haber pérdida de extensión. No cargar ni probar; derivar para imagen. Es diagnóstico médico/radiográfico, no de consulta de carga. |
+| Dolor femoropatelar | Dolor anterior **peri/retropatelar difuso**, peor al bajar escaleras, en cuclillas y en sedestación prolongada; sin dolor focal suprapatelar ni defecto. Reconsiderar el diagnóstico y manejar por su propia vía; no forzar la ruta de tendón. |
+
+**Diferenciar rotura del cuádriceps de rotura del rotuliano:** cuando el tendón del cuádriceps se rompe se pierde el tirón que sube la rótula → la rótula tiende a quedar **baja (patela baja)**; en la rotura del tendón rotuliano se pierde la sujeción de abajo → la rótula tiende a subir (**patela alta**). **La posición de la rótula NO es una prueba diagnóstica por sí sola:** es un signo de imagen que apoya la sospecha **en contexto** (lo valora el equipo médico con la radiografía y la clínica), no un test de consulta aislado, y no sustituye la evaluación del mecanismo extensor. El signo clínico que manda es la **pérdida o el retraso de la extensión activa / de elevar la pierna recta**; su presencia dispara la derivación urgente y **su ausencia aparente no descarta** la lesión. La sospecha de rotura (completa o progresiva) **no entra en esta ruta de tendinopatía**: suspender, no cargar ni probar, y derivar para valoración el mismo día.
+
+**Qué posiciones TENSIONAN y cuáles COMPRIMEN el tendón suprapatelar (decide el rango que se carga al inicio):** cualquier extensión de rodilla con resistencia **tracciona** el tendón del cuádriceps; en **rango medio** (flexión poco-moderada) es tracción relativamente "limpia" y suele tolerarse. Al ganar flexión, la fuerza y el contacto patelofemoral aumentan y, en flexión profunda (**aproximadamente más allá de la mitad del rango, variable entre personas**), el contacto se desplaza hacia el **polo superior de la rótula y el propio tendón del cuádriceps**, que empieza a envolver el fémur y a soportar más carga — es decir, **la flexión profunda bajo carga suma alta tracción + compresión del tendón suprapatelar** (fondo de sentadilla/prensa/hack, recepción del levantamiento, zancadas y aterrizajes profundos). El **estiramiento forzado del cuádriceps** (llevar el talón al glúteo) pone el tendón a **longitud larga bajo compresión** → misma lógica provocadora. Por eso, con el cuadro irritable, **cargar en rango medio y limitar la flexión profunda cargada y el estiramiento agresivo**; el rango se amplía por **tolerancia, respuesta a 24 h y rigidez matutina, no por un grado fijo universal ni por calendario**. Es (B/C) razonamiento mecánico coherente con la biomecánica patelofemoral; **no es un veto permanente** a la flexión profunda ni un umbral angular de corte.
+
+**Tres niveles de actuación de seguridad (aplican a todas las fases):**
+
+| Nivel | Cuándo | Conducta |
+|---|---|---|
+| Emergencia inmediata | Compromiso neurovascular de la extremidad, sospecha de embolia pulmonar | Atención inmediata / 911; no demorar, no enviar conduciendo |
+| Suspender y derivar para valoración prioritaria el MISMO día | Sospecha de lesión del mecanismo extensor (chasquido, defecto, pérdida/retraso de extensión), rotura espontánea/bilateral por factores sistémicos, sospecha de TVP, infección/herida en reparado | Suspender la carga provocadora, no probar, derivar/contactar al médico el mismo día |
+| Reevaluar, ajustar carga y coordinar valoración cuando corresponda | Reacción que escala a 24 h, rigidez matutina en ascenso, falta de progreso, dudas diagnósticas | Bajar un escalón de carga, reevaluar en 48–72 h, coordinar valoración |
+
+### Semáforo del dolor del tendón — por lógica de respuesta y reacción a 24 h
+
+Propuesta de la clínica, pendiente de aprobación; aplica a la **tendinopatía** (tendón irritado), **no** a la rotura/reparación. La decisión se toma por la **LÓGICA de respuesta, no por un número aislado**: se admite **molestia tolerable no creciente** durante la carga siempre que **vuelva al basal en 24 h**, **no aumente la rigidez/dolor matutino** y se conserven técnica y función. El dolor durante el ejercicio no es señal de daño por sí mismo. **Las banderas rojas prevalecen** sobre cualquier color e imponen suspensión/derivación por hallazgo clínico, aunque el EVA sea bajo. No usar el semáforo para "probar" una actividad prohibida ni para "demostrar" que el tendón cicatrizó.
+
+| Nivel | Lógica de respuesta (criterio que manda) | Decisión |
+|---|---|---|
+| VERDE | Molestia tolerable que NO crece, se normaliza en 24 h, sin aumento de rigidez/dolor matutino, con técnica y función conservadas | Mantener o progresar UNA sola variable si cumple criterios |
+| AMARILLO | Molestia tolerable que tarda en irse o reacción leve a 24 h, sin deterioro funcional ni aumento de rigidez | NO progresar automáticamente; mantener o ajustar según irritabilidad; si empeora al día siguiente, reducir carga y reevaluar |
+| ROJO | Dolor alto o creciente, pérdida de función/compensaciones, la rigidez/dolor matutino empeora, el síntoma dura más de 24 h, o cualquier hallazgo de alarma | Suspender el estímulo provocador, bajar un escalón de carga y reevaluar en 48–72 h; ante bandera roja (chasquido, pérdida/retraso de extensión, hueco) derivar aunque el EVA sea bajo |
+| DESCONOCIDO | No se conoce aún la respuesta a 24 h | NO clasificar como verde ni autorizar progresión; esperar a conocer la respuesta |
+
+**Umbral numérico (propuesta, el número NO decide por sí solo):** como referencia de tolerancia, la clínica propone de forma **conservadora** VERDE ≤3/10 · AMARILLO >3 a 5/10 · ROJO >5/10 (**D**, política institucional). Mandan la tendencia a 24 h, la **rigidez matutina** y la función, no la cifra. El **modelo** de monitoreo del dolor proviene del tendón de Aquiles (Silbernagel 2007, verificado): permite seguir cargando mientras el dolor **no supere 5/10 durante la actividad** y se normalice al día siguiente (**A** para el modelo en Aquiles). Es una **decisión de Carlos** si se adopta el corte conservador propio ≤3/10 o el ≤5/10 del modelo original; en ningún caso es un corte automático para el tendón cuadricipital ni se extrapola a la rotura.
+
+### Línea de tiempo — hitos orientativos (tendón irritado / tendinopatía)
+
+Las semanas son guía; se avanza por criterios, no por fecha. No todas las personas pasan por M4–M5: la energía elástica, el salto y el gesto deportivo solo aplican a quien, por su demanda funcional, los necesita.
+
+| Ventana | Hito |
+|---|---|
+| M1 · SEM 1–3 | Analgesia y activación del cuádriceps; isométricos; descargar la flexión profunda provocadora. |
+| M2 · SEM 4–8 | Carga lenta pesada (HSR) en rango controlado (sin flexión profunda cargada): sentadilla, prensa, extensión. |
+| M3 · SEM 9–14 | Fuerza pesada (HSR), ampliar rango por tolerancia, progresión a unilateral. |
+| M4 · SEM 15–20 (solo si la demanda lo requiere) | Energía elástica y pliometría: saltos y aterrizajes progresivos. |
+| M5 · SEM 21–24 (solo si la demanda lo requiere) | Readaptación deportiva: gesto, recepción del levantamiento, cambios de dirección. |
+
+### SEM 1–3 · M1 — Calmar el dolor y activar el cuádriceps (tendón irritado)
+
+**Apoyo / muletas:** Marcha normal. No se requiere descarga; sí modular la carga provocadora (evitar fondo de sentadilla/prensa, bajar escaleras rápido, cuclillas profundas y estiramiento forzado del cuádriceps) sin reposo absoluto.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, irritabilidad y criterios; no es una rutina acumulativa._
+>
+> **Isométricos de cuádriceps (tolerancia de carga / analgesia según respuesta)**
+>
+> - **Isométrico de cuádriceps en rango medio** — Sentadilla española con liga, sentadilla a la pared (wall sit) en ángulo medio, o extensión de rodilla sostenida en máquina en arco medio; contracción sostenida **sin dolor**, **sin flexión profunda** (el polo superior no debe comprimirse). Es una **opción según la respuesta de cada paciente**; el efecto analgésico es variable y **no está garantizado**. Mantener solo si alivia; CVM = contracción voluntaria máxima, individualizar por irritabilidad.
+>     - Series × tiempo de sostén: 5 × 45 s (orientativo)
+>     - Intensidad: esfuerzo submáximo individualizado (sin % medido)
+>     - Descanso entre series: 1–2 min
+>     - Frecuencia: 1–2 veces/día
+>
+> **Cadena de cadera y glúteo (sin comprometer el tendón)**
+>
+> - **Abducción y extensión de cadera / puente** — De pie, en decúbito lateral o puente bilateral, apoyo estable, sin dolor suprapatelar ni flexión profunda cargada de rodilla.
+>     - Series × repeticiones: 2–3 × 10–12
+>
+> **Pantorrilla y tobillo**
+>
+> - **Gastrocnemio / sóleo — elevación de talones** — Bilateral con apoyo de manos; sóleo sentado con la rodilla cómoda, sin provocar el tendón.
+>     - Series × repeticiones: 2–3 × 12–15
+> - **Movilidad de tobillo (dorsiflexión), rodilla a la pared suave** — Prepara la mecánica de sentadilla/aterrizaje sin forzar la flexión de rodilla cargada. Dosificación individualizada.
+>
+> **Movilidad y agentes**
+>
+> - **Movilidad patelar y de cadera suave** — Sin provocar el polo superior ni llevar a flexión profunda. Dosificación individualizada.
+> - **Láser / TECAR atérmica / hielo como apoyo** — Objetivo analgésico puntual antes o después de la carga; no sustituyen la carga. Dosificación individualizada según equipo y manual.
+>
+> **🚫 TODAVÍA NO**
+>
+> No saltar, aterrizar ni correr. No sentadilla/prensa/hack profundas ni cuclillas; no bajar escaleras rápido; no levantamiento con recepción profunda. No **estiramiento forzado del cuádriceps** (talón al glúteo): tensiona y comprime el tendón suprapatelar. No romper la regla del dolor matutino.
+
+**Si DESGARRE parcial — NO es entrada automática a este protocolo:** primero requiere **clasificación individual** (grado/extensión del desgarre, integridad del mecanismo extensor) y **autorización médica expresa**; **no se inician las fases del tendón íntegro por defecto**. Cuando el médico autoriza manejo conservador, las restricciones las define él (isométricos más suaves, rango aún más corto, progresión más lenta); confirmar la extensión activa graduada (activa / contra gravedad / contra resistencia) y coordinar cada avance con el médico/cirujano.
+
+- **Criterios para avanzar:** Dolor controlado en vida diaria, isométrico tolerado sin aumento de rigidez matutina, respuesta a 24 h estable y **extensión activa conservada**.
+
+### SEM 4–8 · M2 — Carga lenta pesada (HSR) en rango controlado (tendón irritado)
+
+**Apoyo / muletas:** Marcha normal.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, irritabilidad y criterios; no es una rutina acumulativa._
+>
+> **Carga lenta pesada (HSR) — rango controlado, sin flexión profunda**
+>
+> - **Sentadilla (goblet con mancuerna, o a la caja / box squat a rango parcial)** — Tempo lento controlado; **rango medio sin bajar al fondo** (el fondo comprime y traciona el tendón suprapatelar); progresar carga en escalones pequeños, nunca de golpe; en días alternos. Variantes por material: peso corporal (sentadilla a la caja, sit-to-stand), mancuerna (goblet), barra (back/front squat a rango parcial), máquina (Smith a tope de profundidad limitado).
+>     - Tempo: 3 s baja / 3 s sube
+>     - Series × repeticiones: 3 × 12–15 → 3 × 10–12
+>     - Frecuencia: 3 veces/semana
+>     - RIR: 2–3
+> - **Prensa de pierna, rango controlado** — Tope de flexión limitado (no bajar a flexión profunda), pelvis estable, sin colapsar la rodilla; mismo tempo y reglas de progresión.
+>     - Tempo: 3 s baja / 3 s sube
+>     - Series × repeticiones: 3 × 12–15 → 3 × 10–12
+> - **Extensión de rodilla (máquina o con liga)** — Arco controlado sin forzar la flexión profunda inicial; carga el tendón en tracción. Monitorizar la zona suprapatelar.
+>     - Tempo: 3 s sube / 3 s baja
+>     - Series × repeticiones: 3 × 12–15 → 3 × 10–12
+>
+> **Continuación de la etapa previa**
+>
+> - **Isométrico de cuádriceps** — Opción: mantener **solo si aporta analgesia en este paciente**, antes o entre sesiones de carga; sin dolor, en rango medio. No obligatorio.
+>     - Series × tiempo de sostén: 5 × 45 s
+>     - Intensidad: esfuerzo submáximo individualizado (sin % medido)
+>
+> **Cadena de cadera, glúteo y pantorrilla**
+>
+> - **Cadera en varias direcciones / glúteo con liga** — Apoyo estable, sin torsión ni flexión profunda de rodilla.
+>     - Series × repeticiones por dirección: 2–3 × 10–12
+> - **Gastrocnemio / sóleo** — Progresar carga, bilateral.
+>     - Series × repeticiones: 3 × 12–15
+>
+> **🚫 TODAVÍA NO**
+>
+> No saltos, pliometría ni correr. No sentadilla/prensa/hack a flexión profunda bajo carga; no recepción profunda del levantamiento. No subir la carga de golpe. No estiramiento forzado del cuádriceps. No progresar si empeora la rigidez matutina.
+
+**Si DESGARRE parcial:** avanzar a esta carga **solo con autorización médica expresa para esta etapa** (no automática); mantener el rango aún más corto y subir el peso más despacio — la cicatriz y el visto bueno del médico mandan; restricciones individualizadas.
+
+- **Criterios para avanzar:** Tolera la carga lenta pesada en rango controlado sin reacción a 24 h, rigidez matutina estable, técnica y tempo correctos.
+
+### SEM 9–14 · M3 — Fuerza pesada (HSR), ampliar rango, unilateral (tendón irritado)
+
+**Apoyo / muletas:** Marcha normal.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, irritabilidad y criterios; no es una rutina acumulativa._
+>
+> **Fuerza lenta pesada (HSR) — ampliar rango y progresar a unilateral**
+>
+> - **Sentadilla / prensa / hack — progresar carga y PROFUNDIDAD por tolerancia** — Mantener tempo 3-3; **ampliar el rango de flexión de forma gradual** (no por calendario) si no hay dolor suprapatelar ni reacción matutina; subir el peso en escalones pequeños; énfasis en la bajada (excéntrico). Elegir las variantes por déficit, no sumar todas. En lo más avanzado, hacia 4 × 6 con más carga.
+>     - Tempo: 3 s baja / 3 s sube
+>     - Series × repeticiones: 3–4 × 8 → 4 × 6
+>     - Frecuencia: 3 veces/semana
+>     - RIR: 1–2
+> - **Variante unilateral (una pierna)** — Sentadilla a una pierna, zancada (split squat), prensa o extensión unilateral; añadir cuando el bilateral sea sólido. Progresar profundidad por tolerancia.
+>     - Tempo: 3 s baja / 3 s sube
+>     - Series × repeticiones: 3 × 8–10 por pierna
+> - **Extensión de rodilla pesada (rango ampliado)** — Carga del tendón del cuádriceps en tracción, arco mayor según tolerancia; vigilar la zona suprapatelar.
+>     - Series × repeticiones: 3 × 8–12
+>
+> **Cadena de cadera y pantorrilla (fuerza)**
+>
+> - **Cadera multiplanar con liga o peso** — Control de pelvis, cuatro direcciones y diagonales.
+>     - Series × repeticiones por dirección: 2–3 × 10–12
+> - **Gastrocnemio / sóleo unilateral** — Progresar a una pierna.
+>     - Series × repeticiones: 3 × 10–15
+>
+> **Movilidad y estiramiento (ahora sí, suave)**
+>
+> - **Estiramiento suave del cuádriceps** — Introducir **solo si lo tolera**, sin llevar a longitud/compresión dolorosa; nunca forzado ni al límite si reproduce el dolor suprapatelar. Dosificación individualizada.
+>
+> **🚫 TODAVÍA NO**
+>
+> No saltos de alta intensidad ni carrera todavía. No romper la regla del dolor (si amanece peor, bajar un escalón). No forzar la flexión profunda bajo carga ni el estiramiento del cuádriceps **de golpe** (se amplían por tolerancia y respuesta matutina, no se vetan de forma permanente).
+
+- **Criterios para avanzar:** La fuerza progresa en escalones pequeños sin reacción a 24 h, tolera rango más amplio y trabajo unilateral, rigidez matutina estable; fuerza de cuádriceps en ascenso objetivo (comparar con el lado sano y en capacidad absoluta). **Si la demanda funcional de la persona NO incluye salto/impacto/deporte, el alta puede darse aquí**, con un plan de mantenimiento de fuerza (ver criterios de retorno).
+
+### SEM 15–20 · M4 — Energía elástica y pliometría (solo si la demanda lo requiere)
+
+**Apoyo / muletas:** Marcha normal. Esta fase es **para quien necesita salto, impacto o gesto deportivo** (deportista, trabajo de impacto, levantamiento con recepción profunda); **no es obligatoria** para quien hace vida cotidiana o trabajo liviano.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, irritabilidad y criterios; no es una rutina acumulativa._
+>
+> **Almacenamiento de energía / pliometría progresiva**
+>
+> - **Saltos y aterrizajes de baja amplitud** — De menos a más, **volumen (contactos) antes que altura/velocidad**, aterrizaje suave y controlado; bilateral antes que unilateral; superficie regular al inicio. En el tendón cuadricipital, vigilar el **aterrizaje profundo** (flexión profunda = más compresión/tracción del polo superior): introducir la profundidad del aterrizaje despacio. Dejar un día de recuperación del tendón entre sesiones.
+>     - Series × repeticiones: 2–3 × 5–8
+>     - Frecuencia: cada tercer día
+> - **Desaceleración lineal** — Frenar en varios pasos, sin giro. Dosificación individualizada.
+>
+> **Base de fuerza (mantener)**
+>
+> - **HSR pesado de base** — Conservar la fuerza lograda mientras se introduce la pliometría.
+>     - Series × repeticiones: 3–4 × 6–8
+>     - Frecuencia: 2 veces/semana
+>
+> **🚫 TODAVÍA NO**
+>
+> No saltos máximos ni competir antes de tolerar la pliometría. No cambios de dirección bruscos al inicio. No aumentar volumen e intensidad a la vez. Vigilar la mañana siguiente y frenar si la rigidez matutina sube.
+
+- **Criterios para avanzar:** Tolera pliometría de bajo volumen sin reacción a 24 h, conserva la fuerza pesada de base y mantiene el control del aterrizaje.
+
+### SEM 21–24 · M5 — Readaptación deportiva (solo si la demanda lo requiere)
+
+**Apoyo / muletas:** Marcha normal. Fase **solo para quien vuelve a deporte o levantamiento con recepción profunda**; no se exige a quien no la necesita.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, irritabilidad y criterios; no es una rutina acumulativa._
+>
+> **Gesto deportivo y almacenamiento-liberación de energía**
+>
+> - **Salto, aterrizaje, recepción del levantamiento y cambios de dirección específicos** — Progresión de volumen, velocidad y complejidad; reintroducir el gesto (recepción profunda en halterofilia, salto/aterrizaje en voleibol/baloncesto) con control y supervisión. Progresar la profundidad bajo carga por tolerancia. Dosificación individualizada.
+> - **HSR de mantenimiento** — Conservar la base de fuerza tras ceder el dolor.
+>     - Series × repeticiones: 3 × 6–8
+>     - Frecuencia: 2 veces/semana
+>
+> **🚫 TODAVÍA NO**
+>
+> No competir ni volver al máximo antes de cumplir TODOS los criterios de retorno. No aumentar la exposición con dolor suprapatelar o con rigidez matutina en ascenso. No abandonar la fuerza tras ceder el dolor.
+
+- **Criterios para avanzar:** Cumple los criterios de retorno (ver sección específica); tolera el gesto deportivo y la recepción/aterrizaje profundos sin dolor ni reacción a 24 h, con autorización y progresión supervisada.
+
+### Ruta distinta — rotura o reparación del tendón cuadricipital (mecanismo extensor): manda el equipo tratante
+
+Ruta **diferente** de la tendinopatía. Si el tendón del cuádriceps se rompió (completa, o desgarre parcial que el médico decide operar) **la carga, el rango, el estiramiento y los tiempos los gobierna el cirujano/médico tratante**: no se traslada el cronograma de tendinopatía. La rotura completa tiende a ser **quirúrgica**, y **la reparación temprana suele preferirse** porque la retracción y la fibrosis dificultan la reparación tardía; **los tiempos exactos los define el cirujano**, no una ventana fija. Los desgarres parciales con **mecanismo extensor íntegro** a veces se manejan **sin cirugía**, también bajo indicación médica y con restricciones individualizadas. Tras la reparación, **no se estira ni se lleva a flexión profunda forzada temprano** (riesgo de fallo de la sutura o re-rotura); el rango, el uso de inmovilizador/ortesis articulada, el estado de carga y la progresión a fuerza los define el equipo quirúrgico. El **diagnóstico tardío** se complica con retracción y fibrosis y puede requerir técnicas de aumento/injerto, con mayor riesgo de déficit de extensión residual. **La posición de la rótula (baja/alta) es un signo de imagen de apoyo, no una prueba aislada.** Confirmar siempre el procedimiento y las restricciones específicas antes de iniciar o progresar; esta sección es un **marco de principios, no un protocolo que sustituya las órdenes del cirujano**.
+
+| Hito (lo que la persona logra) | ¿Cuándo, aprox.? (lo define el equipo tratante) |
+|---|---|
+| Inmovilizador/ortesis, rango y carga protegidos | Primeras semanas, según el cirujano |
+| Recuperación progresiva del rango (sin forzar la flexión) | Según el cirujano, por fases |
+| Deja el inmovilizador, marcha normal | Según el cirujano |
+| Empieza la fuerza (progresiva) | Cuando lo autoriza el cirujano |
+| Saltos y carrera (solo si su demanda lo requiere) | Fase avanzada, con autorización |
+| Vuelve al deporte | Por criterios + autorización del cirujano |
+
+> **✅ YA PUEDE — principios (solo lo que el cirujano autorice)**
+>
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa. En esta ruta, nada se progresa por fecha._
+>
+> - **Control de edema, cuidado de la herida y movilidad distal (tobillo/dedos)** — Sin tocar el mecanismo extensor ni forzar la flexión de rodilla. Dosificación individualizada.
+> - **Activación de cuádriceps muy suave / isométrico submáximo (solo si el cirujano lo autoriza)** — Sin dolor, en el rango permitido; omitir si no hay autorización expresa. Dosificación individualizada.
+> - **Recuperación del rango por fases, sin forzar la flexión** — Dentro del límite autorizado por el equipo quirúrgico. Dosificación individualizada.
+> - **Fuerza progresiva cuando se autorice** — Tipo, rango, tempo y carga los define el cirujano; recién entonces aplica la lógica de carga progresiva. Dosificación individualizada.
+> - **Acondicionamiento del resto del cuerpo** — Core, tren superior y pierna sana sin cargar ni estabilizar con la pierna operada fuera del límite autorizado.
+>     - Series × repeticiones: 2–3 × 8–12
+>
+> **🚫 TODAVÍA NO**
+>
+> No estirar el cuádriceps ni llevar la rodilla a flexión profunda forzada antes de que el cirujano lo autorice. No carga ni rango por cuenta propia. No impacto, saltos ni carrera sin autorización. No trasladar a esta ruta el semáforo ni el cronograma de tendinopatía.
+
+- **Criterios para avanzar:** Los marca el equipo tratante; herida estable, extensión activa recuperándose y autorización expresa para cada progresión. Orientativamente, el retorno al deporte es tardío y por criterios, no por fecha.
+
+### Microciclos de ejemplo (distribuir la carga, NO sumar todo)
+
+Ejemplos de cómo repartir la semana entre clínica, casa y (en fase avanzada) deporte. Son plantillas de distribución; **elegir pocas tareas por sesión según déficit e irritabilidad**, no ejecutar todas las opciones del menú. Contabilizar la exposición TOTAL del tendón entre clínica + casa + gimnasio + trabajo + vida diaria.
+
+**Fase irritable (M1 — calmar y activar):**
+
+| Día | Clínica / Casa |
+|---|---|
+| Lun | Isométrico de cuádriceps en rango medio (opción) + cadera/glúteo + pantorrilla; agente analgésico si ayuda |
+| Mar | Casa: isométrico (si alivió) + movilidad de cadera/tobillo |
+| Mié | Isométrico + cadena de cadera, carga baja-moderada sin flexión profunda |
+| Jue | Descanso activo o movilidad suave |
+| Vie | Isométrico + pantorrilla; revisar respuesta matutina |
+| Sáb/Dom | Descanso; registrar rigidez matutina |
+
+**Fase de fuerza (M2–M3 — HSR):**
+
+| Día | Clínica / Casa |
+|---|---|
+| Lun | HSR: sentadilla/prensa/extensión (elegir 2–3) tempo 3-3, rango controlado→amplio por tolerancia + cadera |
+| Mar | Casa: cadera/glúteo + pantorrilla; isométrico solo si alivia |
+| Mié | HSR progresivo (carga en escalón pequeño) + unilateral si el bilateral es sólido |
+| Jue | Descanso o movilidad |
+| Vie | HSR + cadena de cadera; revisar respuesta a 24 h y matutina |
+| Sáb/Dom | Descanso |
+
+**Fase de energía elástica (M4–M5, solo si la demanda lo requiere):**
+
+| Día | Clínica / Casa |
+|---|---|
+| Lun | Pliometría de bajo volumen (contactos antes que altura) + HSR de base |
+| Mar | Descanso del tendón o cadena de cadera/core |
+| Mié | Pliometría (progresar 1 variable) + HSR de base |
+| Jue | Descanso |
+| Vie | Gesto deportivo / recepción-aterrizaje controlados + HSR de mantenimiento |
+| Sáb/Dom | Descanso; revisar respuesta matutina |
+
+### Criterios de retorno a la función / deporte / levantamiento — deben cumplirse TODOS
+
+Hitos propuestos; el tiempo y una prueba aislada NUNCA bastan. **El retorno se adapta a la demanda funcional**: distinguir vida cotidiana · trabajo liviano · trabajo pesado · carrera · deporte · levantamiento pesado. **No se exige salto/carrera/levantamiento pesado para dar de alta a quien no los necesita**; el alta de vida diaria es un objetivo legítimo y suficiente para muchos. No autorizar deporte por fecha ni por la escala clínica Sinergia. Para un retorno a salto/impacto o a levantamiento pesado (alta demanda), la fuerza se **mide con método objetivo o se deriva**; la escala clínica y el hop no sustituyen la medición, y **no se usa la simetría 90% (LSI) como criterio universal de alta**.
+
+| Criterio | Meta propuesta (referencia, NO corte universal de alta) |
+|---|---|
+| Fuerza / capacidad del cuádriceps | Capacidad y simetría por **medición objetiva** (dinamometría / isocinético) o derivar. La simetría sola no basta: una pierna contralateral débil o también afectada infla el porcentaje (falso 100%). El ~90% proviene de poblaciones de retorno deportivo/postquirúrgico (extrapolación B/D), **no validado como alta en tendinopatía cuadricipital** → úsalo como referencia para alta demanda, no como corte universal. |
+| Tolerancia a la flexión profunda bajo carga | Sentadilla/recepción a la profundidad del gesto, con carga, sin dolor suprapatelar ni reacción a 24 h; la profundidad y la carga se recuperan por tolerancia (solo si la demanda lo requiere). |
+| Saltos / capacidad elástica (si aplica) | Batería de saltos como medida de capacidad/control; **el hop NO sustituye la medición de fuerza**; simetría orientativa, no alta por sí sola. Solo para quien necesita salto/impacto. |
+| Gesto deportivo / levantamiento (si aplica) | Sin dolor suprapatelar al saltar, aterrizar o en la recepción del levantamiento, sin reacción a 24 h. |
+| Dolor en vida diaria | Dolor mínimo (orientativo ≈1–2/10, **propuesta del programa (D), no corte validado**) o nulo en actividades de vida diaria antes de iniciar carrera/salto/levantamiento pesado. |
+| Si fue rotura / reparación | Además: autorización del cirujano; retorno tardío y por criterios (no por fecha). |
+
+La readaptación a fuerza, salto, agilidad y gesto son fases distintas; no usar una para "demostrar" las otras. Para el retorno de impacto/deporte/levantamiento pesado, cuando se exige fuerza porcentual, medir con método objetivo válido o derivar; la escala clínica Sinergia no certifica aptitud deportiva.
+
+### Valoración, fuerza Sinergia 0–10 y criterios funcionales
+
+No autogenerar hallazgos. Valorar según irritabilidad; posponer pruebas provocadoras si el cuadro está muy irritable. **No hacer pruebas de carga, saltos ni provocación ante sospecha de fractura, rotura o compromiso neurovascular.**
+
+| Dominio | Registro |
+|---|---|
+| Dolor y carga | EVA en reposo y con carga; **localización suprapatelar** (polo superior) vs infrapatelar (sospecha rotuliana) vs difuso femoropatelar; carga que lo desencadena (sentadilla/prensa profunda, levantamiento, escaleras, aterrizaje); respuesta inmediata y a 24 h; **rigidez/dolor matutino** (termómetro de sobrecarga). No depender solo del EVA; una EVA baja no autoriza cargar. |
+| Irritabilidad | Cuánta carga provoca el síntoma y cuánto tarda en ceder; orienta la etapa de entrada. |
+| Inspección / palpación | Dolor a la palpación de la inserción suprapatelar, engrosamiento; **descartar hueco/gap suprapatelar** (sospecha de rotura), edema, calor. En reparado, estado de la herida. |
+| ROM y mecanismo extensor | Flexión y extensión activa/pasiva por separado; **graduar la integridad del mecanismo extensor por niveles: extensión activa de la rodilla · contra gravedad (sentado, extensión completa) · contra resistencia manual · y capacidad de elevar la pierna recta (SLR)**; **recordar que conservarlas (incluso contra gravedad o el SLR) NO descarta una lesión del tendón**; buscar retraso (lag) de extensión; dorsiflexión de tobillo (mecánica de sentadilla/aterrizaje). Un déficit en cualquier nivel → suspender y derivar. En reparado, respetar el límite autorizado. |
+| Fuerza Sinergia 0–10 | Por músculo y lado (cuádriceps, isquiotibiales, glúteos, abductores/rotadores de cadera, gastrocnemio, sóleo); referencia clínica válida = 10. **NO es MRC/Daniels, dinamometría, LSI, CVM ni 1RM; 5/10 de fuerza clínica NO es 50% de un objetivo de carga.** No asumir contralateral sano (puede ser bilateral). Registrar "no evaluado" y motivo si está restringido. |
+| Función | Sentadilla y sentadilla monopodal, step-down y recepción/aterrizaje cuando esté autorizado, como prueba de carga y reproducción del dolor; calidad del gesto. |
+| Resultado / seguimiento | **No existe una escala tipo VISA validada específica del tendón cuadricipital** (verificado: existen VISA-A Aquiles, VISA-P rotuliano, VISA-G glúteo y VISA-H isquios, ninguna de cuádriceps; la VISA-P mide el tendón rotuliano, no el cuadricipital). Seguir con EVA + función ± un cuestionario de rodilla genérico; fuerza objetiva y saltos autorizados cuando proceda. No certificar simetría con la escala clínica. |
+
+**Diagnóstico funcional** orientado a déficit: dolor por carga **suprapatelar** + déficit de capacidad del cuádriceps/tendón + factores de la cadena (cadera, pantorrilla, dorsiflexión, mecánica de sentadilla/aterrizaje) + historia de exposición de carga (levantamiento/salto) + cribado de factores sistémicos.
+
+### Reglas de dosificación y carga del tendón
+
+Elegir típicamente 3–6 tareas por fase según déficit e irritabilidad (**menú, no cuota obligatoria**). La **carga lenta pesada (HSR)** usa tempo lento (3 s concéntrico / 3 s excéntrico) y progresa de más repeticiones a más carga (orientativamente 15RM → 6RM) subiendo el peso **en escalones pequeños**, habitualmente 3 veces/semana con recuperación. El método está **anclado al HSR en tendinopatía rotuliana** (Kongsgaard 2009, tendón rotuliano crónico) y a guías de tendinopatía de rodilla; **la aplicación al tendón cuadricipital es extrapolación razonada (B)**, porque ambos integran el mismo mecanismo extensor y los ejercicios de rodilla cargan ambos tendones, **pero NO hay un ensayo HSR dedicado al tendón cuadricipital** (Simpson & Smith 2011; King 2019 parte 2). No afirmar eficacia HSR directa en este tendón. **NO imponer la progresión 15RM→6RM como regla universal** ni exigir pruebas máximas o entrenamiento al fallo sin justificación clínica. RM = carga del máximo número de repeticiones técnicamente realizables; **NO es RPE ni EVA**; "15RM" **no equivale** a un RPE fijo. RPE = esfuerzo percibido 0–10; RIR = repeticiones en reserva. Los **isométricos** (p. ej. 5 × 45 s a esfuerzo submáximo individualizado) son una **opción**, **no obligatoria**; **no se promete efecto analgésico** (evidencia mixta). Progresar **una sola variable a la vez**; registrar respuesta inmediata y a 24 h, con la **rigidez matutina** como criterio rector. Si no hay cifra apropiada, "dosificación individualizada"; no inventar. En rotura/reparación la carga, el rango y la progresión los gobierna el **equipo tratante**.
+
+| Principio | Aplicación |
+|---|---|
+| Localización (suprapatelar) | El objetivo es la inserción en el **polo superior de la rótula**. Diferenciar del rotuliano (polo inferior) para no confundir la ruta. |
+| Rango y compresión | Al inicio cargar en **rango medio** (flexión poco-moderada); **limitar la flexión profunda cargada** (fondo de sentadilla/prensa/hack, recepción profunda) y el **estiramiento forzado del cuádriceps**, que tensionan y comprimen el tendón suprapatelar (el contacto se desplaza al polo superior en flexión profunda, aproximado y variable). El rango/profundidad se **amplía por tolerancia, respuesta a 24 h y rigidez matutina**, no por un grado universal ni por calendario; limitar al inicio **no es un veto permanente**. |
+| Progresión de carga | Subir en pasos pequeños; el tendón reacciona mal al salto brusco de carga. No aumentar volumen e intensidad a la vez. |
+| Separar tracción de compresión | Extensión de rodilla en rango medio = tracción "limpia" (suele tolerarse antes); flexión profunda bajo carga = tracción + compresión del polo superior (introducir después, por tolerancia). |
+| Isométricos | Opción en fase irritable, rango medio, sin flexión profunda; analgesia no garantizada. |
+| Estiramiento del cuádriceps | Diferido: posición de longitud larga + compresión; introducir suave y tardío, nunca forzado si reproduce el dolor suprapatelar. |
+| Pliometría / energía elástica | Solo si la demanda lo requiere; volumen (contactos) antes que altura/velocidad; superficie regular al inicio; vigilar el aterrizaje profundo (más compresión del polo superior). |
+| Regla del dolor y recuperación | Guiarse por el semáforo + respuesta matutina; dejar días de recuperación entre sesiones pesadas. |
+| Demanda funcional | Contabilizar la carga TOTAL (clínica + casa + gimnasio + trabajo + vida diaria); ajustar el techo de carga a la demanda real; no escalar a salto/impacto si no se necesita. |
+
+### Agentes físicos — matriz de decisión
+
+Adyuvantes, **no sustitutos de la carga**. La evidencia de alta calidad no respalda que los agentes aceleren la curación del tendón; su papel es analgesia/confort para facilitar la carga. **La ausencia de contraindicación NO implica indicación.** **Por fase:** en la etapa reactiva/irritable pueden dar analgesia de apoyo; en fuerza pesada/pliometría/gesto casi se retiran. Revisar piel, sensibilidad, perfusión, anticoagulación, dispositivos electrónicos, material de osteosíntesis/prótesis y estado tisular. En tendón reparado, confirmar con el cirujano antes de aplicar modalidades sobre la zona. **No se modifica la biblioteca de agentes ni las políticas de seguridad del equipo; no extrapolar la recomendación de agentes de un tendón a otro.**
+
+| Modalidad | Nivel | Decisión y seguridad |
+|---|---|---|
+| Carga / ejercicio (HSR, isométricos, pliometría) | Indicado | Tratamiento de primera línea (A para HSR en tendinopatía **rotuliana** por el ensayo de Kongsgaard; **B para la aplicación al tendón cuadricipital**, sin ensayo dedicado). Los agentes la acompañan, no la reemplazan. |
+| Láser / fotobiomodulación | Coadyuvante condicionado | Objetivo analgésico puntual en el foco suprapatelar, antes o después de la carga; no rutinario, objetivo definido y manual verificado; protección ocular; evitar sospecha de infección o zona tumoral. |
+| TECAR / radiofrecuencia / diatermia | Coadyuvante condicionado (con vetos) | Solo **atérmica** para analgesia como acompañante; **nunca térmica**. **No aplicar radiofrecuencia/diatermia/TECAR térmica sobre material de osteosíntesis, prótesis, marcapaso ni dispositivos electrónicos.** En tendón reparado reciente, evitar sobre la zona sin autorización. El modo atérmico no es garantía; no extrapolar la compatibilidad de onda corta a TECAR. |
+| Ultrasonido terapéutico | Sin evidencia específica suficiente | **No indicado para "cicatrizar" el tendón ni para tratar el edema** (sin respaldo). No usarlo de forma rutinaria. No térmico sobre material/implante ni tendón reparado sin verificación. |
+| Crioterapia (hielo) | Coadyuvante condicionado | Selectiva tras la sesión para confort, 10–15 min orientativos, con barrera y vigilancia cutánea; evitar hipersensibilidad al frío o isquemia. |
+| TENS / electroanalgesia | Coadyuvante condicionado | Analgesia selectiva para facilitar función, piel íntegra; no enmascarar alarmas; revisar dispositivos. |
+| Ondas de choque (ESWT) | Sin evidencia específica suficiente en este tendón | **No rutinaria y NO sustituto de la carga.** Indicación individual solo en caso **refractario** tras un programa de carga adecuado, con valoración especializada y verificación de compatibilidad del dispositivo. **NO** en sospecha de rotura/desgarre agudo ni sobre reparación reciente. |
+| Calor superficial | Coadyuvante condicionado | Selectivo en tejido estable para confort; evitar sobre edema reactivo, infección o alteración sensitiva. |
+| Presoterapia / calor sobre el muslo | Contraindicado ante sospecha de TVP | No rutinarios; **contraindicados ante sospecha de TVP** (no masaje, estiramiento, calor ni presoterapia): derivar. |
+
+No modificar las políticas de seguridad del equipo; la compatibilidad de equipos específicos de Sinergia no ha sido comprobada aquí. No usar agentes para ocultar signos de complicación.
+
+### 🚩 Banderas rojas y actuación
+
+En todas las fases; suspender la intervención provocadora y documentar. Las banderas rojas **prevalecen sobre el EVA y el semáforo**. Recordar: **conservar parte de la extensión activa / SLR NO descarta una lesión del mecanismo extensor**; no usar la posición de la rótula como prueba aislada.
+
+#### ROJO — emergencia / atención inmediata
+
+| Sospecha | Hallazgos y actuación |
+|---|---|
+| Compromiso neurovascular | Pie frío, pálido o azulado, pulso disminuido/ausente, pérdida súbita o progresiva de fuerza/sensibilidad o dolor desproporcionado: atención inmediata. (URGENCIA) |
+| Embolia pulmonar | Disnea súbita, dolor torácico o síncope: llamar al 911; no enviar conduciendo. (URGENCIA) |
+
+#### ROJO — suspender y derivar el MISMO día
+
+| Sospecha | Hallazgos y actuación |
+|---|---|
+| Rotura del tendón cuadricipital (mecanismo extensor) | Dolor súbito tras un esfuerzo + cualquiera de: chasquido, hematoma, hueco suprapatelar palpable, **pérdida o retraso (lag) de la extensión activa / no poder elevar la pierna recta**, o descenso de la rótula en imagen. NO cargar, movilizar ni probar; derivación ortopédica urgente el mismo día. Conservar algo de extensión no descarta; no es la ruta de tendinopatía. (URGENCIA mismo día) |
+| Rotura parcial progresiva del mecanismo extensor | Pérdida de fuerza para subir escaleras o levantarse de la silla, extensión que claudica o retraso (lag) de extensión: suspender la carga provocadora y valorar el mismo día. |
+| Fractura de rótula | Dolor y defecto focal tras traumatismo directo o contracción violenta, imposibilidad de extender: no cargar ni probar; derivar para imagen el mismo día. |
+| Rotura espontánea / bilateral (factores sistémicos) | Dolor y debilidad del mecanismo extensor en paciente con enfermedad renal/diálisis, diabetes, gota, hiperparatiroidismo, lupus, corticoides/anabólicos/quinolonas u obesidad; puede ser bilateral: suspender, confirmar extensión activa y derivar el mismo día. |
+| TVP (muslo/pantorrilla) | Hinchazón unilateral nueva, dolor o sensibilidad, calor; **puede no doler**. Suspender la sesión y el ejercicio provocador, masaje, estiramiento, calor y presoterapia; **derivar a evaluación médica urgente el MISMO día (idealmente inmediata), no esperar la siguiente cita**. **No usar el signo de Homans ni la ausencia de dolor para descartar.** Si aparece disnea súbita, dolor torácico o síncope → 911. |
+| Infección / inflamación atípica (o herida en reparado) | Aumento marcado de edema, calor, enrojecimiento en expansión, secreción o fiebre: derivar/contactar al cirujano el mismo día; no atribuir a sobrecarga. |
+
+**⚠️ ÁMBAR (reevaluar, ajustar carga y coordinar valoración):** la **rigidez matutina empeora semana a semana** (vas sobrecargado → bajar la carga un escalón, reevaluar en 48–72 h y comunicar); dolor que no cede o aumento de edema con la carga; falta de progreso pese a buena adherencia → reconsiderar el diagnóstico (rotuliana, femoropatelar, plica suprapatelar, otra fuente) y coordinar. No forzar el tendón ni "empujar" a través de una reacción que escala.
+
+### SOAP y control de sesión
+
+| Apartado | Registrar |
+|---|---|
+| S | Dolor y localización (**suprapatelar** vs infrapatelar), carga que lo provoca, **rigidez/dolor matutino**, respuesta a 24 h de la sesión previa, función percibida, carga semanal (levantamiento/salto) y nuevas órdenes médicas. |
+| O | Dolor a la carga (sentadilla / monopodal / step-down), ROM, **mecanismo extensor graduado (extensión activa / contra gravedad / contra resistencia / SLR y retraso de extensión)** (descartar lesión del mecanismo extensor; conservarlo no descarta), dorsiflexión, fuerza Sinergia por grupo/lado, mecánica de aterrizaje cuando esté autorizada; descartar hueco suprapatelar o edema; en reparado, estado de herida y límite autorizado. |
+| A | Presentación (tendinopatía / desgarre parcial confirmado / reparado / otra), fase orientativa e irritabilidad, déficits reales, demanda funcional de la persona, criterios cumplidos y necesidad de derivar. |
+| P | Solo lo indicado/realizado: ejercicio, tipo de carga (isométrico/HSR/pliometría), rango/profundidad, series, repeticiones, tempo, intensidad (RPE/RIR), agentes si se usaron y educación; diferenciar clínica/casa y la respuesta a 24 h. |
+
+No autogenerar hallazgos ni tratamientos. Antes de cada sesión confirmar la presentación, la extensión activa, el semáforo y la respuesta previa para cada actividad. En alta documentar objetivos alcanzados, criterios de retorno (según la demanda funcional) y plan de mantenimiento de fuerza; el alta de vida diaria no equivale a autorización deportiva ni de levantamiento pesado.
+
+### Fuentes
+
+- King D, Yakubek G, Chughtai M, Khlopas A, Saluan P, Mont MA, Genin J. **Quadriceps tendinopathy: a review—part 1: epidemiology and diagnosis.** Ann Transl Med. 2019;7(4):71. DOI 10.21037/atm.2019.01.58. https://atm.amegroups.org/article/view/24039/22781 . Sustenta: diagnóstico clínico por dolor anterior de rodilla **suprapatelar** relacionado con la actividad y dolor a la palpación del polo superior; menos frecuente que la rotuliana y confundible con ella; imagen para confirmar/descartar. Identidad y DOI verificados por WebSearch (solo resumen). **Las cifras de prevalencia que se citan en este review (jumper's knee ~14,2%, tendinopatía rotuliana por RM ~30,1%) son del tendón ROTULIANO / "jumper's knee", NO prevalencias del tendón cuadricipital** → por eso NO se afirma una prevalencia cuadricipital en el cuerpo del protocolo. (A/B para diagnóstico y diferenciación por localización)
+- King D, Yakubek G, Chughtai M, Khlopas A, Saluan P, Mont MA, Genin J. **Quadriceps tendinopathy: a review, part 2—classification, prognosis, and treatment.** Ann Transl Med. 2019;7(4):72 (mismo número). https://atm.amegroups.org/article/view/23948 . Sustenta: manejo conservador con carga/ejercicio como base; opciones adyuvantes. Identidad verificada; texto completo no abierto (solo resumen); DOI de la parte 2 no confirmado a texto completo. (B)
+- Sprague A, Epsley S, Silbernagel KG. **Distinguishing Quadriceps Tendinopathy and Patellar Tendinopathy: Semantics or Significant? (Viewpoint).** J Orthop Sports Phys Ther. 2019;49(9):627–630. DOI 10.2519/jospt.2019.0611. Texto completo libre en PMC6746230. https://www.jospt.org/doi/10.2519/jospt.2019.0611 . Sustenta: los tendones rotuliano y cuadricipital comparten el mecanismo extensor pero difieren en anatomía/función, probablemente en factores de riesgo, causa y respuesta al tratamiento → deben tratarse como entidades clínicas separadas y la rehabilitación debe ser específica; la tendinopatía rotuliana está mucho más estudiada que la cuadricipital. **Autoría verificada por WebSearch (corrige la atribución previa a "van Ark/Rio/Cook", que era ERRÓNEA).** (C/B editorial-viewpoint)
+- Kongsgaard M, Kovanen V, Aagaard P, et al. **Corticosteroid injections, eccentric decline-squat training and heavy slow resistance training in patellar tendinopathy.** Scand J Med Sci Sports. 2009;19(6):790–802. DOI 10.1111/j.1600-0838.2009.00949.x · PMID 19793213. https://pubmed.ncbi.nlm.nih.gov/19793213/ . Sustenta: HSR (tempo lento, ~15RM→6RM/12 sem, 3×/sem) en tendinopatía **rotuliana crónica** — base del método HSR de rodilla; ECA (39 varones; CORT vs ECC vs HSR); HSR con buen efecto a corto y largo plazo. Identidad verificada; texto completo no abierto (solo resumen). **Aplicación al tendón cuadricipital = extrapolación (B)**, no ensayo dedicado. (A para rotuliano; B para cuadricipital)
+- Simpson M, Smith TO. **Quadriceps tendinopathy — a forgotten pathology for physiotherapists? A systematic review of the current evidence-base.** Physical Therapy Reviews. 2011;16(6):455–461. DOI 10.1179/1743288X11Y.0000000035. https://ueaeprints.uea.ac.uk/id/eprint/35788/ . Sustenta: **evidencia escasa y dispersa** para el tendón cuadricipital (12 estudios); **no hay recomendaciones claras de tratamiento específico** → el manejo es por extrapolación de la tendinopatía de rodilla. Autoría/año verificados por WebSearch (solo resumen). (B/C)
+- Pope JD, El Bitar Y, Mabrouk A, Plexousakis MP. **Quadriceps Tendon Rupture.** StatPearls [Internet]. Treasure Island (FL): StatPearls Publishing. NCBI Bookshelf NBK482389 · PMID 29494011. https://www.ncbi.nlm.nih.gov/books/NBK482389/ . Sustenta: cuadro clínico (dolor agudo + pérdida de extensión activa + hueco suprapatelar), rótula baja en imagen (vs rótula alta en rotura rotuliana); rotura completa → quirúrgica, reparación temprana preferida (sin ventana fija); parciales con mecanismo extensor íntegro pueden ser no quirúrgicas; factores de riesgo sistémicos (ERC/diálisis, diabetes, gota, hiperparatiroidismo, lupus, corticoides/anabólicos/quinolonas, obesidad, edad); roturas espontáneas/bilaterales. **Autoría CORREGIDA y verificada por WebSearch (era "King D, et al.", ERRÓNEO; el verdadero byline es Pope/El Bitar/Mabrouk/Plexousakis).** Números finos (ventana horaria exacta, tasas de re-rotura) NO verificados a texto completo → eliminados del cuerpo. (A/C para el cuadro quirúrgico)
+- Ibounig T, Simons TA. **Etiology, Diagnosis and Treatment of Tendinous Knee Extensor Mechanism Injuries.** Scand J Surg. 2016;105(2):67–72. DOI 10.1177/1457496915598761 · PMID 26271663. https://doi.org/10.1177/1457496915598761 . Sustenta: las roturas del tendón del cuádriceps y del rotuliano son poco frecuentes, suelen seguir a un traumatismo menor (contracción excéntrica del cuádriceps); factores de riesgo = edad creciente, microtraumatismo repetitivo, predisposición, enfermedades sistémicas y ciertos fármacos. **Es una revisión narrativa (no sistemática pese a la indexación), cotejada con la práctica de un centro de trauma nivel 1** → grado C; identidad/autores verificados por WebSearch (solo resumen). (C)
+- OrthoInfo (AAOS). **Quadriceps Tendon Tear.** https://orthoinfo.aaos.org/en/diseases--conditions/quadriceps-tendon-tear . Sustenta (material para paciente): las roturas completas casi siempre requieren cirugía + fisioterapia; los desgarres parciales grandes o con degeneración pueden necesitar cirugía, y los parciales pequeños suelen manejarse con **férula/ortesis + fisioterapia**; **si el tendón se retrae antes de la cirugía es más difícil reinsertarlo** (apoya "reparación temprana suele preferirse", sin ventana horaria fija). Verificada por WebSearch. (C, material educativo)
+- OrthoInfo (AAOS). **Patellar Tendon Tear.** https://www.orthoinfo.org/diseases--conditions/patellar-tendon-tear/ . Sustenta la contraparte rotuliana (rótula ALTA en la rotura del rotuliano) para el contraste de la posición patelar. Verificada por WebSearch. (C, material educativo)
+- Biomecánica patelofemoral (referencia de consulta): Physio-Pedia, **Patellofemoral Joint** https://www.physio-pedia.com/Patellofemoral_Joint ; MusculoskeletalKey, **Patellar and Quadriceps Tendinopathy** https://musculoskeletalkey.com/patellar-and-quadriceps-tendinopathy/ . Sustentan: la fuerza/compresión patelofemoral aumenta con la flexión y, en flexión profunda (aprox./variable), el contacto se desplaza al **polo superior y al tendón del cuádriceps**, que asume carga creciente → base del principio de limitar la flexión profunda cargada al inicio. Fuentes de consulta (no ensayo); razonamiento mecánico, **no un umbral angular universal**. (C)
+- Silbernagel KG, Thomeé R, Eriksson BI, Karlsson J. **Continued Sports Activity, Using a Pain-Monitoring Model, During Rehabilitation in Patients With Achilles Tendinopathy: A Randomized Controlled Study.** Am J Sports Med. 2007;35(6):897–906. DOI 10.1177/0363546506298279. https://doi.org/10.1177/0363546506298279 . Sustenta: el **modelo** de monitoreo del dolor (permite seguir cargando mientras el dolor **no supere 5/10 durante la actividad** y se normalice al día siguiente, sin efectos negativos demostrados) adaptado aquí al semáforo; **corte ≤5/10 verificado por WebSearch**. Origen en Aquiles → extrapolación a este tendón (B); el corte conservador ≤3/10 es política propia (D). DOI verificado; identificador PMID a confirmar. (A para el modelo en Aquiles; B/D para el corte y la extrapolación)
+
+#### Nota interna (oculta del lector) — Rev.02: correcciones, diff y pendientes
+
+**Base:** se ELEVÓ el candidato existente (no se reescribió desde cero). Estructura y prosa conservadas; cambios quirúrgicos de seguridad, evidencia y molde.
+
+**Correcciones Rev.02 aplicadas (resumen; detalle en `matriz_rows/H09.md`):**
+1. **Byline StatPearls corregido** (CORR §5): NBK482389/PMID 29494011 = **Pope JD, El Bitar Y, Mabrouk A, Plexousakis MP**, no "King D". King D es autor del review Ann Transl Med 2019 (que se cita aparte y bien).
+2. **Byline JOSPT 2019 corregido** (hallazgo propio de verificación): el Viewpoint "Distinguishing Quadriceps/Patellar Tendinopathy" es de **Sprague A, Epsley S, Silbernagel KG**, no "van Ark/Rio/Cook" (atribución anterior ERRÓNEA). Segunda cita mal atribuida, distinta de la de StatPearls.
+3. **Seguridad del mecanismo extensor reforzada** (CORR §1, T01): se añade en encuadre, "Primero", diferencial, valoración y banderas que **conservar extensión activa / SLR NO descarta lesión del tendón** (los retináculos transmiten extensión); chasquido, hematoma, defecto/hueco suprapatelar, pérdida de fuerza o retraso (lag) de extensión → suspender y derivar.
+4. **Diferencial ampliado** (CORR §2): se agregan **fractura de rótula** y **dolor femoropatelar** como cuadros a distinguir; se añade el candado **"la posición de la rótula (alta/baja) NO es prueba diagnóstica aislada"** (signo de imagen de apoyo en contexto, lo valora el equipo médico).
+5. **US para edema eliminado** (CORR §3, T05): la fila de Ultrasonido pasa de "pulsado selectivo si hay edema" a **"sin evidencia específica suficiente; no indicado para cicatrizar el tendón ni para el edema"**, alineado con el candado institucional y con H03/H04. (Contradicción con una eventual práctica de US-para-edema en Aquiles → documentada en la matriz como punto separado, sin tocar la biblioteca de agentes.)
+6. **Ventanas quirúrgicas rígidas eliminadas** (CORR §3): fuera "~48–72 h" y ">6 semanas = crónica" y tasas de re-rotura no verificadas; reformulado a "reparación temprana suele preferirse (la retracción dificulta la tardía); los tiempos los define el cirujano".
+7. **Umbral angular universal suavizado** (CORR §3): "pasados ~90°" → "flexión profunda, aproximadamente más allá de la mitad del rango, variable entre personas"; nunca como corte de progresión.
+8. **Eficacia HSR declarada extrapolación B** (CORR §3, T06): se refuerza en reglas de dosificación y en la matriz de agentes que NO hay ensayo HSR dedicado al cuadricipital; A solo para el rotuliano (Kongsgaard) y para el cuadro quirúrgico.
+9. **Demanda funcional** (CORR §4, T04): M4/M5, criterios de retorno y encuadre ahora dicen explícito que **no se exige flexión profunda/impacto/salto a quien no los necesita**; alta posible en M3 para vida diaria/trabajo liviano; LSI 90% no es corte universal.
+10. **Semáforo unificado T02**: se añade fila **DESCONOCIDO** (no clasificar como verde sin respuesta a 24 h); ≤3 (D) vs ≤5 (Silbernagel, A para el modelo, corte verificado) como decisión de Carlos; banderas prevalecen.
+11. **Tres niveles de actuación T01** explícitos en una tabla de seguridad.
+12. **VISA-cuádriceps**: `[verificar]` RESUELTO — verificado que **no existe** VISA del tendón cuadricipital (existen VISA-A/G/H/P; VISA-P es del rotuliano).
+
+**`[verificar]` resueltos:** byline StatPearls (Pope et al.); byline JOSPT (Sprague/Epsley/Silbernagel); corte del modelo de dolor ≤5/10 (Silbernagel, confirmado); autoría "forgotten pathology" (Simpson & Smith 2011); DOI 10.1177/1457496915598761 (Ibounig & Simons 2016, revisión narrativa); inexistencia de VISA de cuádriceps (confirmada); prevalencia cuadricipital (no se afirma en el cuerpo — las cifras del review de King son del rotuliano/"jumper's knee"); ventana quirúrgica y ">6 sem" y tasas de re-rotura (eliminadas por no verificables).
+
+**`[verificar]` / decisiones que QUEDAN para Carlos (no cifras ocultas, son decisiones clínicas):** (a) elegir el corte del semáforo (≤3 propio vs ≤5 del modelo); (b) ratificar las dosis/ventanas HSR como propuesta orientativa pese a ser extrapolación del rotuliano (sin ensayo dedicado); (c) validar la regla de limitar flexión profunda cargada + estiramiento del cuádriceps al inicio y su progresión por tolerancia; (d) confirmar, con criterio médico local, qué desgarre parcial se queda conservador (restricciones individualizadas) y cuál se deriva; (e) elegir escala de seguimiento (no hay VISA de cuádriceps) o solo EVA/función; (f) PMID exacto del Silbernagel 2007 (DOI confirmado 10.1177/0363546506298279; PMID a cotejar en PubMed). Ninguno es una instrucción clínica no confirmada sostenida con la cifra oculta.
+
+**Candados verificados (sin cambios):** rotura/reparación = ruta aparte, manda el equipo tratante (no se traslada cronograma de tendinopatía); fuerza Sinergia 0–10 sin equivalencias (no MRC/dinamometría/LSI/CVM/1RM; 5/10 ≠ 50% de carga); agentes adyuvantes con vetos (no RF/TECAR térmica/diatermia/US sobre material/prótesis/marcapaso; US no para edema; ESWT no rutinaria); banderas rojas con (URGENCIA) visible, 911 solo EP/compromiso de extremidad, TVP = derivación el mismo día sin Homans; menú de consulta (no rutina acumulativa) con microciclos que distribuyen; progresión por criterios no calendario; RM ≠ RPE/EVA. No se tocó repo, PROTO_LIB, SOAP, saveDB, biblioteca de agentes ni seguridadClinica.
+
+**DELTAS Rev.03 aplicados (sobre Rev.02; detalle en `matriz_rows/H09.md`):**
+- **R03-cierre — correcciones de cierre:** quitada la equivalencia % de Fuerza Sinergia en la fila de valoración ("5/10 ≈ estimación del 50% de esa referencia" → solo "referencia clínica válida = 10"; se conserva la negación "NO es MRC/Daniels/dinamometría/LSI/CVM/1RM; 5/10 no es 50% de un objetivo de carga"); **isométricos del cuádriceps unificados a "esfuerzo submáximo individualizado"** (se retiró "~70% CVM" de las dos píldoras y de la prosa de reglas de dosificación), conservando "no se promete efecto analgésico". Sin cambios a dosis de carga/fases/vetos/semáforos/agentes/`seguridadClinica`.
+- **R03-1 — Integridad del mecanismo extensor GRADUADA** (§4 H09.2): se añade en "Primero", en la valoración ROM y en el SOAP (O) la evaluación por niveles —extensión **activa / contra gravedad / contra resistencia** + SLR + lag—, reforzando que un déficit en cualquier nivel obliga a suspender y derivar, y que conservarla (aun contra gravedad o el SLR) NO descarta lesión del tendón.
+- **R03-2 — Desgarre parcial = clasificación individual, NO entrada automática** (§4 H09.6): se ajustan las frases que podían leerse como autorización automática del protocolo convencional (Encuadre-Indicaciones, fila del diferencial, y los dos "Modificador si DESGARRE parcial" de M1/M2) → ahora exigen clasificación individual (grado/extensión + estado del mecanismo extensor) y autorización médica EXPRESA antes de cargar; "no se inician las fases del tendón íntegro por defecto".
+- Resto de §4 H09 (diferenciar rotuliano/cuadricipital por localización suprapatelar; no cargas elevadas ante sospecha de rotura; individualizar flexión profunda/compresión/progresión de resistencia; dosis HSR marcadas como extrapolación B) ya estaba cubierto desde Rev.02; se conserva. Transversales Rev.03 (semáforo FINAL ≤3/>3–5/>5 + DESCONOCIDO + 24 h; agentes 4 niveles; fuerza Sinergia 0–10 sin conversión; no %1RM sin medición) sin cambios respecto a Rev.02.
+- Área NUEVA (sin contrapartida en la base) → **sin `base_patches/H09.md`** (no hay subsección base ligada que contradecir).
+
+AUTO-REVISIÓN (Rev.02): (a) cada tarjeta ✅ YA PUEDE empieza exactamente con `> **✅ YA PUEDE…` y cada ejercicio con cifra lleva su sub-lista de dosis indentada (los sin cifra terminan en "Dosificación individualizada"); (b) 🚫 TODAVÍA NO y "Criterios para avanzar" en cada fase; (c) ruta de rotura/reparación aparte con "manda el equipo tratante", sin semáforo/cronograma de tendinopatía, ventanas rígidas eliminadas; (d) referencias verificadas por WebSearch, dos bylines corregidos, A/B/C/D separados, `[verificar]` resueltos o convertidos en decisión explícita de Carlos; (e) semáforo por lógica + DESCONOCIDO + rigidez matutina rectora + corte declarado propuesta; (f) agentes con 4 niveles y vetos, US no para edema; (g) banderas con URGENCIA visible, tres niveles de actuación explícitos, TVP el mismo día sin Homans; (h) fuerza Sinergia sin equivalencias; (i) diferencial con fractura de rótula y femoropatelar + candado de "posición patelar no es prueba aislada"; (j) demanda funcional respetada (no exigir salto/impacto a quien no lo necesita); (k) seguridad del mecanismo extensor: extensión conservada no descarta lesión.
+
+
 ## 🦵 RODILLA — síndrome de dolor patelofemoral (femoropatelar, manejo conservador)
 
 Clínica Sinergia · MASTER SENIOR · candidato clínico para revisión, 2026-12-10 (Rev02). Consulta profesional; no es prescripción automática ni autorización por fecha. Aplicable a adultos y adolescentes con dolor peri/retropatelar por carga, sin luxación ni bloqueo mecánico verdadero. El ejercicio dirigido (cuádriceps + cadera) y la educación/modificación de carga son el NÚCLEO del tratamiento; los agentes físicos, el vendaje y las ortesis solo acompañan, son adyuvantes SELECTIVOS (no para todos) y no corrigen la alineación ni la estructura de forma garantizada. El pronóstico es bueno con rehabilitación por carga, pero el cuadro NO es fiablemente autolimitado: un subgrupo relevante persiste con síntomas a años, por lo que la adherencia y la dosificación importan. Las dosis son propuestas orientativas del laboratorio (clase B), no un paquete validado en ensayos. Se progresa por CRITERIOS e irritabilidad, no por calendario; las semanas son orientativas. Confirmar el diagnóstico y descartar los diferenciales antes de aplicar este protocolo.
@@ -8527,10 +11379,45 @@ Ubicar el dolor y confirmar la presentación antes de elegir ruta y dosis. No es
 | Presentación | Dónde duele, qué la distingue y qué proteger |
 |---|---|
 | Porción media (la más común) | Dolor en el cordón del tendón, 2–6 cm por encima de la inserción, de inicio gradual, con dolor a la palpación de esa zona. Mejor pronóstico. Aquí el estiramiento bajo carga y, en fases avanzadas, el déficit (bajar el talón por debajo del escalón) pueden ayudar. Ruta: tendinopatía (M1–M5). |
-| Insercional | Dolor justo donde el tendón se inserta en el calcáneo (posterior-inferior); a veces un bulto duro posterior (Haglund) o bursitis retrocalcánea. Evolución más lenta. La dorsiflexión profunda cargada **aplasta (comprime) la inserción contra el hueso** → **al inicio** no se baja del escalón y se limita la carga/estiramiento en dorsiflexión profunda (una talonera o alza puede reducir la compresión si ayuda). El **rango funcional de dorsiflexión se recupera de forma progresiva** por tolerancia, criterios y respuesta matutina; limitar la compresión al inicio **no es un veto permanente** a la dorsiflexión funcional. Un programa de baja compresión tiene respaldo en insercional **crónica seleccionada** (ECA 2025), no en rotura/reparación. Ruta: tendinopatía (M1–M5) con las adaptaciones de cada fase. |
-| Roto / reparado (incl. rotura no operada en bota) | El tendón se rompió (operado, o manejado en bota con cuñas sin cirugía). Otra ruta por completo: primero se protege la reparación/cicatrización y se progresa despacio; **no se estira ni se lleva a dorsiflexión forzada temprano** (riesgo de alargamiento o re-rotura). Manda el **equipo tratante** (cirujano/médico) sobre carga, cuñas, bota, dorsiflexión, estiramiento, resistencia y tiempos. Ir a la ruta "tendón roto o reparado". |
+| Insercional | Dolor justo donde el tendón se inserta en el calcáneo (posterior-inferior); a veces un bulto duro posterior (Haglund) o bursitis retrocalcánea. Evolución más lenta. La dorsiflexión profunda cargada **aplasta (comprime) la inserción contra el hueso** → **al inicio** no se baja del escalón y se limita la carga/estiramiento en dorsiflexión profunda (una talonera o alza puede reducir la compresión si ayuda). El **rango funcional de dorsiflexión se recupera de forma progresiva** por tolerancia, criterios y respuesta matutina; limitar la compresión al inicio **no es un veto permanente** a la dorsiflexión funcional. Un programa de **baja compresión** —limitar la dorsiflexión, no estirar el gastrocnemio y usar un alza/talonera— tiene respaldo en insercional **crónica seleccionada (>3 meses)** (ECA Pringels 2025); **NO se extrapola a un cuadro agudo** ni a rotura/reparación. Ruta: tendinopatía (M1–M5) con las adaptaciones de cada fase. |
+| Unión miotendinosa / proximal (por encima del cordón) | Dolor en la **unión del músculo con el tendón**, en el tercio proximal de la pantorrilla, **por arriba** de los 2–6 cm del cordón. Suele fallar por **velocidad de elongación** (arranque, zancada, salto). **Un dolor proximal NO es automáticamente tendinopatía:** un inicio **súbito** con "latigazo"/pedrada (típicamente rodilla extendida + tobillo en dorsiflexión, al arrancar o esprintar), dolor agudo y a veces hematoma en la pantorrilla medial sugiere una **lesión muscular aguda de la unión miotendinosa del gemelo ("tennis leg")** —lesión de **músculo**, no de tendón— con su propia carga graduada y **exclusión obligatoria de TVP y de rotura del Aquiles** (ver ruta MTJ). Un dolor proximal **gradual/insidioso** por sobreuso puede manejarse como tendinopatía por **extrapolación razonada** (rango completo, gastrocnemio en longitud larga con la rodilla extendida), **sin ensayos dedicados** (no hay RCT dedicado a esta localización). **Proximal NO autoriza por defecto rango largo ni carga máxima:** primero confirmar qué es. Ruta: según el diferencial (lesión muscular aguda → ruta de lesión muscular / equipo tratante; sobreuso proximal → tendinopatía adaptada). |
+| Roto / reparado (incl. rotura no operada en bota) | El tendón se rompió (operado, o manejado en bota con cuñas sin cirugía). Otra ruta por completo: primero se protege la reparación/cicatrización y se progresa despacio; **no se estira ni se lleva a dorsiflexión forzada temprano** (riesgo de alargamiento o re-rotura). Manda el **equipo tratante** (cirujano/médico) sobre carga, cuñas, bota, dorsiflexión, estiramiento, resistencia y tiempos. Ir a la ruta "tendón roto o reparado". Una **rotura parcial** sospechada o confirmada **no entra en las fases del tendón intacto** (ver Puerta de seguridad). |
 
 **Diferenciar tendinopatía de rotura antes de cargar:** ante dolor súbito tipo "pedrada" o patada, chasquido, hematoma y dificultad para empujar con el pie/ponerse de puntas, **sospechar rotura**: prueba de Thompson (falta de flexión plantar al apretar la pantorrilla con el paciente en decúbito prono) y palpación de un hueco (gap) en el cordón. La sospecha de rotura **no entra en esta ruta de tendinopatía**: suspender, no cargar ni probar, y derivar para valoración el mismo día. Confirmar la presentación es (A) coherente con la guía de práctica clínica de porción media (dolor 2–6 cm proximal + palpación); la separación insercional/porción media es (A/B): el principio de evitar compresión en insercional está respaldado por razonamiento mecánico y estudios limitados.
+
+### Puerta de seguridad clínica — antes de elegir cualquier ejercicio o dosis
+
+Antes de cargar o dosificar, clasificar en **una** de estas categorías. **El semáforo y las fases M1–M5 solo aplican a la tendinopatía del tendón intacto;** las demás categorías tienen otra conducta. Reglas duras: una **EVA baja NO significa que sea seguro cargar un tendón**; una **prueba clínica negativa aislada (p. ej. Thompson normal o poder ponerse de puntas parcialmente) NO descarta una lesión importante**; ante sospecha de rotura, desgarro o compromiso neurovascular **no se hacen pruebas de carga, saltos ni maniobras de provocación**; **no se usa el signo de Homans para excluir TVP**.
+
+| Categoría | Cómo se reconoce | Conducta |
+|---|---|---|
+| 1 · Tendinopatía compatible, sin señales de alarma | Dolor de inicio gradual en cordón (porción media) o inserción, dolor a la palpación de la zona, sin evento agudo, fuerza para empujar conservada, sin hueco palpable | Ruta tendinopatía (M1–M5) **de la porción que corresponda**; semáforo + respuesta a 24 h. |
+| 2 · Lesión aguda o sospecha de desgarro PARCIAL | Evento/sobrecarga reciente, dolor focal más intenso, posible debilidad o déficit a la contracción; **Thompson puede ser normal y aún así haber lesión** | **No cargar ni provocar.** Suspender, proteger y **derivar el MISMO día** para imagen (eco/RM). Si se confirma **parcial autorizada a conservador: restricciones INDIVIDUALIZADAS del equipo tratante** (rango, carga, apoyo, tiempos) — **NO** las fases del tendón intacto. |
+| 3 · 🛑 Rotura completa o avulsión | Dolor súbito tipo "pedrada", chasquido, incapacidad de empujar con el pie/ponerse de puntas, Thompson positivo o hueco palpable | **No es esta ruta.** No cargar, movilizar ni probar; **derivar para valoración el MISMO día**. (URGENCIA si hay compromiso añadido). |
+| 4 · Rehabilitación postquirúrgica (o rotura no operada en bota) | Antecedente de reparación/rotura manejada en bota con cuñas | **Manda el equipo tratante** sobre rango, apoyo, resistencia, estiramiento, cuñas, bota y tiempos. Ruta "tendón roto o reparado"; **no** se traslada el cronograma de tendinopatía. |
+| 5 · Otra patología / duda diagnóstica | Dolor proximal agudo (posible "tennis leg"), hinchazón unilateral de pantorrilla (posible TVP), cuadro que no encaja, bandera roja | **Reevaluar y, según sospecha, derivar.** Ver ruta proximal/MTJ y banderas rojas; excluir TVP y rotura antes de cargar. |
+
+**Tres niveles de actuación (explícitos):**
+
+| Nivel | Cuándo | Qué hacer |
+|---|---|---|
+| 🛑 Emergencia inmediata | Compromiso neurovascular (pie frío/pálido/sin pulso, déficit progresivo), sospecha de embolia pulmonar, infección con deterioro general | Atención inmediata; **911** solo ante emergencia vital (EP, compromiso de extremidad). (URGENCIA) |
+| ⛔ Suspender y derivar el MISMO día | Sospecha de rotura (parcial o completa), sospecha de TVP estable, infección de herida en reparado, re-rotura | No cargar ni provocar; derivar a valoración prioritaria el mismo día (sin Homans, sin pruebas de carga/salto). |
+| Reevaluar, ajustar carga y coordinar valoración | Reacción a 24 h, rigidez matutina en aumento, dolor creciente sin bandera roja | Bajar un escalón de carga, reevaluar en 48–72 h y coordinar valoración cuando corresponda. |
+
+Esta puerta de seguridad es **propuesta institucional (D)** alineada con la diferenciación clínica estándar; ante lesión muscular aguda, rotura o postquirúrgico manda el equipo tratante.
+
+### Ruta proximal / unión miotendinosa (MTJ) — cuándo NO es tendinopatía
+
+Un dolor **por encima** del cordón, en la unión del músculo con el tendón, obliga a decidir **primero qué es**, porque dos cosas muy distintas se ven ahí. No se traslada el cronograma de tendinopatía sin saberlo.
+
+- **Lesión muscular aguda de la unión miotendinosa del gemelo ("tennis leg").** Inicio **súbito** durante un arranque, salto o zancada —clásicamente con la **rodilla extendida y el tobillo en dorsiflexión**—, con sensación de "pedrada/latigazo" en la pantorrilla medial, dolor agudo, luego hinchazón y a veces hematoma que baja hacia el tobillo. Es una **lesión de músculo, no de tendón**: su manejo es carga **muscular graduada por criterios** (isométricos cómodos → concéntrico-excéntrico progresivo → longitud/velocidad tardías), **no** el esqueleto HSR de tendinopatía, y **no** rango largo ni carga máxima al inicio.
+- **No descartar la rotura del Aquiles con una sola prueba.** En el desgarro del gemelo la persona a veces **puede ponerse de puntas parcialmente** y el **Thompson puede ser normal**; pero **ni un Thompson normal ni una elevación parcial de talón descartan por sí solos** una rotura (parcial o completa) del Aquiles. Si no puede empujar con el pie, hay chasquido, hueco palpable o debilidad marcada → **sospecha de rotura, derivar el mismo día** (ruta aparte). Ante cualquier duda, **derivar para imagen** antes de cargar.
+- **🩸 Excluir TVP siempre (regla dura).** El cuadro de "tennis leg" **puede coexistir con una trombosis venosa profunda, y la TVP puede imitarlo** (a diferencia del desgarro, la TVP no tiene un mecanismo claro). Hinchazón unilateral nueva de pantorrilla, dolor/sensibilidad o calor → **suspender y derivar a evaluación médica urgente el MISMO día** (ecografía ± Doppler, primera línea); **no masaje, estiramiento, calor, ejercicio provocador ni presoterapia**; **no** usar Homans para descartar. Si aparece disnea súbita, dolor torácico o síncope → **911**. (URGENCIA)
+- **Otros diferenciales del dolor de pantorrilla:** rotura del Aquiles, rotura de quiste de Baker, desgarro del sóleo o del plantar, síndrome compartimental, celulitis/tromboflebitis. El diagnóstico es sobre todo clínico y **debe excluir sistemáticamente la rotura del Aquiles y la TVP**; la ecografía ± Doppler es la imagen de primera línea.
+- **Dolor proximal gradual/insidioso por sobreuso (sin evento agudo).** Puede abordarse como tendinopatía por **extrapolación razonada** de la porción media (naturaleza **tensil**, rango completo permitido, énfasis en **gastrocnemio en longitud larga** con la rodilla extendida), **sin ensayos dedicados a esta localización** (B). Como falla por **velocidad de elongación**, el trabajo a longitud larga y la energía elástica/velocidad se reintroducen **con cautela y tarde**, por criterios y respuesta a 24 h. Si no mejora o el patrón no encaja, reconsiderar el diagnóstico.
+
+Esta ruta es **extrapolación razonada (B) + diferencial de seguridad**, no un protocolo validado; requiere visto bueno de Carlos y, ante sospecha de lesión muscular aguda o TVP, del equipo tratante.
 
 ### Semáforo del dolor (modelo de Silbernagel) y respuesta a 24 h
 
@@ -8538,11 +11425,24 @@ Propuesta clínica para este protocolo, pendiente de aprobación. Aplica al **te
 
 | Nivel | Decisión |
 |---|---|
-| VERDE ≤3/10 | Molestia leve tolerable **no creciente** durante la carga, con **técnica y función conservadas**, que cede a su nivel previo en 24 h y **sin más rigidez matutina** al día siguiente. Mantener o progresar una sola variable si cumple criterios. |
-| AMARILLO 4–5/10 | Molestia que tarda en irse o reacción leve a 24 h. Mantener la carga, **no subir**, repetir la semana y reevaluar la respuesta matutina. |
-| ROJO >5/10 | Dolor alto durante o después, **la rigidez matutina empeora**, o el síntoma dura más de 24 h: bajar un escalón de carga y reevaluar en 48–72 h. Dolor súbito, pérdida de fuerza para empujar, chasquido o signos de alarma exigen derivación aunque el EVA sea bajo. |
+| VERDE 0–3/10 | Molestia leve tolerable **no creciente** durante la carga, con **técnica y función conservadas**, que cede a su nivel previo en 24 h y **sin más rigidez matutina** al día siguiente. Continuar según tolerancia y criterios; progresar una sola variable si cumple criterios. |
+| AMARILLO >3 a 5/10 | Molestia que tarda en irse o reacción leve a 24 h. **Reevaluar y ajustar carga / rango / volumen / intensidad**; **no subir**, repetir la semana y reevaluar la respuesta matutina. |
+| ROJO >5/10 | Dolor alto durante o después, **la rigidez matutina empeora**, o el síntoma dura más de 24 h: **interrumpir la actividad provocadora**, bajar un escalón de carga y reevaluar en 48–72 h. Dolor súbito, pérdida de fuerza para empujar, chasquido o signos de alarma exigen derivación aunque el EVA sea bajo. |
+| DESCONOCIDO | Información insuficiente: respuesta a 24 h aún no conocida (p. ej. primera sesión de un estímulo nuevo, el paciente no reportó la mañana siguiente), cuadro nuevo sin basal o dudas diagnósticas → **No autorizar progresión sin valoración**; mantener el estímulo previo tolerado. |
 
 El **modelo** de monitoreo del dolor de Silbernagel (dolor tolerable que se normaliza al día siguiente y no escala semana a semana, con la rigidez matutina como guía) es (A); el corte numérico exacto del modelo (dolor tolerable hasta ~5/10) está [verificar] contra la fuente primaria. El **número** verde ≤3/10 que usa la Clínica es (D) una política conservadora propia (más estricta que el ~5/10 del modelo), no un dato del estudio; se conserva la **rigidez/dolor matutino como termómetro principal**. Este semáforo **no se aplica** a la rotura/reparación.
+
+### Semáforo del dolor — regla de estado desconocido (añadido T02)
+
+Bandas del **modelo institucional final (Rev.03)**, para dejar el semáforo del área alineado: **Verde 0–3/10** (continuar según tolerancia y criterios) · **Amarillo >3 a 5/10** (reevaluar y ajustar carga/rango/volumen/intensidad) · **Rojo >5/10** (interrumpir la actividad provocadora y reevaluar) · **Desconocido = información insuficiente** (no autorizar progresión sin valoración). La tabla BASE del área usa la banda amarilla "4–5/10"; se propone alinearla a **">3 a 5/10"** y añadir la fila Desconocido.
+
+Fila/nota a **añadir** al semáforo existente (no reemplaza las filas VERDE/AMARILLO/ROJO):
+
+| Nivel | Decisión |
+|---|---|
+| ESTADO DESCONOCIDO | Si **no se conoce la respuesta a 24 h** (p. ej. primera sesión de un estímulo nuevo, el paciente no reportó la mañana siguiente): **NO clasificar como verde ni autorizar progresión.** Mantener el estímulo previo tolerado y reevaluar con el dato de 24 h antes de subir. |
+
+Recordatorio rector: **las banderas rojas prevalecen por encima del color y de la EVA**; los cortes numéricos del semáforo son una **propuesta conservadora**, no un permiso automático por EVA.
 
 ### Línea de tiempo — hitos orientativos (tendón irritado / tendinopatía)
 
@@ -8566,9 +11466,9 @@ Las semanas son guía; se avanza por criterios, no por fecha.
 >
 > **Carga del tendón — isométricos**
 >
-> - **Isométrico de gemelo (plantiflexión sostenida)** — De puntas, aguantar arriba; en rango **neutro**, a intensidad submáxima tolerable (~70% del esfuerzo máximo). En INSERCIONAL mantener en neutro o en puntas (plantiflexión), **nunca con el talón caído**; no estirar hacia dorsiflexión. **Opción**, no obligatorio; **no se promete efecto analgésico** (evidencia mixta) — usar según respuesta. Frecuencia diaria o en días alternos según la respuesta a 24 h.
+> - **Isométrico de gemelo (plantiflexión sostenida)** — De puntas, aguantar arriba; en rango **neutro**, a esfuerzo submáximo individualizado. En INSERCIONAL mantener en neutro o en puntas (plantiflexión), **nunca con el talón caído**; no estirar hacia dorsiflexión. **Opción**, no obligatorio; **no se promete efecto analgésico** (evidencia mixta) — usar según respuesta. Frecuencia diaria o en días alternos según la respuesta a 24 h.
 >     - Series × tiempo: 5 × 45 s
->     - Intensidad: ~70%
+>     - Intensidad: esfuerzo submáximo individualizado
 >     - Descanso entre series: ~1–2 min
 >     - Frecuencia: diaria o días alternos
 >
@@ -8666,6 +11566,21 @@ Las semanas son guía; se avanza por criterios, no por fecha.
 > No correr a alta intensidad antes de tolerar los saltos. No saltar en terreno irregular al inicio. No aumentar volumen e intensidad a la vez. En INSERCIONAL, vigilar la mañana siguiente y frenar si la rigidez matutina sube.
 
 - **Criterios para avanzar:** Tolera pliometría de bajo volumen sin reacción a 24 h, conserva fuerza pesada de base y mantiene control del aterrizaje.
+
+### Energía elástica y pliometría — progresión por niveles (menú)
+
+El HSR construye fuerza pero **no restaura la función de resorte** (ciclo estiramiento-acortamiento): omitir este paso es la causa principal de recaída al volver a correr. **Reglas de oro:** el **volumen (número de contactos) progresa antes que la altura/velocidad**, se cambia **una sola variable por sesión**, se dejan **≥48 h entre sesiones elásticas** y se vigila la respuesta a 24 h. En **insercional** se introduce **más tarde** (la caída en dorsiflexión del aterrizaje reintroduce compresión); en **proximal/MTJ**, la velocidad de elongación se progresa con cautela. Superficie blanda y regular al inicio. **No se impone pliometría/salto/carrera para dar de alta a todo paciente**; el nivel de retorno (vida diaria, trabajo, carrera, deporte) define hasta dónde se progresa.
+
+| Nivel | Ejercicios | Dosis orientativa (propuesta local, D) | Criterio para avanzar |
+|---|---|---|---|
+| 1 · Introductorio (tolerar aterrizaje) | Pogos suaves en el sitio a dos piernas, saltar la cuerda, mini-hops en colchoneta/pasto; aterrizaje suave y contacto breve | 3 × 10 contactos, contacto < 0.5 s, superficie blanda | Sin dolor > 3/10 ni molestia al día siguiente |
+| 2 · Continuo a dos piernas | Hops continuos en el sitio, skipping (no continuo → continuo), salto de cuerda progresivo | Progresar hasta 3 × 20–30 contactos, aumento gradual de volumen | Tolera repeticiones continuas sin brote a 24 h |
+| 3 · Unilateral y direccional | Hops a una pierna (en el sitio → adelante), saltos laterales, bounds diagonales | 3 × 10–15 por lado; introducir cambio de dirección | Hop test simétrico **orientativo** (no es corte de alta); 3 × 15 unilateral sin aumento de dolor |
+| 4 · Alta intensidad / específico del deporte | Bounding, box jumps, drills de desaceleración y cambio de dirección del deporte | Volumen **individualizado** (propuesta local orientativa; **no hay un volumen validado** — no fijar cifra universal); intención explosiva, contacto mínimo | Ejecución a velocidad/intensidad del deporte sin síntoma rojo; para deporte, medición objetiva/derivación |
+
+**Variantes 4 vs 5 niveles (no es contradicción):** este esquema de **4 niveles** (introductorio → continuo doble pierna → unilateral/direccional → alta intensidad/específico) y un esquema de **5 niveles** (que además separa el **aterrizaje/desaceleración** como paso propio entre el continuo y el unilateral, y distingue **multidireccional** de **gesto deportivo máximo**) son **dos granularidades del MISMO continuo** de energía elástica. Rige la misma regla (volumen antes que altura/velocidad; una variable por sesión; 48 h de separación; insercional más tarde). Elegir la granularidad según el deporte y la tolerancia; no sumar ambos esquemas.
+
+**Retorno a correr (en paralelo a los niveles 3–4):** plano antes que cuestas; cuestas antes que velocidad; velocidad antes que sprints repetidos. Intervalos de caminar-correr, rutas planas primero, sesiones de alta carga **no** consecutivas. No imponer el impacto a todo paciente: progresar volumen antes que velocidad y volver al nivel tolerado si hay dolor matutino o reacción a 24 h.
 
 ### SEM 19–24 · M5 — Readaptación y carrera (tendón irritado)
 
@@ -8834,6 +11749,21 @@ Hitos distintos; cumplir **todos** antes de progresar, no por fecha ni por una s
 
 Una extremidad contralateral desentrenada puede inflar la simetría; el ~90% es referencia habitual, no alta universal, y la simetría no sustituye la fuerza medida ni la capacidad absoluta. La readaptación a carrera, salto, agilidad y contacto son fases distintas; no usar la carrera para "demostrar" cicatrización. Para el retorno de impacto/deporte, cuando se exige fuerza porcentual, medir con método objetivo válido o derivar.
 
+### Criterios de retorno — dimensiones objetivas (ampliación)
+
+Complementa la tabla de criterios de retorno existente. Se cumplen **por criterios, no por fecha**, y **ninguno aislado** da el alta; el tiempo y una sola prueba nunca bastan. Para el retorno a impacto/deporte, cuando se exige un porcentaje de fuerza, **medir con método objetivo válido o derivar** — la escala clínica Sinergia no certifica aptitud deportiva. **No usar la simetría 90 % (LSI) como corte universal de alta.**
+
+| Dimensión | Qué medir y meta orientativa |
+|---|---|
+| Capacidad y altura de la elevación de talón | Elevación de talón unilateral: **número de repeticiones, altura y trabajo total**, comparados con el lado sano **y en términos absolutos**. Referencia normativa orientativa: adulto joven sano ~20–30 repeticiones unilaterales (depende de edad/sexo/protocolo; Hébert-Losier 2017), **no un corte de alta**. Métricas de trabajo total y altura de pico (p. ej. apps de medición de elevación de talón) son más robustas que el conteo de repeticiones. |
+| Repeticiones / resistencia | Capacidad de sostener la elevación repetida sin caída marcada de altura ni dolor creciente; comparar fatiga entre lados. |
+| Calidad del movimiento | Elevación y aterrizaje **sin compensaciones** (sin inversión/eversión excesiva, sin "robo" de cadera/rodilla), control del aterrizaje en saltos, técnica estable bajo fatiga. |
+| Fuerza | Fuerza de plantiflexores en ascenso objetivo (Sinergia 0–10 por músculo/lado como registro clínico; para % de fuerza en retorno deportivo, dinamometría/medición objetiva o derivación). No asumir contralateral sano. |
+| Tolerancia a marcha e impacto | Marcha normal sin dolor; progresión de carrera (volumen antes que velocidad) y de pliometría toleradas en sesiones no consecutivas, sin dolor ni rigidez matutina aumentada. |
+| Respuesta a 24 h / rigidez matutina | El termómetro rector: cada escalón de retorno se confirma por **respuesta a 24 h estable** y **sin aumento de rigidez matutina**; si empeora, volver al nivel tolerado. |
+| Cuestionario funcional | VISA-A como **seguimiento** (sin corte de alta ni DMCI verificados; no fijar umbral de puntos). |
+| Si fue rotura/parcial/postquirúrgico | Además: autorización del equipo tratante y, orientativamente, los tiempos que ese equipo defina (no por fecha de tabla). |
+
 ### Valoración, fuerza Sinergia 0–10 y criterios funcionales
 
 | Dominio | Registro |
@@ -8841,7 +11771,7 @@ Una extremidad contralateral desentrenada puede inflar la simetría; el ~90% es 
 | Dolor y rigidez | EVA en reposo y durante/después de la carga; **rigidez/dolor matutino** (termómetro de sobrecarga); localización (cordón 2–6 cm proximal vs inserción posterior-inferior); respuesta inmediata y a 24 h. No depender solo del EVA. |
 | Inspección y palpación | Engrosamiento/nódulo del cordón, bulto posterior (Haglund), dolor a la palpación de la zona sintomática; descartar gap/hueco (sospecha de rotura). Signos de infección en tendón reparado. |
 | ROM | Dorsiflexión y plantiflexión activa y pasiva por separado, con rodilla extendida y flexionada (gastrocnemio vs sóleo). En insercional, documentar tolerancia a la dorsiflexión. En reparado, respetar el límite autorizado (no forzar dorsiflexión). |
-| Fuerza Sinergia 0–10 | Por músculo y lado: gastrocnemio (rodilla extendida), sóleo (rodilla flexionada), tibial anterior/posterior, peroneos, intrínsecos; referencia clínica válida = 10, 5/10 ≈ estimación del 50% de dicha referencia. No es MRC/Daniels, dinamometría ni LSI; no asumir contralateral sano. Registrar "no evaluado" y motivo si está restringido. |
+| Fuerza Sinergia 0–10 | Por músculo y lado: gastrocnemio (rodilla extendida), sóleo (rodilla flexionada), tibial anterior/posterior, peroneos, intrínsecos; referencia clínica válida = 10. No es MRC/Daniels, dinamometría ni LSI; no asumir contralateral sano. Registrar "no evaluado" y motivo si está restringido. |
 | Capacidad funcional | Elevación de talón unilateral: **número de repeticiones, altura y trabajo total** comparados con el lado sano **y en capacidad absoluta** (no solo % de simetría); marcha; capacidad de ponerse de puntas. Pruebas de salto/hop solo cuando autorizado para impacto; para deporte, medición objetiva/derivación. |
 | Evaluación deportiva | Fuerza/capacidad elástica objetiva si se dispone o se deriva; VISA-A; tolerancia a carga de carrera; gesto específico. No certificar simetría con escala clínica. |
 
@@ -8857,6 +11787,169 @@ Elegir típicamente 3–6 tareas por fase según déficit e irritabilidad (no cu
 | Isométricos | Rango neutro/plantiflexión; en insercional nunca con el talón caído. |
 | Pliometría / energía elástica | Introducir volumen antes que intensidad; superficie regular al inicio; en insercional, más lento por la compresión en la caída. |
 | Regla del dolor y recuperación | Guiarse por el semáforo + respuesta matutina; dejar días de recuperación entre sesiones pesadas. |
+
+### Arsenal de ejercicios por modalidad y grupo (menú de consulta transversal)
+
+Catálogo para **elegir por fase, porción, irritabilidad, material disponible y autorización** — **no es una rutina acumulativa** ni una cuota: típicamente 3–6 tareas por sesión según déficit, contabilizando la carga **total** del día (clínica + casa + gimnasio + trabajo + vida diaria). Complementa (no reemplaza) las tarjetas por fase M1–M5, que indican **cuándo** entra cada bloque. **Regla de porción que atraviesa todo el arsenal:** en **porción media** y **proximal** el rango completo es tensil y permitido (incluida la caída del talón en escalón cuando se tolera); en **insercional** toda variante se ejecuta **a nivel de suelo / hasta neutro, sin caída bajo el talón**, hasta la fase de reintroducción de rango. La **carga es el tratamiento**; los agentes solo acompañan. Tempo HSR orientativo 3 s concéntrico / 3 s excéntrico; progresión de carga en escalones pequeños 15RM→6RM a lo largo del bloque (A en porción media, por el esquema de Beyer 2015; la progresión fina de repeticiones es adaptación clínica B; **no** demostrada en insercional ni en rotura).
+
+#### Palanca dominante por porción (consenso Delphi 2025)
+
+Qué variable mueve más el resultado según la porción (ayuda a priorizar la progresión). Consenso de expertos (C), **no** datos de ensayo.
+
+| Porción | Palanca dominante | Implicación práctica |
+|---|---|---|
+| Porción media | **Intensidad de contracción** | Subir la carga (15RM→6RM) es el principal motor; rango completo permitido. El "~70–90 % de 1RM" que citan resúmenes secundarios **no se confirmó a texto completo** y **no** se traslada a un % clínico sin medición. |
+| Insercional | **Rango de dorsiflexión** | Controlar/limitar la dorsiflexión al inicio manda sobre la carga; el rango se reintroduce por criterios, no por fecha. |
+| Proximal / MTJ | Sin consenso (extrapolación) | Gastrocnemio en longitud larga; longitud y velocidad de elongación tardías y cautelosas. |
+
+#### Peso corporal, suelo y escalera
+
+> **✅ YA PUEDE (según fase y porción) — peso corporal / suelo / escalera: menú de consulta**
+>
+> _Menú de consulta: elegir por déficit, fase, porción, autorización y criterios; no es una rutina acumulativa. Cada ejercicio indica su fase/porción._
+>
+> **Fuerza de plantiflexores (gastrocnemio + sóleo)**
+>
+> - **Elevación de talón bilateral en suelo** — De pie, subir a plantiflexión máxima y bajar controlado; base para progresar a unilateral. En INSERCIONAL, sin dejar caer el talón por debajo de neutro. Entra desde M1–M2.
+>     - Tempo: 3 s sube / 3 s baja
+>     - Series × repeticiones: 3 × 12–15
+>     - Frecuencia: 3 veces/semana
+> - **Elevación de talón unilateral en suelo** — Mismo patrón en una pierna, con apoyo ligero en la pared para equilibrio; duplica la carga relativa. Progresar carga en escalones pequeños. Comparar repeticiones/altura con el lado sano **y** en términos absolutos (un adulto joven sano suele hacer ~20–30 repeticiones unilaterales; la cifra depende de edad/sexo/protocolo y es orientativa, no un alta). Entra en M3+ por criterios.
+>     - Tempo: 3 s sube / 3 s baja
+>     - Series × repeticiones: hacia 3 × 6–8 (≈6–8RM)
+>     - Frecuencia: 3 veces/semana
+> - **Elevación de talón en escalón con caída (déficit)** — Antepié en el borde, el talón baja por debajo del escalón en dorsiflexión; añade rango tensil completo. **SOLO porción media y proximal** cuando se tolera (M3+); **NO en insercional** (comprime la inserción).
+>     - Tempo: 3 s sube / 3 s baja
+>     - Series × repeticiones: 3 × 12–15
+> - **Heel drop excéntrico (Alfredson)** — Subir con las dos piernas o la sana y **bajar lento solo con la afectada**, con rodilla recta y con rodilla semiflexionada. Opción clásica (protocolo original: 3 × 15 con rodilla recta + 3 × 15 con rodilla flexionada, **2 veces/día, 7 días/semana, 12 semanas**); **no superior al HSR** y puede irritar por volumen/compresión. En INSERCIONAL usar la variante Jonsson (abajo).
+>     - Tempo: 3 s la bajada
+>     - Series × repeticiones: 3 × 15 (rodilla recta) + 3 × 15 (rodilla flexionada)
+>     - Frecuencia: 2 veces/día (protocolo Alfredson original)
+> - **Heel drop insercional sin pasar de neutro (Jonsson)** — Como Alfredson pero **sin bajar el talón por debajo de neutro** (en el suelo, no en escalón, para evitar la dorsiflexión); versión para INSERCIONAL (Jonsson 2008: 3 × 15, 2 veces/día, 12 semanas; ~67 % con buen resultado en un piloto sin control).
+>     - Tempo: 3 s la bajada
+>     - Series × repeticiones: 3 × 15
+>     - Frecuencia: 2 veces/día
+> - **Subir escaleras a ritmo elevado** — Ascenso enérgico empujando con el antepié; transición temprana hacia energía elástica. Porción media/proximal; en insercional, vigilar la dorsiflexión al apoyar. Dosificación individualizada.
+> - **Farmer's carry en puntas** — Caminar sobre los antepiés cargando mancuernas/kettlebells; reto de fuerza + equilibrio + core. Fase media-avanzada. Dosificación individualizada.
+>
+> **🚫 TODAVÍA NO**
+>
+> En INSERCIONAL irritable, no dejar caer el talón del escalón ni cargar en dorsiflexión profunda (se reintroduce tardíamente por criterios, no se veta de forma permanente). No subir carga y volumen a la vez. No progresar si empeora la rigidez matutina.
+
+- **Criterios para avanzar:** Tolera el volumen a tempo lento sin reacción a 24 h ni aumento de rigidez matutina; transición bipodal→unipodal iniciada en porción media/proximal.
+
+#### Banda elástica / ligas (alta irritabilidad, casa, viaje)
+
+> **✅ YA PUEDE (según fase y porción) — banda elástica / ligas: menú de consulta**
+>
+> _Menú de consulta: útil en fase irritable y para dosificar en casa; elegir por déficit y criterios._
+>
+> **Carga graduable de plantiflexores**
+>
+> - **Plantiflexión sentado con banda** — Sentado, banda en el antepié sostenida con las manos, empujar en punta contra la resistencia; inicio de carga con baja irritabilidad (sóleo). En insercional, sin pasar de neutro.
+>     - Tempo: 3 s sube / 3 s baja
+>     - Series × repeticiones: 3 × 12–15
+> - **Plantiflexión con rodilla extendida y banda** — Pierna estirada, banda en el antepié, plantiflexionar; énfasis en gastrocnemio con resistencia graduable.
+>     - Tempo: 3 s sube / 3 s baja
+>     - Series × repeticiones: 3 × 12–15
+> - **Isométrico de plantiflexión con banda** — Mantener la plantiflexión contra la banda; opción de la fase reactiva o de calentamiento. **No se promete efecto analgésico** (evidencia mixta); usar según respuesta.
+>     - Series × tiempo: 5 × 45 s
+>     - Intensidad: esfuerzo submáximo individualizado
+>     - Frecuencia: diaria o días alternos
+>
+> **Control del tobillo (coadyuvante)**
+>
+> - **Eversión / inversión con banda** — Estabilizadores del tobillo contra la banda; control del plano frontal. Dosificación individualizada.
+> - **Dorsiflexión resistida con banda (antagonista)** — La banda tira hacia plantiflexión y se resiste el movimiento hacia dorsiflexión; control excéntrico ligero del tibial anterior. Porción media. Dosificación individualizada.
+>
+> **🚫 TODAVÍA NO**
+>
+> No usar la banda para llevar el tobillo a dorsiflexión forzada en INSERCIONAL irritable. No sustituir la carga pesada por banda en fases avanzadas (la banda es para empezar / dosificar, no para construir fuerza máxima).
+
+- **Criterios para avanzar:** Tolera la carga con banda sin reacción a 24 h; pasa a carga externa (peso/máquina) cuando la banda deja de ser estímulo suficiente.
+
+#### Gimnasio, máquina y barra (carga pesada, fases medias–avanzadas)
+
+> **✅ YA PUEDE (según fase y porción) — gimnasio / máquina / barra: menú de consulta**
+>
+> _Menú de consulta: para progresar carga con control en M2–M3+. Cubrir SIEMPRE gastrocnemio y sóleo, no elegir uno: **rodilla extendida entrena el gastrocnemio; rodilla flexionada (~90°, sóleo sentado) entrena el sóleo** → progresar en AMBAS posiciones de rodilla. En insercional, estas variantes van a nivel de suelo / hasta neutro, sin déficit en escalón._
+>
+> **Carga pesada de plantiflexores**
+>
+> - **Elevación de talón en Smith** — Barra sobre los trapecios, elevación de talón controlada; con o sin escalón según porción (sin déficit en insercional). Permite cargas altas estables. El esquema de Beyer 2015 progresa de **3 series (15RM, sem 1; 12RM, sem 2–3)** a **4 series (10RM sem 4–5; 8RM sem 6–8; 6RM sem 9–12)**, 3 veces/semana; en la clínica se adapta el nº de series/reps por ventana e irritabilidad (adaptación B sobre esa base).
+>     - Tempo: 3 s sube / 3 s baja
+>     - Progresión de carga: 15RM → 6RM a lo largo del bloque
+>     - Series × repeticiones: 3–4 × (15→6 según la ventana; Beyer 2015)
+>     - Descanso: ~2 min entre series; ~5 min entre ejercicios (Beyer 2015)
+>     - Frecuencia: 3 veces/semana (con ~48–72 h de recuperación)
+> - **Elevación de talón en prensa (leg press)** — Empuje con el antepié en la plataforma; alta carga sin exigencia de equilibrio. Mismo tempo y progresión.
+>     - Tempo: 3 s sube / 3 s baja
+>     - Series × repeticiones: 3–4 × (según RM de la ventana)
+> - **Máquina de sóleo sentado (rodilla ~90°)** — Almohadilla sobre los muslos, plantiflexión; aísla el sóleo bajo carga pesada. **No omitir el sóleo** (aporta el grueso de la fuerza en carrera).
+>     - Tempo: 3 s sube / 3 s baja
+>     - Series × repeticiones: 3–4 × (según RM de la ventana)
+> - **Máquina de gemelo de pie (standing calf)** — Hombros bajo las almohadillas, elevación de talón de pie; gastrocnemio dominante con carga pesada.
+>     - Tempo: 3 s sube / 3 s baja
+>     - Series × repeticiones: 3–4 × (según RM de la ventana)
+> - **Elevación de talón con barra en hombros** — Alternativa libre al Smith para las ventanas pesadas (≈6–8RM). Requiere control técnico.
+>     - Tempo: 3 s sube / 3 s baja
+>     - Series × repeticiones: 3–4 × 6–8
+>
+> **Cadena posterior (sostén de la futura carrera)**
+>
+> - **Sentadilla / peso muerto / zancada** — Ejercicios compuestos de cadena posterior según déficit, para sostener carrera y salto; sin provocar el tendón.
+>     - Series × repeticiones: 2–3 × 8–12
+>
+> **🚫 TODAVÍA NO**
+>
+> No cargar con déficit en escalón en INSERCIONAL irritable. No saltar la progresión de carga (el tendón castiga el salto brusco de intensidad). No perseguir cargas máximas antes de tolerar el volumen a tempo lento.
+
+- **Criterios para avanzar:** Fuerza pesada tolerada a tempo lento sin reacción a 24 h; progresión unilateral establecida; fuerza de plantiflexores en ascenso objetivo (comparar lados y capacidad absoluta).
+
+#### Movilidad articular y tejido blando
+
+> **✅ YA PUEDE (según fase y porción) — movilidad y tejido blando: menú de consulta**
+>
+> _Movilidad ≠ estiramiento: aquí se busca deslizamiento articular y calidad de tejido, no elongar el tendón. Útil en todas las porciones; en INSERCIONAL, ninguna maniobra fuerza la dorsiflexión más allá de neutro al inicio._
+>
+> **Movilidad del tobillo y el pie**
+>
+> - **Círculos de tobillo (AROM)** — Rotaciones en ambos sentidos, sin dolor; mantienen rango y circulación desde la primera semana. Todas las porciones.
+>     - Series × repeticiones: 2 × 30 (horario + antihorario)
+>     - Frecuencia: hasta 5 veces/día
+> - **Movilización talo-crural (knee-to-wall)** — Avanzar la rodilla sobre la pared con el talón fijo (opcional con banda de tracción del astrágalo) para restaurar dorsiflexión funcional; medir el avance en cm. Porción media/proximal desde el inicio; **en INSERCIONAL, solo hasta neutro al principio**, rango pleno en fase tardía.
+>     - Dosificación individualizada.
+> - **Movilidad de 1.er dedo (hallux) y mediopié** — Flexo-extensión del hallux y movilidad del arco; optimiza el despegue (push-off) y descarga el Aquiles. Todas. Dosificación individualizada.
+>
+> **Tejido blando del vientre muscular (no de la entesis)**
+>
+> - **Automasaje / rodillo del vientre del gemelo** — Rodillo o pelota sobre el **vientre muscular, nunca sobre la inserción ni el tendón irritado**; alternativa segura al estiramiento en INSERCIONAL. Dosificación individualizada.
+> - **Liberación miofascial / IASTM del vientre** — Manual o instrumentada sobre gastrocnemio-sóleo si hay tono/rigidez; coadyuvante, **nunca sobre el tendón irritado**. Dosificación individualizada.
+>
+> **🚫 TODAVÍA NO**
+>
+> En INSERCIONAL, no movilizar hacia el extremo de dorsiflexión al inicio. No pasar el rodillo ni el instrumento sobre la inserción, el nódulo del cordón ni el tendón reparado.
+
+#### Estiramientos — indicación y timing por porción
+
+El estiramiento es la maniobra **más dependiente de la porción**: lleva el tobillo a dorsiflexión → **tracción** (neutral/aceptable en porción media) pero **compresión** (perjudicial) en la entesis. No supera al ejercicio; es opcional.
+
+> **✅ YA PUEDE (según porción) — estiramientos cuando están indicados**
+>
+> _Opcional; nunca dentro de un brote; sensación de estiramiento sin dolor._
+>
+> **Si hay rigidez limitante (porción media / proximal)**
+>
+> - **Estiramiento de gastrocnemio contra la pared (rodilla recta)** — Talón al piso, rodilla extendida; prioritario en proximal por el origen proximal del gastrocnemio. Tras la sesión o en días separados.
+>     - Tiempo: 3 × 30 s (indoloro)
+> - **Estiramiento de sóleo contra la pared (rodilla flexionada)** — Misma posición con la rodilla doblada para el sóleo.
+>     - Tiempo: 3 × 30 s (indoloro)
+> - **Estiramiento sentado con toalla/banda (rodilla extendida)** — Tracción suave del antepié; dosificable. Porción media.
+>     - Tiempo: 3 × 30 s (indoloro)
+>
+> **🚫 TODAVÍA NO**
+>
+> En INSERCIONAL, **evitar el estiramiento mientras haya irritabilidad** (la dorsiflexión comprime la entesis): sustituir por automasaje del vientre; **reintroducir suave SOLO en la fase de recuperación de rango** (orientativo M3, sem 8–12) si el dolor está en verde y por debajo del umbral de molestia. **Night splints (estiramiento nocturno sostenido): NO** (sin beneficio demostrado; recomendación en contra de la guía). No estirar en dolor agudo ni en sospecha de lesión muscular/rotura.
 
 ### Agentes físicos — matriz de decisión
 
@@ -8876,6 +11969,24 @@ Adyuvantes, **no sustitutos de la carga**. Revisar piel, sensibilidad, perfusió
 | Presoterapia / calor sobre pantorrilla | No rutinarios; **contraindicados ante sospecha de TVP** (no masaje, estiramiento, calor ni presoterapia): derivar. |
 
 No modificar políticas de seguridad del equipo; la compatibilidad de equipos específicos de Sinergia no ha sido comprobada. No usar agentes para ocultar signos de complicación.
+
+### Agentes físicos — ajustes 2024
+
+La matriz de agentes vigente se apoya en la guía de práctica clínica de **2018**. La **revisión 2024** de esa guía (Chimenti et al., JOSPT 2024, porción media) cambia o precisa varios puntos. Estos son **ajustes propuestos para revisión**, no aplicados; **no se levanta ningún veto de seguridad** (siguen vigentes: nada de radiofrecuencia/TECAR térmica/diatermia/US **térmico** sobre material de osteosíntesis, prótesis, marcapaso ni tejido reparado reciente sin compatibilidad; sospecha de TVP → sin calor/masaje/estiramiento/presoterapia; sin acupuntura/ventosas). La columna **Nivel (T05)** clasifica cada modalidad: **(1)** indicado según evidencia · **(2)** coadyuvante de uso condicionado · **(3)** sin evidencia específica suficiente · **(4)** contraindicado. La ausencia de contraindicación **no** implica indicación. El detalle preciso (fila por fila, redacción propuesta y grado) está en la **matriz de revisión**. **Importante (Rev.03): las recomendaciones y letras de grado de esta sección provienen de la guía JOSPT de PORCIÓN MEDIA; NO se extrapolan automáticamente a la tendinopatía insercional** (para insercional rigen la lógica de compresión y el ECA Pringels 2025). Las letras de grado citadas (C, E, B) son las de la guía JOSPT según la orden de Carlos, **distintas del nivel interno Sinergia A/B/C/D (T05)**.
+
+| Punto | Vigente (apoyado en 2018) | Ajuste propuesto (revisión 2024) | Nivel (T05) |
+|---|---|---|---|
+| Carga / ejercicio (HSR, isométricos, pliometría) | Primera línea | Sin cambio: tratamiento de primera línea; los agentes solo acompañan | (1) indicado |
+| Vendaje elástico (kinesio) y rígido | "No usar" (la guía 2018 recomendaba en contra) | La revisión **2024 cambia a "puede usarse" (grado E de la guía, condicionado)** para reducir dolor, mejorar función o como estrategia de carga, **tanto el elástico como el rígido**; adyuvante opcional, **no sustituye la carga**. (Grado E = letra de la guía JOSPT según la orden de Carlos, NO el nivel interno Sinergia A/B/C/D.) | (2) coadyuvante condicionado |
+| Ultrasonido terapéutico ("pulsado para edema") | "Pulsado para edema en fase aguda como acompañante" | La revisión **2024 recomienda EN CONTRA del ultrasonido terapéutico como tratamiento aislado (grado C, "should not be used as a stand-alone treatment")**; **no hay base para el US como tratamiento del edema** en esta tendinopatía. **RETIRAR el uso "para edema"**; si acaso, adyuvante **no rutinario y sin reclamo de eficacia**, con los mismos vetos. (Grado C = letra de la guía, NO el nivel interno Sinergia.) | (3) recomendación en contra (grado C) |
+| Láser / fotobiomodulación | "No rutinario; evidencia contradictoria" | La revisión **2024 recomienda NO usar el láser de baja intensidad en porción media (grado C, "should not use")**; mantener como no rutinario. Sin cambio sustantivo de conducta. | (3) recomendación en contra (grado C) |
+| Ondas de choque (ESWT) | "Útil en crónica/calcificante, más en insercional" | La revisión 2024 **excluye la ESWT de su alcance** (no la evalúa) → **no citar la guía 2024 como respaldo**. Mantener como coadyuvante **solo en casos crónicos/refractarios seleccionados con valoración especializada**; la base es otra literatura, no esta guía. | (2) coadyuvante condicionado (crónico/refractario) |
+| TECAR / radiofrecuencia atérmica | "Solo atérmica para analgesia; nunca térmica" | **Sin base de evidencia específica en tendinopatía aquílea**; mantener estrictamente como adyuvante opcional con **todos los vetos** (nunca térmica; nunca sobre metal/prótesis/marcapaso/tendón reparado). Declarar la ausencia de evidencia. | (3) sin evidencia específica (vetos intactos) |
+| Férula nocturna | "No usar" | **Sigue sin apoyo** en 2024; sin cambio. | (3) recomendación en contra |
+| Alzas / taloneras | Coadyuvante en insercional | En **insercional crónica seleccionada (>3 meses)** reforzado por el ECA Pringels 2025 (el alza es **uno de los 3 componentes** de baja compresión: limitar dorsiflexión + no estirar gastrocnemio + alza). **No extrapolar a un cuadro agudo.** En **porción media**, el ECA HEALTHY (Rabusin 2021) sugirió ventaja de las alzas, pero la **guía 2024 NO emite recomendación por evidencia contradictoria**; mantener como coadyuvante, no sustituto de la carga, sin afirmar superioridad. [cifras verificadas; grado 2024 = sin recomendación] | (2) coadyuvante condicionado |
+| TECAR/RF/diatermia/US **térmicos** sobre metal/prótesis/marcapaso/tendón reparado; calor/masaje/presoterapia ante sospecha de TVP; acupuntura/ventosas | Vetados | **Sin cambio — vetos intactos** | (4) contraindicado |
+
+Estos ajustes **no modifican** `seguridadClinica` ni la biblioteca de agentes de la app; son una propuesta de alineación con la evidencia 2024 para que Carlos decida. (La guía 2024 además **recomienda a favor** la iontoforesis con dexametasona en la fase **aguda** de porción media, grado B; la clínica **no** la tiene en su arsenal → se anota para decisión de Carlos, no se incorpora aquí.)
 
 ### 🚩 Banderas rojas y actuación
 
@@ -8919,12 +12030,62 @@ No autogenerar hallazgos ni tratamientos. Antes de la sesión, confirmar present
 - Silbernagel KG, Thomeé R, Eriksson BI, Karlsson J. **Continued Sports Activity, Using a Pain-Monitoring Model, During Rehabilitation in Patients With Achilles Tendinopathy: A Randomized Controlled Study.** Am J Sports Med. 2007. https://pubmed.ncbi.nlm.nih.gov/17307888/ . Sustenta: modelo de monitoreo del dolor (dolor tolerable durante la carga que se normaliza y no escala); base del semáforo. Corte numérico exacto a verificar contra la fuente primaria. (A para el modelo; B para el corte exacto)
 - Silbernagel KG, Hanlon S, Sprague A. **Current Clinical Concepts: Conservative Management of Achilles Tendinopathy.** J Athl Train. 2020;55(5):438–447. doi:10.4085/1062-6050-356-19 ; https://pubmed.ncbi.nlm.nih.gov/32267723/ . Sustenta: modificación de actividad + carga progresiva como foco; marco de progresión por etapas (isométricos → carga pesada lenta → almacenamiento de energía → retorno). (A para el marco; detalle de etapas no leído a texto completo)
 - Silbernagel KG, Crossley KM. **A Proposed Return-to-Sport Program for Patients With Midportion Achilles Tendinopathy: Rationale and Implementation.** J Orthop Sports Phys Ther. 2015;45(11):876–886. doi:10.2519/jospt.2015.5885 ; https://www.jospt.org/doi/10.2519/jospt.2015.5885 . Sustenta: dolor mínimo (≈1–2/10) en vida diaria antes de correr/saltar; control de intensidad/duración/frecuencia de carga; días de recuperación entre cargas pesadas. (A/B)
-- Chimenti RL, et al. (revisión) **Insertional and mid-substance Achilles tendinopathies: eccentric training is not for everyone.** J Man Manip Ther. 2018. https://pmc.ncbi.nlm.nih.gov/articles/PMC6055959/ . Sustenta: diferenciar insercional de porción media; evitar el excéntrico hacia dorsiflexión (déficit en escalón) en insercional por compresión. (B; razonamiento mecánico con evidencia limitada)
+- Cook JL, Stasinopoulos D, Brismée JM. (editorial) **Insertional and mid-substance Achilles tendinopathies: eccentric training is not for everyone.** J Man Manip Ther. 2018;26(3):119–122. doi:10.1080/10669817.2018.1470302 ; PMID 30042626 ; https://pmc.ncbi.nlm.nih.gov/articles/PMC6055959/ . Sustenta: diferenciar insercional de porción media; evitar el excéntrico hacia dorsiflexión (déficit en escalón) en insercional por compresión. (editorial / opinión fundada con razonamiento mecánico; evidencia directa limitada)
 - **Effectiveness of reducing tendon compression in the rehabilitation of insertional Achilles tendinopathy: a randomised clinical trial** (2025). DOI 10.1136/bjsports-2024-109138 ; https://bjsm.bmj.com/content/early/2025/02/26/bjsports-2024-109138 ; https://pmc.ncbi.nlm.nih.gov/articles/PMC12171478/ ; https://pubmed.ncbi.nlm.nih.gov/40011018/ . **Identidad verificada** (DOI 10.1136/bjsports-2024-109138 · PMID 40011018 · PMC12171478). Ensayo que compara carga con compresión limitada vs alta + educación + alzas de talón en **tendinopatía insercional crónica seleccionada**; respalda un programa de **baja compresión** para ese subgrupo. Lecturas de resultado **parcialmente discordantes** → beneficio razonado, evidencia limitada; identidad verificada pero **texto completo no leído** (lectura de resultados a confirmar). **Ámbito: insercional crónica seleccionada — NO aplicable a rotura/reparación.** (B)
 - **Rehabilitation following operative treatment of acute Achilles tendon ruptures: a systematic review and meta-analysis.** EFORT Open Rev. 2022;7(10):680. https://journals.bioscientifica.com/eor/article/7/10/680/2425/ . Sustenta: la rehabilitación funcional temprana con carga protegida es segura y favorece el retorno cuando el equipo quirúrgico la autoriza; los protocolos estrictos muestran las menores tasas de re-rotura. (A para el principio; tiempos y restricciones los define el cirujano)
 
 **Nota interna (oculta del lector) — Rev02:** revisión de literatura dirigida, NO revisión sistemática completa; WebFetch/acceso a texto completo bloqueado en el entorno, por lo que las afirmaciones provienen de resúmenes de búsqueda verificados por URL y los números finos están marcados [verificar]. No se pudo localizar una guía de práctica clínica específica y verificada para la **tendinopatía insercional** ni una CPG de JOSPT para **rotura de Aquiles**; las rutas insercional y de rotura/reparación se apoyan en razonamiento mecánico, consensos institucionales y la revisión sistemática de rehabilitación post-quirúrgica, y dependen del **equipo tratante**. Cambios Rev02 (resolución 16.1–16.6 + T1–T3/T6): (1) insercional pasa de un veto perpetuo a **limitar la compresión al inicio** con **restauración progresiva del rango funcional de dorsiflexión** por tolerancia/criterios; (2) el **ECA 2025 (PMC12171478 / PMID 40011018, identidad verificada)** respalda un programa de baja compresión en **insercional crónica seleccionada**, NO en rotura/reparación; (3) rotura/reparación/no operada cede carga, cuñas, bota, dorsiflexión, estiramiento y resistencia al **equipo tratante**, y la progresión a **elevación de talón unilateral NO se autoriza por fecha** (criterios + autorización; bilateral/asistida si no); (4) **T3**: heel-rise comparado por repeticiones/altura/trabajo y **capacidad absoluta** (no solo % simetría), medición objetiva/derivación para impacto/deporte; **VISA-A como seguimiento sin DMCI ni corte de alta** (se retiró el "+10 puntos"); (5) **T1**: semáforo con el criterio cualitativo + rigidez matutina como rector, Silbernagel NO generalizado a rotura; (6) **T2**: TVP (sospecha estable) movida al tier de **derivación urgente el mismo día** (sin el token 911, reservado a EP/compromiso de extremidad); (7) **isométrico declarado opción, sin promesa de analgesia**; (8) **T6**: valores largos de píldora separados de la condición textual (sin cambiar cifras/unidades) para evitar overflow. Dosificaciones, semáforo, cortes de retorno (90% orientativo, 1–2/10) y ventanas por fase son propuestas para validación de Carlos y del equipo quirúrgico; NO constituyen autorización para uso clínico/producción ni automatización. Preservar seguridadClinica y PROTO_LIB; mantener esta bibliografía oculta del lector según convención.
 - Guía original Sinergia: Guia_Master_Aquiles_SemanaSemana.pdf (referencia interna). Se conservan: clasificación por tipo (porción media / insercional / roto-reparado), escalera M1–M5 de carga, isométrico 5×45 s ~70%, HSR tempo 3-3, principio de compresión insercional (sin déficit), ruta de rotura/reparación con destete de cuñas y mando del cirujano, criterios de retorno (≥90% elevación de talón, hop ≥90%, VISA-A, carrera sin dolor matutino) y señales de alarma. Se eleva a registro profesional (valoración, fuerza Sinergia 0–10, matriz de agentes, banderas rojas) y se separan explícitamente las rutas incompatibles; se marca como [verificar] todo corte numérico no confirmado a texto completo.
+
+- Chimenti RL, et al. **Achilles Pain, Stiffness, and Muscle Power Deficits: Midportion Achilles Tendinopathy — Revision 2024** (Academy of Orthopaedic Physical Therapy / JOSPT clinical practice guideline). J Orthop Sports Phys Ther. 2024;54(12):CPG1–CPG32. doi:10.2519/jospt.2024.0302. Sustenta: término amplio **"carga del tendón"** (excéntrico, concéntrico, isométrico, isotónico, HSR, pliometría); ejercicio a intensidad tan alta como se tolere, ajustando volumen/intensidad por irritabilidad, capacidad y carga diaria total del tendón; **recomendación en contra del láser de baja intensidad en porción media (grado C)**; **recomendación en contra del ultrasonido terapéutico como tratamiento aislado (grado C)** → RETIRAR el "US para edema"; **el vendaje elástico y el rígido cambian a "puede usarse" (grado E, condicionado)** para dolor/función/estrategia de carga; férula nocturna sin apoyo; **excluye de su alcance la cirugía, la farmacología y la ESWT**; **sin recomendación sobre alzas de talón por evidencia contradictoria**; recomienda la **iontoforesis con dexametasona en fase aguda (grado B)**. **Las letras de grado (C láser, C US aislado, E vendaje, B iontoforesis) son las de la guía JOSPT, tomadas de la orden de Carlos (dirección corroborada por resumen); NO son el nivel interno Sinergia A/B/C/D y NO se extrapolan a la insercional. Primer autor = Chimenti (CPG 2024, no Martin); corrige la autoría previa.** Texto completo no abierto (host bloqueado) → redacción fina [verificar]; grados adoptados de la orden. (A)
+- Beyer R, Kongsgaard M, Hougs Kjær B, Øhlenschlæger T, Kjær M, Magnusson SP. **Heavy Slow Resistance Versus Eccentric Training as Treatment for Achilles Tendinopathy: A RCT.** Am J Sports Med. 2015;43(7):1704–1711. PMID 26018970 ; doi:10.1177/0363546515584760. (Ya citada en el área; aquí sostiene el **esqueleto HSR VERIFICADO**: progresión **3 series × 15RM (sem 1); 3 × 12RM (sem 2–3); 4 × 10RM (sem 4–5); 4 × 8RM (sem 6–8); 4 × 6RM (sem 9–12)**; ~3 s por repetición; **descanso 2 min entre series y 5 min entre los 2 ejercicios**; **3 veces/semana**, 12 semanas, en **porción media**; brazo excéntrico comparador 2 veces/día.) El "3–4 series" queda **resuelto**: 3 series las primeras 3 semanas, 4 series de la semana 4 en adelante; la adaptación clínica Sinergia ajusta series/reps por ventana (B). **No afirmar un número único "verbatim" sin la ventana.** No extrapolar a insercional ni a rotura. (A para porción media)
+- **Pringels L, et al. Effectiveness of reducing tendon compression in the rehabilitation of insertional Achilles tendinopathy: a randomised clinical trial.** Br J Sports Med. 2025;**59(9):640–650**. doi:10.1136/bjsports-2024-109138 ; PMID 40011018 ; PMC12171478 ; registro **NCT05456620**. **Identidad verificada (issue 59(9) y registro NCT añadidos en Rev.03).** Ensayo con **42 deportistas con tendinopatía insercional CRÓNICA (>3 meses)**, edad 45.8±8.2 (una fuente secundaria reporta 44 [verificar n exacto]): el brazo de **baja compresión —definido como (a) limitar la dorsiflexión durante la rehabilitación, (b) no estirar el gastrocnemio y (c) usar un alza/talonera—** fue **más efectivo** que el de alta compresión en dolor y función a **12 y 24 semanas**; recomiendan considerar la baja compresión en insercional. **Ámbito: insercional CRÓNICA seleccionada.** **CAVEAT (Rev.03): población crónica — NO extrapolar a tendinopatía AGUDA, ni a rotura/reparación.** Texto completo no leído (tamaños de efecto a confirmar). (A/B — ECA, resultado a favor de baja compresión) [verificar tamaños de efecto]
+- Demangeot Y, O'Neill S, Degache F, et al. **Exercise parameters to consider for Achilles tendinopathy: a modified Delphi study with international experts.** Br J Sports Med. 2025;59(19):1337–1349. doi:10.1136/bjsports-2025-110183 (epub 28 ago 2025). **Issue 59(19):1337–1349 verificado** (la "59(10)" de la orden era de una fuente secundaria errónea). Sustenta: **palanca dominante por porción** — en porción media la **intensidad de contracción** (con tiempo bajo tensión, nº de series/repeticiones, tipo de contracción) alcanza mayor consenso; en **insercional**, el **rango de dorsiflexión**. **17 expertos** completaron las 3 rondas. Es **opinión experta, no datos de ensayo**. El dato "70–90 % 1RM" aparece solo en resúmenes secundarios, **no confirmado a texto completo [verificar]; no trasladar a % clínico**. (C — consenso Delphi)
+- Jonsson P, Alfredson H, Sunding K, Fahlström M, Cook J. **New regimen for eccentric calf-muscle training in patients with chronic insertional Achilles tendinopathy: results of a pilot study.** Br J Sports Med. 2008;42(9):746–749. doi:10.1136/bjsm.2007.039545 ; PMID 18184750. Sustenta: en INSERCIONAL, excéntrico **bajando el talón solo hasta el nivel del suelo (sin cargar en dorsiflexión)** para evitar la compresión; **3 × 15, dos veces/día, 12 semanas**; ~**67 %** con resultado favorable. **Piloto sin grupo control** (un ensayo posterior halló el excéntrico inferior a las ondas de choque en insercional). (B — piloto)
+- Rabusin CL, Menz HB, McClelland JA, et al. **Efficacy of heel lifts versus calf muscle eccentric exercise for mid-portion Achilles tendinopathy (HEALTHY): a randomised trial.** Br J Sports Med. 2021;55(9):486–492. PMID 32988930. **Cifras verificadas:** 100 participantes (52 F, 48 M, edad 45.9±9.4); alzas (n=50) vs excéntrico (n=50); a 12 semanas la diferencia ajustada favoreció a las **alzas por 9.6 puntos VISA-A (IC 95 % 1.8–17.4; p=0.016)**, **justo por debajo** de la DMCI preespecificada de 10; VISA-A 83.0 (alzas) vs 70.7 (excéntrico); mejor adherencia con alzas (91 % vs 60 %). Respalda las alzas como **coadyuvante**, no superioridad establecida; la **guía 2024 no emite recomendación** sobre alzas por evidencia contradictoria. (A/B — ECA de calidad moderada, unicéntrico, sin cegamiento)
+- Krogh TP, Jensen TT, Madsen MN, Fredberg U. **An Isometric and Functionally Based 4-Stage Progressive Loading Program in Achilles Tendinopathy: A 12-Month Pilot Study.** Transl Sports Med. 2022;2022:6268590. PMID **38655172** (verificado; indexado tardíamente) ; PMC11022783 ; doi:10.1155/2022/6268590. Sustenta: programa domiciliario de **4 etapas** (isométrico → carga progresiva → función → retorno) factible y seguro en **porción media** en pacientes que **fallaron a excéntrico/HSR**; mejora de VISA-A. **Piloto no controlado, ~10 pacientes** (factibilidad/seguridad, no eficacia). (B — piloto) — base del encuadre por etapas, no de cifras.
+- Hébert-Losier K, et al. **Updated reliability and normative values for the standing heel-rise test in healthy adults.** Physiotherapy. 2017. PMID 28886865. Sustenta: valores normativos de la elevación de talón a la fatiga (mediana ~24 hombres / ~21 mujeres sobre plano inclinado; una revisión de normas reporta ~28.7 reps en <40 años y ~11.8 en >60 años); dependen de edad/sexo/protocolo. Base del "~20–30 reps orientativo" como **referencia, no corte de alta**. (B — normativo)
+- van der Vlist AC, Winters M, Weir A, et al. **Which treatment is most effective for patients with Achilles tendinopathy? A living systematic review with network meta-analysis.** Br J Sports Med. 2021;55(5):249–256. PMID 32522732. Sustenta: 29 ECA (76 % alto riesgo de sesgo); **sin diferencia clínicamente relevante entre tratamientos activos** a 3 y 12 meses; **no "esperar y ver"**; empezar con un **programa de ejercicio del tríceps sural**. (A — SR/NMA, certeza baja de los incluidos)
+- **Lesión de la unión miotendinosa del gemelo ("tennis leg") y diferencial del dolor de pantorrilla** (literatura clínica y radiológica de consulta: revisiones de "tennis leg"/desgarro del gemelo medial; StatPearls; revisión state-of-the-art). Sustenta: cuadro **agudo** (chasquido, dolor y hematoma en pantorrilla medial; mecanismo rodilla extendida + dorsiflexión), **ecografía ± Doppler de primera línea**, diagnóstico **principalmente clínico que debe excluir sistemáticamente la rotura del Aquiles y la TVP**; ni un Thompson normal ni la elevación parcial de talón descartan por sí solos una rotura o una TVP. **Se RETIRA la prevalencia numérica de coexistencia de TVP** por no estar verificada a texto completo (la literatura reporta que puede coexistir; cifra no fijada). Caracteriza la ruta proximal/MTJ como diferencial de **lesión muscular**, no tendinopatía. (B/C — razonamiento clínico, no ensayo)
+- Protocolo HSR Aquiles v2 (documento interno de la clínica, panel interdisciplinario) — fuente del **arsenal por modalidad**, el **bloque de movilidad**, las **reglas de estiramiento por porción**, la **progresión de pliometría por niveles** y la tabla maestra de carga. Material de trabajo interno, **no publicación primaria**; sus cifras finas están marcadas [verificar] o declaradas propuesta local. (D — propuesta local, base para discusión)
+
+#### Nota interna (oculta del lector) — aportes, diff, correcciones Rev.02 y pendientes
+
+**Qué se corrigió/amplió en Rev.02 (y de dónde):**
+- **Puerta de seguridad clínica (NUEVA, T01):** 5 categorías (tendinopatía · lesión aguda/desgarro parcial · rotura completa/avulsión · postquirúrgico · otra/duda) + 3 niveles de actuación (emergencia / derivar el mismo día / reevaluar-ajustar). Cierra el vacío principal del candidato previo: el **desgarro parcial** confirmado y autorizado a conservador lleva **restricciones individualizadas del equipo tratante, NO las fases del tendón intacto**; EVA baja no autoriza carga; prueba negativa aislada no descarta; sin pruebas de carga/salto ante sospecha de rotura/compromiso; sin Homans.
+- **Ruta proximal/MTJ CORREGIDA (orden §3):** (a) **se RETIRÓ la prevalencia "~5–20 %" de TVP** (no verificada a texto completo; la literatura confirma coexistencia pero sin cifra fijada en este entorno); (b) **Thompson normal y elevación parcial de talón ya NO se presentan como descarte aislado** de rotura — explícitamente no descartan; (c) se añadió el mecanismo (rodilla extendida + dorsiflexión), eco ± Doppler de primera línea y "excluir sistemáticamente rotura del Aquiles y TVP".
+- **Semáforo (T02):** se AÑADIÓ la fila **ESTADO DESCONOCIDO** (si no se conoce la respuesta a 24 h → no verde, no progresar). El resto del semáforo del área ya era orientativo con rigidez matutina rectora; no se tocó.
+- **HSR Beyer 2015 VERIFICADO (orden §3):** series **3 (sem 1–3) → 4 (sem 4–12)**, 15RM→12→10→8→6RM, ~3 s/rep, **descanso 2 min/series y 5 min/ejercicios**, **3×/sem**, porción media. Se separó el esquema publicado de la adaptación clínica Sinergia; se resolvió el "[verificar] 3–4 series" (es 3→4) y la frecuencia (3×/sem confirmada).
+- **Agentes — ajustes 2024 (orden §3, scope §5):** primer autor corregido a **Chimenti 2024** (no Martin), páginas CPG1–CPG32. Verificado: **láser grado C "no usar"**, **US aislado "no usar" → RETIRAR "US para edema"**, **vendaje elástico "puede usarse"** (letra del grado no legible a texto completo [verificar]; **no** se afirma "grado E"), **ESWT fuera de alcance**, **alzas sin recomendación 2024 por evidencia contradictoria** (Rabusin cifras verificadas), **iontoforesis con dexametasona grado B (aguda)** anotada para Carlos (fuera del arsenal). Añadida la columna **Nivel (T05)** (4 niveles). **NO se modificó seguridadClinica ni la biblioteca de agentes; NO se levantó ningún veto.**
+- **Criterios de retorno — dimensiones objetivas (orden §3, T04):** capacidad/altura/repeticiones de elevación de talón (normas Hébert-Losier 2017, apps de trabajo/altura), calidad del movimiento, fuerza (sin LSI 90 % universal), tolerancia a marcha e impacto, respuesta a 24 h/rigidez matutina; medición objetiva/derivación para deporte.
+- **Arsenal / palanca / pliometría:** conservados del candidato previo; resueltos sus [verificar]: Alfredson (2×/día, 7 días/sem, 12 sem) y Jonsson (3×15, 2×/día, 12 sem, ~67 %) confirmados; "~20+ reps" reencuadrado como normativo orientativo (Hébert-Losier); Demangeot issue 59(19) confirmado y "70–90 % 1RM" dejado como no confirmado/no trasladable a % clínico; volúmenes de pliometría nivel 4 declarados **propuesta local orientativa (D), sin cifra universal**; hop test = orientativo, no corte de alta.
+- **Referencia 2018 "eccentric training is not for everyone":** el candidato previo la re-listaba con autoría vaga y el área base la atribuye a "Chimenti RL, et al." — **ambas son erróneas**. La autoría verificada es **Cook JL, Stasinopoulos D, Brismée J-M. J Man Manip Ther. 2018;26(3):119–122; doi:10.1080/10669817.2018.1470302; PMID 30042626; PMC6055959.** Para no duplicar, **se eliminó del candidato** y se deja la corrección anotada aquí para que Carlos **corrija la cita en el área base** (sin editar la base desde este candidato).
+
+**Diff vs el área existente:** solo se **AMPLÍA/CORRIGE con subsecciones nuevas**. Única modificación a contenido vigente: **añadir una fila** a la tabla de presentaciones (proximal/MTJ), conservando las 3 filas existentes verbatim, y **añadir** la fila ESTADO DESCONOCIDO al semáforo. Todo lo demás son subsecciones nuevas insertadas por los comentarios de anclaje. La **ruta de rotura/reparación se deja INTACTA**: se auditó y **no se halló defecto de seguridad** (protección temprana, sin estiramiento/dorsiflexión forzada, unilateral por criterios + autorización y no por fecha, banderas de infección/re-rotura, mando del equipo tratante). Los ajustes de agentes se presentan como **candidato**, no aplicados.
+
+**Pendientes / decisiones para Carlos:**
+1. Confirmar la Puerta de seguridad (5 categorías / 3 niveles) y el manejo del desgarro **parcial** (restricciones individualizadas del equipo tratante, no fases del tendón intacto).
+2. Confirmar la fila proximal/MTJ sin prevalencia de TVP; validar la redacción del diferencial y la exclusión sistemática de rotura/TVP.
+3. Decidir si se integran los **ajustes de agentes 2024** a la matriz del área (sobre todo retirar "US para edema", láser grado C, vendaje elástico "puede usarse"); **verificar a texto completo las letras de grado exactas** de la guía 2024 (doi:10.2519/jospt.2024.0302). ¿Incorporar la iontoforesis con dexametasona (grado B, aguda) al arsenal? — hoy no la tiene la clínica.
+4. Confirmar en el área base la **autoría corregida** de la referencia 2018 (Cook JL, Stasinopoulos D, Brismée J-M, PMID 30042626).
+5. Validar los **volúmenes de pliometría nivel 4** (propuesta local, sin cifra universal) y confirmar que no se use el hop/LSI 90 % como corte de alta.
+6. Confirmar el **carácter de MENÚ** de todo el arsenal (no acumulativo) y la política de porción (insercional sin déficit/estiramiento inicial; reintroducción por criterios).
+
+**AUTO-REVISIÓN Rev.02: hecha; verificaciones aplicadas:** (a) referencias verificadas por WebSearch (identidad, no texto completo): Beyer 2015 (esquema de series resuelto), CPG 2024 (Chimenti, láser C, US contra, kinesio "puede usarse", alzas sin recomendación, ESWT fuera), Pringels 2025 (BJSM 59:640–650, baja compresión superior), Demangeot 2025 (59(19)), Jonsson 2008 (floor-level, 67 %), Rabusin 2021 (9.6 pts VISA-A), Krogh 2022 (PMID 38655172, ~10 pac), Hébert-Losier 2017 (normas de heel-rise), Cook 2018 (autoría corregida); (b) **se resolvieron los `[verificar]`**: series HSR 3→4 (resuelto), frecuencia 3×/sem (resuelto), issue Demangeot (resuelto), PMID Krogh (resuelto), Alfredson/Jonsson frecuencia (resueltas), "~20+" reps (reencuadrado normativo), cifras Rabusin (resueltas); **quedan marcados como no verificados a texto completo** (declarados, no ocultos): las letras de grado finas del CPG 2024 (vendaje/US), "70–90 % 1RM" de Demangeot (no trasladado a % clínico), tamaños de efecto de Pringels, n exacto de Pringels/Krogh; **se ELIMINÓ** la prevalencia de TVP del "tennis leg"; (c) seguridad T01: puerta de seguridad con desgarro parcial = restricciones individualizadas, no fases del intacto; EVA baja no autoriza; prueba negativa aislada no descarta; sin Homans; sin pruebas de carga/salto ante sospecha; 3 niveles de actuación; (d) T02 semáforo con ESTADO DESCONOCIDO; banderas rojas prevalecen; (e) T03 dosis con nombre/objetivo/fase/posición/rango/series/reps/tempo/intensidad/descanso/frecuencia/criterios; EVA/RPE/RIR/RM/Fuerza Sinergia separados, sin equivalencias falsas; HSR no impuesto 15→6 a insercional/rotura; (f) T04 arsenal = MENÚ no acumulativo, carga total, niveles de retorno, sin LSI 90 % universal; (g) T05 agentes en 4 niveles, vetos intactos, sin dosis sin evidencia, US-para-edema retirado; (h) T06 grados A/B/C/D explícitos y "solo resumen" declarado; (i) ruta de rotura/reparación INTACTA; Fuerza Sinergia 0–10 sin alterar; Fuentes y esta nota bajo `### Fuentes` (se ocultan); sin HTML inventado.
+
+#### Rev.03 — DELTAS aplicados sobre Rev.02 (cierre Master Senior)
+
+Rev.02 ya había resuelto la mayor parte del §4 de H01 (diferenciación de presentaciones, puerta de seguridad, ruta MTJ, semáforo con estado desconocido, HSR Beyer verificado, pliometría, criterios de retorno, agentes en 4 niveles con US-para-edema retirado). En Rev.03 se aplicaron **solo los deltas** siguientes, sin reescribir lo bueno y conservando el molde:
+
+1. **Pringels 2025 — cita y caveat completados (§4-3):** issue añadido → **BJSM 2025;59(9):640–650**; registro **NCT05456620**; la intervención de **baja compresión** se detalla en sus **3 componentes** (limitar dorsiflexión · no estirar gastrocnemio · alza/talonera); **CAVEAT explícito: población insercional CRÓNICA (>3 meses) — NO extrapolar a tendinopatía AGUDA** (se suma al "no a rotura/reparación" que ya estaba). Replicado en la fila "Insercional" de presentaciones y en la fila "Alzas/taloneras" de agentes.
+2. **Agentes — grados resueltos por la orden de Carlos (§4-4):** **LLLT grado C EN CONTRA** en porción media (ya estaba; se precisó "en porción media") · **US terapéutico aislado grado C EN CONTRA** (antes sin letra → ahora **grado C**) · **vendaje elástico y rígido grado E, condicionado** ("puede usarse"; antes el grado estaba [verificar] y se evitaba afirmar "E" → ahora se adopta la letra **E** que dio Carlos, aclarando que es la letra de la guía JOSPT, **NO** el nivel interno Sinergia A/B/C/D) · **iontoforesis con dexametasona grado B (aguda)**, decisión Sinergia = NO incorporarla (sin cambio). Se añadió nota de **NO extrapolar estas recomendaciones de porción media a la insercional**.
+3. **Insercional ≠ porción media (§4-1):** reforzada la no-extrapolación del trabajo en dorsiflexión profunda (ya presente en el arsenal y la regla de porción); Pringels da el respaldo de baja compresión **solo** en insercional crónica.
+4. **Progresiones rodilla extendida/flexionada, unilateral, retorno (§4-2):** se hizo **explícito** en el menú de gimnasio que **rodilla extendida entrena el gastrocnemio y rodilla flexionada (~90°, sóleo sentado) entrena el sóleo → progresar AMBAS posiciones**; unilateral y retorno deportivo por criterios ya estaban (Alfredson recta+flexionada, unilateral en escalones, pliometría por niveles, criterios de retorno objetivos).
+5. **Semáforo final (transversal):** recordatorio de las bandas del modelo institucional final (Verde 0–3 · Amarillo >3 a 5 · Rojo >5 · Desconocido) en la sección T02; se propone alinear la **tabla BASE** del área (amarillo "4–5/10" → ">3 a 5/10" + fila Desconocido) vía `base_patches/H01.md`.
+6. **Base patches (autorizados §0/§1):** (a) semáforo base de Aquiles alineado al modelo final; (b) corrección de autoría/tipo de la referencia 2018 "eccentric training is not for everyone" (NO Chimenti RL; es **editorial de Cook JL, Stasinopoulos D, Brismée JM, J Man Manip Ther. 2018;26(3):119–122, PMID 30042626**). Ambos documentados en `base_patches/H01.md` (propuestos, **NO aplicados** al repo).
+
+**Rutas de rotura/reparación quirúrgica: INTACTAS** (rutas independientes, no se tocaron). **No se levantó ningún veto; seguridadClinica y biblioteca central de agentes físicos sin tocar.** Verificación §6: identidad por **resumen** (texto completo de las CPG no abierto, host bloqueado); los grados C/E/B se adoptan **de la orden de Carlos** y quedan marcados así.
+
 ## 🦶 PIE (no traumático) — tibial posterior, peroneos, Morton, hallux
 
 > **Alcance y uso.** Documento de referencia clínica para la biblioteca de la clínica. **Complementa** la sección de tobillo (esguince lateral, lesión sindesmal, reconstrucción de Broström, tendinopatía aquílea); aquí se cubre la **patología del pie no traumática / por sobreuso**, con foco en la **fasciopatía plantar** (muy frecuente, ~65 pacientes). La carga del tríceps sural solo se referencia (ver sección de Aquiles del documento de tobillo).
@@ -8935,74 +12096,678 @@ No autogenerar hallazgos ni tratamientos. Antes de la sesión, confirmar present
 
 > **Aplican las reglas de oro del inicio** (la carga es el motor · criterios > calendario). Lo **específico del pie** (patología mayormente tendinopática/por sobreuso):
 
-- **Monitoreo del dolor transversal (semáforo tipo Silbernagel).** Regla práctica usada en tendinopatías y aplicable aquí:
-  - **Verde (seguir):** dolor durante el ejercicio ≤3/10 **y** sin empeorar a las 24 h (rigidez/dolor del primer paso de la mañana igual o mejor que la semana previa).
-  - **Ámbar (con calma):** dolor 4-5/10 o ligero aumento que cede en 24 h → mantener carga, no progresar.
-  - **Rojo (bajar y reevaluar):** dolor >5/10, o dolor matutino peor 3 días seguidos, o dolor nocturno/en reposo → reducir carga y descartar bandera roja.
-  La **"regla de las 24 h"** (el síntoma vuelve a su basal a la mañana siguiente) es el termómetro más útil en carga del pie [verificar: umbrales exactos 2/3/4-10 varían entre fuentes, no hay ensayo validado del umbral].
+- **Monitoreo del dolor transversal (semáforo tipo Silbernagel) — política institucional conservadora.** Regla práctica usada en tendinopatías y aplicable aquí:
+  - **Verde (seguir):** dolor durante el ejercicio 0–3/10 **y** sin empeorar a las 24 h (rigidez/dolor del primer paso de la mañana igual o mejor que la semana previa) → continuar según tolerancia y criterios clínicos.
+  - **Ámbar (con calma):** dolor >3 hasta 5/10 o ligero aumento que cede en 24 h → mantener carga, no progresar; reevaluar y ajustar carga/rango/volumen/intensidad.
+  - **Rojo (interrumpir y reevaluar):** dolor >5/10, o dolor matutino peor 3 días seguidos, o dolor nocturno/en reposo → interrumpir la actividad provocadora, reducir carga y descartar bandera roja.
+  - **Desconocido (información insuficiente):** si no se conoce la respuesta a 24 h → **no autorizar progresión** sin valoración.
+  La **"regla de las 24 h"** (el síntoma vuelve a su basal a la mañana siguiente) es el termómetro más útil en carga del pie y **forma parte de la decisión**. Estos cortes son una **política institucional conservadora, NO un umbral universal científicamente validado para todos los tendones** (los umbrales varían entre fuentes y no hay ensayo que valide un punto de corte único). Una **EVA baja NUNCA** permite ignorar una **bandera roja**, una **sospecha de rotura** o un **déficit funcional importante** (ver §8 del área).
 - **Individualizar** por edad, peso corporal, ocupación (bipedestación prolongada), deporte/gesto, calzado, comorbilidades (diabetes, artropatía inflamatoria) y estado del tejido.
 
 ---
 
-### 2. Tendinopatía del tibial posterior (disfunción del tibial posterior / pie plano adquirido del adulto, PPAA)
+### 2. Tendinopatía / disfunción del tibial posterior — pie plano adquirido del adulto (PPAA) / deformidad progresiva en colapso del pie (PCFD)
+
+**No** es prescripción automática ni autorización por fecha. Adultos. Aquí el **eje del tratamiento son dos cosas juntas** — la **carga/ejercicio graduado** del tibial posterior y de la cadena **y la ortesis que descarga el tendón y sostiene el arco**; los agentes físicos solo acompañan. La progresión se rige por **CRITERIOS, no por calendario**.
+
+**Nomenclatura (son nombres distintos, no sinónimos).** El cuadro se ha llamado *disfunción del tendón tibial posterior (PTTD)*, *pie plano adquirido del adulto (PPAA)* y, en términos anatómicos clásicos, *pes planovalgus*; el **consenso internacional de 2020 renombró el cuadro con deformidad como deformidad progresiva en colapso del pie (Progressive Collapsing Foot Deformity, PCFD)** y propuso una clasificación nueva (ver 2.1). **No se usan como sinónimos:** una **tenosinovitis / tendinopatía del tibial posterior SIN deformidad** (tendón competente, arco conservado) **no es lo mismo** que un **colapso del arco con deformidad establecida (PPAA/PCFD)** — son puntos de un mismo *continuo* clínico, pero cada etiqueta implica distinta expectativa, distinta ruta y distinto manejo; no se mezclan en una misma frase ni se tratan igual. Se conservan ambos lenguajes (histórico y moderno) identificados por separado. Lo PRIMERO es ubicar en qué punto está el cuadro, porque cambia por completo la expectativa y la ruta: **tendinopatía/tenosinovitis con tendón todavía competente y pie flexible** (lo que mejor responde) es distinto de **disfunción con deformidad flexible/reductible** (el estadio clave del fisio) y, sobre todo, de **deformidad RÍGIDA/fija** (avanzada), que es **ruta de valoración ortopédica/quirúrgica donde manda el equipo tratante** y donde el conservador solo acomoda, no corrige. **No existe un protocolo de carga tipo HSR validado para el tibial posterior**: la carga es **graduada e individualizada**, apoyada en ejercicio resistido progresivo (con énfasis excéntrico) + ortesis; **no se traslada** como demostrado el bloque HSR del Aquiles.
+
+**Puerta de seguridad clínica (antes de elegir cualquier ejercicio/dosis).** Diferenciar: (1) **tendinopatía/disfunción compatible, pie flexible, sin señales de alarma** → cargar graduado; (2) **pérdida súbita de inversión/arco o sospecha de rotura del tendón** → no provocar, derivar; (3) **deformidad rígida/fija o de progresión rápida** → valoración ortopédica (no "corregir" con ejercicio); (4) **postquirúrgico** → manda el equipo tratante (rango, apoyo, resistencia, estiramiento, tiempos); (5) **otra patología que exige valoración/derivación** → artropatía inflamatoria, túnel del tarso (nervio tibial), fractura por estrés, **pie diabético/neuropático con aumento de temperatura, edema y/o enrojecimiento (sospecha de Charcot; basta uno de los signos, no requiere los tres)**, compromiso neurovascular o TVP. Una EVA baja **no** autoriza cargar el tendón; una prueba clínica negativa aislada **no** descarta lesión importante (ver 2.9).
 
 > **📋 Encuadre**
 >
-> **🎯 Indicaciones:** Insuficiencia del tibial posterior con pérdida del arco longitudinal medial / pie plano adquirido del adulto (clasificación Johnson y Strom). El conservador es más eficaz en estadios I–II (deformidad flexible); el estadio II es el clave para el fisio.
+> **🎯 Indicaciones:** Dolor/insuficiencia del tibial posterior con o sin pérdida del arco longitudinal medial (PPAA/PCFD). El manejo conservador rinde en **deformidad flexible/reductible** (Johnson–Strom I–II; PCFD *flexible*, estadio 1); el **estadio II flexible es el escenario clave del fisio**. En el estadio I (tendón doloroso, sin deformidad) es una tendinopatía de carga graduada.
 >
-> **⛔ Contraindicaciones / cuándo derivar:** Deformidad RÍGIDA (estadio III–IV, suelen ser quirúrgicos), fracaso de 3–6 meses de conservador bien hecho, dolor incapacitante persistente o colapso progresivo del arco → valoración de cirugía ortopédica.
+> **⛔ Cuándo NO / derivar:** Deformidad **RÍGIDA/fija** (Johnson–Strom III–IV; PCFD *rígida*, estadio 2) o **valgo/inestabilidad del tobillo** (clase E del PCFD) → valoración ortopédica (suelen ser quirúrgicos); fracaso de 3–6 meses de conservador bien hecho; dolor incapacitante persistente; **colapso del arco que progresa**. **Pie neuropático con aumento de temperatura, edema y/o enrojecimiento (con o sin dolor, aunque no estén los tres signos a la vez) → Charcot hasta demostrar lo contrario: suspender carga y derivar urgente el MISMO día, sin esperar radiografía** (ver 2.9). La **reconstrucción quirúrgica es ruta aparte**: carga, apoyo, inmovilización y tiempos los define el **equipo tratante**.
 >
-> **⚠️ Precauciones:** No cargar en valgo sin soporte; evitar impacto repetitivo en fase irritable. Ortesis (soporte de arco medial / AFO corta) más eficaz mientras la deformidad es flexible. Fortalecimiento excéntrico/progresivo del tibial posterior y control del arco; progresar por criterios (heel-rise unipodal controlado, sin flare a 24 h). Agentes físicos según `seguridadClinica`.
+> **⚠️ Precauciones:** No dejar cargar en valgo/pronación colapsada **sin soporte**; evitar impacto repetitivo en fase irritable; la **ortesis rinde más mientras la deformidad es flexible**. Estirar el gastrocnemio solo si hay equino y **con el arco sostenido** (no sobre el pie colapsado). En **diabético con neuropatía**, inspección del pie, precaución con agentes térmicos y vigilancia de Charcot (ver 2.8–2.9). La **elevación de talón unipodal que invierte el talón** es un objetivo de capacidad y un criterio de PROGRESIÓN, **no un requisito universal de alta**: en deformidad crónica puede no recuperarse del todo y la meta razonable es mejorar marcha, dolor, tolerancia de apoyo y autonomía (con o sin ortesis).
 
-#### 2.1 Concepto y estadios
-Insuficiencia progresiva del tibial posterior → pérdida del arco longitudinal medial, retropié en valgo y antepié en abducción. Clasificación de referencia: **Johnson y Strom (1989)**, con el **Estadio IV de Myerson (1996)**. Terminología moderna propone "tendinopatía del tibial posterior" para estadios iniciales.
-- **Estadio I:** tendón intacto pero doloroso/engrosado, **sin deformidad**, pie aún móvil. Dolor/edema posteromedial.
-- **Estadio II:** elongación/disfunción del tendón, **deformidad flexible** (reductible), "too many toes", heel-rise unipodal débil o imposible. **Es el estadio clave para el fisio.**
-- **Estadio III:** deformidad **rígida/fija**, cambios degenerativos subtalares.
-- **Estadio IV:** valgo del tobillo por insuficiencia del ligamento deltoideo.
-> **Regla de oro:** el tratamiento conservador es más eficaz en **estadios I-II (deformidad flexible)**; III-IV suelen ser quirúrgicos.
+#### 2.1 Primero — tendinopatía vs disfunción con deformidad; clasificación histórica (Johnson–Strom) y moderna (PCFD 2020); qué proteger
 
-#### 2.2 Evaluación
-- **Single-leg heel rise** (ver 7): incapacidad de elevar el talón unipodal, o sin inversión del retropié al elevarse → sugiere disfunción.
-- **Signo "too many toes"** (demasiados dedos): visto por detrás, se ven **>1.5-2 dedos** laterales por abducción del antepié/valgo del retropié.
-- Palpación/dolor a lo largo del trayecto posteromedial (maléolo medial → navicular).
-- Fuerza de inversión resistida (en flexión plantar) dolorosa/débil.
+El tibial posterior **sostiene el arco longitudinal medial y frena (de forma excéntrica) la pronación** en cada paso; también invierte y plantiflexiona. Cuando falla, el arco cae: aparece el **colapso del pie del adulto** con **valgo del retropié**, **abducción del antepié** (signo de "demasiados dedos" / *too many toes* visto por detrás) e **incapacidad de hacer el heel-rise unipodal o de invertir el talón al elevarse**. Por eso la dirección terapéutica es **cargar el tendón en inversión/control del arco y frenar el valgo**, mientras que el agravante es la **bipedestación/impacto en pronación-valgo colapsada sin soporte**.
 
-#### 2.3 Manejo conservador (estadios I-II) — por fases/criterios
-**Fase 1 — Descarga y control** *(irritable)*
-- **Metas:** bajar carga del tendón, soportar el arco.
-- **Qué SÍ:** **ortesis** (plantilla con soporte de arco medial / cuña, u **ortesis tobillo-pie articulada corta** en casos más marcados — la ortesis es más eficaz mientras la deformidad es flexible); modificación de actividad; control de dolor.
-- **Qué NO:** cargar en valgo sin soporte; impacto repetitivo.
+**Tensión vs irritación por polea (qué proteger).** El tibial posterior se carga sobre todo en **TENSIÓN** (inversión resistida, control excéntrico de la pronación, sostén del arco) → esa es la carga terapéutica. A diferencia del Aquiles insercional, no hay una "compresión contra hueso" clásica; sí hay una **zona retromaleolar** donde el tendón gira detrás del maléolo medial (efecto polea): la **pronación/eversión forzada y repetida en carga** irrita ese trayecto posteromedial. *(Razonamiento mecánico, propuesta local D: el componente de fricción/compresión retromaleolar es un modelo plausible, no un dato medido; la implicación práctica es segura.)* Mensaje práctico: **soportar el arco (ortesis) para descargar el trabajo del tendón** y cargarlo en **inversión/supinación leve**, no en el colapso.
 
-**Fase 2 — Carga progresiva** *(dolor controlado)*
-- **Qué SÍ:** fortalecimiento **excéntrico/progresivo del tibial posterior** (inversión resistida con banda en flexión plantar), elevaciones de talón progresando a unipodal, control del arco e intrínsecos, equilibrio/propiocepción. El protocolo no-operatorio de referencia (**Alvarez et al., 2006**) combinó ortesis + **ejercicio de alta repetición agresivo**, con éxito elevado en estadios I-II (~89%, ~11% requirió cirugía) [verificar cifras].
-- **Criterio de avance:** heel-rise unipodal posible y controlado, sin flare a 24 h.
+**Dos sistemas de clasificación — identifícalos, no los mezcles.** El fisio verá en informes la **estadificación histórica de Johnson–Strom** (y el estadio IV de Myerson) y, cada vez más, la **clasificación de consenso PCFD 2020**. Son esquemas distintos: no se combinan en una misma etiqueta.
 
-**Fase 3 — Función/retorno:** reintroducir marcha prolongada, impacto y gesto deportivo por dosis; mantener ortesis según necesidad.
+**(A) Johnson–Strom 1989 (3 estadios) + estadio IV de Myerson — estadificación clínica histórica, lineal:** *(el estadio IV lo describió Myerson en su Instructional Course Lecture de la AAOS; se cita como 1996 —año de la lectura— o 1997 —año del volumen indexado, Instr Course Lect 1997;46:393–405, PMID 9143981—; el año exacto no cambia la conducta.)*
 
-#### 2.4 Criterios de derivación
-Deformidad **rígida** (estadio III-IV), fracaso de 3-6 meses de manejo conservador bien hecho, dolor incapacitante persistente, o colapso progresivo del arco → **valoración de cirugía ortopédica**.
+| Estadio | Qué es y qué CAMBIA en el manejo | Ruta |
+|---|---|---|
+| **I — tenosinovitis / tendinopatía, sin deformidad** | Tendón **intacto** pero doloroso/engrosado; arco conservado, pie móvil; dolor/edema posteromedial. Heel-rise unipodal suele ser posible. | **Tendinopatía de carga graduada** + ortesis de soporte si ayuda. Buen pronóstico. |
+| **II — disfunción con deformidad FLEXIBLE (reductible)** | Tendón elongado/insuficiente; pie plano **pasivamente corregible**; "too many toes"; **heel-rise unipodal débil o imposible / sin inversión del talón**. **Estadio clave del fisio.** | Conservador intensivo: **ortesis + carga progresiva**; meta realista = mejorar dolor/función y frenar progresión (la deformidad puede no revertir del todo). |
+| **III — deformidad RÍGIDA/fija** | Pie plano **no reductible**, cambios degenerativos subtalares. El conservador **acomoda** (no corrige). | **Derivar a ortopedia**; suele ser quirúrgico. Fisio = confort/ortesis acomodativa. |
+| **IV — valgo del tobillo (insuficiencia del ligamento deltoideo)** | Se suma báscula en valgo del astrágalo en la mortaja + degeneración tibiotalar. (Añadido por **Myerson**, Instr Course Lect 1997 / lectura AAOS 1996; Johnson–Strom ya lo insinuaban.) | **Derivar**; AFO/bota moldeada o cirugía según equipo tratante. |
 
----
+**(B) PCFD 2020 (Myerson et al., consenso) — clasificación moderna, NO lineal:** renombra el cuadro a **PCFD** y lo describe como una **deformidad tridimensional** que combina elementos variables. Tiene **2 estadios** (según la flexibilidad) y **5 clases combinables** (según los componentes de deformidad presentes). No asume que el pie progrese de un estadio fijo al siguiente.
 
-### 3. Tendinopatía de los peroneos (breve)
+| Eje | Opciones |
+|---|---|
+| **Estadio (flexibilidad)** | **1 — flexible/reductible** · **2 — rígido/fijo** |
+| **Clases (componentes, combinables)** | **A** valgo del retropié · **B** abducción del mediopié/antepié · **C** varo/supinación del antepié o inestabilidad de la columna medial · **D** subluxación periastragalina (peritalar) · **E** inestabilidad/valgo del tobillo (insuficiencia del deltoideo) |
+
+Un paciente se etiqueta combinando estadio + clases (p. ej. *1AB* = flexible con valgo del retropié y abducción del antepié; *2AE* = rígido con valgo del tobillo). *(Definiciones exactas del consenso 2020 — grado C, consenso; identidad verificada por PubMed, texto completo no leído.)*
+
+**Cómo se relacionan (orientativo, no equivalencia estricta):** flexible/reductible ≈ Johnson–Strom **I–II** ≈ PCFD **estadio 1**; rígido/fijo ≈ Johnson–Strom **III** ≈ PCFD **estadio 2**; valgo del tobillo (antiguo **IV** de Myerson) ≈ PCFD **clase E**. Lo que decide la ruta del fisio es la **flexibilidad** (reductible → se carga y progresa; fija → se acomoda y se deriva), no la etiqueta del sistema.
+
+> **Regla de oro:** el conservador es más eficaz en **deformidad FLEXIBLE** (Johnson–Strom I–II / PCFD estadio 1); **rígida/fija o con valgo del tobillo → valoración ortopédica/quirúrgica**. Distinguir siempre **tendinopatía/deformidad flexible** (se carga y se progresa) de **deformidad fija** (se acomoda y se deriva).
+
+**Diferenciar de otros cuadros antes de cargar:**
+- **Túnel del tarso / atrapamiento del nervio tibial posterior** — **es el NERVIO tibial, no el tendón tibial posterior**: quemazón, hormigueo o entumecimiento en la planta (a veces talón/dedos), dolor en reposo o nocturno, **signo de Tinel + sobre el túnel del tarso**, SIN el patrón de colapso del arco ni dolor a la inversión resistida aislada. Pueden coexistir. Síntomas **bilaterales** → sospechar polineuropatía; descartar radiculopatía L5/S1. No tratar como tendinopatía; derivar para estudio (electrodiagnóstico/imagen).
+- **Fascitis/fasciopatía plantar** (dolor plantar-medial, primer paso).
+- **Artropatía inflamatoria** (bilateral, multiarticular, rigidez matutina prolongada → reumatología).
+- **Fractura por estrés** (dolor focal con carga/impacto).
+- **Rotura del tibial posterior** (pérdida súbita de inversión/arco).
+- **Pie diabético/neuropático con aumento de temperatura, edema y/o enrojecimiento (con o sin dolor, aunque no estén los tres signos simultáneamente) → sospecha de neuroartropatía de Charcot** (y diferencial con celulitis, osteomielitis, TVP, gota, artritis séptica): **no cargar, no heel-rise, no agentes; derivar urgente, sin esperar radiografía** (ver 2.9).
+
+Ver también §8 del área (banderas rojas).
+
+#### 2.2 Evaluación y Fuerza Sinergia 0–10
+
+Explorar y registrar, como seguimiento (no como corte de alta): **flexibilidad de la deformidad** (reductible vs fija), **dolor**, **evolución del arco / "too many toes"**, **marcha**, **tolerancia del apoyo** (bipedestación, caminata, impacto), **inversión resistida**, **elevación de talón** (repeticiones, altura, inversión del talón), **capacidad funcional** y **necesidad de soporte/órtesis**.
+
+- **Single-leg heel rise** (ver §7 del área): contar repeticiones y observar si **el talón invierte** al elevarse; incapacidad o **ausencia de inversión** orienta a disfunción del tibial posterior. **Es un marcador de capacidad y un criterio de progresión, NO un requisito universal de alta** (ver 2.7).
+- **Signo "too many toes"** (visto por detrás): abducción del antepié / valgo del retropié; seguir su evolución.
+- **Palpación** del trayecto posteromedial (retromaleolar → navicular) y edema; **inversión resistida en flexión plantar** dolorosa/débil (posición que aísla mejor el tibial posterior del tibial anterior).
+- **Flexibilidad de la deformidad:** ¿el retropié en valgo **corrige pasivamente** (flexible = Johnson–Strom II / PCFD estadio 1) o está **fijo** (rígido = III / PCFD estadio 2)? Determina la ruta.
+- **Equino del gastrocnemio** (dorsiflexión limitada; test de estocada en carga, ver §7): factor que sobrecarga el arco; objetivo de tratamiento si está limitado.
+- **Tolerancia del apoyo y necesidad de ortesis:** cuánto tolera de pie/caminando con y sin soporte; es un dato de seguimiento que guía la ortesis.
+- **Inspección en diabético/neuropático:** sensibilidad protectora, temperatura comparada entre pies, piel/pulsos; ante aumento de temperatura, edema y/o enrojecimiento → ver 2.9 (Charcot).
+- **Seguimiento funcional:** usar un cuestionario (p. ej. **FFI** o **FAAM**) como **medida de evolución**, no como corte. *(Instrumento a elegir por la clínica y DMCI no fijada → se registra la evolución del propio paciente; propuesta institucional D.)*
+
+| Dominio (Fuerza Sinergia 0–10) | Registro |
+|---|---|
+| Tibial posterior | **Inversión resistida con el pie en flexión plantar**, por lado; referencia clínica válida = 10. No es MRC/Daniels ni dinamometría; no asumir contralateral sano. |
+| Plantiflexores (gastrocnemio/sóleo) | Elevación de talón: **nº de repeticiones, altura e inversión del talón** comparados con el lado sano **y en capacidad absoluta**; separar gastrocnemio (rodilla extendida) de sóleo (rodilla flexionada). |
+| Peroneos / tibial anterior / intrínsecos | Fuerza y control por lado; los intrínsecos sostienen el arco (short foot). |
+| Control del arco / retropié | Capacidad de mantener retropié neutro en apoyo y en elevación de talón; equilibrio unipodal. |
+| No evaluado | Registrar "no evaluado" + motivo si no hay test o posición autorizada. |
+
+#### 2.3 Ortesis y descarga del tendón (pieza central, no un simple adyuvante)
+
+La ortesis **descarga el tibial posterior y sostiene el arco**: es parte del manejo de carga, no un accesorio. **Rinde más mientras la deformidad es flexible (PCFD estadio 1 / Johnson–Strom I–II).**
+
+| Flexibilidad / estadio | Ortesis / soporte orientativo |
+|---|---|
+| Sin deformidad (JS I) | **Plantilla con soporte de arco medial / cuña medial** para descargar el tendón; calzado estable. |
+| Flexible (JS II / PCFD estadio 1) | Soporte más controlador (plantilla rígida de soporte del arco / tipo UCBL, o **ortesis tobillo-pie articulada corta** en casos marcados) para frenar el valgo mientras se carga; **más eficaz mientras es flexible**. |
+| Rígido / valgo del tobillo (JS III–IV / PCFD estadio 2, clase E) | **AFO / bota moldeada acomodativa** (confort, no corrección) y **derivar**; no esperar que corrija la deformidad fija. |
+
+- **Modificación de actividad, calzado** (estable, contrafuerte firme) y **control de peso corporal/carga ocupacional** (bipedestación prolongada) acompañan a la ortesis.
+- Evidencia **B/C**: la ortesis es base del conservador por consenso y series; el mayor beneficio aparece **combinada con ejercicio** (Kulig 2009 RCT; Alvarez 2006; ver Fuentes).
+
+#### 2.4 Semáforo del dolor — adaptado al tibial posterior
+
+Usa el **semáforo transversal del inicio del área** (tipo Silbernagel: dolor durante la carga que no crece y **vuelve a su basal en 24 h**, con la **rigidez/dolor del primer paso** como termómetro). Es **orientativo** y **manda el criterio cualitativo**; **las banderas rojas prevalecen sobre el color y sobre la EVA**. Adaptación propia del tibial posterior: además de la respuesta a 24 h, **vigilar que el arco/deformidad no progrese** y que el **heel-rise unipodal / "too many toes" no empeoren**. El semáforo guía la **carga del tendón en fase reactiva**; **no sustituye** la vigilancia de la **progresión de la deformidad** (eso manda derivar, no "subir o bajar un escalón").
+
+| Nivel | Decisión |
+|---|---|
+| VERDE 0–3/10 | Molestia leve **no creciente** durante la carga, con técnica/función conservadas, que cede en 24 h y **sin más rigidez matutina**; arco y heel-rise sin cambio adverso. Mantener o progresar **una sola variable** si cumple criterios. |
+| AMARILLO >3–5/10 | Molestia que tarda en irse o reacción leve a 24 h. **Reevaluar y ajustar** carga/rango/volumen/intensidad; **no subir**, repetir la semana y reevaluar la mañana siguiente. |
+| ROJO >5/10 | Dolor alto durante/después, **rigidez matutina que empeora** o síntoma >24 h → bajar un escalón de carga y reevaluar en 48–72 h. **Colapso del arco que avanza, deformidad que se vuelve rígida, dolor desproporcionado/en reposo, o pie neuropático con aumento de temperatura, edema y/o enrojecimiento → derivar, no esperar.** |
+| DESCONOCIDO | Información insuficiente o respuesta a 24 h no conocida: **no autorizar progresión** sin valoración; no clasificar como verde. |
+
+Cortes numéricos = propuesta conservadora **(D)**, no permiso automático por EVA; las banderas rojas mandan.
+
+#### 2.5 Manejo conservador por fases y criterios (deformidad flexible — JS I–II / PCFD estadio 1)
+
+_Menú de consulta: se eligen tareas por déficit, estadio e irritabilidad; **no** es una rutina acumulativa._ La carga es **graduada e individualizada** (no HSR validado en el tibial posterior); el eje es **ortesis + carga del tibial posterior en inversión con énfasis excéntrico + control del valgo + intrínsecos + equilibrio + cadena**.
+
+**Nota de dosificación (propuesta institucional, D):** no existe un protocolo de carga validado para el tibial posterior; **todas las cifras de series, repeticiones, tiempo de sostén, tempo y frecuencia de esta sección son propuesta institucional orientativa (D)**, no un protocolo demostrado. Se individualizan por irritabilidad, estadio, capacidad y respuesta a 24 h, y se validan con Carlos.
+
+**Fase 1 · Descarga y control (reactivo / irritable)**
+
+**Apoyo / carga:** Marcha con **ortesis/soporte del arco**; modular la carga provocadora (bipedestación prolongada, impacto, terreno irregular) sin reposo absoluto.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, estadio y criterios; no es una rutina acumulativa._
+>
+> **Descarga y soporte (base)**
+>
+> - **Ortesis + modificación de actividad** — Soporte de arco medial/cuña según estadio para descargar el tendón; bajar volumen de bipedestación/impacto. Base del manejo (ver 2.3). Dosificación individualizada.
+>
+> **Activación temprana sin provocar (tensión suave)**
+>
+> - **Isométrico de inversión (contra banda, pie en flexión plantar)** — Empujar el antepié hacia dentro contra una banda y **sostener** en rango sin dolor; intensidad submáxima. **Opción**, no obligatorio; **no se promete efecto analgésico** (evidencia mixta en tendón). Usar según respuesta a 24 h.
+>     - Series × tiempo: 4–5 × 30–45 s (orientativo, D)
+>     - Intensidad: esfuerzo submáximo individualizado (orientativo, D)
+>     - Frecuencia: diaria o días alternos
+> - **"Short foot" (arco corto)** — Acercar la cabeza del 1er metatarsiano hacia el talón **sin flexionar los dedos**, elevando el arco; activa los intrínsecos que sostienen el arco. Empezar sentado.
+>     - Series × repeticiones: 3 × 8–10 (sostén ~5 s) (orientativo, D)
+>     - Frecuencia: diaria
+> - **Control del retropié neutro en apoyo / equilibrio bipodal** — Aprender a sostener el retropié sin colapsar en valgo; base del control del valgo. Dosificación individualizada.
+>
+> **Capacidad de la cadena**
+>
+> - **Cadera / glúteo / core — mantenimiento** — Abductores y rotadores externos de cadera (controlan el valgo desde arriba) y tronco, sin provocar el tendón. Dosificación individualizada.
+>
+> **🚫 TODAVÍA NO**
+>
+> No cargar en valgo/pronación colapsada sin soporte. No impacto repetitivo (correr/saltar), ni bipedestación/caminatas largas provocadoras. No estirar agresivamente el gastrocnemio sobre el pie colapsado. No romper la regla del dolor matutino.
+
+- **Criterios para avanzar:** Dolor controlado en vida diaria con ortesis; isométrico/short foot tolerados sin aumento de rigidez matutina ni del arco; respuesta a 24 h estable.
+
+**Fase 2 · Carga progresiva (dolor controlado) — el núcleo del trabajo**
+
+**Apoyo / carga:** Marcha con ortesis; se añade carga resistida y de pie, respetando el semáforo y la inversión del talón al elevarse.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, estadio y criterios; no es una rutina acumulativa._
+>
+> **Fuerza del tibial posterior (inversión, énfasis excéntrico)**
+>
+> - **Inversión/aducción resistida con banda, control lento** — Pie en flexión plantar, llevar el antepié hacia dentro contra la banda y **regresar lento (excéntrico)**; es la tarea con mayor activación selectiva del tibial posterior frente a la elevación de talón o la supinación en cadena abierta (estudio de activación por RM, Kulig 2004). Progresar resistencia en escalones pequeños. El ejercicio resistido (con el excéntrico como el más reportado) añade sobre ortesis + estiramiento, **sin que la superioridad de una modalidad esté probada** (Kulig 2009 RCT; Ross 2018).
+>     - Tempo: ~3 s de regreso (excéntrico) (orientativo, D)
+>     - Series × repeticiones: 3 × 15 (alta repetición orientativa; progresar carga) (orientativo, D)
+>     - Frecuencia: diaria o días alternos (orientativo, D)
+> - **Elevación de talón bipodal → unipodal** — Elevarse de talones controlando que el **retropié invierta** (no caiga en valgo); **progresar a unipodal cuando el talón invierte al subir** y se tolera. Énfasis en la **bajada lenta**. En valgo marcado, iniciar con ligera inversión / pelota entre los tobillos para guiar la posición.
+>     - Tempo: bajada ~3 s (orientativo, D)
+>     - Series × repeticiones: 3 × 10–15 (orientativo, D)
+>     - Frecuencia: 3 veces/semana (orientativo, D)
+>
+> **Control del arco e intrínsecos**
+>
+> - **Short foot progresivo (sentado → de pie → unipodal)** — Sostener el arco activo en carga creciente; integrar con la elevación de talón y el equilibrio. Dosificación individualizada.
+>
+> **Control del valgo del retropié y equilibrio / propiocepción**
+>
+> - **Equilibrio unipodal con retropié neutro (progresar: firme → cojín → ojos cerrados)** — Entrenar el sostén del arco bajo inestabilidad; añadir gesto cuando lo tolere. Dosificación individualizada.
+>
+> **Cadena proximal**
+>
+> - **Fuerza de cadera/glúteo y rodilla** — Abducción/rotación externa de cadera y control de la rodilla para frenar el valgo desde arriba, según déficit.
+>     - Series × repeticiones: 2–3 × 8–12 (orientativo, D)
+>
+> **Movilidad (si procede)**
+>
+> - **Estiramiento del gastrocnemio solo si hay equino** — Rodilla extendida, **con el arco sostenido** (talón alineado, sin dejar colapsar el pie); suave, por tolerancia. No forzar sobre el colapso.
+>     - Series × tiempo: 3 × 30 s (orientativo, D)
+>
+> **🚫 TODAVÍA NO**
+>
+> No pasar a impacto/carrera/saltos todavía. No progresar a unipodal si el talón no invierte o si el arco colapsa al elevarse. No subir carga y volumen a la vez. No progresar si empeora la rigidez matutina o avanza la deformidad.
+
+- **Criterios para avanzar:** Mejoría de la **capacidad del tibial posterior** (elevación de talón más controlada, idealmente con inversión del talón) sin flare a 24 h; dolor mínimo en vida diaria; control del valgo en apoyo y equilibrio unipodal estables. *(La inversión del talón al elevarse es una meta de capacidad, no una condición obligatoria para avanzar si el resto mejora y no hay flare.)*
+
+**Fase 3 · Función y retorno**
+
+**Apoyo / carga:** Marcha normal; mantener la ortesis según necesidad y reintroducir carga funcional por dosis.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, estadio y criterios; no es una rutina acumulativa._
+>
+> **Reintroducción de carga funcional**
+>
+> - **Marcha prolongada, rampas y escaleras por dosis** — Subir tiempo/distancia antes que intensidad; vigilar la respuesta a 24 h y el arco. Dosificación individualizada.
+> - **Impacto y gesto deportivo gradual (si el objetivo lo requiere)** — Progresar **volumen antes que velocidad**; introducir trote y luego cambios de apoyo por tolerancia; **no imponer impacto a quien no lo necesita**. Dosificación individualizada.
+>
+> **Mantenimiento de fuerza y control**
+>
+> - **Fuerza del tibial posterior + control del valgo de mantenimiento** — Conservar la fuerza lograda (inversión resistida, elevación de talón) como base.
+>     - Series × repeticiones: 2–3 × 10–15 (orientativo, D)
+>     - Frecuencia: 2 veces/semana (orientativo, D)
+>
+> **🚫 TODAVÍA NO**
+>
+> No volver al impacto/deporte antes de cumplir los criterios de retorno. No abandonar la fuerza ni la ortesis en cuanto cede el dolor (recaída frecuente).
+
+- **Criterios para avanzar / alta funcional:** Ver 2.7.
+
+#### 2.6 Línea de tiempo — hitos orientativos (deformidad flexible — JS I–II / PCFD estadio 1)
+
+Las semanas son guía; se avanza por **criterios**, no por fecha. Expectativa realista: el conservador bien hecho suele tomar **meses**, no semanas — el RCT de Kulig fue de **12 semanas** y la serie de Alvarez reportó una **mediana de ~10 visitas de fisioterapia a lo largo de ~4 meses** (ver Fuentes).
+
+| Ventana orientativa | Hito |
+|---|---|
+| Fase 1 (primeras semanas) | Ortesis colocada, dolor controlado en vida diaria, activación sin provocar. |
+| Fase 2 (semanas–meses) | Carga progresiva del tibial posterior; transición de elevación de talón bipodal → unipodal con inversión cuando sea posible. |
+| Fase 3 (según objetivo) | Reintroducción de marcha prolongada/impacto/gesto; mantenimiento de fuerza + ortesis según necesidad. |
+
+#### 2.7 Criterios de progresión, alta y derivación
+
+| Criterio | Meta orientativa |
+|---|---|
+| Capacidad del tibial posterior / plantiflexor | Mejor **control de la elevación de talón** (repeticiones, altura; idealmente con inversión del talón), comparando con el lado sano **y en capacidad absoluta** (no solo % de simetría). **La elevación unipodal con inversión del talón NO es un requisito universal de alta**: en deformidad crónica puede no recuperarse. Para impacto/deporte: medición objetiva o derivación, no la escala clínica Sinergia. |
+| Dolor, arco y función | Dolor mínimo en vida diaria; arco y "too many toes" **sin progresión**; sin flare a 24 h con la carga lograda; **mejor marcha, tolerancia de apoyo y autonomía**. |
+| Meta en deformidad crónica/no corregible | Si la deformidad no se corrige del todo, la meta razonable es **mejorar marcha, dolor, tolerancia y autonomía (con o sin ortesis)**; prescindir de la ortesis es un objetivo posible, no universal. |
+| Seguimiento funcional | FFI/FAAM como **seguimiento** de la evolución del propio paciente; **sin corte de alta ni DMCI fijados** (propuesta D). |
+| Derivación a ortopedia | Deformidad **rígida/fija** (JS III / PCFD estadio 2), **valgo/inestabilidad del tobillo** (JS IV / PCFD clase E), **fracaso de 3–6 meses** de conservador bien hecho, dolor incapacitante persistente o **colapso del arco que progresa**. |
+| Ruta quirúrgica | La reconstrucción (tenodesis/transferencia, osteotomía, artrodesis…) es **ruta aparte**: carga, apoyo, inmovilización, rango y tiempos los define el **equipo tratante**; no trasladar este programa de tendinopatía. |
+
+#### 2.8 Agentes físicos — adyuvantes (ver §9 del área)
+
+La **carga + la ortesis son el motor**; los agentes solo dan analgesia puntual para poder cargar y **no sustituyen** el ejercicio. Revisar `seguridadClinica` antes de aplicar nada (metal/osteosíntesis si hubo cirugía del pie, marcapaso/DAI, anticoagulación, cáncer, embarazo, **diabetes con neuropatía**). **Sin dosis de agente sin evidencia + manual/criterio.** Clasificación por niveles (indicado / coadyuvante condicionado / sin evidencia específica / contraindicado):
+
+| Modalidad | Decisión y seguridad |
+|---|---|
+| Carga / ejercicio + ortesis | **Primera línea**; los agentes acompañan, no reemplazan. |
+| Láser / fotobiomodulación, TECAR/RF, US | **Coadyuvante condicionado**: solo analgesia puntual con objetivo definido; **no rutinarios**. **No** US rutinario para edema (sin evidencia). **No** radiofrecuencia/TECAR térmica/diatermia/US térmico sobre material de osteosíntesis/prótesis ni tejido operado reciente sin compatibilidad documentada. |
+| Ondas de choque (ESWT) | **Sin evidencia específica** para tendinopatía del tibial posterior (a diferencia de la fasciopatía plantar); no usar de rutina aquí. Contraindicaciones habituales (ver §9). |
+| Agentes térmicos | **Precaución en diabético/neuropatía** (riesgo de quemadura por sensibilidad alterada). |
+| **Pie neuropático con aumento de temperatura, edema y/o enrojecimiento (sospecha de Charcot)** | **Contraindicado todo agente y la carga/heel-rise**: suspender, proteger/descargar y **derivar urgente el MISMO día** (ver 2.9). |
+| Presoterapia / calor / masaje | **Contraindicados ante sospecha de TVP** (no masaje, calor, estiramiento ni presoterapia): derivar a evaluación médica urgente el **mismo día** (sin signo de Homans). |
+
+#### 2.9 Banderas rojas del tibial posterior / PPAA-PCFD (ver §8 del área)
+
+Suspender y derivar; **prevalecen sobre el EVA/semáforo**. Tres niveles de actuación: **Emergencia inmediata (911)** · **Suspender y DERIVAR el MISMO día** · **Reevaluar, ajustar carga y coordinar valoración cuando corresponda**.
+
+| Sospecha | Hallazgos y actuación |
+|---|---|
+| 🛑 **Pie diabético/neuropático con aumento de temperatura, edema y/o enrojecimiento — sospecha de CHARCOT** | En paciente con **neuropatía**, ante **aumento anormal de temperatura, edema y/o enrojecimiento del pie** (con o SIN dolor; a menudo con diferencia de temperatura entre pies) → **sospechar neuroartropatía de Charcot activa hasta demostrar lo contrario, aunque NO estén presentes todos los signos simultáneamente** (diferencial: celulitis, osteomielitis, TVP, gota, artritis séptica). **Suspender carga, heel-rise y agentes; proteger/descargar y DERIVAR URGENTE el MISMO día** a pie diabético/ortopedia. Tratar por sospecha clínica, **sin esperar confirmación radiográfica** (el Rx inicial puede ser normal); los marcadores inflamatorios no la excluyen con piel íntegra. |
+| 🚩 **Compromiso neurovascular / isquemia aguda** | Pie frío, pálido/cianótico, sin pulsos, dolor desproporcionado o déficit neurológico agudo → **emergencia (URGENCIA) 911 / urgencias**. No pruebas de carga ni provocación. |
+| 🚩 **Sospecha de TVP** | Dolor/edema/calor de pantorrilla, empeoramiento en bipedestación → **no** masaje/calor/estiramiento/presoterapia; **derivar a evaluación médica urgente el MISMO día**. **No** usar el signo de Homans para excluir TVP. |
+| 🚩 **Rotura del tibial posterior / pérdida súbita** | Pérdida brusca de inversión y del arco, con o sin trauma → no provocar; **derivar para valoración** (el mismo día si es aguda). |
+| 🚩 **Deformidad rígida / de aparición o progresión rápida** | Valgo del retropié **no reductible**, colapso del arco que avanza pese a conservador bien hecho → **valoración ortopédica** (JS III–IV / PCFD estadio 2 ± clase E). No insistir en "corregir" con ejercicio. |
+| 🚩 **Dolor desproporcionado / en reposo / nocturno** | No mecánico, no cede con descarga → descartar otra causa (tumoral, infecciosa, neuropática); derivar. |
+| 🚩 **Artropatía inflamatoria** | Dolor **multiarticular**, **rigidez matutina prolongada**, entesitis múltiple, síntomas sistémicos → reumatología. |
+| 🚩 **Túnel del tarso (nervio tibial) con déficit** | Quemazón/entumecimiento plantar progresivo, Tinel +, debilidad intrínseca → derivar para estudio; **no** tratar como tendinopatía. |
+
+### Fuentes — tibial posterior (ampliación H07, Rev.02)
+
+- **Myerson MS, Thordarson DB, Johnson JE, et al.** Classification and Nomenclature: Progressive Collapsing Foot Deformity. *Foot Ankle Int.* 2020;41(10):1271–1276. PMID 32856474; DOI 10.1177/1071100720950722. https://pubmed.ncbi.nlm.nih.gov/32856474/ — Sustenta: **consenso 2020** que renombra el cuadro a **PCFD** y define la clasificación moderna (2 estadios: flexible/rígido + 5 clases A–E combinables). (**C** — consenso / **Nivel V, opinión de expertos**; identidad/volumen/PMID/DOI verificados por PubMed; texto completo no leído → definiciones de clase descritas desde resúmenes/validaciones secundarias. El propio consenso señala que **ninguna** de las clasificaciones previas había sido validada.)
+- **Li S, Hamati MC, Zhu M, Hunt KJ, de Cesar Netto C, Myerson MS.** Validation and Reliability of the PCFD Classification. *Foot Ankle Int.* 2022. DOI 10.1177/2473011421S00317 — Sustenta: estudio de validación/fiabilidad del esquema PCFD 2020 (apoyo a la nomenclatura moderna). (**C/B**)
+- **Johnson KA, Strom DE.** Tibialis Posterior Tendon Dysfunction. *Clin Orthop Relat Res.* 1989;(239):196–206. PMID 2912622. https://pubmed.ncbi.nlm.nih.gov/2912622/ — Sustenta: **estadificación histórica I–III** (tendón → hallazgos clínicos → cambios radiográficos). (**C** — clasificación histórica; identidad/volumen/PMID verificados por PubMed, texto completo no leído.)
+- **Myerson MS.** Adult acquired flatfoot deformity: treatment of dysfunction of the posterior tibial tendon. *Instr Course Lect.* 1997;46:393–405. PMID 9143981. https://pubmed.ncbi.nlm.nih.gov/9143981/ — Sustenta: el **estadio IV** (valgo del tobillo por insuficiencia del ligamento deltoideo, con/sin artrosis tibiotalar) que amplía la escala de Johnson–Strom. **Nota de año (Rev.03):** PubMed indexa esta Instructional Course Lecture de la AAOS como **1997** (vol. 46); varias fuentes secundarias la fechan en **1996** (año de la lectura). El año exacto es ambiguo entre fuentes y **no cambia la conducta** → no se presenta como un dato "corregido", sino como referencia anclada a su PMID. *(Corrige el claim previo de Rev.02 "año corregido 1996→1997, verificado", que sobre-afirmaba. **C** — identidad/PMID verificados por PubMed, texto completo no leído.)*
+- **Classifications in Brief: Johnson and Strom Classification of Adult-Acquired Flatfoot Deformity.** *Clin Orthop Relat Res.* 2015. DOI 10.1007/s11999-015-4581-6. https://doi.org/10.1007/s11999-015-4581-6 — Sustenta: síntesis moderna de los estadios y el añadido del estadio IV de **Myerson** (ver nota de año arriba). (**C**)
+- **Kulig K, Reischl SF, Pomrantz AB, et al.** Nonsurgical Management of Posterior Tibial Tendon Dysfunction With Orthoses and Resistive Exercise: A Randomized Controlled Trial. *Phys Ther.* 2009;89(1):26–37. PMID 19022863; NCT00279630. https://pubmed.ncbi.nlm.nih.gov/19022863/ — Sustenta: **36 adultos, estadio I/II, 12 semanas, 3 grupos** (ortesis+estiramiento / +resistido concéntrico / +resistido excéntrico); **mejoran todos** (FFI global ~30.0→17.7), los grupos con ejercicio caminan más y refieren menos dolor (diferencias entre grupos **no significativas** en marcha/dolor). Es la evidencia más fuerte (**A/B**). La "superioridad del excéntrico" proviene de resúmenes secundarios, **no** del abstract → no se afirma como demostrada; medias por grupo no leídas a texto completo (solo resumen).
+- **Kulig K, Lederhaus ES, Reischl S, et al.** Effect of Eccentric Exercise Program for Early Tibialis Posterior Tendinopathy. *Foot Ankle Int.* 2009;30(9):877–85. DOI 10.3113/FAI.2009.0877 — Estudio aparte (10 pacientes, 10 semanas): programa excéntrico específico mejora síntomas/función **sin** cambio en la morfología del tendón ni neovascularización. NO confundir con el RCT anterior. (**B**, piloto; solo resumen.)
+- **Kulig K, Burnfield JM, Requejo SM, Sperry M, Terk M.** Effect of Foot Orthoses on Tibialis Posterior Activation in Persons With Pes Planus. *Med Sci Sports Exerc.* 2004;36(5):862–867. — Sustenta: **estudio de activación por RM** (intensidad de señal) que concluye que la **activación selectiva del tibial posterior se logra mejor con aducción resistida del antepié en cadena cerrada** que con supinación en cadena abierta o elevación de talón; la ortesis aumenta la activación del TP. Es **mecanística/imagen (B)**, no eficacia clínica. *(Sustituye la cifra previa "~50% vs <5%", no verificada a fuente primaria → retirada.)*
+- **Alvarez RG, Marini A, Schmitt C, Saltzman CL.** Stage I and II Posterior Tibial Tendon Dysfunction Treated by a Structured Nonoperative Management Protocol: An Orthosis and Exercise Program. *Foot Ankle Int.* 2006;27(1):2–8. PMID 16442022; DOI 10.1177/107110070602700102. https://pubmed.ncbi.nlm.nih.gov/16442022/ — Sustenta: 47 pacientes, ortesis (AFO articulada corta / plantilla) + **ejercicio de alta repetición**; mediana **~10 visitas a lo largo de ~4 meses**; criterio de éxito = **50 elevaciones de talón con mínimo/ningún dolor + caminar de puntillas 100 pies + transición de AFO a plantilla**; **~83% alcanzaron las metas funcionales; ~89% con respuesta positiva/satisfacción; una minoría pasó a cirugía**. **Sin grupo control** → más débil que el RCT (**B**). *(Corrección del dato previo del área: el 89% es respuesta positiva/satisfacción, no "éxito"; el éxito funcional fue ~83%.)*
+- **Lin JL, Balbas J, Richardson EG.** Results of Non-Surgical Treatment of Stage II Posterior Tibial Tendon Dysfunction: A 7- to 10-Year Followup. *Foot Ankle Int.* 2008. — Sustenta: a una media de ~8.6 años, **~69.7% quedaron libres de ortesis y evitaron cirugía** (+ ~15.2% mejoraron y evitaron cirugía pero siguieron usando ortesis) tras manejo no quirúrgico. Expectativa de largo plazo, no garantía (**B**). *(Sustituye la atribución previa errónea a "Houck ~87.5%/27 meses", no confirmada → retirada; la cifra de 69.7%/8.6 años es de Lin et al.)*
+- **Ross MH, Smith MD, Mellor R, Vicenzino B.** Exercise for posterior tibial tendon dysfunction: a systematic review of randomised clinical trials and clinical guidelines. *BMJ Open Sport Exerc Med.* 2018;4(1):e000430. DOI 10.1136/bmjsem-2018-000430 — Sustenta: **escasez de investigación de alta calidad** para el conservador del PTTD y **falta de parámetros de prescripción** del ejercicio reportados en los ensayos; base de evidencia limitada. (**B**) *(Corrige la cita previa vía ResearchGate → fuente primaria con DOI.)*
+- **IWGDF 2023 (International Working Group on the Diabetic Foot).** Guidelines on the prevention and management of diabetes-related foot disease. https://iwgdfguidelines.org — Sustenta la seguridad de **Charcot/pie diabético**: un pie **caliente, hinchado y a menudo indoloro** en persona con neuropatía diabética debe tratarse como **Charcot activo hasta demostrar lo contrario**; iniciar por sospecha clínica (sin esperar radiografía); **descarga** (bota/yeso de contacto); diferencial con infección. (**C/guía**; resúmenes secundarios, texto completo no leído.)
+- **Neuroartropatía de Charcot (pie diabético):** sospecha clínica ante neuropatía + signos inflamatorios aun incompletos; no esperar Rx. DOI 10.1002/dmrr.3646 (guía IWGDF; solo resumen, texto completo no abierto).
+- **Diferencial del túnel del tarso (nervio tibial):** referencias clínicas de consenso (Physiopedia; capítulos de síndrome del túnel del tarso) — el túnel del tarso es compresión del **nervio tibial**, distinto del tendón; síntomas sensitivos plantares, Tinel +, descartar polineuropatía (bilateral) y radiculopatía. (**C**)
+- Area-level (ya en Fuentes del área): Physiopedia PTTD; LER Magazine "Evidence-based orthotic management of PTTD"; revisión narrativa de fisioterapia del PTTD 2025; fiabilidad del single-leg heel rise; precisión del "too many toes".
+
+#### Nota interna (oculta del lector) — Rev.02: aportes, diff y pendientes
+
+- **Diff Rev.02 vs candidato Rev.01:**
+  - **Nomenclatura PCFD 2020 añadida** junto a Johnson–Strom/Myerson, como **dos sistemas identificados y NO mezclados** (tabla A histórica lineal + tabla B PCFD 2 estadios/5 clases A–E + nota de correspondencia orientativa). Título del `### 2` actualizado a PPAA/PCFD. Intro y Encuadre reescritos con la nomenclatura.
+  - **Año del estadio IV corregido:** Myerson **1997** (no 1996), verificado.
+  - **Seguridad de pie diabético/neuropático (Charcot) añadida** en: intro (puerta de seguridad T01, categoría 5), 2.1 (diferenciales), 2.2 (inspección), 2.4 (semáforo rojo), 2.8 (agentes: contraindica todo agente + carga/heel-rise), y **2.9 como bandera roja 🛑 prioritaria** (pie rojo-caliente-hinchado con/sin dolor → Charcot hasta demostrar lo contrario; suspender carga/heel-rise/agentes; derivar urgente el MISMO día; tratar por sospecha; marcadores no excluyen). Fuente IWGDF 2023.
+  - **Diferencial nervio tibial (túnel del tarso) vs tendón** explicitado en 2.1 y como bandera en 2.9 ("es el NERVIO, no el tendón").
+  - **Alta sin requisito universal:** la **elevación unipodal con inversión del talón** se marca como meta de capacidad/criterio de progresión, **no requisito universal de alta** (Encuadre, 2.2, 2.5 criterios Fase 2, 2.7). En deformidad crónica, meta = mejorar marcha/dolor/tolerancia/autonomía (con o sin ortesis).
+  - **Valoración ampliada** en 2.2 con la lista de la orden (flexibilidad, dolor, evolución del arco, marcha, tolerancia de apoyo, inversión resistida, elevación de talón, capacidad funcional, necesidad de ortesis).
+  - **T01 "puerta de seguridad"** (5 categorías) y **3 niveles de actuación** explícitos (emergencia 911 / suspender-derivar mismo día / reevaluar) añadidos.
+  - **Agentes** reclasificados por los 4 niveles de T05 (primera línea / coadyuvante condicionado / sin evidencia específica / contraindicado) sin tocar la biblioteca de agentes ni seguridadClinica.
+  - **TVP** eco en 2.9 (derivar el mismo día, sin Homans) — resuelve el MINOR #3 de la auditoría.
+- **[verificar] resueltos (todos):**
+  1. Estadios Johnson–Strom/Myerson → **verificado** (JS 1989 = 3 estadios; IV = Myerson **1997**); definiciones de clase PCFD desde consenso (C), identidad verificada.
+  2. Componente retromaleolar de fricción/compresión → **reformulado** como razonamiento mecánico (D), etiquetado como modelo plausible, implicación segura.
+  3. FFI/FAAM e instrumento/DMCI → **resuelto**: seguimiento del propio paciente, sin corte de alta, propuesta (D).
+  4. Todas las **dosis** (isométrico 4–5×30–45 s; ~70% esfuerzo; short foot 3×8–10; inversión resistida 3×15 ~3 s; elevación de talón 3×10–15 ~3 s; cadera 2–3×8–12; estiramiento 3×30 s; mantenimiento 2–3×10–15, 2×/sem) → **declaradas propuesta institucional orientativa (D)** por nota de bloque al inicio de 2.5; retirado el token `[verificar]` inline (resueltas por opción d).
+  5. Tiempos (Alvarez ~10 visitas/~4 meses; Kulig 12 semanas) → **verificados**; retirado `[verificar]`.
+  6. Kulig RCT FFI medias → **reformulado** (FFI global ~30→17.7 verificado por resumen; no se afirma superioridad del excéntrico; medias por grupo no leídas, declarado).
+  7. Alvarez 83/89/11 → **verificado** (83% metas funcionales / 89% respuesta positiva / minoría a cirugía; criterios de éxito citados); retirado `[verificar]`.
+  8. "Houck 87.5%/27 meses + 69.7%/8.6 años" → **corregido**: la cifra de **69.7% libres de ortesis a ~8.6 años es de Lin et al. 2008**; se retira la atribución a Houck y el 87.5%/27 meses no confirmado.
+  9. "~50% activación vs <5%" → **retirado**; sustituido por **Kulig 2004 MSSE** (activación por RM, aducción resistida en cadena cerrada = más selectiva; B mecanística).
+  10. Ross MH vía ResearchGate → **citado por fuente primaria** (BMJ Open Sport Exerc Med 2018;4(1):e000430, DOI 10.1136/bmjsem-2018-000430).
+- **Candados respetados:** carga + ortesis = motor, agentes adyuvantes con vetos (no ESWT para TP, no US rutinario para edema, no térmicos sobre metal/neuropatía, TVP → derivar mismo día sin Homans, Charcot → suspender todo + derivar urgente); **NO se afirma HSR validado para el tibial posterior**; **deformidad rígida (JS III–IV / PCFD estadio 2-E) y reconstrucción quirúrgica = ruta aparte, manda el equipo tratante**; progresión por criterios; semáforo orientativo sin corte EVA automático, banderas prevalecen; Fuerza Sinergia 0–10 sin equivalencias (no MRC/dinamometría); dosis como propuesta (D); **NO se tocó la biblioteca de agentes, §9 del área, seguridadClinica ni ningún protocolo ajeno**. Repo público → sin PHI.
+- **Pendientes / decisiones para Carlos:** (1) validar las **definiciones de clase PCFD 2020 (A–E)** contra el texto completo del consenso (hoy desde resúmenes/validaciones, C); (2) validar las **dosis orientativas (D)** — propuesta de laboratorio, no protocolo validado; (3) elegir **instrumento de seguimiento (FFI vs FAAM)** y confirmar que NO se fije corte de alta; (4) confirmar las **definiciones exactas de las medias por grupo de Kulig 2009** si se quiere afinar la afirmación del excéntrico; (5) decidir si la `### Fuentes — tibial posterior` se deja como bloque oculto independiente o se **fusiona** con el bloque "Tibial posterior / PPAA" de las Fuentes del área al integrar; (6) cómo ligar la bandera de Charcot con `seguridadClinica` (la orden pide documentar/proponer por separado, no levantar vetos ni editar seguridadClinica aquí).
+- WebFetch a bases médicas bloqueado; identidades/volúmenes/PMID verificados por WebSearch; afirmaciones desde resúmenes declaradas "solo resumen"; números finos resueltos (verificados o como propuesta D). **AUTO-REVISIÓN hecha** (ver cierre del archivo de reporte).
+
+#### Nota interna (oculta del lector) — Rev.03: deltas de cierre
+
+- **Rev.03-cierre:** quitada equivalencia % de Fuerza Sinergia (fila de valoración y nota interna: "5/10 ≈ 50% de referencia" → solo "referencia clínica válida = 10"); Charcot precisado (en neuropatía, aumento de temperatura, edema y/o enrojecimiento con/sin dolor → sospechar aunque no estén los tres signos, suspender carga/proteger/derivar el mismo día sin esperar confirmación radiográfica; Rx inicial puede ser normal), DOI 10.1002/dmrr.3646 añadido en Fuentes; **no se tocó `seguridadClinica`** (la propuesta de engancharla sigue como anexo aparte). Sin cambios a dosis/fases/vetos/semáforos/agentes.
+- **Nomenclatura no-sinónimos (reforzada):** bloque de intro reescrito — *tenosinovitis/tendinopatía SIN deformidad ≠ colapso del arco/PCFD CON deformidad* (son puntos de un continuo, distinta expectativa/ruta/manejo, no se mezclan); añadido el término clásico *pes planovalgus*. (Delta §4 H07-1.)
+- **Clasificaciones verificadas (§4 H07-2):** PCFD 2020 confirmado (PMID 32856474, FAI 2020;41(10):1271–1276, DOI 10.1177/1071100720950722; **Nivel V, consenso**; el propio consenso dice que ninguna clasificación previa fue validada). Johnson–Strom 1989 confirmado (PMID 2912622). **Estadio IV de Myerson:** se corrige la sobre-afirmación Rev.02 «año corregido 1996→1997, verificado» → el año es **contestado** (lectura AAOS 1996 / Instr Course Lect indexado 1997), **no cambia la conducta**; se ancla a su registro real **PMID 9143981** y se nota el doble año. Fuente nueva añadida en Fuentes.
+- **base_patch del semáforo transversal del área PIE** (`base_patches/H07.md`): alinea el semáforo base de la sección PIE (compartido con **peroneos H08**) al modelo institucional FINAL — añade estado **Desconocido**, hace explícito que **una EVA baja nunca ignora una bandera roja/rotura/déficit**, y reencuadra el token `[verificar]` de umbrales como **política institucional conservadora NO validada**. Autorizado por REGLAS §1; pendiente de la revisión de Carlos. **No duplicar en H08.** (El semáforo adaptado interno de §2.4 se alinea al modelo institucional final en Rev.03.)
+- **Anexo de seguridad central** (`docs_rev03/H07_anexo_seguridad_central.md`): propuesta **por separado** de enganchar la bandera de Charcot/pie diabético-neuropático a `seguridadClinica` como alerta aditiva; **NO modifica `seguridadClinica`**, no levanta vetos; la implementa la clínica por su canal si Carlos la aprueba. (Delta §4 H07-7.)
+- **Confirmados de Rev.02, sin cambio:** heel-rise unipodal con inversión = criterio de progresión, no requisito universal de alta; dosis locales = propuesta (D), no HSR validado; diferencial túnel del tarso (nervio tibial) ≠ tendón; deformidad rígida/reconstrucción = ruta aparte (manda el equipo tratante); banderas prevalecen sobre EVA/semáforo; Fuerza Sinergia 0–10 sin equivalencias.
+- **Candados Rev.03 respetados:** copia aislada; no se tocó producción, Valoración V2, SOAP, PROTO_LIB, biblioteca central de agentes ni `seguridadClinica`; no se levantaron vetos; rutas postquirúrgicas intactas; sin merge ni deploy. Repo público → sin PHI.
+- **Pendientes Rev.03 para Carlos:** (1) validar definiciones de clase PCFD A–E contra texto completo del consenso (hoy resumen); (2) aprobar el `base_patch` del semáforo transversal del área PIE (coordinar con H08, una sola aplicación); (3) decidir la propuesta del anexo de seguridad central (marcador de neuropatía en `seguridadClinica`); (4) validar las dosis orientativas (D); (5) elegir instrumento de seguimiento (FFI/FAAM) sin fijar corte de alta.
+
+### 3. Tendinopatía de los peroneos
+
+**No es prescripción automática ni autorización por fecha**. Adultos. Aplica a la **tendinopatía por sobreuso** (cara lateral del tobillo/pie). Lo PRIMERO es separar los cuadros porque la conducta cambia por completo: (1) **tendinopatía** (peroneo largo y/o corto — carga graduada, este protocolo); (2) **subluxación / luxación / inestabilidad del tendón**; (3) **desgarro longitudinal** (típico del peroneo corto); (4) **rotura** (parcial avanzada / completa); (5) **patología peronea asociada al esguince / inestabilidad lateral** (coexiste muy a menudo); (6) **otras causas de dolor lateral del pie** (fractura de la base del 5.º metatarsiano, cuboides, os peroneum/POPS, fractura por estrés). Los cuadros estructurales (2–4) **no se cargan como tendinopatía de tendón intacto**: son **ruta aparte** de **valoración especializada**, donde **manda el equipo tratante** (cirujano/médico) el rango, apoyo, resistencia, estiramiento y tiempos. **No todo desgarro o rotura es quirúrgico:** el consenso ESSKA-AFAS 2018 recomienda **manejo conservador de primera línea** para toda la patología peronea, incluidos desgarros sintomáticos seleccionados, y reserva la cirugía para el **fracaso del conservador bien hecho**, la **inestabilidad persistente** o la **destrucción estructural mayor**. Una lesión estructural confirmada y autorizada a manejo conservador lleva **restricciones individualizadas** (las fija el equipo tratante), **no** las fases de tendinopatía de abajo. La **carga progresiva es el tratamiento** de la tendinopatía; los agentes físicos solo acompañan. La evidencia específica de peroneos es **escasa** (consenso de experto, nivel V; sin protocolo de carga validado propio): la progresión de ejercicio es **carga graduada individualizada** extrapolada de otros tendones y del razonamiento mecánico, **no un paquete validado ni un HSR validado en peroneos**. Se progresa por **criterios, no por calendario**; el termómetro es la **molestia lateral y el dolor del primer paso / la mañana siguiente**. Diferenciar de la **inestabilidad lateral de tobillo** y del **esguince lateral**, que tienen su propia ruta (ver las áreas **TOBILLO — esguince lateral agudo** y **TOBILLO — inestabilidad CRÓNICA lateral**; y, si el mecanismo fue de **alto grado / sindesmal** o hay **reparación lateral de Broström post-op**, el área **TOBILLO — esguince sindesmal (alto) y reparación lateral Broström (post-op)**). Las dosis son propuestas del laboratorio, no un paquete validado; requieren visto bueno de Carlos.
 
 > **📋 Encuadre**
 >
-> **🎯 Indicaciones:** Sobrecarga del peroneo largo/corto en la cara lateral del tobillo/pie, a menudo tras inestabilidad lateral (nexo con el cuadro de esguince lateral).
+> **🎯 Indicaciones (cuándo aplica):** Dolor lateral retromaleolar por sobrecarga del peroneo largo/corto, de inicio gradual, con **eversión resistida** y **estiramiento en inversión** dolorosos, sin resalte/chasquido del tendón ni déficit mayor de fuerza. A menudo tras inestabilidad lateral de tobillo o en pie **cavo-varo** (sobrecarga de la columna lateral).
 >
-> **⛔ Contraindicaciones / cuándo derivar:** Diferenciar de subluxación/luxación de peroneos (chasquido, inestabilidad del tendón) y de esguince lateral. Fracaso de 3–6 meses de conservador, o sospecha de inestabilidad/luxación tendinosa → ortopedia. Evidencia débil (consenso nivel V, sin protocolo de carga validado específico).
+> **⛔ Cuándo NO / derivar:** Chasquido o resalte del tendón sobre el maléolo lateral (subluxación/luxación), **pérdida de fuerza de eversión** o evento agudo (sospecha de rotura), dolor lateral que no cede tras un esguince (sospecha de desgarro longitudinal), o **dolor en la base del 5.º metatarsiano / cuboides tras traumatismo** (sospecha de fractura u os peroneum). En cualquiera de estos → **valoración oportuna + imagen según sospecha, SIN esperar un plazo fijo**: **ecografía dinámica** (mejor para subluxación/inestabilidad) o **RM / ecografía** (mejor para desgarros). También el fracaso del conservador bien hecho (guía por criterios, no por una fecha rígida) → **valoración especializada / ortopedia**. Esos cuadros **no entran en la carga de tendinopatía de tendón intacto**.
 >
-> **⚠️ Precauciones:** Control de carga inicial → progresión isométrico → concéntrico → excéntrico de eversión/flexión plantar. Evitar impacto lateral agresivo en fase irritable. Corregir el déficit de estabilidad lateral asociado; vendaje/órtesis en deporte de contacto. Recuperación estimada ~6–12 sem en casos no complicados [verificar].
+> **⚠️ Precauciones:** Evitar **inversión forzada / estiramiento agresivo** y el **impacto lateral** en fase irritable; progresar isométrico → concéntrico → excéntrico de eversión y control del retropié/propiocepción por criterios; corregir la estabilidad lateral asociada; vendaje/órtesis en deporte de contacto. Agentes físicos según `seguridadClinica` (ver "### 9. Seguridad de agentes físicos" del área).
 
-- **Concepto:** sobrecarga de peroneo largo/corto en la cara **lateral** del tobillo/pie (a menudo tras inestabilidad lateral — nexo con la sección de tobillo). Diferenciar de subluxación/luxación de peroneos (chasquido, inestabilidad del tendón) y de esguince lateral.
-- **Evidencia:** **débil** (consenso ESSKA-AFAS 2018 clasifica el manejo conservador como nivel V, opinión de experto; no hay protocolo de carga validado específico para peroneos).
-- **Manejo (por criterios):** control de carga inicial → **progresión isométrico → concéntrico → excéntrico** de eversión/flexión plantar, control del retropié y propiocepción; vendaje/órtesis en deporte de contacto; corregir el déficit de estabilidad lateral asociado.
-- **Qué SÍ / NO:** sí carga progresiva y trabajo de estabilidad del tobillo; evitar impacto lateral agresivo en fase irritable.
-- **Derivación:** fracaso de 3-6 meses de conservador, o sospecha de inestabilidad/luxación tendinosa → ortopedia.
-- **Recuperación:** estimada ~6-12 semanas en casos no complicados [verificar: dato de fuentes clínicas, no de ensayo].
+#### 3.1 Primero — qué cuadro es y qué proteger (biomecánica y diferencial)
 
----
+El peroneo largo y el peroneo corto son los **eversores y estabilizadores laterales** del tobillo: discurren **por detrás del maléolo lateral** (corredera retromaleolar), **antagonizan la inversión** y frenan el varo del retropié. El **peroneo corto** se inserta en la base del 5.º metatarsiano (eversor más potente) y, al ir **pegado a la corredera entre el peroneo largo y el peroné**, es el que sufre el **desgarro longitudinal** típico. El **peroneo largo** cruza bajo el cuboides (túnel del cuboides, con el **os peroneum** cuando existe) para insertarse en la base del 1.er metatarsiano/cuña medial: everte y **pronа el 1.er radio**. Son **tensionados** por la inversión (estiramiento) y por la eversión resistida (contracción activa), y sufren **fricción/compresión** en la corredera retromaleolar, en el **tubérculo peroneo** del calcáneo y (el largo) en el **túnel del cuboides/os peroneum** — por eso la posición y el rango cambian el ejercicio (ver 3.8). (C, anatomía/biomecánica de texto.)
+
+Confirmar el cuadro antes de elegir ruta. Registrar: lado, tiempo de evolución, antecedente de esguince/inestabilidad lateral, deporte/gesto, carga reciente y cambios de carga, calzado, alineación (**pie cavo-varo / retropié en varo** = sobrecarga lateral), chasquido/resalte, localización precisa (retromaleolar / tubérculo peroneo / cuboides-os peroneum / base del 5.º MT) y comorbilidades (artropatía inflamatoria, diabetes, quinolonas).
+
+| Cuadro | Dónde duele, qué lo distingue | Qué proteger / ruta |
+|---|---|---|
+| **1. Tendinopatía (sobreuso)** | Dolor lateral **retromaleolar**, insidioso; peor con **eversión resistida** y al **estirar en inversión**; a menudo tras inestabilidad lateral o en pie cavo-varo. **Sin** resalte ni déficit mayor de fuerza. | Carga graduada de eversión + control del tobillo (este protocolo). Limitar al inicio la inversión forzada y el impacto lateral. |
+| **2. Subluxación / luxación / inestabilidad del tendón** | **Chasquido o resalte** del tendón sobre el maléolo lateral, sensación de que "salta"; antecedente de **dorsiflexión-eversión forzada** con contracción brusca de los peroneos (a veces tomado por un esguince). **Retináculo peroneo superior insuficiente.** | **Ruta aparte** (no cargar como tendinopatía). **Valoración especializada + ecografía dinámica** (confirma el resalte intravaina). Conservador de 1.ª intención posible (reducción + inmovilización ~6 sem), con **alta recurrencia** sobre todo en deportista joven; el agudo de alta demanda y el crónico sintomático **suelen requerir cirugía**; conservador razonable en no-deportistas. **Manda el equipo tratante.** |
+| **3. Desgarro longitudinal (típico del peroneo corto)** | **Dolor lateral crónico**, a veces **hinchazón persistente a lo largo de la vaina**; dolor que no cede tras un esguince. Puede coexistir con subluxación e inestabilidad lateral. | **Ruta aparte.** Ante la sospecha, **valoración + imagen OPORTUNA (sin plazo fijo): ecografía o RM.** ESSKA-AFAS: **conservador de 1.ª línea** en el desgarro sintomático seleccionado; **cirugía si fracasa el conservador o hay destrucción estructural** (<50% → desbridamiento/tubularización; >50% → tenodesis al peroneo largo, Krause-Brodsky). |
+| **4. Rotura (parcial avanzada / completa)** | **Pérdida de fuerza de eversión**; a veces evento agudo, aunque la mayoría son crónicas y degenerativas. **Os peroneum fracturado y desplazado = signo de rotura completa del peroneo largo.** | **Ruta aparte.** Valoración especializada; conservador de 1.ª línea posible en casos seleccionados; **cirugía (sutura si aguda; tenodesis/reconstrucción si crónica) cuando el conservador fracasa o el síntoma lo exige.** Manda el equipo tratante. |
+
+**5. Patología peronea asociada al esguince / inestabilidad lateral:** la patología peronea **coexiste muy a menudo** con la inestabilidad lateral de tobillo. En una cohorte quirúrgica de inestabilidad lateral crónica (DiGiovanni 2000, 61 pacientes) se hallaron **tenosinovitis peronea 77%**, **retináculo peroneo atenuado 54%** y **desgarro longitudinal del peroneo corto ~25%** (cifras de **cohorte quirúrgica**, no prevalencia poblacional; B). Si predomina la inestabilidad ligamentosa, ir al área correspondiente — **TOBILLO — esguince lateral agudo** (fase aguda), **TOBILLO — inestabilidad CRÓNICA lateral** (crónica) o, si el mecanismo fue de alto grado/sindesmal o hay reparación lateral de Broström post-op, **TOBILLO — esguince sindesmal (alto) y reparación lateral Broström (post-op)**; aquí se trata la sobrecarga del tendón y se corrige en paralelo el déficit de estabilidad lateral. La asociación **pie cavo-varo / retropié en varo → sobrecarga lateral → patología peronea** está respaldada por estudios de imagen y cohortes pequeñas (B).
+
+**6. Otras causas de dolor lateral del pie (no confundir con tendinopatía peronea):** descartar antes de cargar. Ante traumatismo o dolor óseo → **imagen oportuna y derivación**, sin esperar un plazo fijo.
+
+| Causa | Pistas | Conducta |
+|---|---|---|
+| **Fractura por avulsión de la base del 5.º metatarsiano (zona I)** | Dolor/edema/equimosis en la base del 5.º MT tras inversión/traumatismo; el fragmento de avulsión es nítido y **sin cortical** en la línea (vs os vesalianum, redondeado y corticado). El peroneo corto se inserta aquí. | **No cargar agresivamente**; **Rx oportuna** y derivación. |
+| **Fractura de Jones (zona II) / fractura por estrés del 5.º MT** | Dolor en la unión metáfiso-diafisaria; alto riesgo de no-unión; dolor con la carga, a veces insidioso (estrés). | **No cargar**; imagen y derivación oportunas (manejo ortopédico específico). |
+| **Os peroneum / POPS (os peroneum doloroso)** | Dolor plantar-lateral sobre el cuboides; el os peroneum va en el peroneo largo bajo el cuboides; **un os peroneum fracturado y desplazado indica rotura completa del peroneo largo.** | Imagen oportuna; diferenciar os bipartito de fractura aguda; valoración especializada si desplazado (sospecha de rotura del PL). |
+| **Fractura/síndrome del cuboides, proceso anterior del calcáneo** | Dolor de la columna lateral media / retropié tras traumatismo. | Imagen y derivación oportunas. |
+| **Ligamento peroneo-astragalino anterior (esguince lateral)** | Dolor/inestabilidad anterolateral; mecanismo de inversión. | Ver **TOBILLO — esguince lateral agudo** / **inestabilidad CRÓNICA lateral**. |
+
+**Diferenciar de la inestabilidad lateral de tobillo y del esguince lateral:** el dolor de la tendinopatía es **del tendón** (trayecto retromaleolar, eversión resistida) y no de los ligamentos; aun así, la inestabilidad lateral coexiste con la patología peronea (ver cuadro 5).
+
+#### 3.2 Semáforo del dolor (adaptado) y respuesta a 24 h
+
+Complementa el **semáforo transversal del área** ("### Principios transversales"). Aplica a la **tendinopatía**; **no** se usa para "probar" un tendón que subluxa, con desgarro o roto, ni ante sospecha de fractura. Se permite **molestia tolerable no creciente** durante la carga si se normaliza y **no empeora el dolor lateral del primer paso / la mañana siguiente**. **Manda el criterio cualitativo** (molestia tolerable no creciente, técnica/función conservadas, respuesta a 24 h); los cortes numéricos son **propuesta conservadora del laboratorio (D)**, no permiso automático por EVA. Las banderas rojas prevalecen sobre cualquier color.
+
+| Nivel | Decisión |
+|---|---|
+| VERDE 0–3/10 | Molestia lateral leve **no creciente**, con técnica/función conservadas, que cede a su nivel previo en 24 h y **sin más dolor lateral del primer paso** al día siguiente. Continuar según tolerancia; mantener o progresar **una** variable si cumple criterios. |
+| AMARILLO >3–5/10 | Molestia que tarda en irse o reacción leve a 24 h. **Reevaluar y ajustar** carga/rango/volumen/intensidad; **no subir**, repetir la semana y reevaluar el primer paso. |
+| ROJO >5/10 | Dolor alto durante/después, el dolor lateral matutino empeora 2–3 días seguidos, o el síntoma dura más de 24 h: **interrumpir la actividad provocadora**, **bajar un escalón** de carga y reevaluar en 48–72 h. **Chasquido/resalte nuevo, pérdida de fuerza de eversión o dolor desproporcionado exigen derivación**, aunque el EVA sea bajo. |
+| DESCONOCIDO | Información insuficiente o respuesta a 24 h no conocida: **no autorizar progresión** sin valoración; no clasificar como verde. |
+
+Los cortes numéricos (0–3 / >3–5 / >5) son **propuesta conservadora institucional (D)**, alineados al modelo FINAL del lote, **no** umbrales validados en peroneos; manda la respuesta a 24 h y el dolor lateral del primer paso. **Una EVA baja NUNCA permite ignorar una bandera roja, una sospecha de subluxación/rotura ni un déficit funcional importante.** **ESTADO DESCONOCIDO:** si no se conoce la respuesta a 24 h, no clasificar como verde ni progresar. Este semáforo **no se aplica** a subluxación/desgarro/rotura ni a sospecha de fractura.
+
+#### 3.3 Línea de tiempo — hitos orientativos (tendinopatía)
+
+Las ventanas son guía; se avanza por criterios, no por fecha. La recuperación en casos no complicados suele estimarse en **~6–12 semanas** (**estimación institucional orientativa, no cifra de ensayo**; D); los cuadros con inestabilidad/desgarro asociado tardan más o requieren valoración/cirugía.
+
+| Ventana | Hito |
+|---|---|
+| F1 · SEM 1–2 | Control de irritabilidad; isométricos de eversión; descarga lateral. |
+| F2 · SEM 2–6 | Carga graduada de eversión (concéntrico → excéntrico lento). |
+| F3 · SEM 4–8 | Equilibrio, propiocepción y control del retropié; fuerza pesada tolerada. |
+| F4 · SEM 6–12+ | Energía elástica, impacto lateral y retorno por criterios. |
+
+#### 3.4 Carga progresiva por fases (tendinopatía)
+
+Cuatro fases orientativas (F1–F4). Son un **menú de consulta**: se eligen tareas por déficit, autorización y criterios; **no** es una rutina acumulativa. Se avanza por criterios, no por fecha.
+
+#### FASE 1 · SEM 1–2 — Control de irritabilidad e isométricos de eversión
+
+**Apoyo / marcha:** Marcha normal. No se requiere descarga total; sí **modular la carga lateral provocadora** (superficies irregulares, cuestas, volumen de carrera, calzado que fuerce el varo) sin reposo absoluto.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa._
+>
+> **Carga del peroneo — isométricos de eversión**
+>
+> - **Isométrico de eversión con banda o contra tope** — Pie en **neutro** o ligera plantiflexión; empujar el borde externo del pie hacia afuera contra una banda/pared y sostener, a intensidad submáxima tolerable. **Evitar la inversión** y el extremo de dorsiflexión al inicio. **Opción**, no obligatorio; **no se promete efecto analgésico** (evidencia de analgesia por isométricos mixta). Según respuesta a 24 h.
+>     - Series × tiempo: 5 × 30–45 s
+>     - Intensidad: esfuerzo submáximo individualizado
+>     - Descanso entre series: ~1–2 min
+>     - Frecuencia: diaria o días alternos
+>
+> **Movilidad y descarga lateral**
+>
+> - **Movilidad suave de tobillo en rango sin dolor** — Plantiflexión/dorsiflexión y **eversión activa** suave; **no forzar la inversión** (tensiona el peroneo). Dosificación individualizada.
+> - **Descarga de la columna lateral** — Valorar **talonera / cuña lateral** o calzado que no fuerce el varo si descomprime el lado externo; reducir volumen de impacto lateral. Dosificación individualizada.
+>
+> **Capacidad de la cadena (mantenimiento)**
+>
+> - **Fuerza de cadera y glúteo medio, core** — Control del plano frontal y del varo del retropié desde proximal, sin provocar el tobillo. Dosificación individualizada.
+>
+> **🚫 TODAVÍA NO**
+>
+> No impacto lateral, saltos ni cambios de dirección. No estiramiento agresivo en inversión. **No cargar a través de un resalte/chasquido del tendón** (sospecha de subluxación → ruta aparte). No romper la regla del dolor lateral del primer paso.
+
+- **Criterios para avanzar:** Isométrico de eversión tolerado sin reacción a 24 h, dolor lateral controlado en vida diaria, **sin chasquido ni resalte** y sin pérdida de fuerza de eversión.
+
+#### FASE 2 · SEM 2–6 — Carga graduada de eversión (concéntrico → excéntrico lento)
+
+**Apoyo / marcha:** Marcha normal.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa._
+>
+> **Fuerza de eversión (carga lenta progresiva)**
+>
+> - **Eversión resistida con banda, tempo lento** — Sentado o en cadena, llevar el borde externo del pie hacia afuera contra banda y **controlar el regreso** (componente excéntrico lento). Progresar carga de la banda en escalones pequeños. Mantener en rango sin dolor; reintroducir la inversión **solo** por tolerancia.
+>     - Tempo: 3 s concéntrico / 3 s excéntrico
+>     - Series × repeticiones: 3 × 12–15
+>     - Frecuencia: 3 veces/semana en días alternos
+> - **Eversión excéntrica enfatizada** — Asistir la ida (eversión) y **frenar el retorno** hacia neutro (no a inversión forzada al inicio); progresión de la fase cuando el tempo lento ya se tolera.
+>     - Tempo: 3–4 s excéntrico controlado
+>     - Series × repeticiones: 3 × 10–12
+> - **Plantiflexión del 1.er radio (peroneo largo)** — Resistir la bajada del 1.er metatarsiano (p. ej. prensa del 1.er radio con banda) para cargar específicamente el peroneo largo; útil si el dolor es más plantar-lateral/del cuboides. Dosificación individualizada.
+> - **Elevación de talón (tríceps sural + estabilizadores)** — Carga del tríceps y del complejo lateral; bipodal → unipodal según tolerancia (ver la carga del tríceps sural en el área de Aquiles, que esta sección solo referencia).
+>     - Tempo: 3 s sube / 3 s baja
+>     - Series × repeticiones: 3 × 12–15
+>     - Frecuencia: 3 veces/semana
+>
+> **Control del retropié y cadena**
+>
+> - **Control del varo del retropié y glúteo medio** — Ejercicios de cadera/glúteo medio y control de la pisada para descargar la columna lateral; esencial en pie cavo-varo. Dosificación individualizada.
+>
+> **Agentes y coadyuvantes**
+>
+> - **Láser / TECAR atérmica antes o después de la carga** — Objetivo analgésico puntual; no sustituye la carga. Dosificación individualizada según equipo y manual (ver 3.9 y "### 9. Seguridad de agentes físicos").
+>
+> **🚫 TODAVÍA NO**
+>
+> No saltos, carrera ni impacto lateral. No subir la carga de golpe (el tendón castiga el salto brusco). No estiramiento agresivo en inversión mientras siga irritable. No progresar si empeora el dolor lateral del primer paso.
+
+- **Criterios para avanzar:** Tolera el volumen de eversión a tempo lento sin reacción a 24 h, fuerza de eversión en ascenso (comparar con el lado sano **y en capacidad absoluta**), sin chasquido.
+
+#### FASE 3 · SEM 4–8 — Equilibrio, propiocepción y fuerza pesada tolerada
+
+**Apoyo / marcha:** Marcha normal.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa._
+>
+> **Fuerza progresiva**
+>
+> - **Eversión resistida pesada / unilateral** — Subir la carga en escalones pequeños manteniendo el tempo lento; progresar a trabajo unilateral del peroneo según tolerancia.
+>     - Tempo: 3 s / 3 s
+>     - Progresión de carga: hacia 3 × 8–12
+>     - Frecuencia: 3 veces/semana
+> - **Elevación de talón unilateral** — Carga del tríceps y estabilizadores laterales en apoyo monopodal; vigilar que el retropié no colapse en varo/valgo. Dosificación individualizada.
+>
+> **Equilibrio y propiocepción**
+>
+> - **Equilibrio monopodal progresivo** — Suelo firme → superficie inestable (cojín/bosu) → ojos cerrados → con perturbaciones; corrige el déficit de estabilidad lateral asociado. Dosificación individualizada; progresar por control, no por tiempo fijo.
+> - **Reintroducción controlada del rango de inversión** — Recuperar inversión **sin forzar**, por tolerancia y respuesta a 24 h; no es un veto permanente, se progresa tarde y con cautela. Dosificación individualizada.
+>
+> **🚫 TODAVÍA NO**
+>
+> No saltos de alta intensidad ni cortes/cambios de dirección todavía. No forzar la inversión de golpe. No romper la regla del dolor (si el lado externo amanece peor, bajar un escalón).
+
+- **Criterios para avanzar:** Fuerza pesada de eversión tolerada, equilibrio monopodal estable en superficie inestable, sin reacción a 24 h ni empeoramiento del primer paso lateral.
+
+#### FASE 4 · SEM 6–12+ — Energía elástica, impacto lateral y retorno (por criterios)
+
+**Apoyo / marcha:** Marcha normal.
+
+> **✅ YA PUEDE — ejercicios y dosificación**
+>
+> _Menú de consulta: elegir por déficit, autorización y criterios; no es una rutina acumulativa._
+>
+> **Energía elástica e impacto progresivo**
+>
+> - **Pogos y saltos progresivos** — Introducir rebote de baja amplitud; **volumen (contactos) antes que altura/velocidad**, superficie regular al inicio, en sesiones no consecutivas. Supervisar técnica y respuesta a 24 h.
+>     - Frecuencia: 2–3 veces/semana
+> - **Saltos laterales y desaceleración controlada** — Progresar del plano sagital al **lateral/multidireccional** (lo que más exige a los peroneos) solo cuando el impacto lineal se tolera; cambios de dirección por último.
+>     - Frecuencia: 2–3 veces/semana (48 h entre sesiones elásticas)
+> - **Programa de carrera y gesto del deporte** — Alternar caminar/trotar, progresar volumen antes que velocidad; reintroducir el gesto específico y los apoyos laterales de forma gradual. Dosificación individualizada.
+>
+> **Base de fuerza (mantenimiento)**
+>
+> - **Eversión pesada y elevación de talón de mantenimiento** — Conservar la fuerza lograda mientras se añade pliometría.
+>     - Series × repeticiones: 3 × 6–10
+>     - Frecuencia: 2 veces/semana
+>
+> **🚫 TODAVÍA NO**
+>
+> No competir ni volver al deporte de contacto antes de cumplir los criterios de retorno. No pasar a corte/cambio de dirección antes de tolerar el impacto lateral. No abandonar la fuerza tras ceder el dolor.
+
+- **Criterios para avanzar:** Cumple los criterios de retorno (ver 3.6); tolera impacto lateral y gesto sin reacción a 24 h; en deporte de contacto, considerar **vendaje/órtesis**.
+
+#### 3.5 Microciclos de ejemplo (distribuir, no sumar)
+
+Ejemplos de distribución semanal. **No** es la suma de todos los ejercicios: se eligen por fase, déficit e irritabilidad, contabilizando la exposición total (clínica + casa + deporte + vida diaria).
+
+| Día | Fase irritable (F1) | Fase de fuerza (F2–F3) |
+|---|---|---|
+| Lunes | Isométrico de eversión + movilidad + cadera | Eversión lenta pesada + equilibrio + cadera |
+| Martes | Descarga / cadera-core | Movilidad + propiocepción (bajo) |
+| Miércoles | Isométrico de eversión | Eversión excéntrica + elevación de talón |
+| Jueves | Descanso activo | Descanso activo / cadera |
+| Viernes | Isométrico + movilidad | Eversión pesada unilateral + equilibrio |
+| Fin de semana | Caminar tolerado, sin impacto lateral | Caminata/trote inicial por criterios |
+
+#### 3.6 Criterios de retorno a impacto y deporte
+
+Cumplir **todos**, no por fecha ni por una sola prueba. Para retorno de impacto/deporte: **medición objetiva o derivación**, no la escala clínica Sinergia.
+
+| Criterio | Meta propuesta |
+|---|---|
+| Fuerza de eversión | Eversión resistida comparada por **carga, repeticiones y control** con el lado sano **y en capacidad absoluta** (una contralateral desentrenada infla la simetría). Un ~90% de simetría es **referencia habitual de la literatura general de retorno al deporte (B), NO validada en peroneos ni un corte de alta universal (D)**. |
+| Equilibrio / estabilidad lateral | Equilibrio monopodal estable en superficie inestable; control del retropié sin colapso en varo; sin aprensión. |
+| Impacto y gesto | Tolera impacto lineal → lateral → cambios de dirección sin reacción a 24 h ni dolor lateral matutino creciente. |
+| Dolor en vida diaria | Dolor lateral mínimo/nulo en vida diaria antes de iniciar impacto (propuesta institucional, no corte validado; D). |
+| Estabilidad del tendón | **Sin chasquido ni resalte**; si aparece → sospecha de subluxación, ruta aparte. |
+
+El ~90% es **referencia, no alta universal**, y la simetría **no sustituye** la fuerza medida ni la capacidad absoluta. Para retorno de impacto/deporte, cuando se exige fuerza porcentual, **medir con método objetivo válido o derivar**.
+
+#### 3.7 Valoración, fuerza Sinergia 0–10 y pruebas
+
+| Dominio | Registro |
+|---|---|
+| Dolor y rigidez | EVA en reposo y durante/después de la carga; **dolor lateral del primer paso / de la mañana** (termómetro de sobrecarga); localización (trayecto retromaleolar, tubérculo peroneo, cuboides/os peroneum, **base del 5.º metatarsiano**); respuesta inmediata y a 24 h. No depender solo del EVA. |
+| Inspección y palpación | Edema/engrosamiento del trayecto peroneo, **hinchazón persistente de la vaina** (orienta a desgarro longitudinal), dolor a la palpación lateral y en la **base del 5.º MT / cuboides**; alineación en **cavo-varo**; buscar **chasquido/resalte** del tendón. |
+| ROM | Dorsiflexión/plantiflexión, **eversión e inversión** activa y pasiva; documentar tolerancia a la inversión y a la eversión resistida. |
+| Pruebas | **Eversión resistida** (dolor/debilidad = sobrecarga tendinosa); **estiramiento pasivo en inversión** (dolor = tendinopatía); **provocación de subluxación**: desde plantiflexión-inversión, dorsiflexión-eversión resistida intentando reproducir el **resalte** del tendón (positivo = inestabilidad, ruta aparte). Son pruebas **orientativas**: su rendimiento diagnóstico no está bien cuantificado (C); una prueba negativa aislada no descarta lesión estructural. **Ante sospecha (resalte, pérdida de fuerza de eversión, dolor lateral persistente tras un esguince, dolor óseo lateral) → imagen OPORTUNA, sin esperar un plazo fijo: ecografía dinámica (subluxación/inestabilidad) o RM/ecografía (desgarro).** |
+| Fuerza Sinergia 0–10 | Por músculo y lado: **peroneo largo/corto (eversión)**, tibial posterior/anterior (inversión), tríceps sural, intrínsecos; referencia clínica válida = 10. **No** es MRC/Daniels, dinamometría ni LSI; no asumir contralateral sano. "No evaluado" + motivo si está restringido. |
+| Capacidad funcional / deporte | Equilibrio monopodal, control del retropié, tolerancia a impacto lateral y gesto; fuerza/capacidad objetiva o derivación para deporte. No certificar aptitud deportiva con escala clínica. |
+| Cuestionario de seguimiento (PROM) | **FAAM (Foot and Ankle Ability Measure)**, subescalas de **AVD y Deporte**, como medida de resultado percibido de pie/tobillo **a lo largo del seguimiento** (no existe cuestionario validado específico de peroneos). Útil para seguir la evolución; **no** es criterio aislado de alta ni sustituye la exploración, la fuerza medida ni la respuesta a 24 h. |
+
+#### 3.8 Reglas de dosificación y carga del tendón peroneo
+
+Elegir típicamente 3–6 tareas por fase según déficit e irritabilidad (no cuota obligatoria). Progresar **una sola variable a la vez**; registrar respuesta inmediata y a 24 h, con el **dolor lateral del primer paso** como criterio rector. Si no hay cifra apropiada, "dosificación individualizada"; no inventar.
+
+| Principio | Aplicación |
+|---|---|
+| Tensión vs compresión | La **inversión** estira (tensiona) el peroneo y la **eversión resistida** lo carga activamente; la **corredera retromaleolar, el tubérculo peroneo y el túnel del cuboides/os peroneum** son zonas de **fricción/compresión**. Al inicio: evitar inversión forzada y posiciones de fin de rango que compriman; cargar en rango sin dolor. El rango de inversión se restaura **tarde y por tolerancia** — no es un veto permanente. |
+| Específico por tendón | Peroneo **corto** = eversor potente (eversión resistida con banda); peroneo **largo** = everte y **pronа el 1.er radio** (añadir plantiflexión resistida del 1.er radio si el dolor es plantar-lateral/del cuboides). |
+| Progresión de carga | Isométrico → concéntrico → excéntrico lento → pesado; subir en pasos pequeños; no aumentar volumen e intensidad a la vez. **Carga graduada individualizada, no HSR validado en peroneos.** No imponer la progresión universal 15RM→6RM. |
+| Estabilidad lateral y cadena | Corregir el déficit de estabilidad lateral asociado (propiocepción, control del retropié) y la **alineación cavo-varo** desde proximal (glúteo medio); es parte del tratamiento, no un añadido. |
+| Pliometría / impacto | Volumen antes que intensidad; del plano **lineal al lateral/multidireccional** por último (lo que más exige al peroneo); 48 h entre sesiones elásticas. |
+| Regla del dolor y recuperación | Guiarse por el semáforo (3.2) + dolor lateral matutino; días de recuperación entre sesiones pesadas. |
+
+#### 3.9 Agentes físicos — matriz de decisión (adyuvantes, no motor)
+
+Adyuvantes, **no sustitutos de la carga**. Revisar `seguridadClinica` y la sección **"### 9. Seguridad de agentes físicos"** del área antes de aplicar (implantes/osteosíntesis, marcapaso/DAI, anticoagulación, cáncer, embarazo, diabetes con neuropatía). Si hubo cirugía del pie/tobillo, confirmar con el cirujano.
+
+Clasificación en **cuatro niveles** (modelo institucional Rev.03): **(1) Indicado** · **(2) Coadyuvante condicionado** · **(3) Sin evidencia específica suficiente, o no recomendado por falta de beneficio** (son cosas distintas) · **(4) Contraindicado**. Una intervención *no recomendada por falta de beneficio* **no es** una contraindicación médica: no confundir ni levantar vetos.
+
+| Modalidad | Nivel | Decisión y seguridad |
+|---|---|---|
+| Carga / ejercicio (isométrico, eversión resistida, propiocepción, equilibrio) | **1 · Indicado (primera línea)** | El consenso recomienda manejo conservador para toda tendinopatía peronea; la progresión de carga es el **motor** (C/consenso; sin protocolo de carga validado propio). Los agentes solo la acompañan. |
+| Crioterapia / compresión / elevación (ICE) precoz | **2 · Coadyuvante condicionado** | Indicado en la fase inicial (parte del manejo conservador ESSKA-AFAS), con barrera y vigilancia cutánea; evitar hipersensibilidad al frío o alteración sensitiva. |
+| Láser / fotobiomodulación | **2 · Coadyuvante condicionado** | Analgésico puntual en el foco, antes/después de la carga; objetivo definido y manual verificado; protección ocular; evitar sobre sospecha de infección o zona tumoral. No rutinario. |
+| TECAR / radiofrecuencia / diatermia | **2 atérmica · 4 térmica / s/ material** | Solo **atérmica** para analgesia como acompañante (nivel 2 condicionado); **nunca térmica**. **Contraindicada (nivel 4)** sobre material de osteosíntesis, prótesis o marcapaso; en tejido operado reciente, no sin autorización. No extrapolar compatibilidad de onda corta a TECAR. |
+| Ultrasonido terapéutico | **3 · Sin evidencia específica suficiente** | No hay evidencia específica en peroneos; **no US rutinario para edema**. **Contraindicado (nivel 4)** térmico sobre tejido reciente, material de fijación o tendón operado sin verificación. |
+| Ondas de choque (ESWT) | **3 · Sin evidencia específica (uso EXCEPCIONAL)** | **Opción excepcional y condicionada, NO rutinaria.** Sin evidencia específica fuerte en peroneos; el consenso la menciona solo **tras fallar las medidas iniciales** → considerar únicamente en casos crónicos seleccionados, con criterios y manual. **No** en sospecha de rotura/desgarro agudo, os peroneum desplazado ni sobre tendón operado reciente; **contraindicada (nivel 4)** en tumor local, marcapaso, anticoagulación, embarazo, fisis abierta o infección cutánea. No fijar dosis sin evidencia + manual. Veto NO levantado. |
+| Vendaje / órtesis | **2 · Coadyuvante condicionado** | Útil en **deporte de contacto** y para el déficit de estabilidad lateral asociado; no sustituye la carga. |
+| Presoterapia / calor sobre pantorrilla | **3 no rutinario · 4 ante sospecha de TVP** | No rutinarios (nivel 3); **contraindicados (nivel 4) ante sospecha de TVP** (no masaje, estiramiento, calor ni presoterapia): derivar. |
+
+La **ausencia de contraindicación no implica indicación.** No modificar políticas de seguridad del equipo; la compatibilidad de equipos específicos de Sinergia no ha sido comprobada. No usar agentes para ocultar signos de complicación ni como sustituto de la carga progresiva.
+
+#### 3.10 🚩 Banderas rojas y cuándo NO cargar (peroneos)
+
+Suspender intervención y documentar; las banderas rojas prevalecen sobre el EVA/semáforo. Complementa **"### 8. Banderas rojas"** del área. Tres niveles de actuación: **emergencia inmediata** · **suspender y derivar para valoración prioritaria el MISMO día** · **reevaluar, ajustar carga y coordinar valoración cuando corresponda**.
+
+| Sospecha | Hallazgos y actuación |
+|---|---|
+| Subluxación / luxación del tendón | **Chasquido/resalte** del tendón sobre el maléolo lateral, sensación de "salto"; antecedente de dorsiflexión-eversión forzada. **No cargar como tendinopatía:** suspender la provocación y **derivar** a valoración especializada (**ecografía dinámica**); conservador vs quirúrgico lo decide el equipo tratante según demanda/recurrencia. |
+| Desgarro longitudinal / rotura | Dolor lateral crónico con **hinchazón persistente de la vaina**, o **pérdida de fuerza de eversión** / evento agudo con déficit: suspender, proteger y **derivar para imagen y valoración OPORTUNA (sin esperar un plazo fijo)**. No todo desgarro/rotura es quirúrgico (conservador de 1.ª línea posible); lo decide el equipo tratante. |
+| Dolor óseo lateral tras traumatismo | **Dolor en la base del 5.º metatarsiano, cuboides u os peroneum** tras traumatismo/inversión (sospecha de fractura por avulsión/Jones, fractura por estrés, os peroneum desplazado = rotura del PL): **no cargar**, imagen y derivación oportunas. |
+| Compromiso neurovascular | Pie frío, pálido/azulado, pulso disminuido, pérdida súbita o progresiva de fuerza/sensibilidad o dolor desproporcionado: atención inmediata. **(URGENCIA)** |
+| TVP (sospecha) | Hinchazón unilateral nueva de pantorrilla, dolor/sensibilidad, calor; **puede no doler**. **Suspender** y **derivar a evaluación médica urgente el MISMO día**. **No** masaje, estiramiento, ejercicio provocador, calor ni presoterapia; **no usar signo de Homans**. Si aparece disnea súbita, dolor torácico o síncope → **911**. **(URGENCIA)** |
+| Fractura por estrés / dolor lateral atípico | Dolor que empeora con la carga, dolor nocturno/en reposo, antecedente de aumento rápido de carga: no cargar agresivamente; derivar (ver "### 8. Banderas rojas" del área). |
+| Artropatía inflamatoria | Dolor multiarticular, rigidez matutina prolongada, entesitis en varios sitios, síntomas sistémicos → derivar a reumatología. |
+
+**⚠️ ÁMBAR:** el **dolor lateral del primer paso empeora semana a semana** (va sobrecargado → bajar la carga y avisar); falta de progreso, reacción recurrente a 24 h o dolor creciente: reevaluar, bajar un escalón y coordinar con el médico tratante. No "empujar" a través de una reacción que escala.
+
+#### 3.11 Rutas distintas — subluxación/luxación, desgarro longitudinal y rotura (manda el equipo tratante)
+
+Los cuadros 2–4 **no se cargan como tendinopatía de tendón intacto**. Una lesión estructural autorizada a manejo conservador lleva **restricciones individualizadas** que fija el equipo tratante (inmovilización/descarga protegida, rango, resistencia, estiramiento, tiempos), **no** las fases F1–F4 de arriba. Principios (orientativos; **manda el equipo tratante**):
+
+- **Subluxación / luxación / inestabilidad:** por **retináculo peroneo superior insuficiente** (los tendones "saltan" la corredera); confirmar con **ecografía dinámica**. El manejo conservador (reducción + inmovilización ~6 semanas, p. ej. bota/yeso corto en ligera plantiflexión) tiene **alta recurrencia, sobre todo en deportistas jóvenes** → el **agudo de alta demanda y el crónico sintomático suelen ser quirúrgicos**; el **conservador puede considerarse en no-deportistas** asumiendo el riesgo de recidiva. Opciones quirúrgicas (reinserción/plicatura del retináculo, profundización de la corredera, transferencias o bloque óseo) sin que ningún procedimiento haya demostrado ser superior (series pequeñas). (C, consenso/series.)
+- **Desgarro longitudinal (peroneo corto):** dolor lateral crónico; **ante la sospecha, imagen oportuna (ecografía o RM), sin esperar un plazo fijo**. ESSKA-AFAS recomienda **conservador de primera línea** en el desgarro sintomático seleccionado. **Si el conservador fracasa o hay destrucción estructural mayor → cirugía**: según la proporción de tendón afectado, **desbridamiento/tubularización** (<50% de la sección) o **tenodesis al peroneo largo** (>50%) — clasificación de Krause y Brodsky 1998; satisfacción ~82% (desbridamiento/reparación) vs ~66% (tenodesis), global >90% (cifras de revisión secundaria, texto completo no leído). A menudo coexiste con inestabilidad lateral y subluxación, que se tratan en el mismo acto. (B/C.)
+- **Rotura (parcial avanzada/completa):** la mayoría son crónicas y degenerativas; **os peroneum desplazado = signo de rotura completa del peroneo largo**. Conservador de 1.ª línea posible en casos seleccionados; cuando el conservador fracasa o el síntoma lo exige → **sutura** (aguda) o **tenodesis/reconstrucción** (crónica). (C.)
+- **Rehabilitación post-quirúrgica:** **ruta aparte**; no se traslada el cronograma de tendinopatía. Sin consenso firme (tendencia a inmovilización más corta y movilidad temprana cuando el cirujano la autoriza); **la carga, el rango, la inmovilización y los tiempos los define el equipo tratante**. Confirmar procedimiento y restricciones antes de iniciar o progresar.
+
+#### 3.12 SOAP y control de sesión
+
+| Apartado | Registrar |
+|---|---|
+| S | Dolor lateral y su localización (retromaleolar / tubérculo / cuboides / base del 5.º MT), **dolor del primer paso**, respuesta a 24 h de la sesión previa, chasquido/resalte, función percibida, carga reciente y nuevas órdenes médicas. |
+| O | ROM (eversión/inversión, dorsiflexión), eversión resistida, provocación de subluxación, palpación/edema del trayecto y base del 5.º MT, fuerza Sinergia por grupo/lado, equilibrio monopodal, alineación cavo-varo. |
+| A | Cuadro (tendinopatía / subluxación / desgarro / rotura / otra causa de dolor lateral), fase orientativa e irritabilidad, déficits reales, criterios cumplidos y necesidad de derivar/imagen. |
+| P | Solo lo indicado/realizado: ejercicio, tempo, carga (banda/peso), rango, series, reps/tiempo, RPE, propiocepción, agentes y educación; diferenciar clínica/casa y respuesta a 24 h. |
+
+No autogenerar hallazgos ni tratamientos. Antes de la sesión, confirmar el cuadro (descartar resalte/desgarro/fractura), el semáforo y la respuesta previa. En alta documentar objetivos, criterios de retorno y mantenimiento de fuerza; el alta de vida diaria no equivale a autorización deportiva.
+
+### Fuentes (peroneos)
+
+- **van Dijk PA, Miller D, Calder J, et al. The ESSKA-AFAS international consensus statement on peroneal tendon pathologies.** Knee Surg Sports Traumatol Arthrosc. 2018;26(10):3096–3107. doi:10.1007/s00167-018-4971-x · https://pmc.ncbi.nlm.nih.gov/articles/PMC6154028/ . Sustenta: **manejo conservador de primera línea para TODA la patología peronea**, incluidos desgarros sintomáticos seleccionados (inmovilización en ligera plantiflexión / bota con cuña de talón ~6 semanas + ICE); **la cirugía se reserva al fracaso del conservador, la inestabilidad persistente o la rotura sintomática del PL / POPS que no responde**; en luxación el conservador puede considerarse en **no-deportistas** (alta recurrencia); **US y RM ambas apropiadas** (US dinámico mejor para subluxación/inestabilidad), imagen + examen → consulta especializada; ESWT solo tras fallar medidas iniciales; sin evidencia para PRP de rutina. Identidad y recomendaciones clave verificadas por WebSearch; **texto completo no leído** → números de statements/grados exactos no citados literalmente. (C, consenso de experto / nivel V para el conservador)
+- **DiGiovanni BF, Fraga CJ, Cohen BE, Shereff MJ. Associated injuries found in chronic lateral ankle instability.** Foot Ankle Int. 2000;21(10):809–815. doi:10.1177/107110070002101003 · https://journals.sagepub.com/doi/abs/10.1177/107110070002101003 . Sustenta: en una **cohorte quirúrgica** de 61 pacientes con inestabilidad lateral crónica, **tenosinovitis peronea 77% (47/61)**, **retináculo peroneo atenuado 54% (33/61)** y **desgarro longitudinal del peroneo corto ~25%**; ningún paciente con lesión ligamentosa aislada. Son tasas de cohorte quirúrgica, **no prevalencia poblacional**. Identidad verificada por WebSearch; texto completo no leído. (B; serie quirúrgica) — *corrige el dato previo "DiGiovanni 1998, 25–77%", que era impreciso: el 77% es tenosinovitis y el ~25% el desgarro del PB.*
+- **Pes cavus / hindfoot varus y patología peronea.** "Pes Cavus and Hindfoot Varus Alignment Are Associated with Increased Rates of Peroneal Tendon Pathology." https://pmc.ncbi.nlm.nih.gov/articles/PMC8696755/ . Sustenta: asociación estadística entre alineación cavo-varo, varo del retropié y patología peronea por sobrecarga de la columna lateral. (B; serie/imagen)
+- **Krause JO, Brodsky JW. Peroneus brevis tendon tears: pathophysiology, surgical reconstruction and clinical results.** Foot Ankle Int. 1998;19(5):271–279. https://pubmed.ncbi.nlm.nih.gov/9622416/ . Sustenta: clasificación quirúrgica por proporción de sección afectada (grado 1 <50% → desbridamiento/tubularización; grado 2 >50% → tenodesis al peroneo largo). Satisfacción ~82% (desbridamiento/reparación) vs ~66% (tenodesis), global >90% (cifras reportadas por la revisión secundaria Danna & Brodsky 2020; **texto completo del original no leído**). (B)
+- **Danna NR, Brodsky JW. Diagnosis and Operative Treatment of Peroneal Tendon Tears. (2020).** https://journals.sagepub.com/doi/10.1177/2473011420910407 ; revisión "Peroneus brevis tendon injuries" https://pmc.ncbi.nlm.nih.gov/articles/PMC8414180/ . Sustenta: diagnóstico por imagen ante sospecha (hinchazón persistente de la vaina como signo fiable); rotura aguda → sutura, crónica → tenodesis/reconstrucción; coexistencia frecuente con lesión ligamentosa lateral; cifras de satisfacción de Krause-Brodsky. (B/C, revisiones y series)
+- **Os peroneum / POPS y diferencial de dolor lateral del pie.** Sobel et al. (POPS); revisiones de osículos accesorios https://pmc.ncbi.nlm.nih.gov/articles/PMC5786346/ y Radiopaedia "os peroneum". Sustenta: el diferencial del dolor lateral del pie incluye **fractura de la base del 5.º metatarsiano (avulsión zona I / Jones zona II), fractura por estrés, cuboides, proceso anterior del calcáneo, ATFL y os peroneum/POPS**; **un os peroneum desplazado indica rotura completa del peroneo largo**; el fragmento de avulsión es nítido y sin cortical (vs os vesalianum). (C, revisiones/series)
+- **Imagen (US vs RM).** "Comparison of Ultrasound and MRI with Intraoperative Findings in the Diagnosis of Peroneal Tendinopathy, Tears, and Subluxation." https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10856550/ . Sustenta: **US más efectivo para subluxación**; **RM algo más preciso para desgarros**; ambas útiles → imagen oportuna según sospecha. (B)
+- **Marco de carga de tendinopatía (extrapolado).** Beyer R, et al. Heavy Slow Resistance vs Eccentric Training for Achilles Tendinopathy (RCT). Am J Sports Med. 2015;43(7):1704–1711 (PMID 26018970); Silbernagel KG, et al. Continued sports activity using a pain-monitoring model, Achilles tendinopathy (RCT). Am J Sports Med. 2007;35(6):897–906 (modelo de monitoreo del dolor). Sustentan el **método** (isométrico → carga lenta pesada → energía elástica; semáforo + respuesta a 24 h) que aquí se **extrapola** a peroneos; **no hay RCT de carga específico de peroneos** → carga graduada individualizada. Identidad verificada por journal/vol/páginas; texto completo no leído. (A para el método en Aquiles; B/C al extrapolar a peroneos)
+
+#### Nota interna (oculta del lector) — Rev.02: aportes, diff y pendientes
+
+- **Tipo de cambio:** AMPLIAR/CORREGIR en sitio la subsección "### 3. Tendinopatía de los peroneos (breve)" del área "PIE (no traumático)" (líneas ~8988–9006). No se crea `##` nuevo; sigue siendo la subsección 3, entre tibial posterior y Morton. Se conservan y se remite a las secciones compartidas del área: semáforo transversal ("### Principios transversales"), "### 8. Banderas rojas", "### 9. Seguridad de agentes físicos" y "### Fuentes" del área (no se tocan).
+- **Correcciones Rev.02 aplicadas (sobre el candidato previo):**
+  1. **(A) Eliminada la espera fija de "3 meses" para valoración/imagen.** Donde el candidato previo decía ">3 meses tras esguince → RM", ahora dice **imagen OPORTUNA ante sospecha, sin plazo fijo** (ecografía dinámica para subluxación/inestabilidad; RM/ecografía para desgarro). Cambiado en: intro, Encuadre ⛔, 3.1 (tabla cuadros 2–4), 3.7 pruebas, 3.10 banderas, 3.11. Fundado en ESSKA-AFAS 2018 (US+RM apropiadas) y comparación US/RM (PMC10856550).
+  2. **(B) Desgarro/rotura ya NO se declaran automáticamente quirúrgicos.** ESSKA-AFAS 2018: conservador de 1.ª línea para toda patología peronea, incl. desgarros sintomáticos seleccionados; cirugía reservada al fracaso del conservador / inestabilidad persistente / destrucción estructural mayor. Reescritos intro, cuadros 2–4 de 3.1, banderas 3.10 y 3.11. Se preserva T01: lesión estructural = valoración especializada; si se autoriza conservador → **restricciones individualizadas del equipo tratante, NO las fases de tendón intacto**.
+  3. **(C) Diferencial ampliado de dolor lateral del pie** (nuevo cuadro 6 + tabla en 3.1): **base del 5.º metatarsiano (avulsión zona I / Jones zona II), fractura por estrés, cuboides, proceso anterior del calcáneo, os peroneum/POPS, ATFL**. Añadido a localización en 3.7 y a banderas 3.10. Cubre el escenario 24 (dolor en base del 5.º MT tras traumatismo).
+  4. **(D) Cross-links desambiguados** a las DOS áreas reales del repo: **"TOBILLO — esguince lateral agudo (inversión; grados I–III)"** (L7769) y **"TOBILLO — inestabilidad CRÓNICA lateral (funcional, mecánica y post-reparación de Broström)"** (L8113). Antes remitía a "TOBILLO — esguince / inestabilidad lateral", nombre inexistente.
+  5. **(E) Numeración corregida:** se añadió **"#### 3.4 Carga progresiva por fases (tendinopatía)"** antes de las FASE 1–4 (antes saltaba de 3.3 a 3.5).
+  6. **Se mantiene la propuesta de quitar "(breve)"** del encabezado.
+- **`[verificar]` resueltos (todos los del candidato previo):**
+  - DiGiovanni "25–77%" → **DiGiovanni 2000** (FAI 21(10):809–815): 77% tenosinovitis, 54% retináculo atenuado, ~25% desgarro del PB, **cohorte quirúrgica** (B). Resuelto y precisado.
+  - Krause-Brodsky grados/satisfacción → grados <50%/>50% confirmados; satisfacción ~82%/~66%, global >90% (de revisión Danna-Brodsky 2020; texto completo del original no leído) (B). Resuelto con limitación declarada.
+  - ~6 sem de inmovilización (subluxación) → **verificado** por ESSKA-AFAS 2018 (bota/yeso en ligera plantiflexión ~6 sem). Resuelto.
+  - Recuperación ~6–12 sem → declarada **estimación institucional orientativa (D)**, no cifra de ensayo. Resuelto.
+  - Cortes del semáforo (≤3/4–5/>5) → **propuesta conservadora institucional (D)**, no umbral validado. Resuelto.
+  - ~90% de simetría → **referencia general de RTS (B), no validada en peroneos ni corte de alta (D)**. Resuelto.
+  - Rendimiento diagnóstico de las pruebas de peroneos → **orientativas, no bien cuantificado (C); la imagen confirma**. Resuelto.
+  - → **Sin `[verificar]` pendientes en el cuerpo del lector.** La única limitación residual es de método (texto completo de las fuentes no leído: WebFetch a bases médicas bloqueado), declarada en cada cita ("texto completo no leído / identidad verificada por búsqueda").
+- **Evidencia (grados):** ESSKA-AFAS 2018 conservador 1.ª línea / imagen (C/nivel V); DiGiovanni 2000 asociación en CLAI (B); pes cavus ↔ patología peronea PMC8696755 (B); Krause-Brodsky 1998 grados/cifras (B, secundario); os peroneum/POPS diferencial (C); US vs RM PMC10856550 (B); método Beyer 2015 / Silbernagel 2007 (A en Aquiles → B/C extrapolado). Propuesta local (D): fases F1–F4, dosis (tempo 3-3, 5×30–45 s, 3×12–15 → 3×8–12), cortes del semáforo, recuperación 6–12 sem.
+- **Candados de seguridad conservados:** no se levanta ningún veto; agentes como adyuvantes con vetos intactos (no RF/TECAR/US térmico sobre material/tejido operado; no US de rutina para edema; ESWT acotado; TVP → no calor/masaje/estiramiento/presoterapia, derivar mismo día, sin Homans; 911 solo emergencia vital); Fuerza Sinergia 0–10 sin equivalencias falsas; retorno por criterios + medición objetiva/derivación, sin alta por LSI 90%; semáforo no aplicado a subluxación/desgarro/rotura/fractura; cuadros 2–4 = ruta aparte "manda el equipo tratante".
+- **Decisiones para Carlos:** (a) **encabezado:** quitar "(breve)" [propuesto], conservar verbatim, o renombrar a "### 3. Peroneos — tendinopatía, inestabilidad, lesiones tendinosas y diferencial de dolor lateral". (b) Validar las dosis/fases (propuesta local D; no hay HSR validado en peroneos). (c) Confirmar que las áreas "TOBILLO — esguince lateral agudo" y "TOBILLO — inestabilidad CRÓNICA lateral" conserven esos nombres (cross-link en prosa, no link vivo). (d) Política de ESWT en peroneos (aquí: muy acotada, solo tras fallar medidas iniciales, sin dosis sin evidencia). (e) Confirmar si la subsección mantiene su bloque propio de agentes/banderas (así se hizo, enfocado + remisión a §8/§9) o solo remite al área. (f) Cotejar números finos contra texto completo de las fuentes (WebFetch bloqueado; identidad verificada por búsqueda).
+- **AUTO-REVISIÓN (Rev.02):** hecha. Verificado: cada tarjeta abre con `> **✅ YA PUEDE…`; cada ejercicio con cifra lleva su sub-lista de dosis y los demás terminan en "Dosificación individualizada."; hay `> **🚫 TODAVÍA NO**` por fase + criterio de avance como item suelto; numeración 3.1→3.12 continua (3.4 = carga por fases); semáforo orientativo (D) no aplicado a cuadros estructurales/fractura; **ningún `[verificar]` en el cuerpo**; evidencia A/B/C/D separada (método A en Aquiles vs extrapolación B/C vs propuesta local D); agentes con vetos y "ausencia de contraindicación ≠ indicación"; banderas con tres niveles de actuación, (URGENCIA) visible, 911 solo vital, TVP mismo día sin Homans; Fuerza Sinergia 0–10 sin equivalencias; cross-links a las dos áreas reales de tobillo; desgarro/rotura con conservador de 1.ª línea (no auto-quirúrgico) preservando T01 (restricciones individualizadas del equipo tratante, no fases de tendón intacto); diferencial de dolor lateral (5.º MT/cuboides/os peroneum/fracturas) añadido; imagen oportuna sin plazo fijo; Fuentes y Nota interna bajo encabezados ocultos; sin HTML inventado.
+
+#### Nota interna (oculta del lector) — Rev.03 (deltas aplicados)
+
+- **Rev.03-cierre (corrección):** quitada la equivalencia % de Fuerza Sinergia en la fila de valoración ("5/10 ≈ estimación del 50% de dicha referencia" → solo "referencia clínica válida = 10"); se conserva "no es MRC/Daniels/dinamometría/LSI". Sin cambios a dosis/fases/vetos/semáforos/agentes/`seguridadClinica`.
+- **Alcance:** solo DELTAS de Rev.03 §4-H08 sobre el candidato Rev.02 (que se conserva íntegro). No se re-hizo Rev.02.
+- **Deltas aplicados:**
+  1. **Diferenciación tendinopatía / inestabilidad / subluxación-luxación / lesión estructural (desgarro longitudinal, rotura):** ya estaba completa en Rev.02 (§3.1 cuadros 1–6 + §3.11); se CONSERVA. Antecedente de **esguince lateral e inestabilidad crónica** ya integrado (intro, §3.1 cuadro 5, DiGiovanni 2000). Sin cambio salvo cross-refs.
+  2. **Progresión a eversión resistida / equilibrio / demandas multiplanares:** ya presente (F2 eversión resistida, F3 equilibrio-propiocepción, F4 salto lateral/multidireccional). Se CONSERVA.
+  3. **Ondas de choque (ESWT):** reclasificada explícitamente como **opción excepcional y condicionada, NO rutinaria** (§3.9, nivel 3, solo tras fallar medidas iniciales, casos crónicos seleccionados, con criterios/manual; contraindicaciones intactas). Veto NO levantado.
+  4. **Encabezado "(breve)":** el candidato ya estaba SIN "(breve)" (propuesta Rev.02). Rev.03 lo CONFIRMA como orden → **RESUELTO** (ya no es decisión para Carlos). El cambio del encabezado base se documenta en `rev03/base_patches/H08.md` (ANTES "### 3. Tendinopatía de los peroneos (breve)" → DESPUÉS "### 3. Tendinopatía de los peroneos").
+  5. **Cross-refs con áreas de tobillo:** VERIFICADOS contra el repo (nombres verbatim): **"TOBILLO — esguince lateral agudo (inversión; grados I–III)"** (L7769), **"TOBILLO — inestabilidad CRÓNICA lateral (funcional, mecánica y post-reparación de Broström)"** (L8113) y **"TOBILLO — esguince sindesmal (alto), reparación lateral Broström (post-op) y pruebas de exploración"** (L7624, AÑADIDO en Rev.03). Referencias internas del área también verificadas: "### Principios transversales", "### 8. Banderas rojas" (L9068), "### 9. Seguridad de agentes físicos" (L9078), "### Fuentes" (L9095).
+  6. **Semáforo §3.2:** alineado al **modelo institucional FINAL del lote** (Verde 0–3 / Amarillo >3–5 / Rojo >5 / **Desconocido**), con respuesta a 24 h y la regla "EVA baja NUNCA ignora bandera roja/subluxación". Es el semáforo PERONEAL del candidato; el **semáforo transversal COMPARTIDO del área** ("### Principios transversales", Silbernagel) lo alinea **H07** → NO duplicado aquí (coordinación).
+  7. **FAAM:** añadido en §3.7 como **PROM de seguimiento** de pie/tobillo (AVD y Deporte); no criterio aislado de alta. No hay cuestionario validado específico de peroneos.
+  8. **Agentes — 4 niveles:** §3.9 reetiquetado al esquema institucional (1 Indicado · 2 Coadyuvante condicionado · 3 Sin evidencia suficiente o no recomendado · 4 Contraindicado), distinguiendo "no recomendado por falta de beneficio" de "contraindicación médica" (sin confundir ni levantar vetos).
+- **Decisión (a) de la Nota Rev.02 — RESUELTA:** "(breve)" retirado por orden Rev.03 (ya no es propuesta). Decisiones (b)–(f) de Rev.02 siguen abiertas para Carlos (validar dosis/fases propuesta local D; política de ESWT; cotejo de números finos contra texto completo — WebFetch sigue bloqueado).
+- **Candados:** sin levantar vetos; agentes con restricciones intactas; semáforo no aplicado a cuadros estructurales/fractura; Fuerza Sinergia 0–10 sin equivalencias; cuadros 2–4 = ruta aparte, manda el equipo tratante; dosis = propuesta local (D), carga graduada individualizada, NO HSR validado en peroneos.
 
 ### 4. Metatarsalgia / neuroma de Morton (breve)
 

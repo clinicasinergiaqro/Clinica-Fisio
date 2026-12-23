@@ -1849,7 +1849,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-21c';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-23a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -2276,6 +2276,50 @@ body.modo-oscuro .topbar{background:#141824}
 .bib-art blockquote.bib-yapuede .bib-tempo{color:#267352;background:#E7F3EC}
 .bib-art blockquote.bib-yapuede .bib-rom{color:#6B3FA0;background:#F1EAFA}
 .bib-art blockquote.bib-yapuede .bib-dist{color:#47536B;background:#EDF0F5}
+
+/* ===== HSR Rev.03 scroll-fix (aislado y revertible) ===== */
+/* ============================================================
+   FIX SCROLL HORIZONTAL DEL LECTOR 📋 Protocolos — HSR Rev.03
+   Cambio AISLADO y REVISABLE. Va DENTRO del bloque <style id="bib-style">
+   de index.html (al final del bloque). Quitar este bloque = reversión total.
+   NO rediseña: solo evita que una píldora de dosis larga o una tarjeta
+   de ejercicio fuerce el ancho de la página en celulares.
+
+   CAUSA RAÍZ (medida): .ex-list es un grid (grid-template-columns:1fr) y
+   sus ítems (.ex-card) tienen min-width:auto por defecto; además
+   `.dose-pill .dp-v .dp-chunk { white-space:nowrap }` deja un valor de
+   dosis largo (p.ej. "de 3 × 12–15 (≈15RM) hacia 3–4 × 8–12…", ~427px)
+   como UN solo trozo no-ajustable que infla el ítem y empuja la página.
+
+   VALIDADO (preview del lector real): desborde máximo +200px → +0px en
+   15 áreas × 6 anchos (360/390/430/820/1280/1440), lote y no-lote
+   (ortopedia/agentes/msk/derma/medidor), píldoras y tokens intactos.
+   ============================================================ */
+
+/* 1) Permitir que los ítems de grid/flex se encojan por debajo de su contenido */
+.bib-art .ex-list,
+.bib-art li.ex-card,
+.bib-art .ex-doses,
+.bib-art .dose-pill,
+.bib-art .bib-page { min-width: 0; }
+
+/* 2) Texto de la tarjeta: cualquier palabra larga puede romper si hace falta */
+.bib-art li.ex-card .ex-name,
+.bib-art li.ex-card .ex-body { overflow-wrap: anywhere; }
+
+/* 3) La píldora de dosis no excede el ancho disponible */
+.bib-art .dose-pill { white-space: normal; max-width: 100%; }
+
+/* 4) CLAVE: el valor de dosis (y su trozo interno) ajusta cuando es largo,
+      en vez de quedar en una sola línea no-ajustable (nowrap). Los tokens
+      cortos ("3 × 8–10") siguen cabiendo en una línea; solo los valores
+      largos se envuelven. */
+.bib-art .dose-pill .dp-v,
+.bib-art .dose-pill .dp-v .dp-chunk { white-space: normal; overflow-wrap: anywhere; }
+
+/* Nota: las TABLAS del lector ya scrollean dentro de su propio contenedor
+   (overflow-x:auto) y en ≤560px se apilan como tarjetas (data-label); este
+   fix no las toca. Medido: 0 tablas desbordan la página en ningún ancho. */
 </style>
 <style id="bib-dark">
 /* ===== MODO OSCURO DEL LECTOR (independiente; laboratorio clínico TKA 2026-12-08) =====
