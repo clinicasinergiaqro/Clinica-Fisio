@@ -1849,7 +1849,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-23a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-24a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -2024,6 +2024,9 @@ body.modo-oscuro .topbar{background:#141824}
 <!-- BIBLIOTECA DE PROTOCOLOS (lector de docs/biblioteca_*.md vía protocolos.json; solo lectura) -->
 <style id="bib-style">
 #screen-biblioteca .content{padding:0;background:var(--gray-50)}
+/* Lector 📋: su propio contenido scrollea (acotado a esta pantalla; NO toca la clase compartida .screen).
+   Así la barra de fases sticky queda bajo el topbar y la navegación rápida/índice desplaza bien. */
+#screen-biblioteca{height:100vh;height:100dvh;min-height:0}
 .bib-wrap{padding:14px 16px 76px;max-width:720px;margin:0 auto}
 /* En laptop/iPad: columna de lectura "tipo documento" (prosa acotada ~72ch); tablas y bandas siguen anchas */
 @media (min-width:768px){
@@ -2045,15 +2048,47 @@ body.modo-oscuro .topbar{background:#141824}
 .bib-card.lib-agentes{border-left-color:#2A7D8C}.bib-lib.lib-agentes{color:#216571;border-bottom-color:#2A7D8C26}.lib-agentes .bib-ic{background:#E5F2F4}
 .bib-card.lib-msk{border-left-color:#1C7A52}.bib-lib.lib-msk{color:#1C7A52;border-bottom-color:#1C7A5226}.lib-msk .bib-ic{background:#E7F4EC}
 .bib-card.lib-derma{border-left-color:#8E3B6E}.bib-lib.lib-derma{color:#8E3B6E;border-bottom-color:#8E3B6E26}.lib-derma .bib-ic{background:#F7EAF1}
+/* ===== LECTOR PREMIUM V2 — encabezado de grupo (región/biblioteca) + iconografía SVG uniforme ===== */
+.bib-grp{display:flex;align-items:center;gap:9px;margin:22px 2px 11px;padding-bottom:8px;border-bottom:1px solid var(--gray-200)}
+.bib-grp:first-child{margin-top:4px}
+.bib-grp-ic{flex:none;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:#EAF0F8;color:#1E467E}
+.bib-grp-ic .bib-svg{width:19px;height:19px}
+.bib-grp-t{font-size:12.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--navy);line-height:1.15}
+.bib-grp .bib-lib-n{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--gray-600);background:var(--gray-100);border-radius:999px;padding:2px 9px}
+.bib-svg{display:block}
+.bib-ic{color:#1E467E}
+.bib-ic .bib-svg{width:21px;height:21px}
+.bib-grp-ic.g-agentes{color:#216571;background:#E5F2F4}.bib-grp-ic.g-msk{color:#1C7A52;background:#E7F4EC}.bib-grp-ic.g-derma{color:#8E3B6E;background:#F7EAF1}.bib-grp-ic.g-medidor{color:#7A5A12;background:#F5EEDC}
+.lib-ortopedia .bib-ic{color:#1E467E}.lib-agentes .bib-ic{color:#216571}.lib-msk .bib-ic{color:#1C7A52}.lib-derma .bib-ic{color:#8E3B6E}
 .bib-empty,.bib-loading,.bib-err{padding:28px 14px;text-align:center;color:var(--gray-600);font-size:13.5px;line-height:1.55}
 .bib-retry{margin-top:12px;background:var(--navy);color:#fff;border:none;border-radius:10px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer}
 .bib-foot{margin-top:22px;font-size:11px;color:var(--gray-400);line-height:1.5;text-align:center;border-top:1px solid var(--gray-100);padding-top:12px}
 .bib-back2{background:none;border:none;color:var(--navy-light);font-size:14px;font-weight:600;cursor:pointer;padding:2px 0 12px;font-family:inherit}
 /* ÁREA = hoja de documento (lectura tipo PDF) */
 .bib-page{background:var(--white);border:1px solid var(--gray-200);border-radius:16px;box-shadow:0 6px 22px rgba(21,50,91,.07),0 1px 3px rgba(21,50,91,.05);padding:26px 22px 30px}
-.bib-eyebrow{font-size:10.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--navy-light);margin:0 0 7px}
-.bib-art-h{font-size:22px;font-weight:800;color:var(--navy);margin:0 0 13px;line-height:1.22;letter-spacing:-.01em;text-wrap:balance}
+.bib-eyebrow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:0 0 8px}
+.bib-rgn{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--navy-light)}
+.bib-rgn .bib-svg{width:15px;height:15px}
+.bib-route{font-size:10px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;border-radius:999px;padding:2px 10px;line-height:1.5}
+.bib-route-c{color:#1C6B45;background:#E7F4EC;border:1px solid #CBE7D7}
+.bib-route-q{color:#8A4B12;background:#FBEFDD;border:1px solid #F0DDBF}
+.bib-route-n{color:#2A4A74;background:#EDF1F7;border:1px solid #D4DEEC}
+.bib-toc a:focus-visible,.bib-side a:focus-visible,.bib-qchip:focus-visible,.bib-card:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+.bib-art-h{font-size:22px;font-weight:800;color:var(--navy);margin:0 0 7px;line-height:1.22;letter-spacing:-.01em;text-wrap:balance}
+.bib-sub{font-size:13px;font-weight:600;color:#53677A;margin:0 0 13px;line-height:1.42}
 .bib-doc-rule{height:3px;background:linear-gradient(90deg,var(--gold),rgba(196,154,46,0));border-radius:3px;margin:0 0 18px}
+/* V2 — índice LATERAL en escritorio (≥1024): columna de lectura cómoda + índice sticky */
+.bib-side{display:none}
+@media (min-width:1024px){
+  .bib-reading{max-width:1080px}
+  .bib-reading .bib-layout{display:grid;grid-template-columns:238px minmax(0,1fr);gap:28px;align-items:start}
+  .bib-reading .bib-side{display:block;position:sticky;top:14px;max-height:calc(100vh - 30px);overflow:auto;background:var(--white);border:1px solid var(--gray-200);border-radius:14px;padding:12px 7px;box-shadow:0 2px 10px rgba(21,50,91,.05)}
+  .bib-side-h{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--navy-light);padding:2px 10px 9px}
+  .bib-side-nav ul{list-style:none;margin:0;padding:0}
+  .bib-side-nav a{display:block;padding:7px 10px;border-radius:8px;font-size:12.5px;line-height:1.38;color:var(--navy);cursor:pointer;text-decoration:none;border-left:2px solid transparent}
+  .bib-side-nav a:hover{background:var(--gray-50);border-left-color:var(--gold)}
+  .bib-reading .bib-page .bib-toc{display:none}
+}
 .bib-toc{background:var(--gray-50);border:1px solid var(--gray-200);border-radius:12px;margin:0 0 20px;overflow:hidden}
 .bib-toc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--navy);padding:11px 14px}
 .bib-toc>summary::-webkit-details-marker{display:none}
@@ -2066,6 +2101,15 @@ body.modo-oscuro .topbar{background:#141824}
 .bib-toc a::after{content:'›';flex:none;color:var(--gray-400);font-size:17px;font-weight:300}
 .bib-art{font-size:14.5px;line-height:1.7;color:var(--gray-800);text-align:left;-webkit-hyphens:none;hyphens:none;overflow-wrap:break-word}
 .bib-art>h3:first-child{margin-top:4px;border-top:none;padding-top:0}
+/* §3 — introducción/contexto plegable (conserva todo el texto) */
+.bib-art details.bib-lead{margin:0 0 16px;border:1px solid var(--gray-200);border-radius:10px;background:var(--gray-50);overflow:hidden}
+.bib-art details.bib-lead>summary{cursor:pointer;list-style:none;min-height:44px;box-sizing:border-box;padding:0 14px;font-weight:700;font-size:12.5px;color:var(--navy-light);display:flex;align-items:center;gap:7px}
+.bib-art details.bib-lead>summary::-webkit-details-marker{display:none}
+.bib-art details.bib-lead>summary::after{content:'▾';margin-left:auto;color:var(--gray-400);font-size:12px}
+.bib-art details.bib-lead[open]>summary::after{content:'▴'}
+.bib-art details.bib-lead[open]>summary{border-bottom:1px solid var(--gray-200)}
+.bib-art details.bib-lead .bib-lead-body{padding:11px 14px 2px}
+.bib-art details.bib-lead .bib-lead-body>p:first-child{margin-top:0}
 .bib-art h3{font-size:16.5px;font-weight:800;color:var(--navy);margin:30px 0 11px;line-height:1.28;scroll-margin-top:14px;padding:16px 0 7px;border-top:1px solid var(--gray-100);text-align:left}
 .bib-art h3.danger,.bib-art h4.danger,.bib-art h5.danger{color:#B23B2E;background:#FCECEA;border-left:4px solid #C0392B;border-top:none;border-radius:0 8px 8px 0;padding:9px 12px;margin:22px 0 9px}
 .bib-art h4{font-size:14.5px;font-weight:800;color:var(--navy-light);margin:18px 0 7px;line-height:1.3;text-align:left}
@@ -2263,6 +2307,8 @@ body.modo-oscuro .topbar{background:#141824}
 .bib-qchip:active{background:var(--gray-100)}
 .bib-qchip.qn-danger{background:#FDF3F1;border-color:#EBC6BF;color:#B42318}
 .bib-qchip.qn-danger:active{background:#F8DAD5}
+.bib-qnav .bib-qrow+.bib-qrow{margin-top:7px}
+.bib-qlbl.bib-qroute{flex:none;color:#fff;background:var(--navy);border-radius:999px;padding:4px 11px;letter-spacing:.015em;text-transform:none;font-size:10px;font-weight:800}
 /* Leyenda de código + nota introductoria de la tarjeta verde (hijos <p> directos) */
 .bib-art blockquote.bib-yapuede>p.bib-leyenda{margin:0 0 10px;font-size:10px;color:var(--gray-500);display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
 .bib-art blockquote.bib-yapuede>p.bib-leyenda span{font-size:9.5px;padding:1px 6px;font-weight:700;border-radius:6px}
@@ -2334,6 +2380,13 @@ body.modo-oscuro .bib-q{background:#1A2130;border-color:#2E3850;color:#E6ECF4}
 body.modo-oscuro .bib-q::placeholder{color:#7A8698}
 body.modo-oscuro .bib-lib{color:#9FB7DC;border-bottom-color:#2A3346}
 body.modo-oscuro .bib-lib .bib-lib-n{background:#232C3E;color:#AEB9C8}
+body.modo-oscuro .bib-grp{border-bottom-color:#2A3346}
+body.modo-oscuro .bib-grp-t{color:#CFE0F5}
+body.modo-oscuro .bib-grp-ic{background:#232C3E;color:#9FB7DC}
+body.modo-oscuro .bib-grp .bib-lib-n{background:#232C3E;color:#AEB9C8}
+body.modo-oscuro .bib-grp-ic.g-agentes{color:#6FD0DE;background:#17313A}body.modo-oscuro .bib-grp-ic.g-msk{color:#79DBA9;background:#163028}body.modo-oscuro .bib-grp-ic.g-derma{color:#E39AC6;background:#30182A}body.modo-oscuro .bib-grp-ic.g-medidor{color:#D8B978;background:#2C2614}
+body.modo-oscuro .bib-ic,body.modo-oscuro .lib-ortopedia .bib-ic{color:#9FB7DC}
+body.modo-oscuro .lib-agentes .bib-ic{color:#6FD0DE}body.modo-oscuro .lib-msk .bib-ic{color:#79DBA9}body.modo-oscuro .lib-derma .bib-ic{color:#E39AC6}
 body.modo-oscuro .bib-card{background:#1A2130;border-color:#2A3346}
 body.modo-oscuro .bib-card:active{background:#141A28}
 body.modo-oscuro .bib-ic{background:#232C3E}
@@ -2343,11 +2396,25 @@ body.modo-oscuro .bib-card-ar{color:#45506A}
 body.modo-oscuro .bib-empty,body.modo-oscuro .bib-loading,body.modo-oscuro .bib-err,body.modo-oscuro .bib-foot{color:#8C99AC}
 body.modo-oscuro .bib-foot{border-top-color:#2A3346}
 body.modo-oscuro .bib-back2{color:#8FB4E8}
+body.modo-oscuro .bib-rgn{color:#8FB4E8}
+body.modo-oscuro .bib-route-c{color:#8EE2B2;background:#163028;border-color:#2A4A3A}
+body.modo-oscuro .bib-route-q{color:#E0B274;background:#2C2414;border-color:#4A3C20}
+body.modo-oscuro .bib-route-n{color:#9FB6D6;background:#1C2435;border-color:#38445C}
+@media (min-width:1024px){
+  body.modo-oscuro .bib-reading .bib-side{background:#171D2A;border-color:#2A3346;box-shadow:none}
+  body.modo-oscuro .bib-side-h{color:#8FB4E8}
+  body.modo-oscuro .bib-side-nav a{color:#BFD2EC}
+  body.modo-oscuro .bib-side-nav a:hover{background:#232C3E}
+}
 body.modo-oscuro .bib-page{background:#171D2A;border-color:#2A3346;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 body.modo-oscuro .bib-eyebrow{color:#8FB4E8}
 body.modo-oscuro .bib-art-h{color:#CFE0F5}
+body.modo-oscuro .bib-sub{color:#9FB0C4}
 body.modo-oscuro .bib-art{color:#CBD5E2}
 body.modo-oscuro .bib-art h3{color:#9FC0EE;border-top-color:#2A3346}
+body.modo-oscuro .bib-art details.bib-lead{background:#1A2130;border-color:#2A3346}
+body.modo-oscuro .bib-art details.bib-lead>summary{color:#8FB4E8}
+body.modo-oscuro .bib-art details.bib-lead[open]>summary{border-bottom-color:#2A3346}
 body.modo-oscuro .bib-art h4{color:#9FC0EE}
 body.modo-oscuro .bib-art h5,body.modo-oscuro .bib-art h6{color:#C2CDDC}
 body.modo-oscuro .bib-art hr{border-top-color:#2A3346}
@@ -2363,6 +2430,7 @@ body.modo-oscuro .bib-qlbl{color:#8C99AC}
 body.modo-oscuro .bib-qchip{background:#1E2636;border-color:#374257;color:#CFE0F5}
 body.modo-oscuro .bib-qchip:active{background:#262F43}
 body.modo-oscuro .bib-qchip.qn-danger{background:#3A211E;border-color:#6E3A33;color:#F0A99F}
+body.modo-oscuro .bib-qlbl.bib-qroute{background:#2E3E5A;color:#CFE0F5}
 /* fase / apoyo */
 body.modo-oscuro .bib-art .ph{background:linear-gradient(90deg,rgba(120,160,230,.16),rgba(120,160,230,0));border-left-color:#5E86C8;color:#CFE0F5}
 body.modo-oscuro .bib-art .ph strong{color:#CFE0F5}
@@ -33769,6 +33837,34 @@ function _bibRenderLista(){
   _bibFiltrar();
 }
 var _BIB_LIBCLS={ortopedia:'lib-ortopedia',agentes:'lib-agentes',msk:'lib-msk',derma:'lib-derma'};
+/* ===== LECTOR PREMIUM V2 — región anatómica + iconografía SVG uniforme (solo presentación) =====
+   Deriva región/icono del TÍTULO; NO toca protocolos.json ni el contenido clínico. */
+var _BIB_REG=[
+  {k:'col',    lbl:'Columna',         re:/columna|lumbar|cervical|dorsal|toracic|espondil|radiculopat|estenosis|latigazo|escolios|cifosis/},
+  {k:'hombro', lbl:'Hombro y brazo',  re:/hombro|manguito|rotador|slap|biceps|labrum y estabilidad|subacromial|escapul/},
+  {k:'codo',   lbl:'Codo',            re:/codo|epicondil|lcu|tommy john|cubital|olecran/},
+  {k:'mano',   lbl:'Muñeca y mano',   re:/muneca|mano|carpo|carpian|escafoid|quervain|tfcc|dedo|pulgar|rizartrosis|dupuytren/},
+  {k:'cadera', lbl:'Cadera y pelvis', re:/cadera|coxartros|glute|fai|femoroacetab|pelvis|ingle|aductor|iliopsoas|isquiotibial|pubalg|sacroil/},
+  {k:'rodilla',lbl:'Rodilla',         re:/rodilla|menisco|rotulian|patelofemoral|cuadricip|patelar|\blca\b|\blcp\b|\blcm\b|\blcl\b|saltador|gonartros/},
+  {k:'pie',    lbl:'Tobillo y pie',   re:/tobillo|pie|aquiles|fascit|plantar|esguince|peroneo|tibial posterior|morton|metatars|hallux|sindesmal/}
+];
+function _bibRegionOf(a){ var t=_bibNorm(a&&a.titulo||''); for(var i=0;i<_BIB_REG.length;i++){ if(_BIB_REG[i].re.test(t)) return _BIB_REG[i].k; } return 'otros'; }
+var _BIB_SVG={
+  col:'<path d="M11 3.5v15"/><path d="M8 6h6M8 9h6M8 12h6M8 15h6"/>',
+  hombro:'<circle cx="8" cy="8" r="3"/><path d="M10.2 10.2 15 16"/>',
+  codo:'<path d="M7 4v7l6.5 5"/><circle cx="7" cy="11" r="1.7"/>',
+  mano:'<path d="M7.5 17v-5M10 17V7M12.5 17V7M15 17v-4"/><path d="M7.5 12c-1.4 0-1.4-2 0-2"/>',
+  cadera:'<path d="M4.5 7c4 6 10 6 13 0"/><path d="M11 10.5V18"/>',
+  rodilla:'<path d="M8 4v7l6 5"/><circle cx="8" cy="11" r="2.2"/>',
+  pie:'<path d="M7 4.5v8.5h8.5"/><path d="M7 13q-2 0-2 2.2"/>',
+  agentes:'<path d="M3 11h3.3l2-5 3 10 2-5H18"/>',
+  medidor:'<path d="M5 16.5h12"/><path d="M5 16.5 14 6"/><path d="M5 16.5a7 7 0 0 1 4-6.3"/>',
+  msk:'<path d="M5 7v8M7 8.5v5M15 8.5v5M17 7v8M7 11h8"/>',
+  derma:'<path d="M11 3.5C8 8.5 7.2 10.5 7.2 12.6a3.8 3.8 0 0 0 7.6 0c0-2.1-.8-4.1-3.8-9.1z"/>',
+  otros:'<path d="M3.5 7 11 4l7.5 3-7.5 3z"/><path d="M3.5 11 11 14l7.5-3M3.5 14.6 11 17.6l7.5-3"/>'
+};
+function _bibIcon(k){ return '<svg class="bib-svg" viewBox="0 0 22 22" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(_BIB_SVG[k]||_BIB_SVG.otros)+'</svg>'; }
+function _bibIconLib(id){ return ({agentes:'agentes',medidor:'medidor',msk:'msk',derma:'derma'})[id]||'otros'; }
 // Parte el título en: icono (emoji propio o de la biblioteca) · nombre corto · detalle (muted).
 function _bibSplitTitulo(t,libEmoji){
   t=String(t||'').trim();
@@ -33782,21 +33878,46 @@ function _bibSplitTitulo(t,libEmoji){
   sub=sub.replace(/,\s+/g,' · ');
   return {ic:ic,nombre:nombre,sub:sub};
 }
+// Nombre de tarjeta = PATOLOGÍA (sin el prefijo de región, que ya lo da el encabezado del grupo).
+function _bibPatol(t){
+  t=String(t||'').trim().replace(/^([^\w\sÁ-ÿ]+)\s+/,'');          // quita emoji inicial
+  var i=t.indexOf(' — '); if(i>0) t=t.slice(i+3).trim();            // quita prefijo de región "XXX — "
+  var n=t, s='', p=t.search(/\s\(/);
+  if(p>0){ n=t.slice(0,p).trim(); s=t.slice(p+1).trim(); }
+  else { var c=t.indexOf(': '); if(c>0){ n=t.slice(0,c).trim(); s=t.slice(c+2).trim(); } }
+  s=s.replace(/[()]/g,' ').replace(/\s{2,}/g,' ').replace(/^[\s·,;:]+/,'').replace(/[\s·,;:]+$/,'').trim();   // sin parentesis colgantes (pulido Master Senior)
+  if(n===n.toUpperCase() && /[A-ZÁÉÍÓÚÑ]/.test(n)) n=n.charAt(0)+n.slice(1).toLowerCase();                   // TODO MAYÚSCULAS → oración
+  if(/^[a-záéíóúñ]/.test(n)) n=n.charAt(0).toUpperCase()+n.slice(1);                                          // primera letra mayúscula (sentence-case)
+  s=s.replace(/,\s+/g,' · ');
+  return {n:n||t, s:s};
+}
 function _bibFiltrar(){
   var d=window._bibData; var res=document.getElementById('bib-results'); if(!d||!res) return;
   var q=_bibNorm((document.getElementById('bib-q')||{}).value||'').trim();
-  var h=[], total=0;
-  (d.bibliotecas||[]).forEach(function(lib,li){
-    var hits=[]; (lib.areas||[]).forEach(function(a,ai){ if(!q || _bibNorm(a.titulo).indexOf(q)>=0 || _bibAreaTxt(a).indexOf(q)>=0) hits.push({a:a,ai:ai}); });
-    if(!hits.length) return;
-    var cls=_BIB_LIBCLS[lib.id]||'';
-    h.push('<div class="bib-lib '+cls+'">'+_bibEsc((lib.emoji?lib.emoji+' ':'')+lib.titulo)+'<span class="bib-lib-n">'+hits.length+'</span></div>');
-    var sps=hits.map(function(o){ return _bibSplitTitulo(o.a.titulo,lib.emoji); });
-    var cnt={}; sps.forEach(function(sp){ cnt[sp.nombre]=(cnt[sp.nombre]||0)+1; });
-    hits.forEach(function(o,k){ total++; var sp=sps[k], nombre=sp.nombre;
-      if(cnt[sp.nombre]>1 && sp.sub){ var w=(sp.sub.split(/[ ·]/)[0]||'').replace(/[(),]/g,''); if(w) nombre=sp.nombre+' · '+w.charAt(0).toUpperCase()+w.slice(1); }
-      h.push('<button class="bib-card '+cls+'" onclick="_bibAbrirArea('+li+','+o.ai+')"><span class="bib-ic">'+_bibEsc(sp.ic)+'</span><span class="bib-ct"><span class="bib-ct-n">'+_bibEsc(nombre)+'</span>'+(sp.sub?'<span class="bib-ct-s">'+_bibEsc(sp.sub)+'</span>':'')+'</span><span class="bib-card-ar">›</span></button>');
+  var libs=(d.bibliotecas||[]), h=[], total=0;
+  function match(a){ return !q || _bibNorm(a.titulo).indexOf(q)>=0 || _bibAreaTxt(a).indexOf(q)>=0; }
+  function grp(icKey,label,n){ return '<div class="bib-grp"><span class="bib-grp-ic g-'+icKey+'">'+_bibIcon(icKey)+'</span><span class="bib-grp-t">'+_bibEsc(label)+'</span><span class="bib-lib-n">'+n+'</span></div>'; }
+  function cards(hits,li,cls,icKey){
+    var sps=hits.map(function(o){ return _bibPatol(o.a.titulo); });
+    var cnt={}; sps.forEach(function(sp){ cnt[sp.n]=(cnt[sp.n]||0)+1; });
+    hits.forEach(function(o,k){ total++; var sp=sps[k], nombre=sp.n;
+      if(cnt[sp.n]>1 && sp.s){ var w=(sp.s.split(/[ ·/]/)[0]||'').replace(/[(),"]/g,''); if(w) nombre=sp.n+' · '+w.charAt(0).toUpperCase()+w.slice(1); }
+      h.push('<button class="bib-card '+cls+'" onclick="_bibAbrirArea('+li+','+o.ai+')"><span class="bib-ic">'+_bibIcon(icKey)+'</span><span class="bib-ct"><span class="bib-ct-n">'+_bibEsc(nombre)+'</span>'+(sp.s?'<span class="bib-ct-s">'+_bibEsc(sp.s)+'</span>':'')+'</span><span class="bib-card-ar">›</span></button>');
     });
+  }
+  // 1) ORTOPEDIA agrupada por REGIÓN ANATÓMICA (cráneo→pie)
+  var oi=-1, orto=null; libs.forEach(function(lib,li){ if(lib.id==='ortopedia'){ oi=li; orto=lib; } });
+  if(orto){
+    var byReg={}; (orto.areas||[]).forEach(function(a,ai){ if(!match(a)) return; var r=_bibRegionOf(a); (byReg[r]=byReg[r]||[]).push({a:a,ai:ai}); });
+    _BIB_REG.concat([{k:'otros',lbl:'General y transversal'}]).forEach(function(R){ var hits=byReg[R.k]; if(!hits||!hits.length) return;
+      h.push(grp(R.k,R.lbl,hits.length)); cards(hits,oi,'lib-ortopedia',R.k); });
+  }
+  // 2) BIBLIOTECAS independientes (agentes físicos, medidor, MSK, dermatofuncional)
+  libs.forEach(function(lib,li){ if(lib.id==='ortopedia') return;
+    var hits=[]; (lib.areas||[]).forEach(function(a,ai){ if(match(a)) hits.push({a:a,ai:ai}); });
+    if(!hits.length) return;
+    var cls=_BIB_LIBCLS[lib.id]||'', ic=_bibIconLib(lib.id);
+    h.push(grp(ic,lib.titulo,hits.length)); cards(hits,li,cls,ic);
   });
   if(!total) h.push('<div class="bib-empty">Sin resultados. Prueba otra palabra (ej. «aquiles», «SLAP», «cadera»).</div>');
   res.innerHTML=h.join('');
@@ -33805,65 +33926,139 @@ function _bibScrollTo(id){
   try{
     var el=document.getElementById(id); if(!el) return;
     var c=document.getElementById('content-biblioteca');
-    if(c && c.contains(el)){
-      // cálculo determinista (scrollIntoView sub-desplaza con barra fija): posición del
-      // encabezado relativa al contenedor + scroll actual − altura de la barra de fases.
-      var qn=c.querySelector('.bib-qnav'); var pad=qn?(qn.offsetHeight+10):12;
+    var qn=(c||document).querySelector('.bib-qnav'); var pad=qn?(qn.offsetHeight+10):12;
+    // scroller REAL: el contenedor del lector si de verdad recorta; si no (p.ej. la pantalla
+    // crece y scrollea la ventana), la ventana. Robusto a ambos modelos de scroll.
+    if(c && c.contains(el) && c.scrollHeight > c.clientHeight+4){
       var y=el.getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop - pad;
       c.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+    } else if(window.scrollTo){
+      var top=el.getBoundingClientRect().top + (window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0) - pad;
+      var tb=document.querySelector('#screen-biblioteca .topbar'); if(tb) top-=tb.offsetHeight;   // descontar la barra superior fija
+      window.scrollTo({top:Math.max(0,top),behavior:'smooth'});
     } else { el.scrollIntoView({behavior:'smooth',block:'start'}); }
-  }catch(_){ try{ document.getElementById(id).scrollIntoView(); }catch(__){} }
+  }catch(_){ try{ document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'}); }catch(__){} }
 }
 // Barra de navegación rápida: chips de FASE + acceso directo a banderas/agentes/criterios/dolor/tiempos.
 // Reusa las anclas existentes del protocolo (a.toc); solo se muestra en protocolos semana-a-semana (≥2 fases).
 function _bibQuickNav(toc){
   if(!toc||toc.length<3) return '';
-  var ph=[], acc=[];
+  var ph=[], acc=[], seenId={};
+  function addAcc(id,label,cls,p,head){ if(seenId[id]) return; seenId[id]=1; acc.push({id:id,label:label,cls:cls||'',p:p,head:head||label}); }  // §3 dedup por ID, conserva secciones distintas
   toc.forEach(function(t){
     var n=String(t.name||''), nl=_bibNorm(n);
     // etiqueta = texto antes del separador « — » (guion rodeado de espacios); el « – » del rango (0–2) NO separa
-    var head=n.split(/\s+[—–-]\s+/)[0].trim();
-    if(/^(?:SEMANAS?|SEM|MESES|MES|RUTA|D[IÍ]AS?)(?=[\s\d])/i.test(head)){ ph.push({id:t.id,label:head.replace(/\s+/g,' ')}); return; }
-    if(/bandera|urgencia/.test(nl)) acc.push({id:t.id,label:'🚩 Banderas',cls:'qn-danger',p:0});
-    else if(/agente/.test(nl)) acc.push({id:t.id,label:'💠 Agentes',p:1});
-    else if(/criterio|alta|progres/.test(nl)) acc.push({id:t.id,label:'✅ Criterios',p:2});
-    else if(/semaforo|dolor/.test(nl)) acc.push({id:t.id,label:'🚦 Dolor',p:3});
-    else if(/linea de tiempo|tiempo/.test(nl)) acc.push({id:t.id,label:'⏱ Tiempos',p:4});
+    var head=n.split(/\s+[—–-]\s+/)[0].trim(), hl=_bibNorm(head);
+    if(/^(?:SEMANAS?|SEM|MESES|MES|RUTA|FASES?|D[IÍ]AS?)(?=[\s\d·]|$)/i.test(head)){
+      // fase: agrupar por su ruta (letra real A–D) y acortar la etiqueta
+      var route='base', rm=hl.match(/^ruta\s*([a-d])\b/);
+      if(rm) route=rm[1].toUpperCase();
+      else if(/roto|reparad|post-?qx|quirurg/.test(hl)) route='q';
+      var label=head.replace(/^ruta\s*[a-d]\s*·?\s*/i,'').replace(/\s*·\s*roto\s*\/?\s*reparad\w*/i,'').replace(/\s+/g,' ').trim();
+      ph.push({id:t.id,label:label||head,route:route}); return;
+    }
+    if(/bandera|urgencia/.test(nl)) addAcc(t.id,'🚩 Banderas','qn-danger',0,n);
+    else if(/puerta/.test(nl)) addAcc(t.id,'🔒 Seguridad','qn-danger',0,n);   // §3 acceso a puertas de seguridad
+    else if(/agente/.test(nl)) addAcc(t.id,'💠 Agentes','',1,n);
+    else if(/retorno|return|readaptacion|deportiv/.test(nl)) addAcc(t.id,'🏁 Retorno','',2,n);
+    else if(/criterio|alta|progres/.test(nl)) addAcc(t.id,'✅ Criterios','',3,n);
+    else if(/valoracion|fuerza sinergia/.test(nl)) addAcc(t.id,'📋 Valoración','',4,n);
+    else if(/semaforo|dolor/.test(nl)) addAcc(t.id,'🚦 Dolor','',5,n);
+    else if(/linea de tiempo|tiempo/.test(nl)) addAcc(t.id,'⏱ Tiempos','',6,n);
   });
   if(ph.length<2) return '';
-  acc.sort(function(a,b){ return a.p-b.p; });  // banderas primero (acceso permanente)
+  acc.sort(function(a,b){ return a.p-b.p; });  // banderas/seguridad primero (acceso permanente)
+  // §3 — secciones del MISMO tipo (p.ej. 2 "Agentes"): NO eliminar; distinguir con palabra clave
+  var _cat={}; acc.forEach(function(o){ (_cat[o.label]=_cat[o.label]||[]).push(o); });
+  Object.keys(_cat).forEach(function(k){ if(_cat[k].length>1) _cat[k].forEach(function(o){ var w=_bibAccTail(o.head,k); if(w) o.label=k+' · '+w; }); });
   function chip(o){ return '<button class="bib-qchip '+(o.cls||'')+'" onclick="_bibScrollTo(\''+o.id+'\')">'+_bibEsc(o.label)+'</button>'; }
-  var rowPh='<div class="bib-qrow"><span class="bib-qlbl">Fase</span>'+ph.map(chip).join('')+'</div>';
+  // §1 — etiquetas de ruta REALES (derivadas del contenido), no "Conservador/Post-qx" asumido
+  var rutas=_bibRutas(toc), RMAP={}; rutas.forEach(function(r){ RMAP[r.L]=r.short; });
+  function rlabel(r){ if(r==='base') return 'Fase'; if(r==='q') return 'Roto / reparado'; return RMAP[r]||('Ruta '+r); }
+  var byR={}; ph.forEach(function(o){ (byR[o.route]=byR[o.route]||[]).push(o); });
+  var routes=['base','A','B','C','D','q'].filter(function(r){ return byR[r]&&byR[r].length; });
+  var rowsPh;
+  if(routes.length>1){
+    rowsPh=routes.map(function(r){ return '<div class="bib-qrow"><span class="bib-qlbl'+(r==='base'?'':' bib-qroute')+'">'+_bibEsc(rlabel(r))+'</span>'+byR[r].map(chip).join('')+'</div>'; }).join('');
+  } else {
+    rowsPh='<div class="bib-qrow"><span class="bib-qlbl">Fase</span>'+ph.map(chip).join('')+'</div>';
+  }
   var rowAcc=acc.length?'<div class="bib-qrow bib-qrow-acc">'+acc.map(chip).join('')+'</div>':'';
-  return '<div class="bib-qnav">'+rowPh+rowAcc+'</div>';
+  return '<div class="bib-qnav">'+rowsPh+rowAcc+'</div>';
 }
+// §1 — RUTAS reales derivadas del CONTENIDO (no se asume A=conservador/B=post-qx).
+// Devuelve [{L,short,full,kind}] a partir de los encabezados reales "RUTA X — etiqueta" o
+// "etiqueta (Ruta X)"; letras con sólo fases → "Ruta X" genérico. Ante duda, NUNCA inventa naturaleza.
+function _bibRutas(toc){
+  var map={}, order=[];
+  function add(L,raw){
+    L=String(L).toUpperCase(); if(map[L]) return;
+    var full=String(raw||'').split(/\s*[:·]\s*/)[0].replace(/\b(mapa de fases|l[íi]nea de tiempo|qu[ée] cambia)\b/ig,'').replace(/\s{2,}/g,' ').trim();
+    var sh=full.split(/\s*\(/)[0].trim(); if(sh.length>30) sh=sh.slice(0,29).replace(/\s+\S*$/,'').trim()+'…';
+    if(sh) sh=sh.charAt(0).toUpperCase()+sh.slice(1);
+    var nl=_bibNorm(full||('ruta '+L));
+    var kind=/\bconservador|no quir|sin cirug/.test(nl)?'c':(/operad|post-?op|post-?quir|reparaci|reconstrucc|reinserci|artroscop|artroplast|protesis|meniscectom|brostrom|latarjet|sutura|osteoplast|osteosint|tenodesis|anclas/.test(nl)?'q':'');
+    map[L]={L:L,short:(sh||('Ruta '+L)),full:(full||('Ruta '+L)),kind:kind}; order.push(L);
+  }
+  (toc||[]).forEach(function(t){ var n=String(t.name||''),m;
+    if((m=n.match(/^\s*ruta\s*([a-d])\s*[—–-]\s*(.+)$/i))) add(m[1],m[2]);
+    else if((m=n.match(/^(.+?)\s*\(ruta\s*([a-d])\)/i))) add(m[2],m[1]);
+  });
+  (toc||[]).forEach(function(t){ var m=String(t.name||'').match(/^\s*ruta\s*([a-d])\s*·/i); if(m){ var L=m[1].toUpperCase(); if(!map[L]){ map[L]={L:L,short:'Ruta '+L,full:'Ruta '+L,kind:''}; order.push(L); } } });
+  order.sort();
+  return order.map(function(L){ return map[L]; });
+}
+// Navegación por teclado del índice/enlaces (Enter/Espacio) + abrir <details> ancestros para la búsqueda.
+function _bibKey(e,id){ if(e&&(e.key==='Enter'||e.key===' '||e.key==='Spacebar')){ e.preventDefault(); _bibScrollTo(id); } }
+function _bibOpenAncestors(el){ try{ var n=el; while(n&&n!==document.body){ if(n.tagName==='DETAILS'&&!n.open) n.open=true; n=n.parentNode; } }catch(_){} }
+// Palabra distintiva para desambiguar accesos del mismo tipo (p.ej. 2 secciones "Agentes").
+function _bibAccTail(head,cat){ var base=_bibNorm(String(cat).replace(/^[^\wÁ-ÿ]+\s*/,'')); var stop={de:1,del:1,la:1,el:1,los:1,las:1,y:1,en:1,por:1,para:1,con:1,una:1,un:1,su:1,al:1,se:1}; var best=''; String(head||'').split(/[\s—–·,:()\/]+/).forEach(function(w){ var nw=_bibNorm(w); if(nw.length>=5 && !stop[nw] && base.indexOf(nw)<0 && !/^\d+$/.test(nw) && w.length>best.length) best=w; }); return best; }
+// §2 — la introducción NUNCA se pliega: puede contener restricciones de carga/movilidad,
+// indicaciones del cirujano, diagnóstico diferencial y banderas rojas. Se deja abierta y visible;
+// sólo se mejora su presentación editorial vía CSS (.bib-art p). Seguridad siempre a la vista.
+function _bibLead(html){ return String(html||''); }
 function _bibAbrirArea(li,ai){
   var d=window._bibData; if(!d) return; var lib=(d.bibliotecas||[])[li]; if(!lib) return; var a=(lib.areas||[])[ai]; if(!a) return;
   window._bibView={li:li,ai:ai};
   var c=document.getElementById('content-biblioteca'); if(!c) return;
-  var toc=a.toc||[], tocHtml='', qnav=_bibQuickNav(toc);
-  if(toc.length>=2){
-    var items=toc.map(function(t){ return '<li><a onclick="_bibScrollTo(\''+t.id+'\')">'+_bibEsc(t.name)+'</a></li>'; }).join('');
-    // con barra de fases, el índice completo nace plegado (reduce el scroll inicial); sin ella, abierto
-    tocHtml='<details class="bib-toc"'+(qnav?'':' open')+'><summary>📑 Índice · '+toc.length+' secciones</summary><ul>'+items+'</ul></details>';
-  }
-  var eyebrow=_bibEsc((lib.emoji?lib.emoji+' ':'')+lib.titulo);
+  var toc=a.toc||[], qnav=_bibQuickNav(toc);
+  var items=toc.map(function(t){ return '<li><a tabindex="0" role="link" onclick="_bibScrollTo(\''+t.id+'\')" onkeydown="_bibKey(event,\''+t.id+'\')">'+_bibEsc(t.name)+'</a></li>'; }).join('');
+  // Índice: plegable (móvil/iPad) + lateral sticky (escritorio ≥1024) — mismas anclas.
+  var tocHtml = toc.length>=2 ? '<details class="bib-toc"'+(qnav?'':' open')+'><summary>📑 Índice · '+toc.length+' secciones</summary><ul>'+items+'</ul></details>' : '';
+  var sideHtml = toc.length>=2 ? '<aside class="bib-side"><div class="bib-side-h">Índice</div><nav class="bib-side-nav"><ul>'+items+'</ul></nav></aside>' : '<aside class="bib-side" aria-hidden="true"></aside>';
+  // Header clínico: región anatómica (ortopedia) o biblioteca + ruta(s) conservadora/post-qx.
+  var isOrto=(lib.id==='ortopedia');
+  var regKey=isOrto?_bibRegionOf(a):_bibIconLib(lib.id);
+  var regLbl=isOrto?((_BIB_REG.filter(function(R){return R.k===regKey;})[0]||{lbl:'General y transversal'}).lbl):lib.titulo;
+  // §1 — insignias de ruta con la ETIQUETA REAL de cada ruta (sólo si el protocolo tiene ≥2 rutas);
+  // un protocolo de una sola vía (p.ej. coxartrosis conservador, LCA post-qx) NO recibe insignia inferida.
+  var rutas=_bibRutas(a.toc);
+  var routeHtml=(rutas.length>=2)?rutas.map(function(r){ var cl=r.kind==='c'?'bib-route-c':(r.kind==='q'?'bib-route-q':'bib-route-n'); return '<span class="bib-route '+cl+'" title="'+_bibEsc(r.full)+'">'+_bibEsc(r.short)+'</span>'; }).join(''):'';
+  var eyebrow='<div class="bib-eyebrow"><span class="bib-rgn">'+_bibIcon(regKey)+'<span>'+_bibEsc(regLbl)+'</span></span>'+routeHtml+'</div>';
+  // H1 = nombre de la patología (mismo que la tarjeta del catálogo) + subtítulo con el detalle;
+  // la ruta ya va como insignia, así que no se repite en el título.
+  var _pp=_bibPatol(a.titulo); var patTitle=_pp.n; var patSub=(_pp.s||'').replace(/\b(?:conservador(?:\s+y\s+reparaci[óo]n\s+quir[úu]rgica)?|reparaci[óo]n\s+quir[úu]rgica|rutas?\s+diferenciadas?|gu[íi]a\s+por\s+tipo)\b/ig,'').replace(/\s*·\s*·\s*/g,' · ').replace(/^[\s·,;:]+/,'').replace(/[\s·,;:]+$/,'').trim();
   var soap=(lib.id!=='derma'&&lib.id!=='medidor')?'<div class="bib-soap">💬 <b>Cómo registrarlo en el SOAP:</b> <b>S</b> síntomas y EVA, qué agrava/alivia · <b>O</b> ROM, fuerza y las pruebas de la fase · <b>A</b> fase actual + criterios cumplidos (¿va en tiempo o desfasado?) · <b>P</b> ejercicios/carga de la fase + agentes coadyuvantes y educación.</div>':'';
-  c.innerHTML='<div class="bib-wrap">'
+  c.innerHTML='<div class="bib-wrap bib-reading">'
     +'<div class="bib-toprow"><button class="bib-back2" onclick="_bibBack()">‹ Todos los protocolos</button>'
     +'<button class="bib-pdfbtn" onclick="_bibPDF()">📄 PDF</button></div>'
     +'<div class="bib-find"><input id="bib-find-q" type="search" inputmode="search" autocomplete="off" placeholder="🔎 Buscar en este protocolo…" oninput="_bibFind()"><span id="bib-find-n" class="bib-find-n"></span><button class="bib-find-nav" onclick="_bibFindNav(-1)" aria-label="anterior">▲</button><button class="bib-find-nav" onclick="_bibFindNav(1)" aria-label="siguiente">▼</button></div>'
     +qnav
-    +'<div class="bib-page"><div class="bib-eyebrow">'+eyebrow+'</div>'
-    +'<div class="bib-art-h">'+_bibEsc(a.titulo)+'</div><div class="bib-doc-rule"></div>'
-    +tocHtml
-    +'<div class="bib-art" lang="es">'+a.html+'</div>'
-    +soap
+    +'<div class="bib-layout">'
+      +sideHtml
+      +'<div class="bib-page">'+eyebrow
+        +'<div class="bib-art-h">'+_bibEsc(patTitle)+'</div>'+(patSub?'<div class="bib-sub">'+_bibEsc(patSub)+'</div>':'')+'<div class="bib-doc-rule"></div>'
+        +tocHtml
+        +'<div class="bib-art" lang="es">'+_bibLead(a.html)+'</div>'
+        +soap
+      +'</div>'
     +'</div></div>';
   try{ c.scrollTop=0; window._bibFindHits=[]; window._bibFindI=-1; }catch(_){}
-  // la barra de fases es fija: compensar su altura para que al saltar a una sección
-  // el encabezado NO quede oculto detrás de ella (scroll-padding del contenedor).
-  try{ var qn=c.querySelector('.bib-qnav'); c.style.scrollPaddingTop=qn?(qn.offsetHeight+10)+'px':''; }catch(_){}
+  // la barra de fases es fija: compensar su altura al saltar a una sección (scroll-padding) +
+  // alinear el índice lateral sticky para que no quede detrás de la barra en escritorio.
+  try{ var qn=c.querySelector('.bib-qnav'); var padT=qn?(qn.offsetHeight+10):12; c.style.scrollPaddingTop=padT+'px';
+    var side=c.querySelector('.bib-side'); if(side&&window.matchMedia&&window.matchMedia('(min-width:1024px)').matches) side.style.top=(padT+8)+'px';
+  }catch(_){}
 }
 // Texto plano normalizado de un área (cache) para la búsqueda GLOBAL por contenido.
 function _bibAreaTxt(a){
@@ -33896,9 +34091,9 @@ function _bibFindDo(){
   });
   window._bibFindHits=hits; window._bibFindI=hits.length?0:-1;
   if(cnt) cnt.textContent=hits.length?('1/'+hits.length):'0';
-  if(hits.length){ hits[0].classList.add('on'); try{ hits[0].scrollIntoView({behavior:'smooth',block:'center'}); }catch(_){ hits[0].scrollIntoView(); } }
+  if(hits.length){ hits[0].classList.add('on'); _bibOpenAncestors(hits[0]); try{ hits[0].scrollIntoView({behavior:'smooth',block:'center'}); }catch(_){ hits[0].scrollIntoView(); } }
 }
-function _bibFindNav(d){ var h=window._bibFindHits||[]; if(!h.length) return; if(window._bibFindI>=0&&h[window._bibFindI]) h[window._bibFindI].classList.remove('on'); window._bibFindI=(window._bibFindI+d+h.length)%h.length; var cur=h[window._bibFindI]; cur.classList.add('on'); try{ cur.scrollIntoView({behavior:'smooth',block:'center'}); }catch(_){ cur.scrollIntoView(); } var cnt=document.getElementById('bib-find-n'); if(cnt) cnt.textContent=(window._bibFindI+1)+'/'+h.length; }
+function _bibFindNav(d){ var h=window._bibFindHits||[]; if(!h.length) return; if(window._bibFindI>=0&&h[window._bibFindI]) h[window._bibFindI].classList.remove('on'); window._bibFindI=(window._bibFindI+d+h.length)%h.length; var cur=h[window._bibFindI]; cur.classList.add('on'); _bibOpenAncestors(cur); try{ cur.scrollIntoView({behavior:'smooth',block:'center'}); }catch(_){ cur.scrollIntoView(); } var cnt=document.getElementById('bib-find-n'); if(cnt) cnt.textContent=(window._bibFindI+1)+'/'+h.length; }
 // PDF del protocolo abierto (html2canvas + jsPDF, por trozos h3 → multipágina robusta a cualquier largo).
 async function _bibPDF(){
   var v=window._bibView, d=window._bibData; if(!v||!d) return;
