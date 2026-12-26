@@ -2536,6 +2536,7 @@ body.modo-oscuro .bib-pdfbtn{background:#2E4A7A}
       <div class="topbar-title" id="bib-title">📋 Protocolos</div>
     </div>
   </div>
+  <div style="padding:10px 14px 0"><button type="button" data-sin-exp="all" style="width:100%;text-align:left;padding:12px 14px;border:1px solid #C9A84C;border-radius:12px;background:#EEF2FA;color:#1B3A6B;font-weight:700;font-size:15px;cursor:pointer">📖 Exploración clínica — cómo se realiza cada prueba</button></div>
   <div class="content" id="content-biblioteca"></div>
 </div>
 
@@ -24860,6 +24861,7 @@ function _vcapBodyPrb(S){ if(S.estado!=='real'){ return S.estado==='noeval'?_vca
   var z=_vcapSecZona('prb'), cat=_vcapCat(z);
   var html=_vcapZonaBar('prb')+_vcapAddedList('prb');
   var b=S.build;
+  html+='<button type="button" class="vcap-chip" data-sin-exp="'+((b&&b.name!=='Otra')?'actual':'all')+'" style="margin:2px 0 10px;background:#EEF2FA;border:1px solid #C9A84C;color:#1B3A6B;font-weight:700">📖 '+((b&&b.name!=='Otra')?'Cómo se realiza esta prueba':'Consultar cómo se realizan las pruebas')+'</button>';
   if(b){ var motLbl=b.res==='No realizada'?'Motivo (por qué no se realizó)':'Respuesta observada (opcional)';
     html+='<div class="vcap-builder"><button type="button" class="vcap-chip" style="margin-bottom:6px" onclick="_vcapBack(\'prb\')">‹ Volver</button>'+
       '<div class="vcap-bn">🧪 '+(b.name==='Otra'?'Otra prueba':_vcapHt(b.name))+'<span class="vcap-breg">'+_vcapHt(_vcapZS(b.zona))+'</span></div>'+
@@ -36046,6 +36048,38 @@ function _qaSide(sec){var h=window._HC||{};return _vcapSecZona(sec)===h.zona?({i
 function _qaPrbDup(name,line){var cur=_vcapGet('prb'),n=_qaNorm(name);if(!n||!_qaNorm(cur).includes(n))return true;if((_VCAP_EST.prb||[]).some(function(x){return _qaNorm(x.texto)===_qaNorm(line)})){showToast('La prueba ya está registrada con esos datos','warning');return false;}return confirm('Ya hay texto sobre '+name+'. ¿Es un registro distinto (lado, resultado o procedencia)? Si es el mismo, cancela para evitar duplicarlo.');}
 (function(){function refresh(){if(!document.getElementById('qa-preview'))return;try{actualizarProgresoLlenado_();_qaPreview(false);updateSegSummary();}catch(e){console.warn('QA refresh',e.message);}}
 ['input','change','click'].forEach(function(ev){document.addEventListener(ev,function(e){if(e.target.closest&&e.target.closest('#content-nuevo'))setTimeout(refresh,0);},true);});
+})();
+</script>
+<script>
+/* === Lector de EXPLORACIÓN CLÍNICA (educativo, 100% aislado) ===
+   Abre la ficha de la prueba en un <dialog> + <iframe> del mismo origen (exploracion.html).
+   El iframe NO puede tocar _VCAP_EST / _vcapPrbAdd / SOAP / expediente: consultar una ficha
+   JAMÁS escribe, registra, diagnostica ni modifica la valoración. Al cerrar devuelve el foco. */
+(function(){
+  document.addEventListener('click',function(e){
+    var t=(e.target&&e.target.closest)?e.target.closest('[data-sin-exp]'):null; if(!t)return;
+    e.preventDefault();
+    var qs='';
+    if(t.getAttribute('data-sin-exp')==='actual'){
+      try{ var b=(window._VCAP&&_VCAP.prb)?_VCAP.prb.build:null;
+        if(b&&b.name&&b.name!=='Otra'){ qs='?z='+encodeURIComponent(b.zona||'')+'&g='+encodeURIComponent(b.categoria||'prueba')+'&n='+encodeURIComponent(b.name); }
+      }catch(_){}
+    }
+    var dlg=document.createElement('dialog');
+    dlg.setAttribute('aria-label','Exploración clínica');
+    dlg.style.cssText='padding:0;border:0;border-radius:16px;width:min(96vw,1080px);height:92dvh;max-width:96vw;max-height:92dvh;background:#fff;overflow:hidden';
+    var bar=document.createElement('div'); bar.style.cssText='display:flex;justify-content:flex-end;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;background:#112F66';
+    var x=document.createElement('button'); x.type='button'; x.textContent='Cerrar guía';
+    x.style.cssText='background:#C9A84C;color:#112F66;border:0;border-radius:10px;padding:9px 16px;font:700 15px system-ui;cursor:pointer';
+    var fr=document.createElement('iframe'); fr.title='Exploración clínica'; fr.style.cssText='display:block;width:100%;height:calc(100% - 46px);border:0';
+    fr.src='./exploracion.html'+qs;
+    var onMsg=function(ev){ if(ev.source===fr.contentWindow&&ev.origin===location.origin&&ev.data==='sin-exp-close')dlg.close(); };
+    window.addEventListener('message',onMsg);
+    x.onclick=function(){dlg.close();};
+    dlg.onclose=function(){ window.removeEventListener('message',onMsg); dlg.remove(); try{t.focus({preventScroll:true});}catch(_){} };
+    bar.appendChild(x); dlg.appendChild(bar); dlg.appendChild(fr); document.body.appendChild(dlg);
+    dlg.showModal(); x.focus();
+  });
 })();
 </script>
 <script src="medidor-biomecanico.js"></script>

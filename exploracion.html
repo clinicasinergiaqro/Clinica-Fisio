@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Sinergia · Exploración clínica</title>
+<style>
+:root{
+  --navy:#1B3A6B;--navy-deep:#112F66;--oro:#C9A84C;--oro-claro:#EAD9A8;
+  --bg:#F4F6FA;--paper:#ffffff;--text:#15233B;--sub:#5A6A82;--border:#D8E0EC;
+  --pale:#EEF2FA;--accent:#1B3A6B;
+  --warn:#7A4B12;--warn-bg:#FFF6E8;--warn-bd:#C9892B;
+  --alert:#8A2A22;--alert-bg:#FBEAE8;--alert-bd:#B4453B;
+  color-scheme:light dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+header{background:linear-gradient(135deg,var(--navy-deep),var(--navy));color:#fff;padding:calc(20px + env(safe-area-inset-top)) 20px 20px}
+header .wrap,main{max-width:1060px;margin:auto}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--oro-claro);font-weight:700;margin:0 0 4px}
+h1{margin:0;font-size:clamp(1.5rem,4.2vw,2.1rem);letter-spacing:-.02em;font-weight:800}
+header p{margin:7px 0 0;color:#D6E0F2;font-size:14px}
+.notice{font-size:12px;color:#C3D0E8;max-width:70ch;margin-top:8px}
+main{padding:18px 20px calc(28px + env(safe-area-inset-bottom))}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:10px}
+.controls label{flex:1 1 200px;min-width:0;font-size:12px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.04em}
+input,select,button{font:inherit;color:var(--text)}
+input,select{display:block;width:100%;max-width:100%;padding:11px 12px;margin-top:5px;background:var(--paper);border:1px solid var(--border);border-radius:11px}
+button{cursor:pointer;border:1px solid var(--border);background:var(--paper);border-radius:11px;padding:10px 14px;min-width:0;max-width:100%}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+.status{font-size:13px;color:var(--sub);margin:12px 0}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:16px;align-items:start}
+.results{display:grid;gap:8px;max-height:70vh;overflow:auto;grid-template-columns:minmax(0,1fr)}
+.item{text-align:left;width:100%;padding:11px 12px;display:block;overflow-wrap:anywhere;border:1px solid var(--border);background:var(--paper);border-radius:11px}
+.item[aria-current=true]{border:2px solid var(--navy);background:var(--pale)}
+.item strong{font-weight:700;display:block}
+.item small{display:block;font-size:12px;color:var(--sub);margin-top:2px}
+article{min-width:0;background:var(--paper);border:1px solid var(--border);border-radius:16px;padding:20px;overflow-wrap:anywhere;box-shadow:0 1px 3px rgba(17,47,102,.05)}
+article>h2{font-size:clamp(1.25rem,3.4vw,1.55rem);line-height:1.2;margin:8px 0 4px;color:var(--navy);letter-spacing:-.01em}
+.reg{color:var(--sub);font-size:13px;margin:0 0 10px}
+h3{font-size:12.5px;color:var(--navy);margin:16px 0 3px;text-transform:uppercase;letter-spacing:.05em;font-weight:800;border-top:1px solid var(--border);padding-top:12px}
+h3:first-of-type{border-top:0;padding-top:0}
+p{margin:0 0 8px;white-space:pre-line}
+.tag{display:inline-block;background:var(--pale);color:var(--navy);font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;border:1px solid var(--border)}
+.safety{border-left:4px solid var(--warn-bd);background:var(--warn-bg);color:var(--warn);padding:12px 14px;border-radius:10px;margin:12px 0}
+.safety h3{margin:0 0 5px;color:inherit;border:0;padding:0}
+.safety.alert{border-left-color:var(--alert-bd);background:var(--alert-bg);color:var(--alert)}
+.flag{display:block;font-weight:800;margin:10px 0;padding:10px 14px;border-radius:10px;background:var(--alert-bg);color:var(--alert);border:1px solid var(--alert-bd)}
+.reg-ej{background:var(--pale);border:1px dashed var(--border);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--sub)}
+.reg-ej b{color:var(--text)}
+.subcards{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.subcards button[aria-pressed=true]{border:2px solid var(--navy);background:var(--pale);color:var(--navy);font-weight:700}
+details{margin-top:14px}
+summary{cursor:pointer;font-weight:700;color:var(--navy);margin:6px 0}
+.links{display:grid;gap:6px;margin-top:6px}
+.links a{color:var(--navy);font-size:13px;overflow-wrap:anywhere}
+.manualref{font-size:13px;color:var(--sub);margin:0 0 6px}
+.cardfoot{font-size:12px;color:var(--sub);margin-top:14px;border-top:1px solid var(--border);padding-top:10px}
+footer{font-size:12px;color:var(--sub);padding:18px 0 0}
+.empty{color:var(--sub);font-style:italic}
+@media (max-width:720px){
+  main{padding:14px 14px calc(22px + env(safe-area-inset-bottom))}
+  .layout{grid-template-columns:1fr}
+  .results{max-height:40vh}
+  .controls label{flex-basis:100%}
+  article{padding:16px}
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0F1A2E;--paper:#17263F;--text:#E6EDF8;--sub:#A9B8D0;--border:#2E4160;
+    --pale:#1E3254;--navy:#9DB8E8;--navy-deep:#0C1526;--oro:#D8BC6A;--oro-claro:#EAD9A8;
+    --warn:#F2C78C;--warn-bg:#3A2C18;--warn-bd:#C9892B;
+    --alert:#F3B0A6;--alert-bg:#3E211D;--alert-bd:#B4453B;
+  }
+}
+body.direct header,body.direct .controls,body.direct .results,body.direct .status{display:none}
+body.direct .layout{display:block}
+body.direct main{max-width:800px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <p class="eyebrow">Clínica Sinergia</p>
+  <h1>Exploración clínica</h1>
+  <p>Biblioteca educativa: qué valora cada prueba, cómo se realiza, cuándo no hacerla y cómo registrarla.</p>
+  <p class="notice">Candidato Rev.04 · consulta privada, educativa. No guarda resultados, no diagnostica, no toca el expediente. Fichas pendientes de ratificación clínica.</p>
+</div></header>
+<main>
+  <div class="controls">
+    <label>Buscar prueba<input id="q" type="search" placeholder="Neer, Lachman, Thompson, gatillo…" autocomplete="off"></label>
+    <label>Región<select id="region"><option value="">Todas las regiones</option></select></label>
+    <label>Catálogo<select id="scope"><option value="app">Pruebas de la aplicación</option><option value="all">Catálogo completo</option></select></label>
+  </div>
+  <p class="status" id="count" aria-live="polite">Cargando…</p>
+  <div class="layout">
+    <nav id="list" class="results" aria-label="Pruebas encontradas"></nav>
+    <article id="card" aria-live="polite" tabindex="-1"></article>
+  </div>
+  <footer>Material educativo interno. Las fuentes se abren en una pestaña nueva. Las figuras del manual original son apoyo opcional y no constituyen demostración validada. Sin conexión a expedientes ni a datos de pacientes.</footer>
+</main>
+<script>
+(function(){
+"use strict";
+var D=null,byId=new Map(),selected="",activeId="";
+var q=document.getElementById('q'),region=document.getElementById('region'),scope=document.getElementById('scope'),
+    list=document.getElementById('list'),card=document.getElementById('card'),count=document.getElementById('count');
+var norm=function(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();};
+function el(tag,str,cls){var n=document.createElement(tag);if(str!=null)n.textContent=str;if(cls)n.className=cls;return n;}
+function section(title,txt,cls){if(!txt||!String(txt).trim())return;card.append(el('h3',title));var p=el('p',txt);if(cls)p.className=cls;card.append(p);}
+// tipos que son banderas (no ejecutar / no rutina / historia / seguridad)
+function flagFor(tipo){var t=norm(tipo);
+  if(t.indexOf('no ejecutar')>=0||t.indexOf('pendiente')>=0)return{cls:'alert',txt:'⛔ Variante pendiente de cotejo — NO ejecutar como demostración. Consultar solo como referencia.'};
+  if(t.indexOf('no de rutina')>=0)return{cls:'alert',txt:'⚠️ No se enseña como maniobra de rutina. Usar solo con indicación clara y criterio clínico.'};
+  if(t.indexOf('historia')>=0)return{cls:'alert',txt:'ℹ️ Solo como dato de historia clínica — no provocar la maniobra.'};
+  if(t==='seguridad'||t.indexOf('tamiz')>=0)return{cls:'safe',txt:'🛡️ Puerta de seguridad / tamiz — detecta señales de alarma, no se usa para provocar síntomas.'};
+  return null;
+}
+function entries(){
+  if(scope.value==='app'){
+    return D.mapa_app.map(function(m,i){return {key:'app'+i,name:m.nombre_app,region:m.region,ids:(m.fichas||[]),alias:(m.alias_app||[]).join(' '),decision:m.decision||''};});
+  }
+  return D.fichas.map(function(c){return {key:c.id,name:c.nombre,region:c.region,ids:[c.id],alias:(c.app_nombres||[]).map(function(x){return (x&&x.nombre)||x||'';}).join(' '),decision:''};});
+}
+function renderRegions(){
+  var cur=region.value;
+  region.replaceChildren(new Option('Todas las regiones',''));
+  var regs=[]; entries().forEach(function(r){if(regs.indexOf(r.region)<0)regs.push(r.region);});
+  regs.sort().forEach(function(r){region.append(new Option(r,r));});
+  if([].slice.call(region.options).some(function(o){return o.value===cur;}))region.value=cur;
+}
+function pubLinks(c){
+  var urls=[].concat(c.fuentes_originales||[],c.fuentes_nuevas_contexto||[]);
+  var seen={},out=[];
+  urls.forEach(function(u){
+    if(typeof u!=='string'||!/^https?:\/\//i.test(u))return;
+    if(/drive\.google\.com|docs\.google\.com/i.test(u))return; // nunca enlaces privados
+    if(seen[u])return;seen[u]=1;out.push(u);
+  });
+  return out;
+}
+function show(row){
+  var c=byId.get(activeId); if(!c){card.replaceChildren(el('p','Ficha no encontrada.','empty'));return;}
+  card.replaceChildren();
+  card.append(el('span',c.tipo||'Ficha','tag'));
+  card.append(el('h2',c.nombre));
+  if(c.region)card.append(el('p',c.region,'reg'));
+  // selector de subprueba (varias fichas para una misma opción de app)
+  if(row.ids.length>1){
+    var grp=el('div',null,'subcards');
+    row.ids.forEach(function(id){var b=el('button',(byId.get(id)||{}).nombre||id);b.type='button';b.setAttribute('aria-pressed',String(id===activeId));b.addEventListener('click',function(){activeId=id;show(row);});grp.append(b);});
+    card.append(el('h3','Elige la técnica a consultar'));card.append(grp);
+    c=byId.get(activeId);
+  }
+  // bandera por tipo
+  var fl=flagFor(c.tipo);
+  if(fl&&fl.cls!=='safe')card.append(el('div',fl.txt,'flag'));
+  // SEGURIDAD primero
+  var safe=el('div',null,'safety'+(fl&&fl.cls==='alert'?' alert':''));
+  safe.append(el('h3','Antes de realizar · seguridad y límites'));
+  safe.append(el('p',c.seguridad||'Sin notas de seguridad específicas registradas; aplicar criterio clínico y precauciones generales.'));
+  if(fl&&fl.cls==='safe')safe.append(el('p',fl.txt));
+  card.append(safe);
+  section('Qué valora',c.objetivo);
+  section('Cómo se realiza',c.tecnica);
+  section('Cómo interpretar el hallazgo',c.lectura);
+  section('Resultado negativo / contraste',c.si_negativa_o_contraste);
+  // registro (solo ejemplo)
+  if(c.registro_ejemplo&&c.registro_ejemplo.trim()){
+    card.append(el('h3','Cómo registrar (solo ejemplo)'));
+    var re=el('div',null,'reg-ej');re.append(el('b','Ejemplo de redacción: '));re.append(document.createTextNode(c.registro_ejemplo));card.append(re);
+  }
+  section('Seguimiento',c.seguimiento);
+  if(c.contrastar_original&&c.contrastar_original.trim())section('Contrastar con',c.contrastar_original);
+  // fuentes y apoyo visual
+  var d=el('details');d.append(el('summary','Fuentes y apoyo visual'));
+  if(c.pagina_manual){var mr=el('p',null,'manualref');mr.append(document.createTextNode('Manual original de exploración · página '+c.pagina_manual+(c.pagina_atlas?' · atlas pág. '+c.pagina_atlas:'')));d.append(mr);}
+  if(c.apoyo_visual)d.append(el('p',c.apoyo_visual,'manualref'));
+  if(c.estado_visual)d.append(el('p','Figura: '+c.estado_visual,'manualref'));
+  var links=pubLinks(c);
+  if(links.length){var lw=el('div',null,'links');links.forEach(function(u){var a=el('a',u);a.href=u;a.target='_blank';a.rel='noopener noreferrer';lw.append(a);});d.append(el('p','Referencias para cotejo (no equivalen a validación integral de la técnica):','manualref'));d.append(lw);}
+  card.append(d);
+  card.append(el('p','Ficha educativa candidata · no valida la técnica ni sustituye el criterio clínico · no registra ni diagnostica.','cardfoot'));
+}
+function draw(){
+  var term=norm(q.value.trim());
+  var e=entries().filter(function(r){return (!region.value||r.region===region.value)&&norm(r.name+' '+r.region+' '+r.alias+' '+r.ids.join(' ')).indexOf(term)>=0;});
+  count.textContent=e.length+' '+(e.length===1?'opción':'opciones');
+  list.replaceChildren();
+  e.forEach(function(r){
+    var b=el('button',null,'item');b.type='button';
+    b.append(el('strong',r.name));b.append(el('small',r.region));
+    b.setAttribute('aria-current',String(r.key===selected));
+    b.addEventListener('click',function(){selected=r.key;activeId=r.ids[0];draw();card.focus({preventScroll:true});card.scrollIntoView({block:'nearest'});});
+    list.append(b);
+  });
+  var r=e.find(function(x){return x.key===selected;})||e[0];
+  if(!r){selected='';card.replaceChildren(el('p','No hay coincidencias. Prueba con otro nombre o región.','empty'));return;}
+  if(r.key!==selected){selected=r.key;activeId=r.ids[0];}
+  if(r.ids.indexOf(activeId)<0)activeId=r.ids[0];
+  [].slice.call(list.children).forEach(function(b,i){b.setAttribute('aria-current',String(e[i].key===selected));});
+  show(r);
+}
+function init(){
+  byId=new Map(D.fichas.map(function(c){return [c.id,c];}));
+  q.addEventListener('input',draw);
+  region.addEventListener('change',draw);
+  scope.addEventListener('change',function(){selected='';renderRegions();draw();});
+  var qs=new URLSearchParams(location.search);
+  var op=qs.get('op');
+  // Resolver alterno por selección de la valoración: ?z=zona&g=grupo&n=nombre (fuente única = mapa_app)
+  if((op===null||!/^\d+$/.test(op))&&qs.get('n')){
+    var qz=qs.get('z')||'',qg=(qs.get('g')||'prueba'),qn=qs.get('n')||'';
+    var ix=D.mapa_app.findIndex(function(m){return m.zona===qz&&(m.grupo||'prueba')===qg&&m.nombre_app===qn;});
+    if(ix<0)ix=D.mapa_app.findIndex(function(m){return (m.grupo||'prueba')===qg&&m.nombre_app===qn;});
+    if(ix>=0)op=String(ix);
+  }
+  if(op!==null&&/^\d+$/.test(op)&&D.mapa_app[+op]){
+    document.body.classList.add('direct');
+    scope.value='app';renderRegions();
+    var row=entries()[+op];selected=row.key;activeId=row.ids[0];
+    if(row.ids.length===1){show(row);}
+    else{
+      card.replaceChildren(el('h2',row.name),el('p','Elige la técnica que quieres consultar.'));
+      row.ids.forEach(function(id){var b=el('button',(byId.get(id)||{}).nombre||id,'item');b.type='button';b.addEventListener('click',function(){activeId=id;show(row);card.focus({preventScroll:true});});card.append(b);});
+    }
+  }else{
+    scope.value='all';renderRegions();draw();
+  }
+  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&window.parent!==window){try{window.parent.postMessage('sin-exp-close',location.origin);}catch(_){}}});
+}
+// Datos: inline (<script id="data">, bundle autocontenido) si existe; si no, fetch del JSON servido (producción).
+var _dataEl=document.getElementById('data');
+if(_dataEl&&_dataEl.textContent&&_dataEl.textContent.trim()){
+  try{ D=JSON.parse(_dataEl.textContent); init(); }
+  catch(e){ count.textContent=''; card.replaceChildren(el('p','Catálogo embebido inválido ('+e.message+').','empty')); }
+}else{
+  fetch('./exploracion_clinica.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();}).then(function(j){D=j;init();}).catch(function(e){count.textContent='';card.replaceChildren(el('p','No se pudo cargar el catálogo de exploración ('+e.message+'). Reintenta o avisa a soporte.','empty'));});
+}
+})();
+</script>
+</body>
+</html>
