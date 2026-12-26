@@ -1,0 +1,13 @@
+{
+  "_nota": "Config del proyecto Firebase de PRUEBAS (sinergiapruebas-b3206). Identificadores WEB PUBLICOS (apiKey/appId/projectId se envian en el bundle de cualquier app Firebase; la seguridad viene de las reglas de Firestore/Storage + Auth, NO de ocultar estos valores). execUrl apunta a una ruta INACTIVA del propio host de pruebas: aisla Sheets (no puede tocar el /exec de produccion). NO es produccion.",
+  "firebaseConfig": {
+    "apiKey": "AIzaSyCHkHHaHPJxdXdwKVPEVoX2WaEPSv6FOFE",
+    "authDomain": "sinergiapruebas-b3206.firebaseapp.com",
+    "projectId": "sinergiapruebas-b3206",
+    "storageBucket": "sinergiapruebas-b3206.firebasestorage.app",
+    "messagingSenderId": "766925142953",
+    "appId": "1:766925142953:web:8a60af21f0e86678a922b8"
+  },
+  "execUrl": "https://sinergiapruebas-b3206.web.app/exec-pruebas-inactivo",
+  "testWriterEmail": "lftaranda@gmail.com"
+}

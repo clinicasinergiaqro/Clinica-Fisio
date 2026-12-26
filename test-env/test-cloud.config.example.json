@@ -1,0 +1,13 @@
+{
+  "_comentario": "COPIA a test-cloud.config.json con la config del proyecto Firebase de PRUEBAS (NO produccion). La config web NO es secreta (es un identificador; la seguridad la dan las reglas). El password del usuario de prueba NO va aqui: se escribe en el dispositivo al abrir el build. Build cloud: TEST_TARGET=cloud python3 build_test.py",
+  "firebaseConfig": {
+    "apiKey": "<apiKey del proyecto de PRUEBAS>",
+    "authDomain": "sinergia-pruebas.firebaseapp.com",
+    "projectId": "sinergia-pruebas",
+    "storageBucket": "sinergia-pruebas.firebasestorage.app",
+    "messagingSenderId": "<senderId de PRUEBAS>",
+    "appId": "<appId de PRUEBAS>"
+  },
+  "execUrl": "https://script.google.com/macros/s/<DEPLOY_APPS_SCRIPT_DE_PRUEBAS>/exec",
+  "testWriterEmail": "pruebas@sinergiatest.com"
+}
