@@ -1849,7 +1849,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-24a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-26a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -26654,6 +26654,23 @@ async function _altaVersionVieja(){
     return stale;
   }catch(_){ return false; }
 }
+// [BLINDAJE ALTA 2026-12-26] Banner ROJO FIJO que lista TODO lo que falta para crear el expediente.
+// Antes, un campo obligatorio faltante salía como toast de 2 s: si el fisio no lo veía, pulsaba "Crear",
+// no pasaba nada, se iba creyendo que guardó → el alta quedaba de BORRADOR (nunca expediente). Este banner
+// se queda pegado arriba del formulario hasta que se resuelva, y dice claro que lo tecleado se está guardando.
+function _altaFaltaBanner(falta){
+  try{
+    var cont=document.getElementById('content-nuevo'); if(!cont) return;
+    var items=(Array.isArray(falta)?falta:[falta]).map(function(f){return '<li>'+escapeHTML(String(f))+'</li>';}).join('');
+    var html='<div id="alta-falta-banner" style="position:sticky;top:0;z-index:50;background:#FEE2E2;border:2px solid #DC2626;border-radius:10px;padding:10px 12px;margin:0 0 10px;color:#991B1B;font-weight:700;font-size:14px">'
+      +'⚠️ Falta esto para CREAR el expediente:<ul style="margin:6px 0 0 18px;font-weight:600">'+items+'</ul>'
+      +'<div style="font-weight:600;font-size:12px;margin-top:6px">Lo que ya escribiste se está guardando solo — complétalo y vuelve a tocar “Crear”.</div></div>';
+    var b=document.getElementById('alta-falta-banner');
+    if(b){ b.outerHTML=html; } else { cont.insertAdjacentHTML('afterbegin', html); }
+    var nb=document.getElementById('alta-falta-banner'); if(nb){ try{ nb.scrollIntoView({block:'center',behavior:'smooth'}); }catch(_){} }
+  }catch(_){}
+}
+function _altaFaltaBannerClear(){ try{ var b=document.getElementById('alta-falta-banner'); if(b) b.remove(); }catch(_){} }
 async function guardarNuevoPaciente(){
   // [ESTUDIO-ALTA-NO-SE-PIERDE] No crear el expediente mientras un estudio sigue subiendo: si no,
   // window._altaEstudios todavía no lo contiene y el alta se guardaría sin él (carrera de tiempos).
@@ -26715,6 +26732,26 @@ async function guardarNuevoPaciente(){
   }
 
   if(!_esEdicion){
+    // [BLINDAJE ALTA 2026-12-26] PRE-PASO: junta TODO lo que falta y lo muestra en un banner rojo FIJO
+    // (no un toast que se va). Así el fisio ve de un golpe qué completar y no abandona el alta creyendo que
+    // guardó. Cubre los mismos obligatorios que las validaciones de abajo (que quedan como respaldo).
+    var _falta=[];
+    if(!nombre) _falta.push('Nombre del paciente');
+    if(!alergias) _falta.push('Alergias (escribe "Ninguna" si no tiene)');
+    if(!_qaEntrevista.relatoOriginal) _falta.push('Relato del motivo (¿qué le pasa / desde cuándo?)');
+    if((telefono||'').replace(/\D/g,'').length<10) _falta.push('Teléfono (10 dígitos)');
+    if(!(document.getElementById('n-sexo')?.value||'').trim()) _falta.push('Sexo (requerido por NOM-004)');
+    if(!_hc.zona) _falta.push('Zona principal del dolor (tócala)');
+    if(!_hc.lado) _falta.push('Lado (tócalo)');
+    if(!_hcDesdeTexto) _falta.push('¿Desde cuándo? (tiempo de evolución)');
+    if(!(document.getElementById('n-limitaciones')?.value||'').trim()) _falta.push('Limitaciones funcionales / qué no puede hacer');
+    if(typeof _nEvaVal!=='undefined' && _nEvaVal===null) _falta.push('EVA inicial (toca un número del dolor)');
+    if(_falta.length){
+      try{ _altaFaltaBanner(_falta); }catch(_){}
+      showToast('Falta para crear: '+_falta.join(' · '),'error');
+      return;
+    }
+    _altaFaltaBannerClear();
     if(!nombre||!alergias||!_qaEntrevista.relatoOriginal){
       showToast('Faltan: nombre, alergias o el relato del motivo','error');return;
     }
@@ -26753,7 +26790,7 @@ async function guardarNuevoPaciente(){
   // valor del campo (queda aceptado:false si no se marca). REACTIVAR cuando el aviso esté aprobado:
   // restaurar el bloque `if(!aceptaDatos){ showToast(...); return; }` que vivía aquí.
   const aceptaDatos = !!document.getElementById('n-consent-datos')?.checked;
-  limpiarDirty(); // pasó todas las validaciones: el expediente se creará
+  limpiarDirty(); try{ _altaFaltaBannerClear(); }catch(_){} // pasó todas las validaciones: el expediente se creará
   // M3: Detección de duplicados por nombre (no aplica al editar)
   if(!window._nuevoEditPid){
     const similares=buscarPacientesSimilares(nombre);
