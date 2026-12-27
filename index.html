@@ -36051,18 +36051,22 @@ function _qaPrbDup(name,line){var cur=_vcapGet('prb'),n=_qaNorm(name);if(!n||!_q
 })();
 </script>
 <script>
-/* === Lector de EXPLORACIÓN CLÍNICA (educativo, 100% aislado) ===
-   Abre la ficha de la prueba en un <dialog> + <iframe> del mismo origen (exploracion.html).
-   El iframe NO puede tocar _VCAP_EST / _vcapPrbAdd / SOAP / expediente: consultar una ficha
+/* === Lector de EXPLORACIÓN CLÍNICA (educativo, AISLAMIENTO REAL) ===
+   Abre la ficha en un <dialog> + <iframe sandbox="allow-scripts"> (SIN allow-same-origin → ORIGEN NULO).
+   El visor NO puede leer NADA del padre (ni DOM, ni _VCAP/_VCAP_EST, ni _vcapPrbAdd, ni Firebase, ni
+   storage, ni expediente): el aislamiento es estructural (sandbox), no solo por convención. El catálogo
+   (fuente única exploracion_clinica.json) y la consulta viajan SOLO por postMessage. Consultar una ficha
    JAMÁS escribe, registra, diagnostica ni modifica la valoración. Al cerrar devuelve el foco. */
 (function(){
+  var _catP=null; // catálogo cargado UNA sola vez (fuente única)
+  function getCat(){ if(!_catP)_catP=fetch('./exploracion_clinica.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();}).catch(function(err){_catP=null;throw err;}); return _catP; }
   document.addEventListener('click',function(e){
     var t=(e.target&&e.target.closest)?e.target.closest('[data-sin-exp]'):null; if(!t)return;
     e.preventDefault();
-    var qs='';
+    var qobj=null;
     if(t.getAttribute('data-sin-exp')==='actual'){
       try{ var b=(window._VCAP&&_VCAP.prb)?_VCAP.prb.build:null;
-        if(b&&b.name&&b.name!=='Otra'){ qs='?z='+encodeURIComponent(b.zona||'')+'&g='+encodeURIComponent(b.categoria||'prueba')+'&n='+encodeURIComponent(b.name); }
+        if(b&&b.name&&b.name!=='Otra'){ qobj={z:b.zona||'',g:b.categoria||'prueba',n:b.name}; }
       }catch(_){}
     }
     var dlg=document.createElement('dialog');
@@ -36071,13 +36075,22 @@ function _qaPrbDup(name,line){var cur=_vcapGet('prb'),n=_qaNorm(name);if(!n||!_q
     var bar=document.createElement('div'); bar.style.cssText='display:flex;justify-content:flex-end;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;background:#112F66';
     var x=document.createElement('button'); x.type='button'; x.textContent='Cerrar guía';
     x.style.cssText='background:#C9A84C;color:#112F66;border:0;border-radius:10px;padding:9px 16px;font:700 15px system-ui;cursor:pointer';
-    var fr=document.createElement('iframe'); fr.title='Exploración clínica'; fr.style.cssText='display:block;width:100%;height:calc(100% - 46px);border:0';
-    fr.src='./exploracion.html'+qs;
-    var onMsg=function(ev){ if(ev.source===fr.contentWindow&&ev.origin===location.origin&&ev.data==='sin-exp-close')dlg.close(); };
+    var fr=document.createElement('iframe'); fr.title='Exploración clínica';
+    fr.setAttribute('sandbox','allow-scripts'); // ORIGEN NULO: sin acceso al DOM/_VCAP/Firebase/storage/expediente del padre
+    fr.style.cssText='display:block;width:100%;height:calc(100% - 46px);border:0';
+    var sent=false;
+    function sendData(){ if(sent)return; sent=true;
+      getCat().then(function(cat){ try{ fr.contentWindow.postMessage({t:'sin-exp-data',catalog:cat,q:qobj},'*'); }catch(_){} })
+              .catch(function(err){ sent=false; try{ fr.contentWindow.postMessage({t:'sin-exp-data',error:(err&&err.message)||'red'},'*'); }catch(_){} }); }
+    var onMsg=function(ev){ if(ev.source!==fr.contentWindow)return; var m=ev.data;
+      if(m==='sin-exp-close'||(m&&m.t==='sin-exp-close')){ dlg.close(); return; }
+      if(m&&m.t==='sin-exp-ready'){ sendData(); } };
     window.addEventListener('message',onMsg);
+    fr.addEventListener('load',function(){ setTimeout(sendData,80); }); // respaldo si el ping 'ready' se perdió
     x.onclick=function(){dlg.close();};
     dlg.onclose=function(){ window.removeEventListener('message',onMsg); dlg.remove(); try{t.focus({preventScroll:true});}catch(_){} };
     bar.appendChild(x); dlg.appendChild(bar); dlg.appendChild(fr); document.body.appendChild(dlg);
+    fr.src='./exploracion.html?emb=1'; // la consulta va por postMessage, no en la URL
     dlg.showModal(); x.focus();
   });
 })();

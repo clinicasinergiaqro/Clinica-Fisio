@@ -60,6 +60,12 @@ summary{cursor:pointer;font-weight:700;color:var(--navy);margin:6px 0}
 .cardfoot{font-size:12px;color:var(--sub);margin-top:14px;border-top:1px solid var(--border);padding-top:10px}
 footer{font-size:12px;color:var(--sub);padding:18px 0 0}
 .empty{color:var(--sub);font-style:italic}
+.listhead{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--sub);margin:10px 2px 2px;padding-top:8px;border-top:1px dashed var(--border)}
+.listhead:first-child{padding-top:0;border-top:0;margin-top:0}
+.related{margin-top:16px;border-top:1px solid var(--border);padding-top:12px}
+.related h3{border-top:0;padding-top:0}
+.closebar{display:none}
+.safety h3{border-top:0;padding-top:0}
 @media (max-width:720px){
   main{padding:14px 14px calc(22px + env(safe-area-inset-bottom))}
   .layout{grid-template-columns:1fr}
@@ -75,17 +81,19 @@ footer{font-size:12px;color:var(--sub);padding:18px 0 0}
     --alert:#F3B0A6;--alert-bg:#3E211D;--alert-bd:#B4453B;
   }
 }
-body.direct header,body.direct .controls,body.direct .results,body.direct .status{display:none}
-body.direct .layout{display:block}
-body.direct main{max-width:800px}
+body.embedded header{padding-top:12px}
+body.embedded header .desc{display:none}
+body.embedded .closebar{display:flex;justify-content:flex-end;position:sticky;top:0;z-index:6;padding:8px 0 6px;margin:-4px 0 2px;background:linear-gradient(var(--bg) 72%,transparent)}
+.closebar button{background:var(--navy);color:#fff;border:0;font-weight:800;border-radius:10px;padding:9px 16px}
+@media (prefers-color-scheme:dark){.closebar button{color:#0C1526}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
   <p class="eyebrow">Clínica Sinergia</p>
   <h1>Exploración clínica</h1>
-  <p>Biblioteca educativa: qué valora cada prueba, cómo se realiza, cuándo no hacerla y cómo registrarla.</p>
-  <p class="notice">Candidato Rev.04 · consulta privada, educativa. No guarda resultados, no diagnostica, no toca el expediente. Fichas pendientes de ratificación clínica.</p>
+  <p class="desc">Biblioteca educativa: qué valora cada prueba, cómo se realiza, cuándo no hacerla y cómo registrarla.</p>
+  <p class="notice">Candidato Rev.05 · consulta privada, educativa. No guarda resultados, no diagnostica, no toca el expediente. Fichas pendientes de ratificación clínica.</p>
 </div></header>
 <main>
   <div class="controls">
@@ -103,30 +111,39 @@ body.direct main{max-width:800px}
 <script>
 (function(){
 "use strict";
-var D=null,byId=new Map(),selected="",activeId="";
+var D=null,byId=new Map(),selected="",activeId="",started=false,curQuery=null,pendingNote=null;
+var embedded=(new URLSearchParams(location.search).get('emb')==='1');
 var q=document.getElementById('q'),region=document.getElementById('region'),scope=document.getElementById('scope'),
     list=document.getElementById('list'),card=document.getElementById('card'),count=document.getElementById('count');
 var norm=function(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();};
 function el(tag,str,cls){var n=document.createElement(tag);if(str!=null)n.textContent=str;if(cls)n.className=cls;return n;}
 function section(title,txt,cls){if(!txt||!String(txt).trim())return;card.append(el('h3',title));var p=el('p',txt);if(cls)p.className=cls;card.append(p);}
-// tipos que son banderas (no ejecutar / no rutina / historia / seguridad)
+// tipos que son banderas (no ejecutar / no rutina / historia / seguridad-tamiz)
 function flagFor(tipo){var t=norm(tipo);
   if(t.indexOf('no ejecutar')>=0||t.indexOf('pendiente')>=0)return{cls:'alert',txt:'⛔ Variante pendiente de cotejo — NO ejecutar como demostración. Consultar solo como referencia.'};
   if(t.indexOf('no de rutina')>=0)return{cls:'alert',txt:'⚠️ No se enseña como maniobra de rutina. Usar solo con indicación clara y criterio clínico.'};
   if(t.indexOf('historia')>=0)return{cls:'alert',txt:'ℹ️ Solo como dato de historia clínica — no provocar la maniobra.'};
-  if(t==='seguridad'||t.indexOf('tamiz')>=0)return{cls:'safe',txt:'🛡️ Puerta de seguridad / tamiz — detecta señales de alarma, no se usa para provocar síntomas.'};
+  if(t==='seguridad'||t.indexOf('tamiz')>=0||t.indexOf('regla de decision')>=0)return{cls:'safe',txt:'🛡️ Puerta de seguridad / tamiz — detecta señales de alarma, no se usa para provocar síntomas.'};
   return null;
 }
+// separación por naturaleza: pruebas / mediciones y observaciones / tamices y seguridad / antecedentes
+function tipoBucket(tipo){var t=norm(tipo);
+  if(t.indexOf('tamiz')>=0||t==='seguridad'||t.indexOf('regla de decision')>=0)return{o:'3',label:'Tamices y seguridad'};
+  if(t.indexOf('historia')>=0)return{o:'4',label:'Antecedentes / historia'};
+  if(t.indexOf('medici')>=0||t.indexOf('observaci')>=0||t.indexOf('conjunto')>=0)return{o:'2',label:'Mediciones y observaciones'};
+  return{o:'1',label:'Pruebas clínicas'};
+}
+function tipoOf(ids){return (byId.get(ids[0])||{}).tipo||'';}
 function entries(){
   if(scope.value==='app'){
-    return D.mapa_app.map(function(m,i){return {key:'app'+i,name:m.nombre_app,region:m.region,ids:(m.fichas||[]),alias:(m.alias_app||[]).join(' '),decision:m.decision||''};});
+    return D.mapa_app.map(function(m,i){var ids=(m.fichas||[]);return {key:'app'+i,name:m.nombre_app,region:m.region,zona:m.zona,grupo:(m.grupo||'prueba'),ids:ids,alias:(m.alias_app||[]).join(' '),tipo:tipoOf(ids)};});
   }
-  return D.fichas.map(function(c){return {key:c.id,name:c.nombre,region:c.region,ids:[c.id],alias:(c.app_nombres||[]).map(function(x){return (x&&x.nombre)||x||'';}).join(' '),decision:''};});
+  return D.fichas.map(function(c){return {key:c.id,name:c.nombre,region:c.region,zona:'',grupo:'',ids:[c.id],alias:(c.app_nombres||[]).map(function(x){return (x&&x.nombre)||x||'';}).join(' '),tipo:c.tipo||''};});
 }
 function renderRegions(){
   var cur=region.value;
   region.replaceChildren(new Option('Todas las regiones',''));
-  var regs=[]; entries().forEach(function(r){if(regs.indexOf(r.region)<0)regs.push(r.region);});
+  var regs=[]; entries().forEach(function(r){if(r.region&&regs.indexOf(r.region)<0)regs.push(r.region);});
   regs.sort().forEach(function(r){region.append(new Option(r,r));});
   if([].slice.call(region.options).some(function(o){return o.value===cur;}))region.value=cur;
 }
@@ -140,23 +157,43 @@ function pubLinks(c){
   });
   return out;
 }
+function regionDeZona(z){var m=D.mapa_app.find(function(e){return e.zona===z;});return m?m.region:'';}
+// RESOLUCIÓN REGIÓN-ESTRICTA: SOLO dentro de la misma zona. JAMÁS cruza región.
+// Evita elegir, p.ej., "Varo forzado" de codo cuando se pidió de rodilla, o cajones/Tinel compartidos.
+function resolveApp(qz,qg,qn){
+  if(!qz||!qn)return -1;
+  var m=D.mapa_app,nn=norm(qn),ng=(qg||'prueba');
+  var ix=m.findIndex(function(e){return e.zona===qz&&(e.grupo||'prueba')===ng&&e.nombre_app===qn;});
+  if(ix<0)ix=m.findIndex(function(e){return e.zona===qz&&e.nombre_app===qn;});
+  if(ix<0)ix=m.findIndex(function(e){return e.zona===qz&&norm(e.nombre_app)===nn;});
+  if(ix<0)ix=m.findIndex(function(e){return e.zona===qz&&(e.alias_app||[]).some(function(a){return norm(a)===nn;});});
+  return ix;
+}
+function relatedRow(curRow){
+  if(scope.value!=='app'||!curRow||!curRow.region)return null;
+  var same=entries().filter(function(r){return r.region===curRow.region&&r.key!==curRow.key;});
+  if(!same.length)return null;
+  var wrap=el('div',null,'related');wrap.append(el('h3','Más pruebas de '+curRow.region));
+  var chips=el('div',null,'subcards');
+  same.forEach(function(r){var b=el('button',r.name);b.type='button';b.addEventListener('click',function(){pendingNote=null;selected=r.key;activeId=r.ids[0];draw();card.focus({preventScroll:true});card.scrollIntoView({block:'nearest'});});chips.append(b);});
+  wrap.append(chips);return wrap;
+}
 function show(row){
   var c=byId.get(activeId); if(!c){card.replaceChildren(el('p','Ficha no encontrada.','empty'));return;}
   card.replaceChildren();
   card.append(el('span',c.tipo||'Ficha','tag'));
   card.append(el('h2',c.nombre));
   if(c.region)card.append(el('p',c.region,'reg'));
-  // selector de subprueba (varias fichas para una misma opción de app)
+  // selector explícito cuando una opción agrupa varias maniobras
   if(row.ids.length>1){
     var grp=el('div',null,'subcards');
     row.ids.forEach(function(id){var b=el('button',(byId.get(id)||{}).nombre||id);b.type='button';b.setAttribute('aria-pressed',String(id===activeId));b.addEventListener('click',function(){activeId=id;show(row);});grp.append(b);});
     card.append(el('h3','Elige la técnica a consultar'));card.append(grp);
     c=byId.get(activeId);
   }
-  // bandera por tipo
   var fl=flagFor(c.tipo);
   if(fl&&fl.cls!=='safe')card.append(el('div',fl.txt,'flag'));
-  // SEGURIDAD primero
+  // SEGURIDAD primero (antes de la maniobra)
   var safe=el('div',null,'safety'+(fl&&fl.cls==='alert'?' alert':''));
   safe.append(el('h3','Antes de realizar · seguridad y límites'));
   safe.append(el('p',c.seguridad||'Sin notas de seguridad específicas registradas; aplicar criterio clínico y precauciones generales.'));
@@ -166,78 +203,116 @@ function show(row){
   section('Cómo se realiza',c.tecnica);
   section('Cómo interpretar el hallazgo',c.lectura);
   section('Resultado negativo / contraste',c.si_negativa_o_contraste);
-  // registro (solo ejemplo)
   if(c.registro_ejemplo&&c.registro_ejemplo.trim()){
     card.append(el('h3','Cómo registrar (solo ejemplo)'));
     var re=el('div',null,'reg-ej');re.append(el('b','Ejemplo de redacción: '));re.append(document.createTextNode(c.registro_ejemplo));card.append(re);
   }
   section('Seguimiento',c.seguimiento);
   if(c.contrastar_original&&c.contrastar_original.trim())section('Contrastar con',c.contrastar_original);
-  // fuentes y apoyo visual
   var d=el('details');d.append(el('summary','Fuentes y apoyo visual'));
   if(c.pagina_manual){var mr=el('p',null,'manualref');mr.append(document.createTextNode('Manual original de exploración · página '+c.pagina_manual+(c.pagina_atlas?' · atlas pág. '+c.pagina_atlas:'')));d.append(mr);}
   if(c.apoyo_visual)d.append(el('p',c.apoyo_visual,'manualref'));
   if(c.estado_visual)d.append(el('p','Figura: '+c.estado_visual,'manualref'));
   var links=pubLinks(c);
   if(links.length){var lw=el('div',null,'links');links.forEach(function(u){var a=el('a',u);a.href=u;a.target='_blank';a.rel='noopener noreferrer';lw.append(a);});d.append(el('p','Referencias para cotejo (no equivalen a validación integral de la técnica):','manualref'));d.append(lw);}
+  else{d.append(el('p','Sin referencia pública enlazada aún · ficha pendiente de ratificación clínica.','manualref'));}
   card.append(d);
+  var rel=relatedRow(row); if(rel)card.append(rel);
   card.append(el('p','Ficha educativa candidata · no valida la técnica ni sustituye el criterio clínico · no registra ni diagnostica.','cardfoot'));
 }
 function draw(){
   var term=norm(q.value.trim());
   var e=entries().filter(function(r){return (!region.value||r.region===region.value)&&norm(r.name+' '+r.region+' '+r.alias+' '+r.ids.join(' ')).indexOf(term)>=0;});
   count.textContent=e.length+' '+(e.length===1?'opción':'opciones');
+  // resolver la selección ANTES de pintar, para marcar aria-current correctamente
+  var r=e.find(function(x){return x.key===selected;})||(pendingNote?null:e[0]);
+  if(r){ if(r.key!==selected){selected=r.key;activeId=r.ids[0];} if(r.ids.indexOf(activeId)<0)activeId=r.ids[0]; }
+  // lista separada por naturaleza de la prueba
   list.replaceChildren();
-  e.forEach(function(r){
-    var b=el('button',null,'item');b.type='button';
-    b.append(el('strong',r.name));b.append(el('small',r.region));
-    b.setAttribute('aria-current',String(r.key===selected));
-    b.addEventListener('click',function(){selected=r.key;activeId=r.ids[0];draw();card.focus({preventScroll:true});card.scrollIntoView({block:'nearest'});});
-    list.append(b);
+  var groups={};
+  e.forEach(function(x){var b=tipoBucket(x.tipo);(groups[b.o]=groups[b.o]||{label:b.label,rows:[]}).rows.push(x);});
+  ['1','2','3','4'].forEach(function(o){ if(!groups[o])return;
+    list.append(el('div',groups[o].label,'listhead'));
+    groups[o].rows.forEach(function(x){
+      var b=el('button',null,'item');b.type='button';
+      b.append(el('strong',x.name));b.append(el('small',x.region));
+      b.setAttribute('aria-current',String(r&&x.key===selected));
+      b.addEventListener('click',function(){pendingNote=null;selected=x.key;activeId=x.ids[0];draw();card.focus({preventScroll:true});card.scrollIntoView({block:'nearest'});});
+      list.append(b);
+    });
   });
-  var r=e.find(function(x){return x.key===selected;})||e[0];
-  if(!r){selected='';card.replaceChildren(el('p','No hay coincidencias. Prueba con otro nombre o región.','empty'));return;}
-  if(r.key!==selected){selected=r.key;activeId=r.ids[0];}
-  if(r.ids.indexOf(activeId)<0)activeId=r.ids[0];
-  [].slice.call(list.children).forEach(function(b,i){b.setAttribute('aria-current',String(e[i].key===selected));});
+  if(!r){
+    if(pendingNote){card.replaceChildren(pendingNote);pendingNote=null;}
+    else{selected='';card.replaceChildren(el('p','No hay coincidencias. Prueba con otro nombre o región.','empty'));}
+    return;
+  }
   show(r);
 }
+function applyQuery(){
+  scope.value='app';renderRegions();
+  if(curQuery&&curQuery.n){
+    var ix=resolveApp(curQuery.z||'',curQuery.g||'prueba',curQuery.n);
+    if(ix>=0){var row=entries()[ix];region.value=row.region;selected=row.key;activeId=row.ids[0];q.value='';pendingNote=null;draw();return;}
+    // NO existe en ESA región → aviso + navegación manual de la misma región (nunca de otra)
+    var rg=regionDeZona(curQuery.z||'');
+    if(rg)region.value=rg;
+    q.value='';selected='';
+    var note=el('div',null,'safety');note.append(el('h3','Prueba no encontrada en esta región'));
+    note.append(el('p','No encontramos «'+curQuery.n+'»'+(rg?(' en '+rg):'')+' en la biblioteca educativa. Consulta las pruebas de esta región en la lista o búscala por nombre. No mostramos pruebas de otras regiones para evitar confusiones.'));
+    pendingNote=note;draw();return;
+  }
+  if(curQuery&&/^\d+$/.test(String(curQuery.op||''))&&D.mapa_app[+curQuery.op]){
+    var rr=entries()[+curQuery.op];region.value=rr.region;selected=rr.key;activeId=rr.ids[0];q.value='';pendingNote=null;draw();return;
+  }
+  pendingNote=null;draw();
+}
+function closeBar(){
+  var main=document.querySelector('main');if(!main)return;
+  var bar=el('div',null,'closebar');var b=el('button','✕ Cerrar guía');b.type='button';
+  b.addEventListener('click',function(){try{window.parent.postMessage({t:'sin-exp-close'},'*');}catch(_){}});
+  bar.append(b);main.insertBefore(bar,main.firstChild);
+}
 function init(){
+  if(started||!D)return;started=true;
   byId=new Map(D.fichas.map(function(c){return [c.id,c];}));
-  q.addEventListener('input',draw);
-  region.addEventListener('change',draw);
-  scope.addEventListener('change',function(){selected='';renderRegions();draw();});
+  q.addEventListener('input',function(){pendingNote=null;draw();});
+  region.addEventListener('change',function(){pendingNote=null;draw();});
+  scope.addEventListener('change',function(){pendingNote=null;selected='';renderRegions();draw();});
+  if(embedded){document.body.classList.add('embedded');closeBar();}
+  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&embedded){try{window.parent.postMessage({t:'sin-exp-close'},'*');}catch(_){}}});
+  applyQuery();
+}
+function boot(cat,query){ if(D)return; D=cat; if(query!==undefined)curQuery=query; init(); }
+// Carga de datos:
+//  · EMBEBIDO (iframe con sandbox="allow-scripts", ORIGEN NULO): el padre pasa el catálogo (fuente única)
+//    y la consulta SOLO por postMessage. El visor NO accede a NADA del padre (ni DOM, ni _VCAP, ni Firebase,
+//    ni storage, ni expediente): aislamiento real por sandbox, no solo por convención.
+//  · DIRECTO (enlace propio, top-level): etiqueta data inline si existe, si no fetch del JSON servido.
+function loadLocal(){
+  if(D)return;
   var qs=new URLSearchParams(location.search);
-  var op=qs.get('op');
-  // Resolver alterno por selección de la valoración: ?z=zona&g=grupo&n=nombre (fuente única = mapa_app)
-  if((op===null||!/^\d+$/.test(op))&&qs.get('n')){
-    var qz=qs.get('z')||'',qg=(qs.get('g')||'prueba'),qn=qs.get('n')||'';
-    var ix=D.mapa_app.findIndex(function(m){return m.zona===qz&&(m.grupo||'prueba')===qg&&m.nombre_app===qn;});
-    if(ix<0)ix=D.mapa_app.findIndex(function(m){return (m.grupo||'prueba')===qg&&m.nombre_app===qn;});
-    if(ix>=0)op=String(ix);
-  }
-  if(op!==null&&/^\d+$/.test(op)&&D.mapa_app[+op]){
-    document.body.classList.add('direct');
-    scope.value='app';renderRegions();
-    var row=entries()[+op];selected=row.key;activeId=row.ids[0];
-    if(row.ids.length===1){show(row);}
-    else{
-      card.replaceChildren(el('h2',row.name),el('p','Elige la técnica que quieres consultar.'));
-      row.ids.forEach(function(id){var b=el('button',(byId.get(id)||{}).nombre||id,'item');b.type='button';b.addEventListener('click',function(){activeId=id;show(row);card.focus({preventScroll:true});});card.append(b);});
-    }
+  var lq={z:qs.get('z')||'',g:qs.get('g')||'prueba',n:qs.get('n')||'',op:qs.get('op')||''};
+  curQuery=(lq.n||/^\d+$/.test(lq.op))?lq:null;
+  var dataEl=document.getElementById('data');
+  if(dataEl&&dataEl.textContent&&dataEl.textContent.trim()){
+    try{ boot(JSON.parse(dataEl.textContent),curQuery); }
+    catch(e){ count.textContent='';card.replaceChildren(el('p','Catálogo embebido inválido ('+e.message+').','empty')); }
   }else{
-    scope.value='all';renderRegions();draw();
+    fetch('./exploracion_clinica.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();}).then(function(j){boot(j,curQuery);}).catch(function(e){count.textContent='';card.replaceChildren(el('p','No se pudo cargar el catálogo de exploración ('+e.message+').','empty'));});
   }
-  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&window.parent!==window){try{window.parent.postMessage('sin-exp-close',location.origin);}catch(_){}}});
 }
-// Datos: inline (<script id="data">, bundle autocontenido) si existe; si no, fetch del JSON servido (producción).
-var _dataEl=document.getElementById('data');
-if(_dataEl&&_dataEl.textContent&&_dataEl.textContent.trim()){
-  try{ D=JSON.parse(_dataEl.textContent); init(); }
-  catch(e){ count.textContent=''; card.replaceChildren(el('p','Catálogo embebido inválido ('+e.message+').','empty')); }
-}else{
-  fetch('./exploracion_clinica.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();}).then(function(j){D=j;init();}).catch(function(e){count.textContent='';card.replaceChildren(el('p','No se pudo cargar el catálogo de exploración ('+e.message+'). Reintenta o avisa a soporte.','empty'));});
-}
+if(embedded){
+  window.addEventListener('message',function(ev){
+    if(ev.source!==window.parent)return;
+    var m=ev.data;if(!m||typeof m!=='object')return;
+    if(m.t==='sin-exp-data'){
+      if(m.error){count.textContent='';card.replaceChildren(el('p','No se pudo cargar el catálogo ('+m.error+').','empty'));return;}
+      boot(m.catalog,m.q);
+    }
+  });
+  try{window.parent.postMessage({t:'sin-exp-ready'},'*');}catch(_){}
+  setTimeout(function(){ if(!D)loadLocal(); },4000); // respaldo si el padre no envía dato (p.ej. abierto fuera del flujo)
+}else{ loadLocal(); }
 })();
 </script>
 </body>

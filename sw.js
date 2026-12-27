@@ -9,6 +9,8 @@ const SHELL = [
   './rutina.html',
   './manifest.webmanifest',
   './protocolos.json',
+  './exploracion.html',
+  './exploracion_clinica.json',
   './medidor-biomecanico.js',
   './sinergia_v2.css',
   './sinergia_v2.js',
@@ -79,6 +81,20 @@ self.addEventListener('fetch', e => {
   // los hosts de API de arriba. Sin esto, el handler de navegación de abajo devolvería index.html (la
   // app real) para esta ruta y la página de prueba nunca cargaría en equipos con la app instalada.
   if (url.indexOf('prueba-valoracion') !== -1) return;
+  // LECTOR DE EXPLORACIÓN CLÍNICA (educativo): exploracion.html se abre dentro de un <iframe>. SIN esto,
+  // el handler de navegación de abajo devolvería index.html DENTRO del iframe (mostraría la app, no el
+  // visor). Se sirve CACHE-FIRST (igual que una librería) para que funcione sin conexión y NUNCA se le
+  // devuelva index.html. exploracion_clinica.json es la fuente única del catálogo. ignoreSearch:true para
+  // que '?emb=1' empate la copia cacheada del SHELL.
+  if (url.indexOf('exploracion.html') !== -1 || url.indexOf('exploracion_clinica.json') !== -1) {
+    e.respondWith(
+      caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(resp => {
+        if (resp && resp.ok) { const copy = resp.clone(); caches.open(CACHE).then(c => c.put(req, copy)).catch(()=>{}); }
+        return resp;
+      }).catch(() => caches.match('./exploracion.html', { ignoreSearch: true }) || new Response('', { status:504, statusText:'Offline' })))
+    );
+    return;
+  }
   // Navegación: CACHÉ-PRIMERO (stale-while-revalidate). En datos móviles mexicanos (AT&T y Telcel),
   // la petición a GitHub Pages se queda COLGADA por ruteo IPv6 degradado. Antes esperábamos 3.5s a la
   // red antes de servir la copia → apertura lenta y, si la red engañaba, versión vieja igual. Ahora:
