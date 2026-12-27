@@ -86,13 +86,27 @@ self.addEventListener('fetch', e => {
   // visor). Se sirve CACHE-FIRST (igual que una librería) para que funcione sin conexión y NUNCA se le
   // devuelva index.html. exploracion_clinica.json es la fuente única del catálogo. ignoreSearch:true para
   // que '?emb=1' empate la copia cacheada del SHELL.
+  // Las respuestas de HTML y de JSON se tratan POR SEPARADO: un fallo del JSON NUNCA devuelve HTML (daría
+  // un catálogo ilegible), y NINGUNA rama puede resolver `undefined` (eso rompe respondWith). Cubre caché
+  // incompleta (HTML cacheado pero JSON no), actualización (red ok → re-cachea) y primera instalación.
   if (url.indexOf('exploracion.html') !== -1 || url.indexOf('exploracion_clinica.json') !== -1) {
-    e.respondWith(
-      caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(resp => {
+    const esJson = url.indexOf('exploracion_clinica.json') !== -1;
+    e.respondWith((async () => {
+      const hit = await caches.match(req, { ignoreSearch: true });
+      if (hit) return hit;
+      try {
+        const resp = await fetch(req);
         if (resp && resp.ok) { const copy = resp.clone(); caches.open(CACHE).then(c => c.put(req, copy)).catch(()=>{}); }
-        return resp;
-      }).catch(() => caches.match('./exploracion.html', { ignoreSearch: true }) || new Response('', { status:504, statusText:'Offline' })))
-    );
+        if (resp) return resp;
+      } catch (_) { /* sin conexión: caemos al error controlado del tipo correcto */ }
+      if (esJson) {
+        // Error controlado de JSON (no HTML). El visor hace throw si !ok → muestra su aviso honesto.
+        return new Response('{"error":"offline"}', { status: 503, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+      }
+      const html = await caches.match('./exploracion.html', { ignoreSearch: true });
+      if (html) return html;
+      return new Response('<!doctype html><meta charset="utf-8"><body style="font-family:-apple-system,system-ui,sans-serif;padding:26px;color:#1B3A6B;background:#F4F6FA"><h3 style="margin:0 0 8px">Guía de exploración no disponible sin conexión</h3><p style="color:#5A6A82">Conéctate un momento para descargarla; después abrirá sola.</p></body>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+    })());
     return;
   }
   // Navegación: CACHÉ-PRIMERO (stale-while-revalidate). En datos móviles mexicanos (AT&T y Telcel),

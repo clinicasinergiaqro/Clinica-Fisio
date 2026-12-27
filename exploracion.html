@@ -169,26 +169,41 @@ function resolveApp(qz,qg,qn){
   if(ix<0)ix=m.findIndex(function(e){return e.zona===qz&&(e.alias_app||[]).some(function(a){return norm(a)===nn;});});
   return ix;
 }
+// Selección de una opción agrupada: si agrupa varias técnicas, exige elección explícita (activeId vacío).
+function selectRow(row){ selected=row.key; activeId=(row.ids.length>1?'':row.ids[0]); }
+// Abrir una opción desde un chip relacionado: LIMPIA el filtro de búsqueda para que no impida abrirla.
+function openRow(row){ pendingNote=null; q.value=''; if(row.region)region.value=row.region; selectRow(row); draw(); card.focus({preventScroll:true}); card.scrollIntoView({block:'nearest'}); }
+// Abrir una ficha concreta por id (relación explícita del catálogo: componentes del conjunto, etc.),
+// resolviendo a la vista correcta y sin que el filtro previo impida abrirla.
+function openFichaById(id){
+  var c=byId.get(id); if(!c)return; pendingNote=null; q.value='';
+  var ai=D.mapa_app.findIndex(function(e){return (e.fichas||[]).indexOf(id)>=0;});
+  if(ai>=0){ if(scope.value!=='app'){scope.value='app';} renderRegions(); var row=entries()[ai]; if(row.region)region.value=row.region; selected=row.key; activeId=id; }
+  else { if(scope.value!=='all'){scope.value='all';} renderRegions(); if(c.region)region.value=c.region; selected=id; activeId=id; }
+  draw(); card.focus({preventScroll:true}); card.scrollIntoView({block:'nearest'});
+}
 function relatedRow(curRow){
   if(scope.value!=='app'||!curRow||!curRow.region)return null;
   var same=entries().filter(function(r){return r.region===curRow.region&&r.key!==curRow.key;});
   if(!same.length)return null;
   var wrap=el('div',null,'related');wrap.append(el('h3','Más pruebas de '+curRow.region));
   var chips=el('div',null,'subcards');
-  same.forEach(function(r){var b=el('button',r.name);b.type='button';b.addEventListener('click',function(){pendingNote=null;selected=r.key;activeId=r.ids[0];draw();card.focus({preventScroll:true});card.scrollIntoView({block:'nearest'});});chips.append(b);});
+  same.forEach(function(r){var b=el('button',r.name);b.type='button';b.addEventListener('click',function(){openRow(r);});chips.append(b);});
   wrap.append(chips);return wrap;
 }
 function show(row){
-  var c=byId.get(activeId); if(!c){card.replaceChildren(el('p','Ficha no encontrada.','empty'));return;}
+  var multi=row.ids.length>1, picked=row.ids.indexOf(activeId)>=0;
+  var c=byId.get(picked?activeId:row.ids[0]); if(!c){card.replaceChildren(el('p','Ficha no encontrada.','empty'));return;}
   card.replaceChildren();
   card.append(el('span',c.tipo||'Ficha','tag'));
-  card.append(el('h2',c.nombre));
-  if(c.region)card.append(el('p',c.region,'reg'));
-  // selector explícito cuando una opción agrupa varias maniobras
-  if(row.ids.length>1){
+  card.append(el('h2',multi?row.name:c.nombre));
+  if(multi?row.region:c.region)card.append(el('p',(multi?row.region:c.region),'reg'));
+  // SELECCIÓN EXPLÍCITA cuando una opción agrupa varias maniobras (no se presenta una sola por defecto)
+  if(multi){
     var grp=el('div',null,'subcards');
     row.ids.forEach(function(id){var b=el('button',(byId.get(id)||{}).nombre||id);b.type='button';b.setAttribute('aria-pressed',String(id===activeId));b.addEventListener('click',function(){activeId=id;show(row);});grp.append(b);});
     card.append(el('h3','Elige la técnica a consultar'));card.append(grp);
+    if(!picked){ card.append(el('p','Esta opción agrupa varias maniobras. Elige una arriba para ver su seguridad, técnica e interpretación.','empty')); return; }
     c=byId.get(activeId);
   }
   var fl=flagFor(c.tipo);
@@ -217,6 +232,13 @@ function show(row){
   if(links.length){var lw=el('div',null,'links');links.forEach(function(u){var a=el('a',u);a.href=u;a.target='_blank';a.rel='noopener noreferrer';lw.append(a);});d.append(el('p','Referencias para cotejo (no equivalen a validación integral de la técnica):','manualref'));d.append(lw);}
   else{d.append(el('p','Sin referencia pública enlazada aún · ficha pendiente de ratificación clínica.','manualref'));}
   card.append(d);
+  // RELACIÓN EXPLÍCITA del catálogo: maniobras del conjunto (p.ej. provocación sacroilíaca) → selección explícita
+  if(c.componentes&&c.componentes.length){
+    var cw=el('div',null,'related');cw.append(el('h3','Maniobras del conjunto — elige una'));
+    var cc=el('div',null,'subcards');
+    c.componentes.forEach(function(id){var f=byId.get(id);if(!f)return;var b=el('button',f.nombre);b.type='button';b.addEventListener('click',function(){openFichaById(id);});cc.append(b);});
+    cw.append(cc);card.append(cw);
+  }
   var rel=relatedRow(row); if(rel)card.append(rel);
   card.append(el('p','Ficha educativa candidata · no valida la técnica ni sustituye el criterio clínico · no registra ni diagnostica.','cardfoot'));
 }
@@ -226,7 +248,7 @@ function draw(){
   count.textContent=e.length+' '+(e.length===1?'opción':'opciones');
   // resolver la selección ANTES de pintar, para marcar aria-current correctamente
   var r=e.find(function(x){return x.key===selected;})||(pendingNote?null:e[0]);
-  if(r){ if(r.key!==selected){selected=r.key;activeId=r.ids[0];} if(r.ids.indexOf(activeId)<0)activeId=r.ids[0]; }
+  if(r){ if(r.key!==selected){selected=r.key;activeId='';} if(r.ids.length===1){activeId=r.ids[0];} else if(r.ids.indexOf(activeId)<0){activeId='';} }
   // lista separada por naturaleza de la prueba
   list.replaceChildren();
   var groups={};
@@ -237,7 +259,7 @@ function draw(){
       var b=el('button',null,'item');b.type='button';
       b.append(el('strong',x.name));b.append(el('small',x.region));
       b.setAttribute('aria-current',String(r&&x.key===selected));
-      b.addEventListener('click',function(){pendingNote=null;selected=x.key;activeId=x.ids[0];draw();card.focus({preventScroll:true});card.scrollIntoView({block:'nearest'});});
+      b.addEventListener('click',function(){pendingNote=null;selectRow(x);draw();card.focus({preventScroll:true});card.scrollIntoView({block:'nearest'});});
       list.append(b);
     });
   });
@@ -252,7 +274,7 @@ function applyQuery(){
   scope.value='app';renderRegions();
   if(curQuery&&curQuery.n){
     var ix=resolveApp(curQuery.z||'',curQuery.g||'prueba',curQuery.n);
-    if(ix>=0){var row=entries()[ix];region.value=row.region;selected=row.key;activeId=row.ids[0];q.value='';pendingNote=null;draw();return;}
+    if(ix>=0){var row=entries()[ix];region.value=row.region;q.value='';pendingNote=null;selectRow(row);draw();return;}
     // NO existe en ESA región → aviso + navegación manual de la misma región (nunca de otra)
     var rg=regionDeZona(curQuery.z||'');
     if(rg)region.value=rg;
@@ -262,7 +284,7 @@ function applyQuery(){
     pendingNote=note;draw();return;
   }
   if(curQuery&&/^\d+$/.test(String(curQuery.op||''))&&D.mapa_app[+curQuery.op]){
-    var rr=entries()[+curQuery.op];region.value=rr.region;selected=rr.key;activeId=rr.ids[0];q.value='';pendingNote=null;draw();return;
+    var rr=entries()[+curQuery.op];region.value=rr.region;q.value='';pendingNote=null;selectRow(rr);draw();return;
   }
   pendingNote=null;draw();
 }

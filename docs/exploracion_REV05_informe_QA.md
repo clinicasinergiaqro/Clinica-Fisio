@@ -119,5 +119,15 @@ Estados posibles para que el responsable clínico los asigne: `pendiente` · `ap
 2. Al autorizar deploy: **bump sincronizado** `sw.js` CACHE + `window.APP_VERSION`; encabezados de caché para `exploracion.html`/`exploracion_clinica.json` en `firebase.json`; rebase sobre el main vigente.
 3. Validación **EN VIVO** en Safari/WebKit (iPhone/iPad) y Android reales.
 
+## 7-bis. Cierre técnico (2ª reauditoría de ChatGPT) — 5 pendientes resueltos
+Tras revisar ChatGPT el PR #747 real, se reprodujeron y corrigieron:
+1. **Service Worker — respuestas HTML y JSON separadas + error controlado.** El handler se reescribió `async`: cache-first; si falla y el recurso es **JSON** → `503 application/json` (NUNCA HTML); si es **HTML** → copia cacheada o `503 text/html`. **Ninguna rama resuelve `undefined`.** Cubre caché incompleta, actualización y primera instalación. *Prueba SW (cache-miss real con cache-buster): 3/3 — JSON ausente+offline→503 JSON (no HTML); HTML ausente+offline→503 HTML definido; online→200.*
+2. **Referencias bibliográficas.** El iframe sigue en **origen nulo** (sin `allow-same-origin`); se añadió `allow-popups allow-popups-to-escape-sandbox` **solo** para que los enlaces de fuentes (`target=_blank rel=noopener`) abran en pestaña externa. No concede acceso a la app principal.
+3. **Navegación clínica.** (a) Relación explícita nueva `componentes` en el **conjunto sacroilíaco** (`SIN-EXP-LUM-18` → Compresión/Distracción/Thigh thrust/Gaenslen/Sacral thrust) con selector «Maniobras del conjunto — elige una». (b) Al abrir una **ficha relacionada/componente** se **limpia el filtro de búsqueda** previo (`openRow`/`openFichaById`) para que nunca impida abrirla. (c) Las opciones que **agrupan varias técnicas** (7 opciones multi-ficha) exigen **selección explícita** antes de presentar una maniobra. *Prueba navegación: 6/6, 0 errores.*
+4. **Evidencia.** 10 de las 15 complementarias recibieron **fuentes públicas verificadas pertinentes a la técnica**; las 5 restantes (Dynamic Labral Shear [no ejecutar], Puente, Perímetros, Godete/Fóvea, Cicatriz) quedan **`restringida`** en la matriz hasta comprobación clínica. Matriz final: **142 `pendiente` + 5 `restringida`** (0 fichas vinculadas a la app sin fuente). Nota de pertinencia donde aplica (p.ej. Uppercut = bíceps/SLAP, atribución a ratificar).
+5. **Descripción del PR #747 corregida** (antes mostraba una ruta temporal por usar `gh api -f` en vez de `-F`; ahora lleva el informe real).
+
+**Re-regresión tras el cierre:** node 7/7 · resolver región-estricta 20/20 (colisiones) · navegación 6/6 · SW separación 3/3 · 7 anchos×claro/oscuro 14/14 · (aislamiento embebido + SW-activo + regresión de la app 16/16 ya probados en REV.05 y no afectados por estos cambios). Candados #7 intactos.
+
 ## 8. Plan de reversión
 El lector es **aditivo**. Revertir = quitar `exploracion.html`, `exploracion_clinica.json`, el bloque del lector en `index.html`, las entradas del SW y los 2 botones. Como nunca se despliega en esta entrega, el punto de reversión es simplemente **no fusionar el PR #747**. Si algún día se despliega, la reversión es `git revert` del merge (solo servibles; no toca datos).

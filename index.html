@@ -36076,7 +36076,11 @@ function _qaPrbDup(name,line){var cur=_vcapGet('prb'),n=_qaNorm(name);if(!n||!_q
     var x=document.createElement('button'); x.type='button'; x.textContent='Cerrar guía';
     x.style.cssText='background:#C9A84C;color:#112F66;border:0;border-radius:10px;padding:9px 16px;font:700 15px system-ui;cursor:pointer';
     var fr=document.createElement('iframe'); fr.title='Exploración clínica';
-    fr.setAttribute('sandbox','allow-scripts'); // ORIGEN NULO: sin acceso al DOM/_VCAP/Firebase/storage/expediente del padre
+    // ORIGEN NULO (sin allow-same-origin) → el visor no accede al DOM/_VCAP/Firebase/storage/expediente del padre.
+    // allow-popups + allow-popups-to-escape-sandbox: SOLO para que los enlaces de fuentes (target=_blank,
+    // rel=noopener) abran en una pestaña externa normal; NO dan acceso a la app principal (eso requeriría
+    // allow-same-origin, que NO se concede).
+    fr.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
     fr.style.cssText='display:block;width:100%;height:calc(100% - 46px);border:0';
     var sent=false;
     function sendData(){ if(sent)return; sent=true;
