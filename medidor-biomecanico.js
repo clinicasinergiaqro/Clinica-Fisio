@@ -3530,7 +3530,7 @@
       // P1.05 (REV01): tipo de ROM — el fisio declara si el movimiento lo hizo el paciente (activo)
       // o lo llevó el fisioterapeuta (pasivo). Viaja en la traza y gobierna la comparabilidad.
       + '<div class="bio-gfield"><span class="bio-glab">Tipo de ROM</span>'
-      +   '<select class="bio-gsel2" id="bio-gonio-tiporom" aria-label="Tipo de ROM" onchange="BIO_gonioSel(\'tiporom\',this.value)">'
+      +   '<select class="bio-gsel2 bio-gsel-tiporom" aria-label="Tipo de ROM" onchange="BIO_gonioSel(\'tiporom\',this.value)">'
       +     '<option value=""'+(!sel.tipoRom?' selected':'')+'>No especificado</option>'
       +     '<option value="activo"'+(sel.tipoRom==='activo'?' selected':'')+'>Activo (lo mueve el paciente)</option>'
       +     '<option value="pasivo"'+(sel.tipoRom==='pasivo'?' selected':'')+'>Pasivo (lo lleva el fisio)</option>'

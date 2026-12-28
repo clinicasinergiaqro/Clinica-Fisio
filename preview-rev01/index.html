@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SINERGIA · Preview REV01 — Biomecánica (entorno de prueba aislado)</title>
+<style>
+  :root{ --navy:#1B3A6B; --navy-dark:#10283D; --gold:#C9A84C; --green:#1F8A4C; --white:#fff;
+    --gray-50:#F7F8FA; --gray-100:#EEF1F5; --gray-200:#D9DEE7; --gray-400:#8A93A5; --radius:12px; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:-apple-system,'Segoe UI',Roboto,sans-serif; background:var(--gray-50); color:#1c2430; }
+  .ban{ background:#7A1F1F; color:#fff; font-size:12.5px; font-weight:700; padding:8px 14px; text-align:center; }
+  .top{ background:var(--navy-dark); color:#fff; padding:12px 14px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .top b{ font-size:15px; } .chipver{ background:var(--gold); color:#142c43; border-radius:999px; padding:3px 10px; font-size:11px; font-weight:800; }
+  .wrap{ max-width:980px; margin:0 auto; padding:12px 14px 80px; }
+  .card{ background:#fff; border:1px solid var(--gray-200); border-radius:var(--radius); padding:12px 14px; margin-bottom:12px; }
+  .card h3{ margin:0 0 8px; font-size:14px; color:var(--navy); }
+  .section-card{ background:#fff; border:1px solid var(--gray-200); border-radius:var(--radius); padding:12px 14px; }
+  .field-row{ display:flex; gap:10px; padding:6px 0; border-bottom:1px dashed var(--gray-100); font-size:13px; }
+  .field-label{ min-width:130px; color:var(--gray-400); font-weight:700; font-size:12px; }
+  .field-value{ flex:1; }
+  .btn{ background:var(--navy); color:#fff; border:none; border-radius:10px; padding:10px 14px; font-size:13px; font-weight:800; cursor:pointer; }
+  .btn.gold{ background:var(--gold); color:#142c43; } .btn.ghost{ background:#fff; color:var(--navy); border:1.5px solid var(--gray-200); }
+  .btn.warn{ background:#8a2b2b; }
+  .tabs{ display:flex; gap:8px; flex-wrap:wrap; } .tab{ padding:8px 12px; border-radius:10px; border:1.5px solid var(--gray-200); background:#fff; cursor:pointer; font-size:13px; font-weight:700; }
+  .tab.on{ background:var(--navy); color:#fff; border-color:var(--navy); }
+  .tgl{ display:inline-flex; align-items:center; gap:6px; font-size:12.5px; margin-right:14px; }
+  #toasts{ position:fixed; left:12px; right:12px; bottom:14px; z-index:200000; display:flex; flex-direction:column; gap:6px; pointer-events:none; }
+  .toast{ background:#15253c; color:#fff; border-radius:10px; padding:10px 12px; font-size:12.5px; box-shadow:0 6px 18px rgba(0,0,0,.25); }
+  .toast.error{ background:#7A1F1F; } .toast.warning{ background:#8a5e0c; } .toast.success{ background:#1F6B44; }
+  #sim-log{ font:11px/1.5 ui-monospace,monospace; color:#49536a; max-height:160px; overflow:auto; background:var(--gray-100); border-radius:8px; padding:8px; }
+  pre.rom{ white-space:pre-wrap; background:var(--gray-100); border-radius:8px; padding:10px; font-size:12px; }
+  /* clases mínimas que el módulo usa en la pestaña (el CSS completo vive en la app real) */
+  .bio-head{ background:var(--navy-dark); color:#fff; border-radius:12px; padding:14px; display:flex; justify-content:space-between; margin-bottom:10px; }
+  .bio-head-eyebrow{ font-size:10px; letter-spacing:.12em; color:var(--gold); font-weight:800; }
+  .bio-head-title{ font-size:19px; font-weight:800; } .bio-head-sub{ font-size:12px; color:#C9D2E8; }
+  .bio-panel{ background:#fff; border:1px solid var(--gray-200); border-radius:12px; padding:12px; margin-bottom:10px; }
+  .bio-sec-label{ font-size:11px; font-weight:800; color:var(--gray-400); letter-spacing:.06em; margin:6px 0; }
+  .bio-tools{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:10px; }
+  .bio-tool{ background:var(--gray-50); border:1.5px solid var(--gray-200); border-radius:10px; padding:10px 4px; display:flex; flex-direction:column; align-items:center; gap:6px; font-size:11.5px; font-weight:700; color:var(--navy); cursor:pointer; }
+  .bio-new{ width:100%; background:var(--navy); color:#fff; border:none; border-radius:10px; padding:12px; font-weight:800; display:flex; gap:8px; justify-content:center; align-items:center; cursor:pointer; }
+  .bio-panel-foot{ font-size:11px; color:var(--gray-400); margin-top:6px; }
+  .bio-cmp{ width:100%; margin-bottom:12px; font-size:14px; font-weight:800; border:none; border-radius:12px; padding:12px; cursor:pointer; background:var(--navy); color:#fff; }
+  .bio-empty{ text-align:center; color:var(--gray-400); padding:18px; } .bio-hist-label{ margin-top:12px; }
+  @media (max-width:560px){ .field-row{ flex-direction:column; gap:2px; } .bio-tools{ grid-template-columns:repeat(2,1fr); } }
+</style>
+</head>
+<body>
+<div class="ban">🧪 ENTORNO DE PRUEBA AISLADO · servicios SIMULADOS (sin Firebase/Sheets reales) · pacientes 100% FICTICIOS · nada sale de esta pestaña</div>
+<div class="top">
+  <b>SINERGIA · Medidor biomecánico — Preview REV01</b>
+  <span class="chipver" id="chip-ver">…</span>
+  <span style="flex:1"></span>
+  <button class="btn ghost" style="padding:6px 10px;font-size:12px" onclick="__PREVIEW.cambiarVersion()">⇄ Cambiar versión (actual ↔ candidato)</button>
+</div>
+<div class="wrap">
+
+  <div class="card">
+    <h3>1 · Expediente ficticio activo</h3>
+    <div class="tabs" id="pac-tabs"></div>
+    <div style="font-size:12px;color:var(--gray-400);margin-top:6px" id="pac-meta"></div>
+  </div>
+
+  <div class="card">
+    <h3>2 · Condiciones simuladas</h3>
+    <label class="tgl"><input type="checkbox" onchange="__SIM.storageFalla=this.checked;__SIM.nota('toggle Storage falla='+this.checked)"> ⛔ Storage falla</label>
+    <label class="tgl"><input type="checkbox" onchange="__SIM.offline=this.checked;__SIM.nota('toggle sin conexión='+this.checked)"> 📴 Sin conexión (guardar/sync)</label>
+    <label class="tgl"><input type="checkbox" onchange="__SIM.lento=this.checked"> 🐢 Red lenta</label>
+    <label class="tgl">Postura sintética:
+      <select id="det-sel" onchange="__PREVIEW.setDet(this.value)">
+        <option value="Codo:110">Codo flexión ~110°</option>
+        <option value="Rodilla:90">Rodilla flexión ~90°</option>
+        <option value="Cadera:70">Cadera flexión ~70°</option>
+        <option value="Tobillo:15">Tobillo ~15°</option>
+      </select>
+    </label>
+    <button class="btn warn" style="padding:7px 10px;font-size:12px" onclick="__PREVIEW.reset()">🔄 Reiniciar datos de prueba</button>
+    <div style="font-size:11px;color:var(--gray-400);margin-top:6px">
+      La <b>detección corporal es SINTÉTICA</b> en este entorno (los CDN de MediaPipe no cargan aquí): produce un esqueleto
+      de laboratorio con el ángulo elegido — sirve para probar FLUJOS (captura, guardado, estados, comparador), no la
+      precisión del detector. La herramienta <b>V4 es 100% real</b> (colocación manual de puntos). La cámara en vivo y la
+      detección real se validan en dispositivo físico.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>3 · Instrumentos</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn gold" onclick="abrirMedidorBiomecanico('gonio')">Goniómetro (foto/video sintético)</button>
+      <button class="btn" id="btn-v4" onclick="__PREVIEW.abrirV4()">Revisión anatómica V4 (manual, real)</button>
+      <button class="btn ghost" onclick="BIO_comparar&&BIO_comparar()">⚖️ Comparador</button>
+    </div>
+    <div style="font-size:11px;color:var(--gray-400);margin-top:6px">Prueba P0.01: abre el goniómetro con la paciente A, cambia a C con el instrumento abierto e intenta capturar/guardar — debe BLOQUEARSE sin escribir en ningún expediente.</div>
+  </div>
+
+  <div class="card">
+    <h3>4 · Pestaña 🦴 Biomecánica (render real del módulo)</h3>
+    <div id="pestana"></div>
+  </div>
+
+  <div class="card">
+    <h3>5 · valoracion.rom del expediente (lo que ve el reporte)</h3>
+    <pre class="rom" id="rom-view">—</pre>
+  </div>
+
+  <div class="card">
+    <h3>6 · Bitácora de servicios simulados</h3>
+    <div style="font-size:11px;color:var(--gray-400)">saveDB: <span id="n-saves">0</span> · Storage puts: <span id="n-puts">0</span></div>
+    <div id="sim-log"></div>
+  </div>
+
+</div>
+<div id="toasts"></div>
+
+<script src="stubs.js"></script>
+<script src="fixtures.js"></script>
+<script src="jspdf.umd.min.js"></script>
+<script>
+  // Detección SINTÉTICA (rotulada): clases Pose/Hands predefinidas — el módulo las toma por el
+  // typeof-check de su loader y registra su PROPIO onResults. El esqueleto se genera con el ángulo
+  // objetivo elegido; en video el ángulo barre hasta el objetivo (ejercita la lógica de pico).
+  window.__DET={ grupo:'Codo', target:110, tick:0 };
+  function __lmSintetico(AR, modoFoto){
+    __DET.tick++;
+    var f = modoFoto ? __DET.target : Math.round(15 + (__DET.target-15)*Math.min(1, __DET.tick/45) + 3*Math.sin(__DET.tick/5));
+    var L=[]; for(var i=0;i<33;i++) L.push({x:0.5,y:0.5,z:0,visibility:0.93});
+    function put(i,p){ L[i]={x:p.x,y:p.y,z:0,visibility:0.97}; }
+    function dir(phi){ return { x:Math.sin(phi*Math.PI/180), y:-Math.cos(phi*Math.PI/180) }; }   // phi desde "arriba", horario
+    function X(cx,dx){ return cx+dx/(AR||1); }
+    var sh={x:0.52,y:0.20}, hip={x:0.50,y:0.48};
+    var fCodo=(__DET.grupo==='Codo')?f:20, fRod=(__DET.grupo==='Rodilla')?f:12, fCad=(__DET.grupo==='Cadera')?f:8, fTob=(__DET.grupo==='Tobillo')?f:5;
+    // tronco
+    put(11,sh); put(12,sh); put(23,hip); put(24,hip); put(0,{x:sh.x,y:sh.y-0.09});
+    // brazo (hombro→codo abajo; antebrazo a 180−fCodo del brazo)
+    var codo={x:sh.x,y:sh.y+0.15};
+    var dmu=dir(180-fCodo); var mu={x:X(codo.x,dmu.x*0.13), y:codo.y+dmu.y*0.13};
+    var ix={x:X(mu.x-codo.x+codo.x, dmu.x*0.045), y:mu.y+dmu.y*0.045}; ix={x:X(mu.x,dmu.x*0.045), y:mu.y+dmu.y*0.045};
+    put(13,codo); put(14,codo); put(15,mu); put(16,mu); put(19,ix); put(20,ix);
+    // muslo (rotado fCad desde la vertical) + pierna (180−fRod desde el muslo)
+    var dmus=dir(180-(180-fCad)); dmus=dir(fCad);  // muslo: fCad desde "abajo" → phi=180-fCad desde arriba
+    var dTh=dir(180-fCad); var rod={x:X(hip.x,dTh.x*0.19), y:hip.y+dTh.y*0.19};
+    // dirección pierna = rotar (rod→hip) por (180−fRod): (rod→hip) apunta phiHip=fCad-?? — usar phi del muslo +(180−fRod)
+    var phiMuslo=180-fCad; var phiPierna=phiMuslo-(180-fRod); var dSh=dir(phiPierna<0?phiPierna+360:phiPierna);
+    // para fRod=0 la pierna sigue al muslo:
+    dSh=dir(phiMuslo+fRod);
+    var tob={x:X(rod.x,dSh.x*0.19), y:rod.y+dSh.y*0.19};
+    var dPie=dir(phiMuslo+fRod-90+fTob); var pie={x:X(tob.x,dPie.x*0.08), y:tob.y+dPie.y*0.08};
+    var tal={x:X(tob.x,-dPie.x*0.03), y:tob.y-dPie.y*0.03+0.015};
+    put(25,rod); put(26,rod); put(27,tob); put(28,tob); put(31,pie); put(32,pie); put(29,tal); put(30,tal);
+    return L;
+  }
+  window.Pose=function(){ this._cb=null; };
+  Pose.prototype.setOptions=function(){}; Pose.prototype.reset=function(){}; Pose.prototype.close=function(){};
+  Pose.prototype.onResults=function(cb){ this._cb=cb; };
+  Pose.prototype.send=function(args){
+    var img=args&&args.image, self=this;
+    var w=(img&&(img.videoWidth||img.width))||640, h=(img&&(img.videoHeight||img.height))||480;
+    var modoFoto = !!(window.__BIO_FR && window.__BIO_FR.BIO && window.__BIO_FR.BIO.modo==='foto');
+    return new Promise(function(res){ setTimeout(function(){
+      try{ self._cb && self._cb({ image:img, poseLandmarks:__lmSintetico(w/h, modoFoto) }); }catch(e){ console.warn(e); }
+      res();
+    }, 5); });
+  };
+  window.Hands=function(){ this._cb=null; };
+  Hands.prototype.setOptions=function(){}; Hands.prototype.reset=function(){}; Hands.prototype.close=function(){};
+  Hands.prototype.onResults=function(cb){ this._cb=cb; };
+  Hands.prototype.send=function(){ var s=this; return new Promise(function(res){ setTimeout(function(){
+    try{ s._cb && s._cb({ multiHandLandmarks:[], multiHandedness:[] }); }catch(e){} res(); },5); }); };
+</script>
+<script>
+  // Versión bajo prueba: candidato (REV01) o actual (producción main). Carga síncrona para que
+  // window.currentPatient ya exista cuando el módulo registre sus funciones.
+  (function(){
+    var ver=(new URLSearchParams(location.search).get('ver')==='actual')?'actual':'candidato';
+    window.__VER=ver;
+    document.write('<scr'+'ipt src="'+(ver==='actual'?'medidor_actual.js':'medidor-biomecanico.js')+'"></scr'+'ipt>');
+  })();
+</script>
+<script src="SINERGIA_V4_WIDGET.js"></script>
+<script>
+(function(){
+  'use strict';
+  var fix = (function(){ try{ var s=localStorage.getItem('__preview_fixture__'); if(s){ var p=JSON.parse(s); if(p&&p.A){ window.__FIX.pacientes=p; __SIM.nota('↩︎ fixture recuperado de la sesión anterior (Reiniciar lo limpia)'); return p; } } }catch(e){} return window.__FIX.reset(); })();
+  window.currentPatient = fix.A;
+  var chip=document.getElementById('chip-ver'); chip.textContent = (window.__VER==='actual') ? 'VERSIÓN ACTUAL (producción main)' : 'CANDIDATO REV01';
+  if(window.__VER==='actual'){ var b4=document.getElementById('btn-v4'); if(b4){ b4.disabled=true; b4.textContent='V4 no existe en la versión actual'; b4.className='btn ghost'; } }
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+  window.__PREVIEW={
+    pacId:'A',
+    setDet:function(v){ var p=v.split(':'); window.__DET.grupo=p[0]; window.__DET.target=Number(p[1]); window.__DET.tick=0; __SIM.nota('postura sintética → '+v); },
+    sel:function(id){ this.pacId=id; window.currentPatient=window.__FIX.pacientes[id]; this.pintar(); __SIM.nota('👤 expediente activo → '+window.currentPatient.name+' (FICTICIO)'); },
+    cambiarVersion:function(){ location.search = (window.__VER==='actual') ? '' : '?ver=actual'; },
+    reset:function(){ window.__FIX.reset(); window.currentPatient=window.__FIX.pacientes[this.pacId]||window.__FIX.pacientes.A; this.pacId=window.currentPatient.id.indexOf('mig')===0?'B':(this.pacId||'A'); this.pintar(); },
+    abrirV4:function(){ if(window.SinergiaV4Bridge){ window.SinergiaV4Bridge.open('biomecanica-v4/index.html'); } },
+    pintarPestana:function(){
+      var el=document.getElementById('pestana');
+      try{ el.innerHTML = (typeof window.BIO_renderPestana==='function') ? window.BIO_renderPestana(window.currentPatient) : '(módulo sin BIO_renderPestana)'; }
+      catch(e){ el.innerHTML='<div style="color:#B3261E">render error: '+esc(e.message)+'</div>'; }
+      var rv=document.getElementById('rom-view'); rv.textContent=(window.currentPatient.valoracion&&window.currentPatient.valoracion.rom)||'(vacío)';
+      document.getElementById('n-saves').textContent=__SIM.saves; document.getElementById('n-puts').textContent=__SIM.puts;
+    },
+    pintar:function(){
+      var tabs=document.getElementById('pac-tabs');
+      tabs.innerHTML=['A','B','C'].map(function(k){ var p=window.__FIX.pacientes[k];
+        return '<div class="tab'+(window.currentPatient===p?' on':'')+'" onclick="__PREVIEW.sel(\''+k+'\')">'+esc(p.name)+'</div>'; }).join('');
+      var p=window.currentPatient;
+      document.getElementById('pac-meta').textContent='id '+p.id+' · '+(p.id.indexOf('mig_pac_')===0?'MIGRADO (histórico)':'ACTIVO')+' · '+( (p.biomecanica||[]).filter(function(s){return !s.eliminado;}).length )+' sesión(es) biomecánicas · FICTICIO';
+      this.pintarPestana();
+    }
+  };
+  __PREVIEW.pintar();
+  setInterval(function(){ document.getElementById('n-saves').textContent=__SIM.saves; document.getElementById('n-puts').textContent=__SIM.puts; }, 1500);
+})();
+</script>
+</body>
+</html>
