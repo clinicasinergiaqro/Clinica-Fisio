@@ -221,6 +221,53 @@ const medida=(o={})=>({ key:'cod_flex',grupo:'Codo',mov:'Flexión',lado:'der',gr
       assert.match(h,/no demuestra por sí solo mejoría/);
     });
   }
+  // ───────────────────────── P1.05 — etiquetas clínicas · P1.06 — ROM granular no destructivo ─────────────────────────
+  {
+    const cx=mkCtx({});
+    const T=cx.window.__BIO_TEST;
+    await chk('P1.05 etiquetas: cuadro elegido / posición estática / ROM activo-pasivo / plano', ()=>{
+      const et=(t)=>JSON.stringify(Array.from(T.gonioEtiquetasExtra(medida({traza:t}))));   // arrays de otro realm → comparar por valor
+      assert.equal(et({cuadro:'actual'}),'["cuadro elegido, no pico"]');
+      assert.equal(et({fuente:'foto'}),'["posición estática"]');
+      assert.equal(et({tipoRom:'pasivo'}),'["ROM pasivo"]');
+      assert.equal(et({plano:'sagital-2d',planoConfirmado:false}),'["plano no confirmado"]');
+      assert.equal(et({cuadro:'pico'}),'[]');   // el pico NO lleva etiqueta extra
+    });
+    await chk('P1.05 selector tipo de ROM se sella sin perturbar la selección', ()=>{
+      cx.window.BIO_gonioSel('tiporom','pasivo');
+      assert.equal(cx.window.__BIO_FR.BIO.accG.sel.tipoRom,'pasivo');
+      cx.window.BIO_gonioSel('tiporom','');
+      assert.equal(cx.window.__BIO_FR.BIO.accG.sel.tipoRom,null);
+    });
+    const romPrevio=[
+      'Flexión de codo limitada por dolor desde el alta (texto del fisioterapeuta).',
+      'Goniometría cámara 2D (12/11/2026, cribado ±5–10°, no validado contra goniómetro físico): codo flexión derecha 100°; rodilla flexión derecha 95°.',
+      'Goniometría revisada V4 [mun_flex:der] (20/11/2026, …): Muñeca Flexión derecha: 40°.',
+      'Goniometría cámara 2D [cod_flex:der] (01/12/2026, estimación angular 2D pendiente de validación clínica formal, no validado contra goniómetro físico): Codo Flexión derecha: 110°.',
+      'Goniometría cámara 2D [rod_flex:izq] (01/12/2026, estimación angular 2D pendiente de validación clínica formal, no validado contra goniómetro físico): Rodilla Flexión izquierda: 88°.'
+    ].join('\n');
+    await chk('P1.06 re-medir cod_flex der reemplaza SOLO su línea; conserva manual, V4, legado y otras articulaciones', ()=>{
+      const out=T.gonioActualizarROMGranular(romPrevio,[medida({grado:125,traza:{extremoRango:'confirmado',tipoRom:'activo'}})],'28/12/2026');
+      assert.match(out,/texto del fisioterapeuta/);                                   // manual intacto
+      assert.match(out,/Goniometría revisada V4 \[mun_flex:der\]/);                   // V4 intacta
+      assert.match(out,/cribado ±5–10°.*rodilla flexión derecha 95°/);                // resumen LEGADO intacto (histórico)
+      assert.match(out,/\[rod_flex:izq\].*88°/);                                      // otra articulación intacta
+      assert.doesNotMatch(out,/\[cod_flex:der\].*110°/);                              // su línea vieja reemplazada
+      assert.match(out,/\[cod_flex:der\] \(28\/12\/2026.*ROM activo.*125°/);          // la nueva, con fecha y tipo de ROM
+      assert.equal((out.match(/\[cod_flex:der\]/g)||[]).length,1);                    // sin acumulación
+    });
+    await chk('P1.06 la línea declara la honestidad obligada y las condiciones', ()=>{
+      const l=T.gonioLineaMedidaROM(medida({key:'mun_flex',grupo:'Muñeca',mov:'Flexión',lado:'izq',grado:38,estadoAnatomico:'requiere-revision',traza:{extremoRango:'sin confirmar',protocolo:'proxy-3mcp',tipoRom:'pasivo'}}),'28/12/2026');
+      assert.match(l,/estimación angular 2D pendiente de validación clínica formal/);
+      assert.match(l,/ROM pasivo/); assert.match(l,/posición mostrada, tope sin confirmar/);
+      assert.match(l,/SIN validar, requiere revisión/); assert.match(l,/proxy computacional 3\.er MCP/);
+      assert.doesNotMatch(l,/±5–10/);   // sin promesa de precisión no demostrada
+    });
+    await chk('P1.06 ROM vacío → solo las líneas nuevas', ()=>{
+      const out=T.gonioActualizarROMGranular('',[medida({grado:120})],'28/12/2026');
+      assert.match(out,/^Goniometría cámara 2D \[cod_flex:der\]/); assert.equal(out.split('\n').length,1);
+    });
+  }
   console.log('REV01-CODE:',pass,'PASS,',fail,'FAIL');
   process.exitCode=fail?1:0;
 })();

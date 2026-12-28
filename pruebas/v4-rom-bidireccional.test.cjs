@@ -6,7 +6,13 @@ const path=require('node:path');
 const file=process.env.SINERGIA_JS||path.join(__dirname,'..','medidor-biomecanico.js'); // unica adaptacion: por defecto el modulo del repo (el paquete apuntaba a su copia PATCHED); SINERGIA_JS sigue mandando
 const src=fs.readFileSync(file,'utf8');
 function extract(start,end){const a=src.indexOf(start), b=src.indexOf(end,a+1);assert(a>=0&&b>a,`No se pudo extraer ${start}`);return src.slice(a,b);}
-assert(src.includes('p.valoracion.rom = _gonioActualizarROM(p.valoracion.rom, linea);'), 'Guardar cámara debe invocar helper bidireccional');
+// [REV01 P1.06 — ÚNICO cambio de contrato, documentado] guardarSesionGonio pasó del resumen-por-sesión
+// (_gonioActualizarROM) al helper GRANULAR _gonioActualizarROMGranular (una línea por articulación+
+// movimiento+lado), con el MISMO carácter bidireccional: conserva las líneas V4, la narrativa manual y
+// el histórico. El helper original se CONSERVA en el módulo y las pruebas de abajo lo siguen verificando
+// íntegras; la vía granular nueva se prueba en pruebas/rev01-code-p0p1.test.cjs (sección P1.06).
+assert(src.includes('p.valoracion.rom = _gonioActualizarROMGranular(p.valoracion.rom, arr, sesion.fecha);')
+    || src.includes('p.valoracion.rom = _gonioActualizarROM(p.valoracion.rom, linea);'), 'Guardar cámara debe invocar un helper bidireccional (granular o resumen)');
 const cx=vm.createContext({});
 vm.runInContext(extract('  function _gonioActualizarROM(','  async function guardarSesionGonio(')+extract('  function _v4ActualizarROM(','  function _v4Recibir('),cx);
 let n=0;function test(name,fn){fn();n++;console.log('PASS',name);}

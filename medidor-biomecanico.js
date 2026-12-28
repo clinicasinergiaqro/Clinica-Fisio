@@ -3502,7 +3502,26 @@
       +   '<div class="bio-seg" role="group" aria-label="Lateralidad">'
       +     '<button type="button" class="bio-seg-b'+(sel.lado==='der'?' on':'')+'" aria-pressed="'+(sel.lado==='der')+'" onclick="BIO_gonioSel(\'lado\',\'der\')">Derecho</button>'
       +     '<button type="button" class="bio-seg-b'+(sel.lado==='izq'?' on':'')+'" aria-pressed="'+(sel.lado==='izq')+'" onclick="BIO_gonioSel(\'lado\',\'izq\')">Izquierdo</button>'
-      +   '</div></div>';
+      +   '</div></div>'
+      // P1.05 (REV01): tipo de ROM — el fisio declara si el movimiento lo hizo el paciente (activo)
+      // o lo llevó el fisioterapeuta (pasivo). Viaja en la traza y gobierna la comparabilidad.
+      + '<div class="bio-gfield"><span class="bio-glab">Tipo de ROM</span>'
+      +   '<select class="bio-gsel2" id="bio-gonio-tiporom" aria-label="Tipo de ROM" onchange="BIO_gonioSel(\'tiporom\',this.value)">'
+      +     '<option value=""'+(!sel.tipoRom?' selected':'')+'>No especificado</option>'
+      +     '<option value="activo"'+(sel.tipoRom==='activo'?' selected':'')+'>Activo (lo mueve el paciente)</option>'
+      +     '<option value="pasivo"'+(sel.tipoRom==='pasivo'?' selected':'')+'>Pasivo (lo lleva el fisio)</option>'
+      +   '</select></div>';
+  }
+  // P1.05 (REV01): etiquetas de interpretación clínica CONSISTENTES (tarjeta, resumen, PDF, comparador):
+  // el cuadro elegido manualmente no es el pico dinámico; una foto es posición estática; ROM activo/pasivo
+  // se distingue; un registro V4 legado sin plano confirmado queda señalado. Alerta técnica ≠ hallazgo.
+  function _gonioEtiquetasExtra(m){
+    var t=(m&&m.traza)||{}, out=[];
+    if(t.cuadro && t.cuadro!=='pico') out.push('cuadro elegido, no pico');
+    if(t.fuente==='foto'||t.fuente==='imagen') out.push('posición estática');
+    if(t.tipoRom) out.push('ROM '+t.tipoRom);
+    if(t.plano && t.planoConfirmado===false) out.push('plano no confirmado');
+    return out;
   }
   // Lista de ángulos ya capturados (chips con × para borrar).
   function _gonioCapsHTML(g){
@@ -4291,6 +4310,9 @@
   function BIO_gonioSel(kind, val){
     if(!BIO.accG) BIO.accG=nuevoAccGonio();
     var g=BIO.accG; if(!g.sel) _gonioSelDefault(g);
+    // P1.05 (REV01): tipo de ROM (activo/pasivo) es METADATO clínico de la captura — no cambia la
+    // detección ni descarta cuadros en vuelo; solo se sella en la traza de las capturas siguientes.
+    if(kind==='tiporom'){ g.sel.tipoRom = (val==='activo'||val==='pasivo') ? val : null; return; }
     _bumpGen();   // cambió articulación/movimiento/lado: descarta cuadros en vuelo de la selección anterior
     if(kind==='grupo'){ g.sel.grupo=val; g.sel.mov=_gonioMovs(val)[0].mov; }
     else if(kind==='mov'){ g.sel.mov=val; }
@@ -4582,6 +4604,7 @@
               // Pose↔Hands y si los landmarks fueron confirmados por un humano (solo el ajuste ✋ lo es).
               protocolo:(rT.protocolo || (tup.deteccionOriginal&&tup.deteccionOriginal.protocolo) ||
                 (g.sel.grupo==='Muñeca' ? (BIO._munProto==='5mcp'?'aproximacion-lateral-5mcp-manual':'proxy-3mcp-manual') : '2d-pose-manual')),
+              tipoRom:(g.sel.tipoRom||null),   // P1.05 (REV01): activo/pasivo declarado por el fisio; null = no especificado
               deteccionOriginal:(tup.deteccionOriginal || null),
               extremoRango:extremoRango,
               qc:{
@@ -4691,7 +4714,9 @@
       var est = (m.estadoAnatomico==='revisada-fisio') ? ' <sup style="color:#3DDC97">✋fisio</sup>'
               : (m.estadoAnatomico==='confirmada-fisio') ? ' <sup style="color:#E8C96A">✋conf</sup>'
               : (m.estadoAnatomico==='requiere-revision') ? ' <sup style="color:#E8C96A">⚠rev</sup>' : '';
-      return '<b style="color:'+col+'">'+_gonioFmtGrado(m)+'</b>'+est; }
+      var ext=_gonioEtiquetasExtra(m);   // P1.05: el resumen declara la condición (estática / cuadro elegido / activo-pasivo)
+      return '<b style="color:'+col+'">'+_gonioFmtGrado(m)+'</b>'+est
+        + (ext.length?' <span style="font-size:10px;color:#9BA3B5">('+esc(ext.join(' · '))+')</span>':''); }
     var filas=GONIO_CAT.map(function(e){
       var d=by[e.key]||{};
       if(!d.der && !d.izq) return '';
@@ -4742,6 +4767,41 @@
     prev.push(linea);
     return prev.join('\n');
   }
+  // ── P1.06 (REV01): ROM NO DESTRUCTIVO Y GRANULAR ────────────────────────────────────────────
+  // La cámara escribe UNA línea por articulación+movimiento+lado (prefijo [key:lado], la misma
+  // convención que la vía V4) y al re-medir reemplaza SOLO su propia línea. Conserva: el texto
+  // clínico manual, las demás articulaciones y lados, las líneas "Goniometría revisada V4 […]" y
+  // las líneas-resumen antiguas de cámara (histórico legible por fecha; no se migra destructivamente).
+  // _gonioActualizarROM (resumen por sesión) se CONSERVA como helper probado para compatibilidad.
+  function _gonioLineaMedidaROM(m, fecha){
+    var lado=(m.lado==='izq'?'izq':'der');
+    var cond=['estimación angular 2D pendiente de validación clínica formal, no validado contra goniómetro físico'];
+    if(m.traza&&m.traza.tipoRom) cond.push('ROM '+m.traza.tipoRom);
+    if(_gonioSinExtremo(m)) cond.push('posición mostrada, tope sin confirmar');
+    if(m.estadoAnatomico==='requiere-revision') cond.push('SIN validar, requiere revisión');
+    if(m.grupo==='Muñeca'){
+      var pr=(m.traza&&m.traza.protocolo)||'';
+      if(/5mcp/.test(pr)) cond.push('muñeca: lateral clásico 5.º MCP');
+      else if(/3mcp/.test(pr)) cond.push('muñeca: proxy computacional 3.er MCP');
+      else if(/indice/.test(pr)) cond.push('muñeca: estimación por índice');
+    }
+    if(m.traza&&m.traza.cuadro&&m.traza.cuadro!=='pico') cond.push('cuadro elegido manualmente, no pico');
+    return 'Goniometría cámara 2D ['+m.key+':'+lado+'] ('+fecha+', '+cond.join('; ')+'): '
+      + m.grupo+' '+m.mov+' '+(lado==='izq'?'izquierda':'derecha')+': '+_gonioFmtGrado(m);
+  }
+  function _gonioActualizarROMGranular(romPrevio, medidas, fecha){
+    var lineas=String(romPrevio||'').split('\n');
+    var nuevas=[];
+    (medidas||[]).forEach(function(m){
+      if(!m || m.grado==null || !m.key) return;
+      var lado=(m.lado==='izq'?'izq':'der');
+      var pref='Goniometría cámara 2D ['+m.key+':'+lado+']';
+      lineas=lineas.filter(function(l){ return l.trim().indexOf(pref)!==0; });   // reemplaza SOLO su línea
+      nuevas.push(_gonioLineaMedidaROM(m, fecha));
+    });
+    var txt=lineas.join('\n').replace(/\n{3,}/g,'\n\n').replace(/\s+$/,'');
+    return (txt ? txt+'\n' : '') + nuevas.join('\n');
+  }
   async function guardarSesionGonio(){
     var p=_bioPacConSello('Esta goniometría'); if(!p){ return; }   // P0.01: identidad clínica sellada al abrir
     var g=BIO.accG, arr=_gonioMedidasArr(g);
@@ -4788,14 +4848,11 @@
       }
       if(_aValoracion){
         if(!p.valoracion || typeof p.valoracion!=='object') p.valoracion={};
-        // (P0 2026-11-22) La línea de ROM declara el protocolo de muñeca (proxy ≠ goniometría manual) y
-        // si quedaron medidas pendientes de revisión — nunca un grado "limpio" de algo no revisado.
-        var protos={}; arr.forEach(function(m){ var pr=m.traza&&m.traza.protocolo; if(pr&&m.grupo==='Muñeca') protos[pr]=1; });
-        var protoTxt = protos['lateral-5mcp'] ? (protos['proxy-3mcp'] ? '; muñeca: proxy 3.er MCP y lateral 5.º MCP' : '; muñeca: lateral clásico 5.º MCP revisado')
-                     : (protos['proxy-3mcp'] ? '; muñeca: proxy computacional 3.er MCP' : (protos['indice-pose'] ? '; muñeca: estimación por índice' : ''));
-        var nRev=arr.filter(function(m){ return m.estadoAnatomico==='requiere-revision'; }).length;
-        var linea='Goniometría cámara 2D ('+sesion.fecha+', cribado ±5–10°, no validado contra goniómetro físico'+protoTxt+(nRev?('; '+nRev+' medida'+(nRev===1?'':'s')+' SIN validar, requiere'+(nRev===1?'':'n')+' revisión'):'')+'): '+_gonioTexto(arr);
-        p.valoracion.rom = _gonioActualizarROM(p.valoracion.rom, linea);
+        // P1.06 (REV01): GRANULAR y NO DESTRUCTIVO — una línea por articulación+movimiento+lado
+        // (cada una declara protocolo de muñeca, posición mostrada, ROM activo/pasivo y pendientes
+        // de revisión); re-medir un movimiento reemplaza SOLO su línea y conserva las demás
+        // articulaciones/lados, las líneas V4, el texto manual y el histórico antiguo.
+        p.valoracion.rom = _gonioActualizarROMGranular(p.valoracion.rom, arr, sesion.fecha);
         sesion.aValoracion=true;   // rastro: esta medición se volcó a la valoración (reevaluación)
       }
     }catch(e){}
@@ -4809,7 +4866,9 @@
       var al=_gonioAlerta(m), col=al?'#B45309':'var(--green)';
       var est=(m.estadoAnatomico==='requiere-revision') ? ' <span style="font-size:10px;color:#B45309">(requiere revisión)</span>'
             : (m.estadoAnatomico==='revisada-fisio'||m.estadoAnatomico==='confirmada-fisio') ? ' <span style="font-size:10px;color:var(--gray-400)">✋</span>' : '';
-      return '<b style="color:'+col+'">'+_gonioFmtGrado(m)+'</b>'+(al?' ⚠️':'')+est; }
+      var ext=_gonioEtiquetasExtra(m);   // P1.05: condición de la medición junto al valor (no solo en la traza)
+      return '<b style="color:'+col+'">'+_gonioFmtGrado(m)+'</b>'+(al?' ⚠️':'')+est
+        + (ext.length?' <span style="font-size:10px;color:var(--gray-400)">('+esc(ext.join(' · '))+')</span>':''); }
     function fila(e){ var d=by[e.key]||{}; if(!d.der&&!d.izq) return '';
       return '<div class="field-row"><div class="field-label">'+esc(e.grupo)+' · '+esc(e.mov)+'</div><div class="field-value" style="display:flex;gap:14px;flex-wrap:wrap">'
         + '<span><b style="color:var(--gray-400);font-weight:600">Der</b> '+cel(d.der)+'</span>'
@@ -4900,10 +4959,12 @@
     y+=10; doc.setDrawColor(210,216,228); doc.line(M,y,W-M,y); y+=20;
     doc.setFont('helvetica','bold'); doc.setTextColor(NAVY[0],NAVY[1],NAVY[2]); doc.setFontSize(12); doc.text('Interpretación', M, y); y+=16;
     doc.setFont('helvetica','normal'); doc.setTextColor(INK[0],INK[1],INK[2]); doc.setFontSize(11);
-    var hall=(s.hallazgos&&s.hallazgos.length)?('Hallazgos: '+s.hallazgos.join('; ')+'. El resto de los arcos dentro de rangos de referencia.'):'Todos los arcos medidos se encuentran dentro de rangos de referencia, con buena simetría.';
+    // P1.05 (REV01): el PDF usa la MISMA redacción honesta que el resumen (parche ChatGPT): las
+    // observaciones de medición no son hallazgos clínicos, y la ausencia de alertas no certifica normalidad.
+    var hall=(s.hallazgos&&s.hallazgos.length)?('Observaciones de medición: '+s.hallazgos.join('; ')+'. Interpretar únicamente con el contexto clínico.'):'Sin alertas automáticas en las lecturas mostradas. Esto no certifica normalidad, ROM máximo ni validez clínica.';
     doc.splitTextToSize(hall, W-2*M).forEach(function(ln){ doc.text(ln, M, y); y+=15; });
     y+=8; doc.setFontSize(9); doc.setTextColor(GRIS[0],GRIS[1],GRIS[2]);
-    doc.splitTextToSize('Referencia de rangos: '+GONIO_CITA+' Medición 2D con cámara (cribado); margen ±5° en el plano de la cámara, estimado y no validado contra goniómetro físico. No sustituye la exploración clínica.', W-2*M).forEach(function(ln){ doc.text(ln, M, y); y+=12; });
+    doc.splitTextToSize('Referencia de rangos: '+GONIO_CITA+' Estimación angular 2D con cámara, pendiente de validación clínica formal (no validado contra goniómetro físico); margen estimado, no demostrado. Las condiciones de cada medida (posición estática, cuadro elegido manualmente, ROM activo/pasivo, protocolo de muñeca, plano) constan en su traza y en la tarjeta del expediente. No sustituye la exploración clínica.', W-2*M).forEach(function(ln){ doc.text(ln, M, y); y+=12; });
     // (V3 P2) REGISTRO VISUAL: imágenes anotadas de la sesión (el llamador las baja; fallos → sin página).
     if(imgs && imgs.length){
       doc.addPage();
@@ -5737,7 +5798,7 @@
     // Línea de ROM con la MISMA semántica idempotente que guardarSesionGonio (prefijo "Goniometría").
     try{
       if(!p.valoracion || typeof p.valoracion!=='object') p.valoracion={};
-      var linea='Goniometría revisada V4 ('+sesion.fecha+', puntos colocados por el fisioterapeuta, cribado 2D, no validado contra goniómetro físico'+(maxOk?'':'; posición mostrada, tope sin confirmar')+'): '+_gonioTexto([med]);
+      var linea='Goniometría revisada V4 ('+sesion.fecha+', puntos colocados por el fisioterapeuta, estimación angular 2D pendiente de validación clínica formal, no validado contra goniómetro físico'+(maxOk?'':'; posición mostrada, tope sin confirmar')+(med.traza.planoConfirmado?'':'; plano no confirmado (registro legado)')+'): '+_gonioTexto([med]);
       p.valoracion.rom=_v4ActualizarROM(p.valoracion.rom, key, lado, linea);
     }catch(_rl){}
     var okSave=await _v4Persistir(p, sesion);
@@ -5808,6 +5869,9 @@
     // REV01 P0.02: hooks de prueba del guardado transaccional de evidencia.
     subirImagenesGonio:_subirImagenesGonio, evidenciaEstado:_bioEvidenciaEstado,
     evidenciaReintentar:BIO_evidenciaReintentar, dataURLaBlob:_bioDataURLaBlob,
+    // REV01 P1.05/P1.06: hooks de prueba de etiquetas y ROM granular no destructivo.
+    gonioEtiquetasExtra:_gonioEtiquetasExtra, gonioLineaMedidaROM:_gonioLineaMedidaROM,
+    gonioActualizarROMGranular:_gonioActualizarROMGranular,
     setSello:function(id,name){ _bioSello = id==null ? null : { id:String(id), name:String(name||id), en:new Date().toISOString() }; },
     getSello:function(){ return _bioSello; },
     persistirSesion:_persistirSesion,
