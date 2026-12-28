@@ -170,6 +170,44 @@ function drawRecords(){const el=$('records');if(!S.records.length){el.innerHTML=
 $('clearSession').onclick=()=>{if(S.records.length&&confirm('¿Vaciar todas las mediciones de la sesión?')){S.records=[];drawRecords();}};
 $('exportJson').onclick=()=>{if(!S.records.length)return alert('Captura al menos una medición primero.');const json=JSON.stringify({version:CORE.MODEL,exportedAt:new Date().toISOString(),measurements:S.records.map(x=>x.record)},null,2);download('SINERGIA_mediciones_trazables.json',new Blob([json],{type:'application/json'}));};
 $('printReport').onclick=()=>{if(!S.records.length)return alert('Primero captura las mediciones.');const p=$('printRegion');p.innerHTML='';const intro=document.createElement('section');intro.className='print-page';intro.innerHTML='<h1>CLÍNICA SINERGIA | Evidencias de fotogoniometría 2D</h1><p>Resultados de posición fotografiada, basados en puntos corregidos manualmente. No validado contra goniómetro. No inferir diagnóstico ni máximo sin confirmación profesional.</p>';S.records.forEach(({record,thumb})=>{const fig=document.createElement('figure');fig.innerHTML=`<img alt="Medición" src="${thumb}"><figcaption><b>${record.selection.movement} · ${record.selection.side}: ${record.calculation.degreeDisplay.toFixed(1)}°</b><br>${record.clinicalStatement}<br>Protocolo ${record.selection.protocol}</figcaption>`;intro.appendChild(fig);});p.appendChild(intro);window.print();};
+// (REV02 P1.03) TRANSFERENCIA INTERNA desde el medidor anfitrión: el raster EXACTO analizado y la
+// detección estructurada llegan por postMessage del PADRE con el nonce de apertura — sin descargar
+// PNG/JSON al teléfono ni volver a elegir archivos. La propuesta NUNCA certifica anatomía: el
+// profesional debe revisar A/B/C y marcar las confirmaciones antes de capturar (flujo existente).
+window.addEventListener('message',e=>{
+ try{
+   if(window.parent===window || e.source!==window.parent) return;
+   const d=e.data; if(!d || d.type!=='SINERGIA_V4_LOAD_PROPOSAL') return;
+   const myNonce=new URLSearchParams(window.location.search).get('v4nonce')||null;
+   if(!myNonce || d.nonce!==myNonce){console.warn('[V4] propuesta descartada: nonce ausente o ajeno');return;}
+   if(typeof d.frameDataURL!=='string' || d.frameDataURL.indexOf('data:image/')!==0 || d.frameDataURL.length>3500000){console.warn('[V4] propuesta descartada: cuadro inválido o excede el tope');return;}
+   const img=new Image();
+   img.onload=()=>{
+     try{
+       if(d.meta && typeof d.meta.movement==='string' && defs[d.meta.movement]){S.movement=d.meta.movement;$('movement').value=d.meta.movement;}
+       if(d.meta && (d.meta.side==='derecho'||d.meta.side==='izquierdo')){S.side=d.meta.side;['right','left'].forEach(b=>$(b).classList.toggle('active',$(b).dataset.side===S.side));}
+       if(S.videoUrl){URL.revokeObjectURL(S.videoUrl);S.videoUrl=null;} S.video=null;
+       newFrame(img,{source:(d.meta&&d.meta.source==='video')?'video':'photo',name:(d.meta&&d.meta.nombre)||'Cuadro del medidor',time:(d.meta&&d.meta.mediaTime!=null)?d.meta.mediaTime:null});
+       if(d.deteccion && typeof d.deteccion==='object'){
+         try{
+           const r=CORE.proposeFromDetector(d.deteccion,{image:{width:S.image.width,height:S.image.height},side:S.side,movement:S.movement,protocol:S.protocol});
+           if(r.ok){
+             S.points={A:{...r.points.A},B:{...r.points.B},C:{...r.points.C}};
+             S.detectorOriginal={method:r.method,protocol:S.protocol,matchRatio:r.matchRatio??null,
+               acquisition:{width:S.image.width,height:S.image.height,frameId:S.frameId,mediaTime:S.mediaTime},
+               originalPoints:r.points,anatomyCertified:false};
+             S.anatomyOk=false;$('anatomyCheck').checked=false;S.placing='B';update();
+             $('coordHint').textContent='Puntos PROPUESTOS por el detector del medidor: corrige A, B y C y confirma antes de guardar. No certificados anatómicamente.';
+           } else {
+             $('coordHint').textContent='Cuadro recibido del medidor; la propuesta automática fue rechazada ('+r.reason+'): coloca A, B y C manualmente.';
+           }
+         }catch(_p){}
+       }
+     }catch(_f){}
+   };
+   img.src=d.frameDataURL;
+ }catch(_m){}
+});
 if(window.ResizeObserver)new ResizeObserver(()=>render()).observe(stage);window.addEventListener('resize',render);protocols();update();
 window.SinergiaV4={getMeasurements:()=>S.records.map(x=>structuredClone(x.record)),getState:()=>({source:S.source,points:{...S.points},movement:S.movement}),model:CORE.MODEL};
 })();

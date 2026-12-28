@@ -3,7 +3,12 @@
  * No escribe en currentPatient ni en DB: el host debe mostrar revisión y aprobación.
  */
 (function(){'use strict';
- let container=null,callback=null,nonce=null;
+ let container=null,callback=null,nonce=null,iframeReady=false,sendQueue=[];
+ // (REV02 P1.03) Envío INTERNO host→iframe (cuadro + detección) sin descargas. Se postea con '*'
+ // porque el iframe sandboxeado tiene origen opaco; es NUESTRO iframe (src propio, sin navegación
+ // permitida fuera) y el contenido viaja solo hacia él, con el nonce de la apertura adjunto.
+ function _post(msg){try{const f=container?.querySelector('iframe');if(f&&f.contentWindow)f.contentWindow.postMessage(msg,'*');}catch(_e){}}
+ function send(msg){ if(!container||!nonce) return false; const m=Object.assign({},msg,{nonce}); if(iframeReady)_post(m); else sendQueue.push(m); return true; }
  function open(url='/biomecanica-v4/index.html',aperturaNonce=null){
    if(container){container.remove();container=null;}
    // REV01 P0.03: nonce de sesión — solo los mensajes del iframe que ESTE host abrió (y con ESTE nonce) se aceptan.
@@ -17,7 +22,9 @@
    const label=document.createElement('span');label.textContent='SINERGIA | revisión anatómica V4';
    const close=document.createElement('button');close.textContent='Cerrar';close.style.cssText='padding:8px 13px;background:#c9a34d;border:0;border-radius:6px;color:#142c43;cursor:pointer;font-weight:700';close.onclick=()=>{container?.remove();container=null};
    bar.append(label,close);
+   iframeReady=false;sendQueue=[];
    const iframe=document.createElement('iframe');iframe.src=url;iframe.title='Medidor Sinergia V4';iframe.style.cssText='border:0;width:100%;flex:1';
+   iframe.onload=()=>{iframeReady=true;sendQueue.splice(0).forEach(_post);};
    // REV02 P0.01: SANDBOX sin allow-same-origin → el iframe corre con origen OPACO y NO puede tocar
    // window.parent (expediente, currentPatient, saveDB). Solo le queda postMessage, que este listener
    // filtra por source + nonce + esquema + tamaño. allow-modals/downloads: avisos y export de escritorio.
@@ -42,5 +49,5 @@
    window.dispatchEvent(new CustomEvent('sinergia:medicion-revisada',{detail:rec}));
    if(typeof callback==='function') callback(rec);
  });
- window.SinergiaV4Bridge={open,onMeasurement(fn){callback=fn;},close(){container?.remove();container=null}};
+ window.SinergiaV4Bridge={open,send,onMeasurement(fn){callback=fn;},close(){container?.remove();container=null;iframeReady=false;sendQueue=[];}};
 })();
