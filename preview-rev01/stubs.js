@@ -10,6 +10,13 @@
       var el=document.getElementById('sim-log'); if(el) el.innerHTML=this.log.map(function(l){return '<div>'+l+'</div>';}).join(''); }
   };
 
+  // El sandbox del artifact IGNORA confirm()/alert() nativos → shim ROTULADO: la respuesta la decide
+  // el toggle "Confirmaciones" del preview (por defecto Aceptar) y cada pregunta queda en la bitácora.
+  window.__SIM.confirmAceptar=true;
+  window.confirm=function(msg){ var r=!!window.__SIM.confirmAceptar;
+    window.__SIM.nota('❓ CONFIRM (simulado): "'+String(msg).slice(0,120)+'…" → '+(r?'ACEPTAR':'CANCELAR')); return r; };
+  window.alert=function(msg){ window.__SIM.nota('⚠️ ALERT (simulado): '+String(msg).slice(0,140)); if(window.showToast) showToast(String(msg),'warning'); };
+
   // Toasts visibles (el módulo usa showToast si existe).
   window.showToast=function(msg,tipo){
     var box=document.getElementById('toasts'); if(!box){ console.log('[toast]',msg); return; }

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SINERGIA · Preview REV01 — Biomecánica (entorno de prueba aislado)</title>
+<meta name="claude:search" content="Entorno de prueba aislado del medidor biomecánico de Clínica Sinergia (candidato REV01 vs versión actual). Permite medir ángulos articulares con fotos o videos sintéticos, revisar mediciones en la herramienta V4 manual, comparar sesiones, simular fallos de almacenamiento y cambio de paciente. Todos los pacientes son ficticios y los servicios simulados; nada se conecta a producción. También llamado: preview biomecánica, goniómetro de prueba, sandbox del medidor.-">
 <style>
   :root{ --navy:#1B3A6B; --navy-dark:#10283D; --gold:#C9A84C; --green:#1F8A4C; --white:#fff;
     --gray-50:#F7F8FA; --gray-100:#EEF1F5; --gray-200:#D9DEE7; --gray-400:#8A93A5; --radius:12px; }
@@ -66,6 +67,7 @@
     <label class="tgl"><input type="checkbox" onchange="__SIM.storageFalla=this.checked;__SIM.nota('toggle Storage falla='+this.checked)"> ⛔ Storage falla</label>
     <label class="tgl"><input type="checkbox" onchange="__SIM.offline=this.checked;__SIM.nota('toggle sin conexión='+this.checked)"> 📴 Sin conexión (guardar/sync)</label>
     <label class="tgl"><input type="checkbox" onchange="__SIM.lento=this.checked"> 🐢 Red lenta</label>
+    <label class="tgl"><input type="checkbox" checked onchange="__SIM.confirmAceptar=this.checked;__SIM.nota('confirmaciones → '+(this.checked?'ACEPTAR':'CANCELAR'))"> ❓ Confirmaciones = Aceptar (el sandbox bloquea los diálogos nativos; la pregunta queda en la bitácora)</label>
     <label class="tgl">Postura sintética:
       <select id="det-sel" onchange="__PREVIEW.setDet(this.value)">
         <option value="Codo:110">Codo flexión ~110°</option>
