@@ -1849,7 +1849,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-28b';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-28c';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -7774,6 +7774,7 @@ window.addEventListener('focus', function(){ _fstResumeHook('focus'); });
 // en cuanto el usuario termina (guarda / deja de escribir) o al tocar "Actualizar ahora". SIN
 // bloqueo por versión: nunca dejar la clínica sin poder trabajar.
 let _swUpdatePendiente = false;
+let _swPendienteDesde = 0;   // [ESCALACIÓN 2026-12-28] ms desde que se confirmó la versión nueva pendiente
 let _swRecargando = false;
 // [FIX-AUTOUPDATE p5] Discriminador primera-instalación vs actualización por ESTADO de caches,
 // no por navigator.serviceWorker.controller (que en iOS PWA standalone puede ser null tras
@@ -8103,14 +8104,21 @@ function mostrarBannerActualizacion(){
 
 // Aplica la actualización pendiente: recarga si es seguro (y online); si no, asegura el banner.
 function aplicarActualizacionSiSegura(){
-  if(_swRecargando || !_swUpdatePendiente) return;
+  if(_swRecargando || !_swUpdatePendiente){ _swPendienteDesde = 0; return; }
   if(!navigator.onLine){ mostrarBannerActualizacion(); return; } // offline no traería la nueva versión
+  if(!_swPendienteDesde) _swPendienteDesde = Date.now();   // [ESCALACIÓN] desde cuándo lleva la versión nueva sin aplicarse
   // Path AUTOMÁTICO: además de esSeguroRecargar(), exige que NO haya nada en las colas de sync. Las
   // colas son durables (localStorage sobrevive a la recarga), así que esto NO es por pérdida de dato
   // —el flag en-vuelo ya cubre eso— sino por prudencia: si algo aún no cruzó, se espera al drenado.
   // El botón "Actualizar ahora" (abajo) NO aplica este extra: el usuario puede forzar (colas durables).
   var _colasVacias = (typeof _totalPendientesSync!=='function') || (_totalPendientesSync()===0);
-  if(esSeguroRecargar() && _colasVacias && (_pantallaDePasoParaAutoReload() || _inactivoParaAutoUpdate())){
+  // [ESCALACIÓN 2026-12-28] Un PENDIENTE genuino que NUNCA drena (sesión muerta, red caída de fondo) dejaba
+  // al equipo clavado en versión vieja PARA SIEMPRE (solo banner, que hay que tocar). Tras ~8 min con la
+  // versión nueva confirmada y sin aplicarse, se recarga IGUAL: las colas son DURABLES (sobreviven la recarga
+  // y re-drenan después — el botón manual "Actualizar ahora" ya lo hace así). Las guardas de DATOS y de
+  // PANTALLA no cambian (esSeguroRecargar + paso/inactivo) → jamás a mitad de nota ni de navegación activa.
+  var _pendMucho = _swPendienteDesde && (Date.now() - _swPendienteDesde >= 480000);   // 8 min
+  if(esSeguroRecargar() && (_colasVacias || _pendMucho) && (_pantallaDePasoParaAutoReload() || _inactivoParaAutoUpdate())){
     // [FIX-AUTOUPDATE p3] la recarga automática pasa por el freno anti-bucle (misma firma → banner).
     // [FIX-AUTOUPDATE p1] las guardas clínicas de arriba quedan EXACTAMENTE iguales: jamás se llega
     // aquí con nota a medio escribir, operación en vuelo, foco en textarea o colas con pendientes.
