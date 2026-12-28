@@ -1,0 +1,58 @@
+# ORDEN ÚNICA P-1 · PUENTE BIBLIOTECA ↔ EXPEDIENTE · MASTER SENIOR
+28/12/2026. Candidato aislado de construcción y QA, SIN merge/deploy/bump/escritura real.
+
+## 0. Punto de partida congelado
+PR #751 squash-merge a main 3a105869fd11c961d44afe2c8f85b9dba1010b3a, versión v1-2026-12-28a; compare vs 5ff574a: 9 archivos, +1117/-2. Firebase workflow 371 success (run 52363977656). ChatGPT abrió en navegador real https://clinicasinergia-ec2cf.web.app/exploracion.html, observó 107 opciones, Ottawa con texto definitivo y contraste, Pivot shift especializado sin guía operativa. Main verificado idéntico a 3a10586 al cierre. App autenticada/chip de versión/iOS físico no probados personalmente; no reabrir desarrollo. Lector educativo en vivo; 0 técnicas públicas, ratificación humana pendiente. No fusionar PR #747 anterior ni reintroducir su main antiguo. PR #750 medidor independiente: no incluirlo.
+
+## 1. Fuentes
+- Maestro: https://drive.google.com/drive/folders/1YkrVUSoQdz2B3Q3ZNLXEfXW78bet_x6b
+- Índice: https://drive.google.com/file/d/13bMVbM6os-ToayP4hDEOw9LiKXe4Zr_B/view
+- Release REV.06: https://docs.google.com/document/d/1Y6JEobaG9hQYm9rNSbWphLELYQuQzSGp8SSnGMbFh-E/edit
+- Propuesta P-1: https://docs.google.com/document/d/1UNE89OkY3vNaCT1i9EZoRqVBkTVzu9hTNr1SH61qmcU/edit
+- Inventario 54/32/7: https://drive.google.com/file/d/1jmK7x1DBCliGCBOnDFgLJo69KcLHK-TE/view
+- Decisión y ruta: https://drive.google.com/file/d/1GytpvwdYnMbuEDDzX2KQ-i8pm96KpDbO/view
+- Actualización previa P-1: https://drive.google.com/file/d/1wW8ruYAyqVNRAoq5VnC-XcO7JfAUMMsx/view
+- Fuentes REPO: docs/biblioteca_rehab_ortopedia.md; docs/biblioteca_protocolos.md; protocolos.json (generado: no editar); index.html (PROTO_LIB y flujo); rutina.html (referencia, no cambiar).
+Las 54 áreas son biblioteca consultiva ya publicada, no prescripción clínica autónoma. No inventar dosis ni aprobación.
+
+## 2. Objetivo, alcance, cinco áreas / seis rutas
+Crear una capa declarativa de selección explícita + borrador editable trazable, no prescripción ni diagnóstico automático. Rama nueva claude/p1-puente-rehab-piloto desde main vigente; verificar que contiene 3a10586 y preserva REV.06. Si main avanzó, rebasar y verificar, sin revertir cambios ajenos. PR draft; NO merge/deploy/bump, ni P-2/P-3/P-4 ahora.
+
+| Ruta ID nueva (namespace separado de legacy P1–P7) | Área fuente exacta en protocolos.json · ortopedia | Alcance / datos específicos |
+|---|---|---|
+| rehab.tka.primaria | 🦵 RODILLA — prótesis / artroplastia (TKA · nota de UKA) | TKA primaria; no confundir UKA, revisión, complicaciones ni procedimientos combinados. |
+| rehab.tha.primaria | 🕺 CADERA — prótesis / artroplastia total (THA) | THA primaria según alcance de fuente; abordaje documentado y restricciones de cirujano; no asumir abordaje o ausencia de restricciones. |
+| rehab.lca.menisco.reparacion | 🦵 RODILLA — reconstrucción de LCA + reparación meniscal (sutura) | Reconstrucción primaria y reparación confirmadas; tipo/localización según fuente y orden de carga/ROM/órtesis; no LCA aislado ni meniscectomía. |
+| rehab.menisco.meniscectomia | 🦵 RODILLA — menisco aislado (meniscectomía parcial y reparación/sutura) | Ruta A, meniscectomía parcial aislada. |
+| rehab.menisco.reparacion | Mismo encabezado anterior | Ruta B: reparación/sutura aislada; tipo/localización, restricciones confirmadas; si falta variante, bloqueo. |
+| rehab.gtps.conservador | 🕺 CADERA — tendinopatía glútea (glúteo medio/menor) / síndrome doloroso del trocánter mayor (GTPS) | Adulto conservador; excluir ruta de desgarro completo, reparación o patología no aclarada; confirmar elegibilidad/irritabilidad/limitaciones. |
+
+TOC verificado en JSON real: THA bp-primero-encuadre-y-restricciones-por-abordaje; LCA+menisco bp-reparacion-meniscal-elegir-ruta-antes-de-dosificar; menisco A bp-ruta-a-meniscectomia-parcial-rapido-linea-de-tiempo, B bp-ruta-b-reparacion-meniscal-lento-con-candados-linea-de-tiempo; GTPS bp-primero-puerta-de-seguridad-clasificar-antes-de-cargar-que-es-gtps-y-que-proteger; TKA bp-primero-lo-que-hay-que-entender. Anchors pueden repetirse entre áreas: resolver por biblioteca + título exacto + sección dentro del área y hash/versión. No usar índice posicional como ID clínico. Cotejar Markdown canónico con JSON servido; no scrapeo heurístico HTML para prescribir. No extrapolar variantes o fases.
+
+## 3. Contrato y UX
+Separar datos, motor puro y UI; módulos nuevos (p. ej. p1-rutas.json, p1-borrador.js, preview-p1.html o equivalente acorde al stack), tests y documentación. Preferir preview aislado, no archivos compartidos; si entrada mínima en index.html candidato, justificar y preservar todos los handlers. No CSS global, dependencias innecesarias, SW/bump. Datos 100% sintéticos. Bloquear guardado y export reales, no Firebase/Sheet/Storage ni red clínica.
+- Manifest: ruta_id estable; biblioteca_id, area_titulo, fuente_path y SHA/blob, versión, diagnóstico/variante/enfoque explícitos; restricciones, datos mínimos, fases con anchor y criterios, semáforo; cita exacta por objetivo, ejercicio, dosis y criterio. Elementos sin procedencia quedan sin propuesta. Extracto verificable/versionado o referencia a segmento exacto, no copia clínica divergente. No parsear texto libre ni heurística de HTML para dosis.
+- Entrada: área→ruta→variante→lado→conservador/quirúrgico, datos mínimos. Confirmar procedimiento/fecha cuando corresponda, orden de carga/ROM/órtesis/asistencia, estado clínico y red flags; desconocido/no evaluado distinto de "no". Conservador: diagnóstico confirmado, limitación y criterios pertinentes según fuente. No seleccionar ruta/fase por texto libre ni días postcirugía, tampoco fase inicial automáticamente. Fase explícita y criterios de entrada confirmados por terapeuta.
+- Motor: BLOQUEADO con razón/datos faltantes o BORRADOR con objetivos, ejercicios, dosis exactas, restricciones, precauciones, criterios, referencias. Bloquear si alarma, elegibilidad dudosa, variante ambigua, falta restricción, contradicción, fase no confirmada, fuente inválida. Tiempo orientativo, no permiso. No sumar microciclos ni mezclar rutas. Escala Sinergia 0–10 con referencia válida 10/10 (si no, no comparable), sin convertir a MRC/porcentaje.
+- UI copy: "Crear borrador desde biblioteca", "Confirma la ruta y las restricciones", "No se puede generar un borrador" + dato requerido, "Borrador — requiere revisión y aprobación del fisioterapeuta", "Cambios manuales sin guardar", "Fuente y versión". Tarjetas MASTER SENIOR compactas, fases, semáforo, claro/oscuro, dosis separadas (casa/hoy cuando fuente lo distingue, series/reps/tempo/RPE/rango/frecuencia conforme fuente), izquierda, sin rellenar datos. Probar 390/834/1280.
+- Estado de prueba aislado por paciente/ruta/versión. Borrador editable, no perder cambios ni sobreescribir planes guardados. Multirregional: mantener rutas separadas, restricción más protectora cuando aplicable; conflicto no resoluble bloquea. No sumar dosis contradictorias. Aprobación mock explícita y versionada, invalidar si cambia dato, fase, fuente o dosis. No guardar ni compartir en piloto aun con aprobación mock. Si persistencia futura no permite snapshot/ediciones/versionado sin modificar esquema/reglas, indicar limitación y no conectarla.
+
+## 4. Hallazgo legacy real — impedir herencia en piloto
+En index.html 3a10586, _protoSugerir puntúa substrings del dx. P3 contiene "plastia" (artroplastia TKA/THA puede sugerir post-LCA); P7 contiene "codo", "ancla", "extensor" (fractura de codo puede sugerir reinserción). P2 incluye insercional; P4 esguince; son rutas distintas. No heredar _protoSugerir, _protoSel ni fase 0 para el piloto. Mantener 7 planes legacy, guardados/manuales, selector y acciones; no cambiar predictor legacy silenciosamente. Documentar riesgo si sigue reproducible y separar decisión de contención antes de futura integración. No conectar piloto a _protoGuardarPlan, _protoAEjercicios, _protoPDF, saveDB, link WhatsApp. Guardado legacy es solo {id,fase,fechaGuardado,guardadoPor}, insuficiente para snapshot nuevos; no extender esquema ni pisar planTto sin futura aprobación.
+
+## 5. Mapa 32 áreas (clasificación inicial, confirmar contra fuente)
+- 5 áreas PILOTO / 6 rutas: THA, GTPS, LCA+reparación meniscal, menisco aislado A/B, TKA.
+- 2 transversales sin generar: seguridad (agentes/implantes), nota transversal rodilla.
+- 9 áreas con solape legacy: lumbar general, lumbar conservador, manguito, codo multi-condición, codo epicondilalgia, LCA aislado, tendón rotuliano, tobillo inestabilidad crónica, Aquiles. Mapear solapes y variantes, conservar 7 rutas legacy, no declarar cobertura integral.
+- 16 áreas consulta/futuras: cervical/dorsal; hombro labrum/estabilidad; bíceps proximal/distal; muñeca/mano; coxartrosis conservador; FAI/labrum; isquiotibiales proximales; ingle; tendón cuadricipital; patelofemoral; cartílago/osteocondral; tobillo sindesmal/Broström; tobillo esguince agudo; pie no traumático; fasciopatía plantar; lesiones deportivas tejido blando. Clasificar variantes, exclusiones, no construir.
+5+2+9+16=32. Las otras 22 áreas de 4 bibliotecas no son rutas nuevas. Entregar matriz título exacto, fuente/versión/hash, ruta(s), elegibilidad, datos mínimos, estado (piloto/legacy solape/consulta/transversal), exclusión. No anunciar 32 planes activos.
+
+## 6. Pruebas y criterios
+- 6 rutas, al menos 1 caso sintético elegible + 1 dato imprescindible ausente + 1 variante/criterio ambiguo por ruta (18 mínimo, más cruzados). TKA vs UKA/revisión/THA; THA abordaje desconocido; LCA aislado vs LCA+reparación; meniscectomía vs reparación (no compartir fases/arco/carga); GTPS vs desgarro/reparado; "plastia/codo" no infiere ruta; ni días desde cirugía.
+- Alarmas, restricciones ausentes/contradictorias, fuente/anchor inválido, cambio de ruta/fase/paciente/dosis/revisión, bilateral/multirregional, criterios no documentados, dosis sin unidad, data malformada, placeholder "pendiente/no evaluado", HTML no autorizado: bloquear y mostrar causa.
+- Ediciones persistentes en sesión de prueba, doble click, atrás/adelante, responsive/accesibilidad/tema. Aprobación mock invalidada al variar contexto. Espías de llamadas: 0 saveDB, 0 escrituras DB/Storage, 0 exportar/compartir, incluso invocación directa. Sin pacientes reales ni tráfico a backend.
+- Regresión 7 rutas legacy guardadas/manuales, activo/migrado con mocks, lector REV.06, 0 técnicas no ratificadas; 140 pruebas del lector si se toca index.html u otro componente compartido. Rebase si main avanza. No integrar código PR #750. 0 regresiones, 0 dosis sin fuente, 0 modificaciones no autorizadas, todas negativas cerradas. Reportar pruebas no realizadas.
+ 
+## 7. Entregables / condiciones / reversión
+Una sola entrega consolidada: base/main, rama/PR draft/commits, diff exacto, mapa 32, contrato/manifest extracción trazable, preview navegable con seis rutas y datos sintéticos, capturas 390/834/1280, tabla de casos y pruebas ejecutadas/no ejecutadas, limitaciones/seguridad y plan de futuro versionado/persistencia sin cambiar reglas. Respaldar en Drive. No duplicar fuentes. No tocar Valoración V2, SOAP, HSR, PROTO_LIB, ejercicios/rutina existentes, agentes, exploración, medidor, backend, permisos ni datos; no P-2/P-3/P-4.
+Entrega candidato SIN merge/deploy/bump. Publicación futura solo tras revisión clínica de rutas y dosis exactas, validación de persistencia y permisos en ambiente aislado, prueba física, autorización explícita Carlos; cada borrador real deberá revisarse/aprobarse antes de prescribir o guardar. Reversión: retirar exclusivamente feature candidata/commit sin modificar main ni históricos; sin escritura real no hay migración. No ampliar alcance sin aceptación.
