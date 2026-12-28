@@ -35,7 +35,12 @@ KEEP_ALWAYS = ("id", "region", "nombre", "tipo", "app_nombres",
 KEEP_NAV = ("relacionados", "alias_de", "componentes")
 # Modos que NUNCA exportan instrucción operativa (ni siquiera si su estado cambiara).
 HARD_GATE = {"restringida", "referencia_no_ejecutar", "historia_no_provocar"}
-# Contenido operativo: solo para fichas aprobadas y no bloqueadas por modo.
+# LISTA POSITIVA (REV.06 §2.1): únicos modos que PUEDEN exportar contenido operativo a la
+# proyección PÚBLICA, y solo si la ficha está aprobada. 'especializada' NO está aquí: aunque
+# se ratifique, sus técnicas quedan solo en revisión privada hasta definir acceso autenticado
+# real (fuera de este PR). Un JSON público no se vuelve privado por ocultarlo en pantalla.
+PUBLIC_OPERATIVE_MODES = {"consulta_educativa", "seguridad"}
+# Contenido operativo: solo para fichas aprobadas y de modo en PUBLIC_OPERATIVE_MODES.
 OPERATIVE = ("tecnica", "lectura", "si_negativa_o_contraste", "registro_ejemplo",
              "seguimiento", "apoyo_visual", "estado_visual", "credito_visual",
              "pagina_manual", "pagina_atlas", "fuentes_originales",
@@ -58,8 +63,10 @@ def project_ficha(f):
     # Modo seguridad: el "un negativo/ausente no descarta" es protector → siempre.
     if modo == "seguridad" and f.get("si_negativa_o_contraste"):
         out["si_negativa_o_contraste"] = f["si_negativa_o_contraste"]
-    # Contenido operativo SOLO si está ratificada y el modo no es de bloqueo.
-    if est == "aprobada" and modo not in HARD_GATE:
+    # Contenido operativo SOLO con LISTA POSITIVA explícita (REV.06 §2.2): aprobada Y modo público
+    # permitido. No depende de assert (Python -O los suprime) ni de "no está en HARD_GATE":
+    # un estado/modo desconocido o 'especializada' NO exporta técnica (fallo cerrado).
+    if est == "aprobada" and est in EST_OK and modo in PUBLIC_OPERATIVE_MODES:
         for k in OPERATIVE:
             v = f.get(k)
             if v not in (None, "", [], {}):
@@ -90,9 +97,12 @@ def main():
     out_mapa = [{k: m[k] for k in ("zona", "region", "grupo", "nombre_app", "alias_app", "fichas") if k in m}
                 for m in mapa]
 
-    # Ninguna ficha no aprobada puede exportar técnica (candado del script).
+    # Candado de salida: operativo SOLO si (aprobada Y modo público permitido). Cubre no aprobadas,
+    # modos de bloqueo, 'especializada' aprobada y cualquier estado/modo desconocido (fallo cerrado).
     for f in out_fichas:
-        if f.get("estado_aprobacion") != "aprobada" or f.get("modo_consulta") in HARD_GATE:
+        permitido = (f.get("estado_aprobacion") == "aprobada"
+                     and f.get("modo_consulta") in PUBLIC_OPERATIVE_MODES)
+        if not permitido:
             for k in ("tecnica", "lectura", "registro_ejemplo", "seguimiento",
                       "apoyo_visual", "estado_visual", "credito_visual",
                       "fuentes_originales", "fuentes_nuevas_contexto",

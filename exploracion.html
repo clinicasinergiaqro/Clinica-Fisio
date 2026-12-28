@@ -118,8 +118,9 @@ var embedded=(new URLSearchParams(location.search).get('emb')==='1');
 // En producción (proyección pública) NO existe contenido operativo de no aprobadas, y además el visor lo bloquea.
 var REV=/[?&]rev=1/.test(location.search);
 var expectPO=(new URLSearchParams(location.search).get('po')||''); // origen esperado del padre (validación postMessage)
-var EST_OK={pendiente:1,restringida:1,aprobada:1};
-var MODO_OK={consulta_educativa:1,especializada:1,seguridad:1,referencia_no_ejecutar:1,historia_no_provocar:1,restringida:1};
+// Set (no objeto): .has() evita que claves heredadas (constructor, toString, __proto__) pasen la validación.
+var EST_OK=new Set(['pendiente','restringida','aprobada']);
+var MODO_OK=new Set(['consulta_educativa','especializada','seguridad','referencia_no_ejecutar','historia_no_provocar','restringida']);
 function catOk(x){return !!(x&&typeof x==='object'&&Array.isArray(x.fichas)&&Array.isArray(x.mapa_app));}
 var q=document.getElementById('q'),region=document.getElementById('region'),scope=document.getElementById('scope'),
     list=document.getElementById('list'),card=document.getElementById('card'),count=document.getElementById('count');
@@ -132,10 +133,11 @@ function section(title,txt,cls){if(!txt||!String(txt).trim())return;card.append(
 // En revisión privada (REV) se ven las candidatas no restringidas con aviso persistente.
 function opAllowed(c){
   var e=c.estado_aprobacion,m=c.modo_consulta;
-  if(!EST_OK[e]||!MODO_OK[m])return false;                              // fallo cerrado
+  if(!EST_OK.has(e)||!MODO_OK.has(m))return false;                      // fallo cerrado (Set.has: sin claves heredadas)
   if(e==='restringida'||m==='restringida')return false;                 // bloqueo duro
   if(m==='referencia_no_ejecutar'||m==='historia_no_provocar')return false;
-  if(e==='aprobada')return true;                                        // ratificada
+  if(m==='especializada')return REV;                                    // nunca operativa en producción; solo revisión privada competente (REV.06 §2.1)
+  if(e==='aprobada')return true;                                        // educativa/seguridad ratificada
   return REV;                                                           // pendiente: solo revisión privada
 }
 function safeBox(txt,alert,head){
@@ -168,7 +170,7 @@ function opBody(c){ // contenido operativo (solo cuando opAllowed)
 }
 function renderByState(c){
   var est=c.estado_aprobacion,modo=c.modo_consulta;
-  if(!EST_OK[est]||!MODO_OK[modo]){ // FALLO CERRADO: nunca técnica, nunca falso negativo
+  if(!EST_OK.has(est)||!MODO_OK.has(modo)){ // FALLO CERRADO (Set.has): nunca técnica, nunca falso negativo
     card.append(el('div','⚠️ Consulta no disponible para esta ficha. Clasificación incompleta; revísala con el responsable clínico.','flag'));
     if(c.seguridad)safeBox(c.seguridad,true);
     return;
