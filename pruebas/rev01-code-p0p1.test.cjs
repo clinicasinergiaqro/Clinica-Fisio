@@ -15,6 +15,7 @@ function mkCtx(opts={}){
     document:{ getElementById:()=>el(), createElement:()=>el(), querySelector:()=>null, querySelectorAll:()=>[],
       addEventListener(){}, head:{appendChild(){}}, body:{appendChild(){},removeChild(){}} },
     confirm: opts.confirm || (()=>false),   // fail-closed por defecto
+    atob: global.atob, Blob: global.Blob,   // en el navegador existen; el contexto vm no los trae
     currentPatient: opts.currentPatient ?? null };
   win.saveDB = opts.saveDB || (async()=>({ok:true,guardados:1}));
   cx.saveDB = win.saveDB;
@@ -78,6 +79,93 @@ const medida=(o={})=>({ key:'cod_flex',grupo:'Codo',mov:'Flexión',lado:'der',gr
       T.setSello('pB','B');
       await T.persistirSesion(pacB,{id:'bm_y',tipo:'goniometria',fecha:'01/01/2026',horaCreacion:'10:00',medidas:[],calidad:{}},null,'x');
       assert.equal(pacB.biomecanica.length,1);
+    });
+  }
+  // ───────────────────────────── P0.02 — GUARDADO TRANSACCIONAL DE EVIDENCIA ─────────────────────────────
+  const cvStub=(tag)=>({ toBlob(cb){ try{ cb(new Blob(['jpg-'+tag],{type:'image/jpeg'})); }catch(e){ cb(null); } },
+    toDataURL(){ return 'data:image/jpeg;base64,'+Buffer.from('px-'+tag).toString('base64'); } });
+  const fbOk=()=>({ ref:(p)=>({ put:()=>({ on:(ev,prog,err,done)=>setTimeout(done,0), snapshot:{ ref:{ getDownloadURL:()=>Promise.resolve('https://storage.fake/'+p) } } }) }) });
+  const fbFail=()=>({ ref:()=>({ put:()=>({ on:(ev,prog,err)=>setTimeout(()=>err(new Error('storage caído (simulado)')),0) }) }) });
+  {
+    const cx=mkCtx({ currentPatient:{id:'pA',name:'A',biomecanica:[]}, fbStorage:fbOk() });
+    const T=cx.window.__BIO_TEST;
+    await chk('P0.02 Storage OK → estado sincronizada con URL (anotada + original)', async()=>{
+      const out=await T.subirImagenesGonio({id:'pA'},{ imgs:{ cod_flex_der:{ canvas:cvStub('a'), orig:cvStub('o'), key:'cod_flex_der', etq:'Codo Flexión', grado:110 } } },null);
+      assert.equal(out.length,1); assert.equal(out[0].estado,'sincronizada');
+      assert.match(out[0].url,/^https:\/\/storage\.fake\//); assert.match(out[0].urlOrig,/_orig\.jpg$/);
+    });
+  }
+  {
+    const idb={};
+    const cx=mkCtx({ currentPatient:{id:'pA',name:'A',biomecanica:[]}, fbStorage:fbFail() });
+    cx.window.idbSet=async(k,v)=>{ idb[k]=v; return true; }; cx.window.idbGet=async(k)=>idb[k];
+    const T=cx.window.__BIO_TEST;
+    let out;
+    await chk('P0.02 Storage caído + IDB → pendiente-subida DURABLE, sin base64 en el doc', async()=>{
+      out=await T.subirImagenesGonio({id:'pA'},{ imgs:{ k1:{ canvas:cvStub('b'), key:'k1', etq:'x', grado:90 } } },null);
+      assert.equal(out.length,1); assert.equal(out[0].estado,'pendiente-subida');
+      assert.ok(out[0].idbKey && idb[out[0].idbKey].startsWith('data:image/'));
+      assert.ok(!JSON.stringify(out[0]).includes('data:image/'));   // NUNCA base64 al documento
+    });
+    await chk('P0.02 evidenciaEstado refleja la pendiente', ()=>{
+      assert.equal(T.evidenciaEstado({imagenes:out}),'pendiente-subida');
+      assert.equal(T.evidenciaEstado({imagenes:[]}),'sin-evidencia');
+      assert.equal(T.evidenciaEstado({imagenes:[],sinImagenAutorizada:true}),'sin-imagen-autorizada');
+      assert.equal(T.evidenciaEstado({imagenes:[{estado:'sincronizada'}]}),'sincronizada');
+      assert.equal(T.evidenciaEstado({imagenes:[{estado:'error-subida'}]}),'error-subida');
+    });
+    // Reintento: ahora Storage "vuelve" → la pendiente sube, se limpia IDB y se sincroniza.
+    const pac={ id:'pA', name:'A', biomecanica:[{ id:'bm_1', tipo:'goniometria', eliminado:false, imagenes:out, evidenciaEstado:'pendiente-subida' }] };
+    cx.currentPatient=pac;
+    let saves=0; cx.window.saveDB=async()=>{saves++;return {ok:true,guardados:1};}; cx.saveDB=cx.window.saveDB;
+    cx.window.fbStorage=fbOk(); cx.fbStorage=cx.window.fbStorage;
+    await chk('P0.02 reintento sube la pendiente, limpia IDB y persiste', async()=>{
+      const cambio=await T.evidenciaReintentar();
+      assert.equal(cambio,true);
+      const im=pac.biomecanica[0].imagenes[0];
+      assert.equal(im.estado,'sincronizada'); assert.ok(im.url); assert.ok(!im.idbKey);
+      assert.equal(pac.biomecanica[0].evidenciaEstado,'sincronizada'); assert.ok(saves>=1);
+    });
+    await chk('P0.02 reintento es idempotente (sin pendientes → sin escrituras)', async()=>{
+      const s0=saves; const cambio=await T.evidenciaReintentar();
+      assert.equal(cambio,false); assert.equal(saves,s0);
+    });
+  }
+  {
+    // Copia local desaparecida (p.ej. iOS desalojó IDB) → estado honesto 'error-subida', jamás un falso éxito.
+    const cx=mkCtx({ currentPatient:null, fbStorage:fbOk() });
+    cx.window.idbGet=async()=>undefined; cx.window.idbSet=async()=>true;
+    const pac={ id:'pA', name:'A', biomecanica:[{ id:'bm_2', tipo:'goniometria', eliminado:false,
+      imagenes:[{ key:'k', etq:'x', estado:'pendiente-subida', idbKey:'__bio_ev_x' }] }] };
+    cx.currentPatient=pac;
+    const T=cx.window.__BIO_TEST;
+    await chk('P0.02 copia local perdida → error-subida (honesto), no falso éxito', async()=>{
+      await T.evidenciaReintentar();
+      const im=pac.biomecanica[0].imagenes[0];
+      assert.equal(im.estado,'error-subida'); assert.ok(!im.url);
+      assert.equal(pac.biomecanica[0].evidenciaEstado,'error-subida');
+    });
+  }
+  {
+    // Ni Storage ni IDB: guardar exige AUTORIZACIÓN EXPRESA de "sin imagen"; sin ella NO se guarda.
+    const mk=(confirmVal)=>{
+      const pac={ id:'pA', name:'A', biomecanica:[], valoracion:{rom:''} };
+      const cx=mkCtx({ currentPatient:pac, confirm:()=>confirmVal });
+      const T=cx.window.__BIO_TEST;
+      T.setSello('pA','A');
+      T.setAccGonio({ cod_flex_der: medida() });
+      cx.window.__BIO_FR.BIO.accG.imgs={ cod_flex_der:{ canvas:cvStub('z'), key:'cod_flex_der', etq:'Codo', grado:110 } };
+      return {pac,T};
+    };
+    await chk('P0.02 evidencia imposible + fisio NO autoriza → no se guarda nada', async()=>{
+      const {pac,T}=mk(false); await T.guardarSesionGonio();
+      assert.equal(pac.biomecanica.length,0);
+    });
+    await chk('P0.02 evidencia imposible + autorización expresa → sin-imagen-autorizada', async()=>{
+      const {pac,T}=mk(true); await T.guardarSesionGonio();
+      assert.equal(pac.biomecanica.length,1);
+      assert.equal(pac.biomecanica[0].sinImagenAutorizada,true);
+      assert.equal(pac.biomecanica[0].evidenciaEstado,'sin-imagen-autorizada');
     });
   }
   console.log('REV01-CODE:',pass,'PASS,',fail,'FAIL');
