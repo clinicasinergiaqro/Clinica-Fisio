@@ -1849,7 +1849,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-28c';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-28d';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -3769,12 +3769,15 @@ function _borradorStripPaciente(p){
 // unos segundos de tecleo quedan sin respaldar. Snapshot de TODOS los campos del formulario → el dato
 // tecleado nunca vive solo en el equipo. El id (window._altaPid) es estable desde que abre el alta.
 var _borradorAltaTimer=null;
-function _borradorAltaAutoguardar(){
+// [ANTI-PÉRDIDA 2026-12-28] Construye y ENVÍA el respaldo del alta al servidor AHORA (sin debounce).
+// Se llama desde el autoguardado (debounced) y desde el volcado de pagehide/visibilitychange (inmediato,
+// keepalive sobrevive el cierre) → el ÚLTIMO estado tecleado/tocado llega al servidor aunque iOS mate la
+// página de golpe (antes se perdían los últimos ~3.5 s de captura si el cierre caía dentro del debounce).
+function _borradorAltaConstruirYEnviar(){
   try{
     if(window._nuevoEditPid) return;                       // SOLO altas nuevas (no ediciones)
     var id=window._altaPid; if(!id) return;
-    clearTimeout(_borradorAltaTimer);
-    _borradorAltaTimer=setTimeout(function(){
+    {
       try{
         var cont=document.getElementById('content-nuevo'); if(!cont) return;
         var snap={ _borrador:true, ts:Date.now(), campos:{} };
@@ -3814,7 +3817,15 @@ function _borradorAltaAutoguardar(){
         var js=JSON.stringify(snap); if(js.length>44000) js='';   // demasiado grande (raro): marca el rastro sin JSON
         _borradorAltaServidor(id, nombre, ter, js, 'escribiendo');
       }catch(_){}
-    }, 3500);
+    }
+  }catch(_){}
+}
+function _borradorAltaAutoguardar(){
+  try{
+    if(window._nuevoEditPid) return;                       // SOLO altas nuevas (no ediciones)
+    if(!window._altaPid) return;
+    clearTimeout(_borradorAltaTimer);
+    _borradorAltaTimer=setTimeout(_borradorAltaConstruirYEnviar, 3500);   // debounce ~3.5s
   }catch(_){}
 }
 // ── RESPALDO DESDE LA PRIMERA LETRA — borrador COMPLETO de la NOTA SOAP a la nube ───────────────
@@ -3861,6 +3872,18 @@ function _programarBorradorNotaServidor(rowId, pid, name, ter, dataObj){
         _borradorNotaServidor(a.rowId, a.pid, a.name, a.ter, '', js, 'escribiendo');
       }catch(_){}
     }, 4500);
+  }catch(_){}
+}
+// [ANTI-PÉRDIDA 2026-12-28] Envía el respaldo de la nota/valoración al servidor AHORA (sin debounce),
+// para el volcado de pagehide/visibilitychange: el último estado de la nota llega al servidor aunque iOS
+// mate la página dentro del debounce de 4.5 s. keepalive sobrevive el cierre.
+function _borradorNotaEnviarAhora(){
+  try{
+    clearTimeout(_borradorNotaSrvTimer);
+    var a=_borradorNotaSrvArgs; if(!a) return;
+    var js=''; try{ js=JSON.stringify(_borradorNotaStrip(a.data)); }catch(_){}
+    if(js.length>44000) js='';
+    _borradorNotaServidor(a.rowId, a.pid, a.name, a.ter, '', js, 'escribiendo');
   }catch(_){}
 }
 // [RESPALDO biomecánica] rastro de servidor de UNA medición biomecánica (fire-and-forget, keepalive).
@@ -7962,9 +7985,11 @@ try{ setInterval(function(){ if(document.visibilityState==='hidden') return; try
 function _flushBorradoresActivos(){
   try{
     var scr=(document.querySelector('.screen.active')||{}).id||'';
-    if(scr==='screen-soap'){ if(typeof guardarBorradorSoap==='function') guardarBorradorSoap(); }
-    else if(scr==='screen-nuevo'){ if(typeof guardarBorradorNuevo==='function') guardarBorradorNuevo(); }
-    else if(scr==='screen-editar-valoracion'){ if(typeof guardarBorradorValoracion==='function') guardarBorradorValoracion(); }
+    // [ANTI-PÉRDIDA 2026-12-28] Además del volcado LOCAL, forzar el respaldo al SERVIDOR AHORA (sin esperar
+    // el debounce) → el último estado llega a la nube aunque iOS mate la página de golpe (keepalive).
+    if(scr==='screen-soap'){ if(typeof guardarBorradorSoap==='function') guardarBorradorSoap(); try{ _borradorNotaEnviarAhora(); }catch(_){} }
+    else if(scr==='screen-nuevo'){ if(typeof guardarBorradorNuevo==='function') guardarBorradorNuevo(); try{ _borradorAltaConstruirYEnviar(); }catch(_){} }
+    else if(scr==='screen-editar-valoracion'){ if(typeof guardarBorradorValoracion==='function') guardarBorradorValoracion(); try{ _borradorNotaEnviarAhora(); }catch(_){} }
     else if(scr==='screen-nuevo-ejercicio'){ if(typeof guardarBorradorEjercicio==='function') guardarBorradorEjercicio(); }
     else if(scr==='screen-consent'){ if(typeof guardarBorradorConsent==='function') guardarBorradorConsent(); }
   }catch(_){}
@@ -7976,6 +8001,48 @@ try{
   window.addEventListener('pagehide', _flushBorradoresActivos);
   window.addEventListener('freeze', _flushBorradoresActivos); // Page Lifecycle API (Chromium)
 }catch(_fl){}
+
+// [ANTI-PÉRDIDA 2026-12-28 · investigación web] 2 refuerzos de RAÍZ contra el desalojo de almacenamiento de iOS:
+// (1) PEDIR ALMACENAMIENTO PERSISTENTE — navigator.storage.persist() le dice al navegador que NO borre el
+//     almacenamiento del sitio bajo presión de cuota. En PWA instalada (iOS 17+) se concede SIN prompt; NO
+//     invocarlo es una causa COMÚN de desalojo. Se re-pide hasta que lo concede (el heurístico mejora con el
+//     uso). Offline-safe; no bloquea nada. Fuente: WebKit storage policy + prácticas PWA.
+// (2) AVISAR INSTALAR LA PWA — las apps del INICIO (home screen) están EXENTAS del borrado a 7 días de iOS;
+//     una PESTAÑA de Safari NO (pierde datos tras ~7 días sin abrirla). Si corren en pestaña (iOS), avisar.
+function _pedirAlmacenamientoPersistente(){
+  try{
+    if(window._storagePersistente) return;
+    if(!navigator.storage || !navigator.storage.persist) return;
+    Promise.resolve(navigator.storage.persisted ? navigator.storage.persisted() : false).then(function(ya){
+      if(ya){ window._storagePersistente=true; return; }
+      return navigator.storage.persist().then(function(ok){ if(ok) window._storagePersistente=true; });
+    }).catch(function(){});
+  }catch(_){}
+}
+function _appInstaladaPWA(){
+  try{ return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone===true; }catch(_){ return false; }
+}
+function _esDispositivoIOS(){
+  try{ var ua=navigator.userAgent||''; return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints||0)>1); }catch(_){ return false; }
+}
+function _avisarInstalarPWA(){
+  try{
+    if(_appInstaladaPWA() || !_esDispositivoIOS()) return;        // instalada o no-iOS → sin riesgo del cap de 7 días
+    if(document.getElementById('aviso-instalar-pwa')) return;
+    try{ if(sessionStorage.getItem('sinergia_aviso_pwa_cerrado')==='1') return; }catch(_){}
+    var b=document.createElement('div');
+    b.id='aviso-instalar-pwa';
+    b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99990;background:#7a1f1f;color:#fff;border-radius:12px;padding:12px 40px 12px 14px;font-size:13px;line-height:1.5;box-shadow:0 6px 22px rgba(0,0,0,.35)';
+    b.innerHTML='⚠️ <b>Abre Sinergia desde el ícono del inicio</b>, no en Safari. En pestaña de Safari, iOS puede <b>borrar tus datos a los 7 días</b>. Toca <b>Compartir ⬆️ → “Agregar a inicio”</b> y abre siempre desde ese ícono.'
+      +'<span onclick="try{sessionStorage.setItem(\'sinergia_aviso_pwa_cerrado\',\'1\')}catch(_){}; var e=document.getElementById(\'aviso-instalar-pwa\'); if(e) e.remove();" style="position:absolute;top:8px;right:10px;font-weight:800;font-size:18px;cursor:pointer">✕</span>';
+    document.body.appendChild(b);
+  }catch(_){}
+}
+try{
+  _pedirAlmacenamientoPersistente();
+  window.addEventListener('load', function(){ setTimeout(_pedirAlmacenamientoPersistente, 1500); setTimeout(_avisarInstalarPWA, 2500); });
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') _pedirAlmacenamientoPersistente(); });
+}catch(_pp){}
 
 // Recarga ROBUSTA y CONSCIENTE DE LA RED para aplicar una versión nueva.
 // Problema real: en datos móviles (ruteo AT&T/IPv6 degradado) la petición a GitHub Pages se CUELGA;
