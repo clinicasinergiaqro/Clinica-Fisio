@@ -1849,7 +1849,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-26b';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-28a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -2536,6 +2536,7 @@ body.modo-oscuro .bib-pdfbtn{background:#2E4A7A}
       <div class="topbar-title" id="bib-title">📋 Protocolos</div>
     </div>
   </div>
+  <div style="padding:10px 14px 0"><button type="button" data-sin-exp="all" style="width:100%;text-align:left;padding:12px 14px;border:1px solid #C9A84C;border-radius:12px;background:#EEF2FA;color:#1B3A6B;font-weight:700;font-size:15px;cursor:pointer">📖 Exploración clínica — cómo se realiza cada prueba</button></div>
   <div class="content" id="content-biblioteca"></div>
 </div>
 
@@ -24860,6 +24861,7 @@ function _vcapBodyPrb(S){ if(S.estado!=='real'){ return S.estado==='noeval'?_vca
   var z=_vcapSecZona('prb'), cat=_vcapCat(z);
   var html=_vcapZonaBar('prb')+_vcapAddedList('prb');
   var b=S.build;
+  html+='<button type="button" class="vcap-chip" data-sin-exp="'+((b&&b.name!=='Otra')?'actual':'all')+'" style="margin:2px 0 10px;background:#EEF2FA;border:1px solid #C9A84C;color:#1B3A6B;font-weight:700">📖 '+((b&&b.name!=='Otra')?'Cómo se realiza esta prueba':'Consultar cómo se realizan las pruebas')+'</button>';
   if(b){ var motLbl=b.res==='No realizada'?'Motivo (por qué no se realizó)':'Respuesta observada (opcional)';
     html+='<div class="vcap-builder"><button type="button" class="vcap-chip" style="margin-bottom:6px" onclick="_vcapBack(\'prb\')">‹ Volver</button>'+
       '<div class="vcap-bn">🧪 '+(b.name==='Otra'?'Otra prueba':_vcapHt(b.name))+'<span class="vcap-breg">'+_vcapHt(_vcapZS(b.zona))+'</span></div>'+
@@ -36046,6 +36048,55 @@ function _qaSide(sec){var h=window._HC||{};return _vcapSecZona(sec)===h.zona?({i
 function _qaPrbDup(name,line){var cur=_vcapGet('prb'),n=_qaNorm(name);if(!n||!_qaNorm(cur).includes(n))return true;if((_VCAP_EST.prb||[]).some(function(x){return _qaNorm(x.texto)===_qaNorm(line)})){showToast('La prueba ya está registrada con esos datos','warning');return false;}return confirm('Ya hay texto sobre '+name+'. ¿Es un registro distinto (lado, resultado o procedencia)? Si es el mismo, cancela para evitar duplicarlo.');}
 (function(){function refresh(){if(!document.getElementById('qa-preview'))return;try{actualizarProgresoLlenado_();_qaPreview(false);updateSegSummary();}catch(e){console.warn('QA refresh',e.message);}}
 ['input','change','click'].forEach(function(ev){document.addEventListener(ev,function(e){if(e.target.closest&&e.target.closest('#content-nuevo'))setTimeout(refresh,0);},true);});
+})();
+</script>
+<script>
+/* === Lector de EXPLORACIÓN CLÍNICA (educativo, AISLAMIENTO REAL) ===
+   Abre la ficha en un <dialog> + <iframe sandbox="allow-scripts"> (SIN allow-same-origin → ORIGEN NULO).
+   El visor NO puede leer NADA del padre (ni DOM, ni _VCAP/_VCAP_EST, ni _vcapPrbAdd, ni Firebase, ni
+   storage, ni expediente): el aislamiento es estructural (sandbox), no solo por convención. El catálogo
+   (fuente única exploracion_clinica.json) y la consulta viajan SOLO por postMessage. Consultar una ficha
+   JAMÁS escribe, registra, diagnostica ni modifica la valoración. Al cerrar devuelve el foco. */
+(function(){
+  var _catP=null; // catálogo cargado UNA sola vez (fuente única)
+  function getCat(){ if(!_catP)_catP=fetch('./exploracion_clinica.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();}).catch(function(err){_catP=null;throw err;}); return _catP; }
+  document.addEventListener('click',function(e){
+    var t=(e.target&&e.target.closest)?e.target.closest('[data-sin-exp]'):null; if(!t)return;
+    e.preventDefault();
+    var qobj=null;
+    if(t.getAttribute('data-sin-exp')==='actual'){
+      try{ var b=(window._VCAP&&_VCAP.prb)?_VCAP.prb.build:null;
+        if(b&&b.name&&b.name!=='Otra'){ qobj={z:b.zona||'',g:b.categoria||'prueba',n:b.name}; }
+      }catch(_){}
+    }
+    var dlg=document.createElement('dialog');
+    dlg.setAttribute('aria-label','Exploración clínica');
+    dlg.style.cssText='padding:0;border:0;border-radius:16px;width:min(96vw,1080px);height:92dvh;max-width:96vw;max-height:92dvh;background:#fff;overflow:hidden';
+    var bar=document.createElement('div'); bar.style.cssText='display:flex;justify-content:flex-end;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;background:#112F66';
+    var x=document.createElement('button'); x.type='button'; x.textContent='Cerrar guía';
+    x.style.cssText='background:#C9A84C;color:#112F66;border:0;border-radius:10px;padding:9px 16px;font:700 15px system-ui;cursor:pointer';
+    var fr=document.createElement('iframe'); fr.title='Exploración clínica';
+    // ORIGEN NULO (sin allow-same-origin) → el visor no accede al DOM/_VCAP/Firebase/storage/expediente del padre.
+    // allow-popups + allow-popups-to-escape-sandbox: SOLO para que los enlaces de fuentes (target=_blank,
+    // rel=noopener) abran en una pestaña externa normal; NO dan acceso a la app principal (eso requeriría
+    // allow-same-origin, que NO se concede).
+    fr.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
+    fr.style.cssText='display:block;width:100%;height:calc(100% - 46px);border:0';
+    var sent=false;
+    function sendData(){ if(sent)return; sent=true;
+      getCat().then(function(cat){ try{ fr.contentWindow.postMessage({t:'sin-exp-data',catalog:cat,q:qobj},'*'); }catch(_){} })
+              .catch(function(err){ sent=false; try{ fr.contentWindow.postMessage({t:'sin-exp-data',error:(err&&err.message)||'red'},'*'); }catch(_){} }); }
+    var onMsg=function(ev){ if(ev.source!==fr.contentWindow)return; var m=ev.data;
+      if(m==='sin-exp-close'||(m&&m.t==='sin-exp-close')){ dlg.close(); return; }
+      if(m&&m.t==='sin-exp-ready'){ sendData(); } };
+    window.addEventListener('message',onMsg);
+    fr.addEventListener('load',function(){ setTimeout(sendData,80); }); // respaldo si el ping 'ready' se perdió
+    x.onclick=function(){dlg.close();};
+    dlg.onclose=function(){ window.removeEventListener('message',onMsg); dlg.remove(); try{t.focus({preventScroll:true});}catch(_){} };
+    bar.appendChild(x); dlg.appendChild(bar); dlg.appendChild(fr); document.body.appendChild(dlg);
+    fr.src='./exploracion.html?emb=1&po='+encodeURIComponent(location.origin); // po = origen esperado del padre (validación postMessage); la consulta va por postMessage, no en la URL
+    dlg.showModal(); x.focus();
+  });
 })();
 </script>
 <script src="medidor-biomecanico.js"></script>
