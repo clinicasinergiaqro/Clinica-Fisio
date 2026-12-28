@@ -143,7 +143,7 @@ function opAllowed(c){
 function safeBox(txt,alert,head){
   var s=el('div',null,'safety'+(alert?' alert':''));
   s.append(el('h3',head||'Antes de realizar · seguridad y límites'));
-  s.append(el('p',(txt&&String(txt).trim())?txt:'Aplicar criterio clínico y precauciones generales.'));
+  s.append(el('p',(txt&&String(txt).trim())?txt:'Ante señales de alarma o sospecha clínica, sigue la derivación indicada en la ficha; no provoques ni fuerces síntomas.'));
   card.append(s);return s;
 }
 function pendBanner(t){card.append(el('div','⏳ Pendiente de aprobación clínica — '+t,'pend'));}
@@ -198,7 +198,7 @@ function renderByState(c){
     safeBox(c.seguridad,true);qValora(c);
   }else{ // consulta_educativa
     safeBox(c.seguridad,false);qValora(c);
-    card.append(el('p','Un resultado aislado no establece una lesión; intégralo con la historia y el resto de la exploración. Distingue lateralidad, síntoma familiar, respuesta, ayuda utilizada, limitaciones y «no evaluada».','manualref'));
+    card.append(el('p','Un resultado aislado no establece una lesión; intégralo con la historia y el resto de la exploración. Distingue lateralidad, síntoma familiar, respuesta, ayuda utilizada, limitaciones y «no evaluada». Antes de realizar, confirma elegibilidad, restricciones médicas/quirúrgicas y autorización de carga, rango o resistencia cuando corresponda; si falta información o es insegura, registra «no evaluada».','manualref'));
   }
   if(opAllowed(c))opBody(c);
   else pendBanner('la guía de cómo realizar esta prueba estará disponible cuando el responsable clínico la ratifique.');
