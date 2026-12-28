@@ -2143,7 +2143,7 @@
   // (REV02 P1.02) Huella del archivo SIN cargarlo entero a memoria: para archivos grandes (>2 MB)
   // se digiere SOLO la cabecera de 2 MB y se le anexa el tamaño ("_h2m<bytes>"), DECLARADO en el
   // propio valor — un video 4K de cientos de MB ya no se materializa completo en un ArrayBuffer.
-  // La igualdad de huellas sigue identificando "el mismo archivo" para el dedup (cabecera+tamaño).
+  // REV03: cabecera+tamaño es solo una huella parcial; NUNCA prueba identidad ni autoriza dedup.
   async function _bioHashArchivo(src){
     try{
       if(!src) return null;
@@ -2168,35 +2168,42 @@
     var nombre=String((file&&file.name)||'')||(tipo==='camara'?'cámara en vivo':'('+tipo+' sin nombre)');
     var tam=(file&&file.size)||0;
     for(var i=0;i<BIO._fuentesSesion.length;i++){ var f=BIO._fuentesSesion[i];
-      if(f.tipo===tipo && f.nombre===nombre && f.tamanoBytes===tam){ BIO._fuenteActual=f; return f.sourceId; } }
+      if(file && f.tipo===tipo && f._archivo===file){ BIO._fuenteActual=f; return f.sourceId; } }
     var sid='src_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
     var f2={ sourceId:sid, tipo:tipo, nombre:nombre, tamanoBytes:tam,
              estado:(tipo==='foto'?'evidencia-imagen':'no-conservado') };   // foto: el original viaja como evidencia _orig por captura
+    // REV03: solo el MISMO objeto File/Blob en memoria permite reutilizar el sourceId.
+    // Dos archivos de nombre/tamaño idénticos pueden tener distintos bytes. No serializar el File.
+    if(file) Object.defineProperty(f2,'_archivo',{value:file,enumerable:false});
     BIO._fuentesSesion.push(f2); BIO._fuenteActual=f2;
     return sid;
   }
   function _bioVideoExistente(p, hash){
-    if(!hash || !p || !Array.isArray(p.biomecanica)) return null;
+    // REV03: las huellas parciales de 2 MB no admiten dedup, ni siquiera de registros históricos.
+    if(typeof hash!=='string' || !/^[0-9a-f]{64}$/.test(hash) || !p || !Array.isArray(p.biomecanica)) return null;
     for(var i=p.biomecanica.length-1;i>=0;i--){ var s=p.biomecanica[i];
       if(s && !s.eliminado && s.video && s.video.url && s.video.hash===hash) return s.video; }
     return null;
   }
-  async function _subirVideoSesion(p, meta, btn, pref){
-    if(!(BIO.pendingVideo && typeof fbStorage!=='undefined' && fbStorage)) return null;
+  async function _subirVideoSesion(p, meta, btn, pref, fuentePendiente){
+    // Congelar el File, identificador y MIME ANTES del primer await.
+    var pendiente=fuentePendiente||BIO.pendingVideo;
+    if(!(pendiente && typeof fbStorage!=='undefined' && fbStorage)) return null;
     try{
-      var _src = BIO.pendingVideo.blob || BIO.pendingVideo.file;
-      var _ext = BIO.pendingVideo.ext || 'webm';
+      var _src = pendiente.blob || pendiente.file;
+      var _ext = pendiente.ext || 'webm';
+      var mime=pendiente.mime||('video/'+_ext), sid=pendiente.sourceId||null;
       var _ts = Date.now();
       // P1.07: mismo archivo ya subido a ESTE expediente → se REUTILIZA la referencia (sin re-subir ni duplicar).
       var _hash = await _bioHashArchivo(_src);
       var _prev = _bioVideoExistente(p, _hash);
       if(_prev){ if(btn) btn.textContent='☁️ Video ya en el expediente (reutilizado)…';
-        return { url:_prev.url, fbPath:_prev.fbPath, mime:_prev.mime, tamanoBytes:_prev.tamanoBytes||0, fuente:meta.fuente, hash:_hash, reusado:true, estado:'sincronizada', sourceId:(BIO.pendingVideo.sourceId||null) }; }
-      var _safe = (pref||'rom')+'_'+String(p.name||'paciente').replace(/[^\w]/g,'_')+'_'+_ts+'.'+_ext;
+        return { url:_prev.url, fbPath:_prev.fbPath, mime:_prev.mime, tamanoBytes:_prev.tamanoBytes||0, fuente:meta.fuente, hash:_hash, reusado:true, estado:'sincronizada', sourceId:sid }; }
+      var _safe = (pref||'rom')+'_'+_ts+'_'+Math.random().toString(36).slice(2,10)+'.'+_ext;
       var _path = 'clinica/sinergia/'+p.id+'/biomecanica/'+_ts+'_'+_safe;
       var _ref = fbStorage.ref(_path);
       var _url = await new Promise(function(resolve,reject){
-        var task=_ref.put(_src,{contentType:BIO.pendingVideo.mime||('video/'+_ext)});
+        var task=_ref.put(_src,{contentType:mime});
         BIO._vidUpTask=task;   // (REV02 P1.02) referencia viva para poder CANCELAR si cierran el instrumento a media subida
         task.on('state_changed',
           function(s){ var pct=s.totalBytes?Math.round(s.bytesTransferred/s.totalBytes*100):0; if(btn) btn.textContent='☁️ Subiendo video… '+pct+'%'; },
@@ -2204,7 +2211,7 @@
           function(){ task.snapshot.ref.getDownloadURL().then(resolve).catch(reject); });
       });
       BIO._vidUpTask=null;
-      return { url:_url, fbPath:_path, mime:BIO.pendingVideo.mime||('video/'+_ext), tamanoBytes:(_src&&_src.size)||0, fuente:meta.fuente, hash:_hash, estado:'sincronizada', sourceId:(BIO.pendingVideo.sourceId||null) };
+      return { url:_url, fbPath:_path, mime:mime, tamanoBytes:(_src&&_src.size)||0, fuente:meta.fuente, hash:_hash, estado:'sincronizada', sourceId:sid };
     }catch(e){ BIO._vidUpTask=null; console.warn('[BIO] subida de video falló:', e && e.message); toast('⚠️ El video no se pudo subir; se guardan las métricas','warning'); return null; }
   }
   // Persistencia común: push a p.biomecanica + historial + saveDB + cierre y re-render.
@@ -5107,7 +5114,7 @@
       // narrativa manual y cualquier otra anotación — corrección del auditor 2026-11-24).
       var _aValoracion=false;
       if(typeof confirm==='function'){
-        _aValoracion=confirm('Medición guardada en 🦴 Biomecánica (con su fecha).\n\n¿Agregar también el resumen de grados a la VALORACIÓN del expediente (ROM)?\n\nAceptar = sí (reevaluación: aparece en el reporte, marcada como medición de cámara 2D con su fecha).\nCancelar = no (queda solo en Biomecánica; puedes importarla al SOAP de hoy con 📐).');
+        _aValoracion=confirm('Se guardará la medición en 🦴 Biomecánica (con su fecha).\n\n¿Agregar también el resumen de grados a la VALORACIÓN del expediente (ROM)?\n\nAceptar = sí (reevaluación: aparece en el reporte, marcada como medición de cámara 2D con su fecha).\nCancelar = no (queda solo en Biomecánica; puedes importarla al SOAP de hoy con 📐).');
       }
       if(_aValoracion){
         if(!p.valoracion || typeof p.valoracion!=='object') p.valoracion={};
@@ -5867,9 +5874,13 @@
     var nonce=null;
     try{ nonce=(typeof crypto!=='undefined' && crypto.randomUUID) ? crypto.randomUUID() : null; }catch(_n){}
     if(!nonce) nonce='v4n_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10);
-    BIO._v4Apertura={ pid:String(p.id), nombre:String(p.name||p.id), nonce:nonce, ts:Date.now() };
-    return _v4CargarWidget().then(function(){ window.SinergiaV4Bridge.open(V4_URL, nonce); })
-      .catch(function(){ toast('No se pudo abrir la herramienta V4 (sin conexión o versión sin V4)','error'); });
+    var ap={ pid:String(p.id), nombre:String(p.name||p.id), nonce:nonce, ts:Date.now() };
+    BIO._v4Apertura=ap;
+    return _v4CargarWidget().then(function(){
+      var cur=(typeof currentPatient!=='undefined')?currentPatient:null;
+      if(BIO._v4Apertura!==ap || !cur || String(cur.id)!==ap.pid) return false;
+      window.SinergiaV4Bridge.open(V4_URL, nonce); return true;
+    }).catch(function(){ toast('No se pudo abrir la herramienta V4 (sin conexión o versión sin V4)','error'); return false; });
   }
   function _v4Descargar(nombre, href){ var a=document.createElement('a'); a.href=href; a.download=nombre; document.body.appendChild(a); a.click(); setTimeout(function(){ try{ a.remove(); }catch(_e){} },800); }
   // Exporta el PAR exacto que V4 acepta: el raster ANALIZADO como PNG + su detección Pose(+Hands) en el
@@ -5878,6 +5889,7 @@
   // importa el JSON; si no coinciden, V4 lo rechaza por diseño (FRAME_DIMENSION_MISMATCH). La propuesta
   // NO certifica anatomía: V4 obliga a revisar A/B/C antes de capturar.
   function BIO_v4ExportarPar(){
+    if(_bioSelloRoto()){ toast('El cuadro pertenece a otro expediente. Regresa al paciente original.','error'); return; }
     try{
       if(BIO.modo!=='estatico' || !BIO._estaticoBase || !BIO._estaticoLm){ toast('Primero analiza una foto o fija un cuadro de video','warning'); return; }
       var cv=BIO._estaticoBase, ts=Date.now();
@@ -5898,6 +5910,7 @@
   // descargar PNG/JSON ni re-importarlos. El profesional revisa A/B/C y confirma allá; el guardado
   // sigue viniendo de regreso por el puente verificado (_v4Recibir → confirmación → _v4Guardar).
   function BIO_v4RevisarActual(){
+    if(_bioSelloRoto()){ toast('El cuadro pertenece a otro expediente. Regresa al paciente original.','error'); return; }
     if(BIO.modo!=='estatico' || !BIO._estaticoBase){ toast('Primero analiza una foto o fija un cuadro de video','warning'); return; }
     var cv=BIO._estaticoBase, dataURL=null;
     try{ dataURL=cv.toDataURL('image/jpeg',0.9); }catch(_t){}
@@ -5923,8 +5936,16 @@
                sourceId:((BIO._fuenteActual&&BIO._fuenteActual.sourceId)||null),
                tipoRom:(sel.tipoRom||null) };
     var pr=BIO_v4Abrir();   // sella paciente + nonce de apertura y ABRE el instrumento (devuelve su promesa)
-    if(!BIO._v4Apertura) return;   // sin paciente activo: BIO_v4Abrir ya avisó
-    if(pr && pr.then){ pr.then(function(){
+    var ap=BIO._v4Apertura;
+    if(!ap || !pr) return;   // sin paciente activo: BIO_v4Abrir ya avisó
+    // El host conserva el vínculo del cuadro, sin confiar en un sourceId inventado por el iframe.
+    meta.transferId=ap.nonce;
+    ap.transfer={ id:meta.transferId, sourceId:meta.sourceId, nombre:meta.nombre, source:meta.source,
+      frameId:(meta.source==='video'&&BIO._peakFrameId!=null)?BIO._peakFrameId:null,
+      mediaTime:meta.mediaTime, width:cv.width, height:cv.height };
+    if(pr && pr.then){ return pr.then(function(abierto){
+      var cur=(typeof currentPatient!=='undefined')?currentPatient:null;
+      if(!abierto || BIO._v4Apertura!==ap || !cur || String(cur.id)!==ap.pid || _bioSelloRoto()) return false;
       // el send se ENCOLA en el widget hasta el onload del iframe; aquí el contenedor ya existe
       try{ window.SinergiaV4Bridge.send({ type:'SINERGIA_V4_LOAD_PROPOSAL', frameDataURL:dataURL, deteccion:det, meta:meta }); }catch(_s){}
     }); }
@@ -5990,8 +6011,9 @@
   // Mantiene las mediciones de OTROS movimientos y lados al actualizar valoracion.rom.
   // El expediente completo continúa preservándose en p.biomecanica[]; en ROM se
   // reemplaza únicamente el último valor del MISMO movimiento y lado.
-  function _v4ActualizarROM(romPrevio, claveMovimiento, lado, linea){
-    var prefijo='Goniometría revisada V4 ['+claveMovimiento+':'+lado+']';
+  function _v4ActualizarROM(romPrevio, claveMovimiento, lado, linea, tipoRom){
+    var tipo=(tipoRom==='activo'||tipoRom==='pasivo')?':'+tipoRom:'';
+    var prefijo='Goniometría revisada V4 ['+claveMovimiento+':'+lado+tipo+']';
     var prev=String(romPrevio||'').split('\n').filter(function(l){
       var t=l.trim(); return t && t.indexOf(prefijo)!==0;
     });
@@ -6021,7 +6043,17 @@
       if(!p || p.id==null){toast('Abre primero el expediente del paciente','error');return;}
       pid=String(p.id); nombre=String(p.name||p.id);
     }
-    var sellado=Object.assign({},rec,{_v4PacienteId:pid,_v4PacienteNombre:nombre});
+    var origen=null;
+    if(rec.transferId!=null){
+      var tr=ap&&ap.transfer;
+      if(!tr || rec.transferId!==tr.id || Number(rec.image.width)!==tr.width ||
+         Number(rec.image.height)!==tr.height || rec.source!==tr.source){
+        toast('Medición V4 rechazada: ORIGEN_DEL_CUADRO_NO_COINCIDE','error'); return;
+      }
+      origen=Object.assign({},tr);
+    }
+    var sellado=Object.assign({},rec,{_v4PacienteId:pid,_v4PacienteNombre:nombre,_v4Origen:origen,
+      tipoRom:(rec.tipoRom==='activo'||rec.tipoRom==='pasivo')?rec.tipoRom:null});
     if(!BIO._v4Cola) BIO._v4Cola=[];
     BIO._v4Cola.push(sellado);
     if(!document.getElementById('bio-v4-conf')) _v4MostrarConfirmacion();
@@ -6040,6 +6072,7 @@
     var avisos=[];
     if(!pacienteCoincide) avisos.push('El expediente activo cambió desde que se capturó esta medición. Regresa al paciente original o descarta.');
     if(!maxOk) avisos.push('Posición mostrada en la foto — NO demuestra el tope de movimiento.');
+    avisos.push(rec.tipoRom?'ROM '+rec.tipoRom:'Tipo de ROM no registrado');
     if(fueraT) avisos.push(Math.round(val)+'° supera el techo típico ('+tch.techo+'°): revisa que los puntos estén bien colocados; guardar pedirá confirmación.');
     if(e && e.hiperext && !(rec.evidence && rec.evidence.directionConfirmed)) avisos.push('Hiperextensión SIN confirmación visual de dirección en V4 — no se puede guardar.');
     avisos.push('Fotogoniometría 2D revisada manualmente; NO validada contra goniómetro físico.');
@@ -6049,7 +6082,7 @@
     host.innerHTML =
       '<div style="background:#fff;border-radius:16px;max-width:430px;width:100%;max-height:92vh;overflow:auto;padding:16px 16px 14px;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
       + '<div style="font:800 15px/1.3 system-ui;color:#122C43">Medición revisada en V4</div>'
-      + '<div style="font:600 12px/1.4 system-ui;color:#5a6b7c;margin:2px 0 10px">'+(p?('Expediente: '+String(p.name||p.id)):'SIN expediente abierto — abre el paciente para poder guardar')+'</div>'
+      + '<div style="font:600 12px/1.4 system-ui;color:#5a6b7c;margin:2px 0 10px">'+('Expediente de la medición: '+esc(rec._v4PacienteNombre||rec._v4PacienteId||'—')+(pacienteCoincide?'':' · expediente activo distinto'))+'</div>'
       + (img?('<img src="'+img+'" alt="Evidencia V4" style="width:100%;border-radius:12px;border:1.5px solid #dce3e9;display:block">'):'<div style="font:600 12px system-ui;color:#B45309;border:1.5px dashed #E7BB57;border-radius:10px;padding:10px">Sin imagen de evidencia en el registro (se confirmará guardar sin imagen).</div>')
       + '<div style="display:flex;align-items:baseline;gap:10px;margin:10px 0 2px"><div style="font:900 34px system-ui;color:#122C43;font-variant-numeric:tabular-nums">'+(Math.round(val*10)/10).toFixed(1)+'°</div>'
       + '<div style="font:700 13px system-ui;color:#122C43">'+esc(e?e.grupo:'')+' · '+esc(e?e.mov:'')+' · '+(lado==='izq'?'Izquierdo':'Derecho')+'</div></div>'
@@ -6124,8 +6157,11 @@
         valCrudo:(rec.calculation.degreeRaw!=null ? Math.round(rec.calculation.degreeRaw*1e6)/1e6 : null),
         capturadoEn:fechaHoy()+' '+horaAhora(), creadoEnV4:(rec.createdAt||null),
         dims:(rec.image && rec.image.width)?{ w:rec.image.width, h:rec.image.height }:null,
-        frameId:(rec.frameId!=null?rec.frameId:null), tSeg:(rec.mediaTime!=null?rec.mediaTime:null),
-        fuenteV4:(rec.source||null),
+        frameId:(rec.frameId!=null?rec.frameId:null), tSeg:(rec._v4Origen?rec._v4Origen.mediaTime:(rec.mediaTime!=null?rec.mediaTime:null)),
+        fuenteV4:(rec.source||null), tipoRom:(rec.tipoRom==='activo'||rec.tipoRom==='pasivo')?rec.tipoRom:null,
+        sourceId:(rec._v4Origen&&rec._v4Origen.sourceId)||null,
+        sourceNombre:(rec._v4Origen&&rec._v4Origen.nombre)||null,
+        frameIdOrigen:(rec._v4Origen&&rec._v4Origen.frameId!=null)?rec._v4Origen.frameId:null,
         pxPts:(rec.calculation.pointsPx ? { a:rec.calculation.pointsPx.A, v:rec.calculation.pointsPx.B, c:rec.calculation.pointsPx.C, modo:'v4-manual' } : null),
         protocolo:(rec.selection.protocol||null), revision:'manual', anatomiaConfirmada:true,
         plano:'sagital-2d', planoConfirmado:!!(rec.evidence && rec.evidence.planeConfirmed),   // REV01 P0.03: falso = registro legado 4.0.x, etiquetar como no verificado
@@ -6148,6 +6184,12 @@
         }
       }catch(_i){ imgs=[]; }
     }
+    // El paciente puede cambiar mientras se prepara/sube la evidencia.
+    var cur=(typeof currentPatient!=='undefined')?currentPatient:null;
+    if(!cur || String(cur.id)!==rec._v4PacienteId || BIO._v4Cola[0]!==rec){
+      if(btn){ btn.disabled=false; btn.textContent='Guardar al expediente'; }
+      toast('El expediente cambió durante la preparación. No se guardó la medición; vuelve al paciente original.','warning'); return;
+    }
     var _evPend = imgs.some(function(x){ return x && x.estado==='pendiente-subida'; });   // P0.02: preservada local, pendiente de subir
     if(!imgs.length){
       if(!_confirmar('No se pudo preparar, subir NI preservar la imagen de evidencia de esta medición V4.\n\n¿Guardar la medición SIN imagen? (quedará registrada explícitamente como "medición sin imagen")')){
@@ -6161,16 +6203,23 @@
       terapeuta:usuarioActual(), convencion:'clinica', plano:'sagital',
       medidas:[med], hallazgos:_gonioHallazgos([med]), cita:GONIO_CITA,
       calidad:{ nMedidas:1, origen:'biomecanica-v4', requierenRevision:0 }, imagenes:imgs, video:null, reportePdf:null, eliminado:false };
+    if(rec._v4Origen && rec._v4Origen.sourceId){
+      sesion.fuentes=[{sourceId:rec._v4Origen.sourceId,tipo:rec._v4Origen.source==='video'?'video':'foto',
+        nombre:rec._v4Origen.nombre||'Cuadro transferido',estado:'no-conservado',
+        evidenciaCuadro:imgs.length>0,frameId:rec._v4Origen.frameId,tSeg:rec._v4Origen.mediaTime}];
+      // Se ha conservado, si existe, la evidencia ANOTADA de V4, no el archivo original.
+    }
     if(!imgs.length) sesion.sinImagenAutorizada=true;                      // P0.02: el confirm de arriba fue la autorización expresa
     sesion.evidenciaEstado=_bioEvidenciaEstado(sesion);                    // P0.02: estado explícito de la evidencia
     // (REV02 P1.05) HOMOLOGADO con la regla D7 de la cámara: la sesión SIEMPRE queda en 🦴 Biomecánica;
     // el volcado del grado a la VALORACIÓN del expediente (ROM) es una DECISIÓN EXPLÍCITA del
     // fisioterapeuta (confirm), nunca automática. Misma semántica idempotente (prefijo por mov+lado).
     try{
-      if(_confirmar('Medición V4 guardada en 🦴 Biomecánica (con su fecha).\n\n¿Agregar también el grado a la VALORACIÓN del expediente (ROM)? Esto actualiza la valoración vigente — hazlo solo si esta medición es parte de la reevaluación de hoy.')){
+      if(_confirmar('Se guardará la medición V4 en 🦴 Biomecánica (con su fecha).\n\n¿Agregar también el grado a la VALORACIÓN del expediente (ROM)? Esto actualiza la valoración vigente — hazlo solo si esta medición es parte de la reevaluación de hoy.')){
         if(!p.valoracion || typeof p.valoracion!=='object') p.valoracion={};
         var linea='Goniometría revisada V4 ('+sesion.fecha+', puntos colocados por el fisioterapeuta, estimación angular 2D pendiente de validación clínica formal, no validado contra goniómetro físico'+(maxOk?'':'; posición mostrada, tope sin confirmar')+(med.traza.planoConfirmado?'':'; plano no confirmado (registro legado)')+'): '+_gonioTexto([med]);
-        p.valoracion.rom=_v4ActualizarROM(p.valoracion.rom, key, lado, linea);
+        if(med.traza.tipoRom) linea+=' · ROM '+med.traza.tipoRom;
+        p.valoracion.rom=_v4ActualizarROM(p.valoracion.rom, key, lado, linea, med.traza.tipoRom);
         sesion.aValoracion=true;   // rastro: esta medición se volcó a la valoración (reevaluación)
       }
     }catch(_rl){}

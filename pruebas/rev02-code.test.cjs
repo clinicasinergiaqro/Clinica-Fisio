@@ -112,12 +112,16 @@ const chk=(name,fn)=>Promise.resolve().then(fn).then(()=>{pass++;console.log('PA
     const cx=mkCtx({ currentPatient:{ id:'pA', name:'A', biomecanica:[] } });
     const T=cx.window.__BIO_TEST, BIO=cx.window.__BIO_FR.BIO;
     await chk('P1.01 cada archivo recibe un sourceId estable (mismo archivo = misma fuente)', ()=>{
-      const f1=T.nuevaFuente('video',{name:'v1.mp4',size:100});
+      const file1={name:'v1.mp4',size:100};
+      const f1=T.nuevaFuente('video',file1);
       const f2=T.nuevaFuente('video',{name:'v2.mp4',size:200});
-      const f1b=T.nuevaFuente('video',{name:'v1.mp4',size:100});
+      const f1b=T.nuevaFuente('video',file1);
       assert.notEqual(f1,f2); assert.equal(f1,f1b);
       assert.equal(BIO._fuentesSesion.length,2);
       assert.equal(BIO._fuenteActual.sourceId,f1);
+      const f1different=T.nuevaFuente('video',{name:'v1.mp4',size:100});
+      assert.notEqual(f1different,f1,'mismos metadatos no prueban identidad');
+      assert.equal(BIO._fuentesSesion.length,3);
     });
     await chk('P1.01 guardado con 3 videos: fuentes declaradas, solo la subida enlaza url', async()=>{
       BIO._fuentesSesion=null; BIO._fuenteActual=null;

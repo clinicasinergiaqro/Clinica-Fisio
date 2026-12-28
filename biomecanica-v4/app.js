@@ -28,9 +28,9 @@ function protocols(){ const sel=$('protocol'),p=S.protocol;
 }
 const filename=(s)=>String(s).replace(/[^a-z0-9_-]+/gi,'_').slice(0,65);
 function download(filename,blob){const link=document.createElement('a'),url=URL.createObjectURL(blob);link.href=url;link.download=filename;document.body.appendChild(link);link.click();setTimeout(()=>{URL.revokeObjectURL(url);link.remove();},1200);}
-function updateVideoUI(){ $('videoControls').hidden=S.source!=='video';if(S.source==='video'&&S.video){$('videoSeek').max=S.video.duration||10;$('videoSeek').value=S.mediaTime||0;$('videoTime').textContent=`${Number(S.mediaTime||0).toFixed(2)} s`;} }
+function updateVideoUI(){ $('videoControls').hidden=!(S.source==='video'&&S.video);if(S.source==='video'&&S.video){$('videoSeek').max=S.video.duration||10;$('videoSeek').value=S.mediaTime||0;$('videoTime').textContent=`${Number(S.mediaTime||0).toFixed(2)} s`;} }
 function resetPoints(){ S.points={};S.detectorOriginal=null;S.placing='A';S.anatomyOk=false;S.planeOk=false;S.maxOk=false;S.directionOk=false;S.labelDrag={x:0,y:0};$('anatomyCheck').checked=$('planeCheck').checked=$('maxCheck').checked=$('directionCheck').checked=false; update(); }
-function newFrame(img,{source='photo',name='',time=null}={}){S.detectorOriginal=null;S.image=img;S.source=source;S.fileName=name;S.mediaTime=time;S.frameId=`${Date.now()}-${++S.currentImageVersion}`;S.zoom=1;S.panX=0;S.panY=0;resetPoints();$('emptyState').hidden=true;$('viewerTitle').textContent=name||'Imagen clínica';$('viewerMeta').textContent=`${img.width} × ${img.height} px · ${source==='video'?'fotograma '+Number(time).toFixed(2)+' s':'fotografía original'}`;updateVideoUI();render();}
+function newFrame(img,{source='photo',name='',time=null}={}){S.detectorOriginal=null;S.transferId=null;$('romType').value='';S.image=img;S.source=source;S.fileName=name;S.mediaTime=time;S.frameId=`${Date.now()}-${++S.currentImageVersion}`;S.zoom=1;S.panX=0;S.panY=0;resetPoints();$('emptyState').hidden=true;$('viewerTitle').textContent=name||'Imagen clínica';$('viewerMeta').textContent=`${img.width} × ${img.height} px · ${source==='video'?'fotograma '+Number(time).toFixed(2)+' s':'fotografía original'}`;updateVideoUI();render();}
 $('detectorInput').addEventListener('change',async e=>{
  const file=e.target.files?.[0];if(!file)return;
  if(!S.image){alert('Primero carga la fotografía o fija el fotograma exacto del video.');return;}
@@ -149,6 +149,8 @@ function capture(){if($('capture').disabled)return;
  // REV01 P0.03: el plano confirmado DEBE viajar en el registro (la UI ya lo exige; esto es el cinturón).
  if(!S.planeOk){alert('Confirma el plano de la toma (vista lateral / plano sagital) antes de capturar.');return;}
  let record;try{record=CORE.provenance({image:{width:S.image.width,height:S.image.height},points:S.points,movement:S.movement,side:S.side,protocol:S.protocol,source:S.source,frameId:S.frameId,mediaTime:S.mediaTime,manualReviewed:S.anatomyOk,therapistConfirmation:true,detector:S.detectorOriginal,maxConfirmed:S.maxOk,directionConfirmed:S.directionOk,planeConfirmed:S.planeOk});}catch(e){alert('No es posible capturar: '+e.message);return;}
+ record.tipoRom=$('romType').value||null;
+ if(S.transferId) record.transferId=S.transferId;
  const shot=exportCanvas(1),thumb=shot.toDataURL('image/png');const id=`M${S.records.length+1}_${Date.now()}`;S.records.push({id,record,thumb});drawRecords();
  // El host recibe una propuesta REVISADA, no se guarda automaticamente en ningún expediente.
  // Same-origin, sin '*' ni conexiones externas. La integración requiere confirmación explícita.
@@ -188,6 +190,8 @@ window.addEventListener('message',e=>{
        if(d.meta && (d.meta.side==='derecho'||d.meta.side==='izquierdo')){S.side=d.meta.side;['right','left'].forEach(b=>$(b).classList.toggle('active',$(b).dataset.side===S.side));}
        if(S.videoUrl){URL.revokeObjectURL(S.videoUrl);S.videoUrl=null;} S.video=null;
        newFrame(img,{source:(d.meta&&d.meta.source==='video')?'video':'photo',name:(d.meta&&d.meta.nombre)||'Cuadro del medidor',time:(d.meta&&d.meta.mediaTime!=null)?d.meta.mediaTime:null});
+       S.transferId=(d.meta&&d.meta.transferId)||null;
+       $('romType').value=(d.meta&&['activo','pasivo'].includes(d.meta.tipoRom))?d.meta.tipoRom:'';
        if(d.deteccion && typeof d.deteccion==='object'){
          try{
            const r=CORE.proposeFromDetector(d.deteccion,{image:{width:S.image.width,height:S.image.height},side:S.side,movement:S.movement,protocol:S.protocol});
