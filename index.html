@@ -1849,7 +1849,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-28f';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-28g';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -5539,16 +5539,23 @@ async function _refrescarAlertaSaludEquipos(forzar){
     var _verStr=function(v){ return String((v&&v.versionApp)||'').replace('sinergia-shell-',''); };
     var refVer=''; try{ if(_reVer.test(String(window.APP_VERSION||''))) refVer=String(window.APP_VERSION); }catch(_){}
     devs.forEach(function(v){ var s=_verStr(v); if(_reVer.test(s) && s>refVer) refVer=s; });
-    var nVieja=0, nSR=0, nFall=0, _ahoraA=Date.now(), _ACT=14*24*60*60*1000;
+    var nVieja=0, nSR=0, nFall=0, nConf=0, _ahoraA=Date.now(), _ACT=14*24*60*60*1000;
     devs.forEach(function(v){
       // solo equipos ACTIVOS (reportaron en los últimos 14 días): uno reemplazado/abandonado no alarma.
       if((_ahoraA-_saludTsMs(v.updatedAt))>_ACT) return;
       if(_saludEsVieja(_verStr(v), refVer)) nVieja++;   // vieja = +7 días atrás (no por 1 día)
       if((v.sinRespaldo||0)>0) nSR++;
-      if((v.totalFall||0)>0) nFall++;
+      if((v.totalFall||0)>0){
+        // ¿Todos los fallidos de este equipo son CONFLICTOS de recencia? (dato a salvo en la nube, anti-pisado)
+        // → NO cuenta como "rendida" roja; cuenta en nConf (⚖️ por revisar). Mismo criterio que el tablero.
+        var _mu=(Array.isArray(v.muestras)?v.muestras:[]), _cN=0, _oF=0;
+        _mu.forEach(function(m){ if(m&&/fallid/i.test(String(m.q||''))){ if(_esConflictoHistDoc(m.e)) _cN++; else _oF++; } });
+        if((v.sinRespaldo||0)===0 && _oF===0 && _cN>0) nConf++;   // conflicto-solo → por revisar (no rendida)
+        else nFall++;                                             // fallo real (o no confirmable) → rendida
+      }
     });
     var prev=_saludAlertaCache?JSON.stringify(_saludAlertaCache):'';
-    _saludAlertaCache={ nVieja:nVieja, nSR:nSR, nFall:nFall, total:devs.length };
+    _saludAlertaCache={ nVieja:nVieja, nSR:nSR, nFall:nFall, nConf:nConf, total:devs.length };
     // Si cambió el conteo y estamos en Agenda, repintar para que el banner aparezca/desaparezca (1 sola vez:
     // el re-render re-llama throttled → retorna sin cambiar caché → no hay recursión).
     if(prev!==JSON.stringify(_saludAlertaCache)){
@@ -5608,22 +5615,42 @@ function actualizarIndicadorSync(){
   const sinNet = !navigator.onLine;
   const n = _totalPendientesSync();
   const nf = _totalFallidosSync();   // [GRUPO-A #5] fallidos permanentes: el ✅ ya no los ignora
+  // [(A) CONFLICTO ≠ "SIN SINCRONIZAR"] Un conflicto de recencia NO es pérdida: o es un FANTASMA que la nube
+  // YA tiene (el self-heal lo barre solo) o necesita TU decisión (⚖️). Se separa del aviso rojo "sin
+  // sincronizar" para que el equipo deje de ver el susto por algo que se resuelve solo (caso Camila/Dafne).
+  const nConf = (typeof _conflictosHistDoc==='function') ? _conflictosHistDoc().length : 0;
+  const nfReal = Math.max(0, nf - nConf);
   if(n===0 && nf===0 && !sinNet){
     el.className = 'sync-indicator ok';
     el.textContent = '✅ Todo sincronizado';
     el.style.display = 'block';
+    el.onclick=null; el.style.cursor='';
     try{ var _av=document.getElementById('aviso-sesion-exp'); if(_av) _av.remove(); }catch(_){}   // sesión recuperada + cola vacía → quitar el aviso de reconexión
     try{ clearTimeout(window._avisoSesionTimer); }catch(_){}
     clearTimeout(window._syncHideTimer);
     window._syncHideTimer = setTimeout(()=>{ if(_totalPendientesSync()===0 && _totalFallidosSync()===0 && navigator.onLine) el.style.display='none'; }, 4000);
     return;
   }
-  // [GRUPO-A #5] Sin pendientes vivos pero con FALLIDOS: avisar en vez de afirmar "todo bien".
-  // Visible TAMBIÉN offline (los fallidos no dependen de la red) y apunta al panel real: la lupa 🔎
-  // de la barra superior ("Revisión de este dispositivo"), que ya lista y reencola fallidos.
-  if(n===0 && nf>0){
+  // Solo CONFLICTOS de recencia (sin pendientes vivos ni fallos REALES): aviso CALMADO (ámbar) que abre el
+  // resolvedor ⚖️ al tocar, NO el rojo "sin sincronizar — toca 🔎". Además dispara el barrido de fantasmas
+  // (throttle 8s; el self-heal tiene su propio guard de reentrada) para que un conflicto que la nube YA tiene
+  // se limpie SOLO en segundos en vez de esperar al latido. Nada se perdió nunca.
+  if(n===0 && nfReal===0 && nConf>0){
+    if(!sinNet){ try{ var _nw=Date.now(); if(_nw-(window._sweepConfUltimo||0)>8000){ window._sweepConfUltimo=_nw; if(typeof _autoSanarFallidosHistDoc==='function') _autoSanarFallidosHistDoc(); } }catch(_){} }
     el.className = 'sync-indicator pend';
-    el.textContent = (sinNet?'📴 ':'⚠️ ')+nf+' cambio'+(nf!==1?'s':'')+' sin sincronizar — toca 🔎 arriba';
+    el.textContent = '⚖️ '+nConf+' por revisar (nada se perdió) — toca aquí';
+    el.style.display = 'block';
+    el.style.cursor = 'pointer';
+    el.onclick = function(){ try{ _abrirResolverConflictos(); }catch(_){} };
+    return;
+  }
+  el.onclick=null; el.style.cursor='';
+  // [GRUPO-A #5] Sin pendientes vivos pero con FALLIDOS REALES (permiso/permanente, NO conflicto): avisar en
+  // vez de afirmar "todo bien". Visible TAMBIÉN offline (los fallidos no dependen de la red) y apunta al panel
+  // real: la lupa 🔎 de la barra superior ("Revisión de este dispositivo"), que ya lista y reencola fallidos.
+  if(n===0 && nfReal>0){
+    el.className = 'sync-indicator pend';
+    el.textContent = (sinNet?'📴 ':'⚠️ ')+nfReal+' cambio'+(nfReal!==1?'s':'')+' sin sincronizar — toca 🔎 arriba';
     el.style.display = 'block';
     return;
   }
@@ -8612,17 +8639,21 @@ function renderAgenda(){
     if(typeof esSupervisorUI==='function' && esSupervisorUI()){
       try{ if(typeof _refrescarAlertaSaludEquipos==='function') _refrescarAlertaSaludEquipos(); }catch(_){}
       var _sa=window._saludAlertaCache;
-      if(_sa && ((_sa.nVieja||0)+(_sa.nSR||0)+(_sa.nFall||0))>0){
+      var _saConf=(_sa&&_sa.nConf)||0;
+      if(_sa && ((_sa.nVieja||0)+(_sa.nSR||0)+(_sa.nFall||0)+_saConf)>0){
         var _saP=[];
         if(_sa.nSR>0) _saP.push('🆘 '+_sa.nSR+' sin respaldo');
         if(_sa.nFall>0) _saP.push('🔴 '+_sa.nFall+' con datos sin subir');
+        if(_saConf>0) _saP.push('⚖️ '+_saConf+' por revisar (nada se perdió)');
         if(_sa.nVieja>0) _saP.push('🔴 '+_sa.nVieja+' en versión vieja');
+        // Rojo SOLO para lo grave (sin respaldo / rendido real). Conflicto-solo y versión vieja = ámbar.
         var _saGrave=((_sa.nSR||0)+(_sa.nFall||0))>0;
         var _saBg=_saGrave?'linear-gradient(135deg,#FDECEC,#FBD9D9)':'linear-gradient(135deg,#FFF4E5,#FFE8CC)';
         var _saBd=_saGrave?'#E99':'#F5C77E', _saCol=_saGrave?'#B02020':'#8A5A00';
+        var _saTit=_saGrave?'Salud de equipos: hay que revisar':'Salud de equipos: por revisar';
         html+='<div onclick="try{_mostrarSaludSyncEquipo();}catch(_){}" style="margin-bottom:12px;padding:14px 16px;border-radius:16px;background:'+_saBg+';border:1.5px solid '+_saBd+';cursor:pointer;display:flex;align-items:center;gap:13px;box-shadow:0 2px 10px rgba(120,80,20,.12)">'
           +'<div style="font-size:28px;line-height:1">🛰️</div>'
-          +'<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:800;color:'+_saCol+';letter-spacing:-.01em">Salud de equipos: hay que revisar</div>'
+          +'<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:800;color:'+_saCol+';letter-spacing:-.01em">'+_saTit+'</div>'
           +'<div style="font-size:12.5px;color:'+_saCol+';margin-top:1px;font-weight:600">'+_saP.join(' · ')+' — toca para ver el tablero →</div></div>'
           +'<svg width="18" height="18" fill="none" stroke="'+_saCol+'" stroke-width="2.5" viewBox="0 0 24 24" style="flex-shrink:0"><polyline points="9 18 15 12 9 6"/></svg></div>';
       } else if(_sa && (_sa.total||0)>0){
