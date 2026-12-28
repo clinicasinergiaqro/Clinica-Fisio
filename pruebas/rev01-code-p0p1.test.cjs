@@ -168,6 +168,35 @@ const medida=(o={})=>({ key:'cod_flex',grupo:'Codo',mov:'Flexión',lado:'der',gr
       assert.equal(pac.biomecanica[0].evidenciaEstado,'sin-imagen-autorizada');
     });
   }
+  // ───────────────────────────── P0.03 — HOST V4: motor, plano, límites ─────────────────────────────
+  {
+    // inyección de prueba idéntica a la de la suite de ChatGPT (no agrega exports de producción)
+    const cxh=mkCtx({});
+    const srcInj=source.replace(/\}\)\(\);\s*$/, 'window.__rev01h={host:_v4ComprobarRegistro};})();');
+    vm.runInContext(srcInj,cxh);
+    const host=cxh.window.__rev01h.host;
+    const fixture=JSON.parse(fs.readFileSync(path.join(__dirname,'EVIDENCIAS','A_export_mediciones.json'))).measurements[0];
+    const rec=()=>structuredClone(fixture);
+    await chk('P0.03 registro LEGADO 4.0.x sin plano se sigue leyendo (compat)', ()=>{ assert.equal(host(rec()).ok,true); });
+    await chk('P0.03 motor desconocido → rechazo', ()=>{ const r=rec(); r.engine='motor-ajeno-1.0'; assert.equal(host(r).reason,'MOTOR_DESCONOCIDO'); });
+    await chk('P0.03 motor ausente → rechazo', ()=>{ const r=rec(); delete r.engine; assert.equal(host(r).reason,'MOTOR_DESCONOCIDO'); });
+    await chk('P0.03 motor 4.1+ SIN plano confirmado → rechazo', ()=>{ const r=rec(); r.engine='sinergia-fotogonio-4.1.0'; assert.equal(host(r).reason,'PLANO_NO_CONFIRMADO'); });
+    await chk('P0.03 motor 4.1+ CON plano confirmado → aceptado', ()=>{ const r=rec(); r.engine='sinergia-fotogonio-4.1.0'; r.evidence.planeConfirmed=true; assert.equal(host(r).ok,true); });
+    await chk('P0.03 dimensiones fuera de límite → rechazo', ()=>{ const r=rec(); r.image={width:20000,height:1300}; assert.equal(host(r).reason,'DIMENSIONES_FUERA_DE_LIMITE'); });
+  }
+  {
+    // Motor V4 (geometry.js): el plano confirmado viaja en el registro; sin él NO lanza (compat suite verbatim) pero queda NO confirmado.
+    const CORE=require('../biomecanica-v4/geometry.js');
+    const pts={A:{x:50,y:250},B:{x:210,y:250},C:{x:210,y:90}};
+    await chk('P0.03 geometry 4.1 emite plane.confirmed + evidence.planeConfirmed', ()=>{
+      const r=CORE.provenance({image:{width:900,height:1300},points:pts,movement:'elbow-flexion',side:'derecho',protocol:'2d-ejes-manuales',manualReviewed:true,planeConfirmed:true});
+      assert.equal(r.engine,'sinergia-fotogonio-4.1.0'); assert.equal(r.plane.confirmed,true); assert.equal(r.evidence.planeConfirmed,true);
+    });
+    await chk('P0.03 geometry sin planeConfirmed NO lanza (compat) y queda NO confirmado', ()=>{
+      const r=CORE.provenance({image:{width:900,height:1300},points:pts,movement:'elbow-flexion',side:'derecho',protocol:'2d-ejes-manuales',manualReviewed:true});
+      assert.equal(r.plane.confirmed,false); assert.equal(r.evidence.planeConfirmed,false);
+    });
+  }
   console.log('REV01-CODE:',pass,'PASS,',fail,'FAIL');
   process.exitCode=fail?1:0;
 })();

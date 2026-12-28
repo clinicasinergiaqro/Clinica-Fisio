@@ -145,16 +145,22 @@ function canExport(){return S.image&&['A','B','C'].every(k=>S.points[k])&&getVal
 function png(scale){if(!canExport())return alert('Primero coloca los 3 puntos y revisa la medición.');if(!S.anatomyOk)return alert('Para exportación clínica necesitas confirmar las referencias anatómicas.');const k=scale==='4k'?Math.max(1,3840/S.image.width):1;
  const out=exportCanvas(k);out.toBlob(blob=>{if(blob)download(`SINERGIA_${filename(S.movement)}_${S.side}_${scale}.png`,blob);},'image/png');}
 $('exportNative').onclick=()=>png('nativa');$('export4k').onclick=()=>png('4k');
-function capture(){if($('capture').disabled)return;let record;try{record=CORE.provenance({image:{width:S.image.width,height:S.image.height},points:S.points,movement:S.movement,side:S.side,protocol:S.protocol,source:S.source,frameId:S.frameId,mediaTime:S.mediaTime,manualReviewed:S.anatomyOk,therapistConfirmation:true,detector:S.detectorOriginal,maxConfirmed:S.maxOk,directionConfirmed:S.directionOk});}catch(e){alert('No es posible capturar: '+e.message);return;}
+function capture(){if($('capture').disabled)return;
+ // REV01 P0.03: el plano confirmado DEBE viajar en el registro (la UI ya lo exige; esto es el cinturón).
+ if(!S.planeOk){alert('Confirma el plano de la toma (vista lateral / plano sagital) antes de capturar.');return;}
+ let record;try{record=CORE.provenance({image:{width:S.image.width,height:S.image.height},points:S.points,movement:S.movement,side:S.side,protocol:S.protocol,source:S.source,frameId:S.frameId,mediaTime:S.mediaTime,manualReviewed:S.anatomyOk,therapistConfirmation:true,detector:S.detectorOriginal,maxConfirmed:S.maxOk,directionConfirmed:S.directionOk,planeConfirmed:S.planeOk});}catch(e){alert('No es posible capturar: '+e.message);return;}
  const shot=exportCanvas(1),thumb=shot.toDataURL('image/png');const id=`M${S.records.length+1}_${Date.now()}`;S.records.push({id,record,thumb});drawRecords();
  // El host recibe una propuesta REVISADA, no se guarda automaticamente en ningún expediente.
  // Same-origin, sin '*' ni conexiones externas. La integración requiere confirmación explícita.
  // [Integración Sinergia] El registro que viaja al host lleva TAMBIÉN la imagen anotada (evidencePng),
  // generada del MISMO registro de puntos y la MISMA imagen (exportCanvas de esta captura) — §8 de la
  // orden V4: foto, valor y datos que llegan al expediente salen del mismo registro.
- try{if(window.parent!==window && /^https?:$/.test(window.location.protocol))
-     window.parent.postMessage({type:'SINERGIA_V4_REVIEWED_MEASUREMENT',record:{...structuredClone(record),evidencePng:thumb}},window.location.origin);
- }catch(_bridge){}
+ // REV01 P0.03: el mensaje al host lleva el NONCE de sesión que el host puso en la URL del iframe
+ // (?v4nonce=…). El host descarta mensajes sin su nonce — un tercero en el mismo origen no puede inyectar.
+ try{if(window.parent!==window && /^https?:$/.test(window.location.protocol)){
+     const _nonce=new URLSearchParams(window.location.search).get('v4nonce')||null;
+     window.parent.postMessage({type:'SINERGIA_V4_REVIEWED_MEASUREMENT',nonce:_nonce,record:{...structuredClone(record),evidencePng:thumb}},window.location.origin);
+ }}catch(_bridge){}
  $('capture').textContent='Medición capturada ✓';setTimeout(()=>$('capture').textContent='Capturar medición revisada',1600);}
 $('capture').onclick=capture;
 function drawRecords(){const el=$('records');if(!S.records.length){el.innerHTML='<p class="empty-records">Las mediciones confirmadas se mostrarán aquí, con su imagen y trazabilidad.</p>';return;}el.innerHTML='';S.records.forEach(({id,record,thumb})=>{const item=document.createElement('article');item.className='record';const info=record.selection;item.innerHTML=`<img alt="Medición anotada" src="${thumb}"><div class="record-body"><div class="record-top"><div class="record-big">${record.calculation.degreeDisplay.toFixed(1)}°</div><div class="record-small">${info.side}</div></div><div class="record-name">${info.movement.replaceAll('-',' ')}</div><p class="record-small">${record.clinicalStatement}<br>${info.protocol} · revisión manual</p><button type="button">Eliminar medición</button></div>`;item.querySelector('button').onclick=()=>{S.records=S.records.filter(r=>r.id!==id);drawRecords();};el.appendChild(item);});}

@@ -5526,6 +5526,16 @@
       return {ok:false,reason:'REGISTRO_INCOMPLETO_O_NO_REVISADO'};
     var w=Number(rec.image.width), h=Number(rec.image.height);
     if(!(w>0 && h>0 && Number.isFinite(w) && Number.isFinite(h))) return {ok:false,reason:'DIMENSIONES_INVALIDAS'};
+    if(w>12000 || h>12000 || w<16 || h<16) return {ok:false,reason:'DIMENSIONES_FUERA_DE_LIMITE'};   // REV01 P0.03
+    // REV01 P0.03: motor conocido + requisito de PLANO por versión. El motor 4.1+ emite y exige la
+    // confirmación de plano (evidence.planeConfirmed); los registros legados 4.0.x se siguen LEYENDO
+    // (compat) pero quedan etiquetados "plano no confirmado" en la traza, nunca como verificados.
+    if(typeof rec.engine!=='string' || !/^sinergia-fotogonio-\d+\.\d+/.test(rec.engine))
+      return {ok:false,reason:'MOTOR_DESCONOCIDO'};
+    var _vm=/^sinergia-fotogonio-(\d+)\.(\d+)/.exec(rec.engine);
+    var _motorConPlano=(Number(_vm[1])>4) || (Number(_vm[1])===4 && Number(_vm[2])>=1);
+    if(_motorConPlano && !(rec.evidence && rec.evidence.planeConfirmed===true))
+      return {ok:false,reason:'PLANO_NO_CONFIRMADO'};
     var p=rec.calculation.pointsPx, ks=['A','B','C'];
     for(var i=0;i<3;i++){
       var q=p[ks[i]];
@@ -5677,6 +5687,7 @@
         fuenteV4:(rec.source||null),
         pxPts:(rec.calculation.pointsPx ? { a:rec.calculation.pointsPx.A, v:rec.calculation.pointsPx.B, c:rec.calculation.pointsPx.C, modo:'v4-manual' } : null),
         protocolo:(rec.selection.protocol||null), revision:'manual', anatomiaConfirmada:true,
+        plano:'sagital-2d', planoConfirmado:!!(rec.evidence && rec.evidence.planeConfirmed),   // REV01 P0.03: falso = registro legado 4.0.x, etiquetar como no verificado
         dirAnatomica:(rec.evidence && rec.evidence.directionConfirmed)?'confirmada-visual':'porConfirmar',
         extremoRango:(maxOk?'confirmado':'sin confirmar'), warningsV4:(rec.calculation.warnings||[]),
         deteccionOriginal:((rec.evidence && rec.evidence.detectorOriginal)||null),

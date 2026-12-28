@@ -10,7 +10,7 @@
 })(typeof window!=='undefined'?window:globalThis,function(){
  'use strict';
  const EPS=1e-8, RAD=180/Math.PI;
- const MODEL='sinergia-fotogonio-4.0.0';
+ const MODEL='sinergia-fotogonio-4.1.0';   // REV01 P0.03: 4.1+ emite y EXIGE confirmación de plano en el registro (el host la verifica por versión; 4.0.x legado se sigue leyendo)
  const isPoint=(p)=>!!p && Number.isFinite(p.x) && Number.isFinite(p.y);
  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
@@ -112,8 +112,8 @@
  }
  function provenance(input){
    const {image,points,movement,side,protocol,source='image',frameId=null,mediaTime=null,
-    detector=null,manualReviewed=false,therapistConfirmation=false,maxConfirmed=false,directionConfirmed=false}=input;
-   const parsed=assess(points,image,{movement,manualReviewed,auto:!!detector,maxConfirmed,directionConfirmed});
+    detector=null,manualReviewed=false,therapistConfirmation=false,maxConfirmed=false,directionConfirmed=false,planeConfirmed}=input;
+   const parsed=assess(points,image,{movement,manualReviewed,auto:!!detector,maxConfirmed,directionConfirmed,planeConfirmed});
    if(!parsed.ok) throw new Error(parsed.reason);
    if(!manualReviewed)throw new Error('REVIEW_REQUIRED');
    if(!protocol)throw new Error('PROTOCOL_REQUIRED');
@@ -121,10 +121,11 @@
    if(!interp)throw new Error('MOVEMENT_DIRECTION_UNCONFIRMED');
    return {engine:MODEL,createdAt:new Date().toISOString(),source,frameId,mediaTime,
      image:{width:image.width,height:image.height},selection:{movement,side,protocol},
+     plane:{name:'sagital-2d',confirmed:planeConfirmed===true},   // REV01 P0.03: el plano viaja en el registro, verificable por el host
      calculation:{degreeRaw:parsed.angle,degreeDisplay:Math.round(parsed.angle*10)/10,formula:'atan2(abs(cross),dot)',
        pointsPx:parsed.vertices,warnings:parsed.warnings,quality:parsed.quality},
      evidence:{maxConfirmed:!!maxConfirmed,directionConfirmed:!!directionConfirmed,manualReviewed:!!manualReviewed,
-       therapistConfirmation:!!therapistConfirmation,detectorOriginal:detector},
+       therapistConfirmation:!!therapistConfirmation,planeConfirmed:planeConfirmed===true,detectorOriginal:detector},
      status:'FOTOGONIOMETRIA_2D_REVISADA_NO_VALIDADA_CON_GONIOMETRO',
      clinicalStatement:maxConfirmed?'Tope referido/confirmado por profesional':'Posición fotografiada; no demuestra rango máximo'};
  }
