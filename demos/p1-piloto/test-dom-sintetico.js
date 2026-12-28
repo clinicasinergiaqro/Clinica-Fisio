@@ -6,7 +6,7 @@ const html=new E('html'),body=new E('body');html.append(body);
 for(const id of ['main','routes','context','clinical','plan','foot','theme','modal','modalTitle','modalBody']){const x=new E('div');x.id=id;body.append(x)}
 function find(n,id){if(n.id===id)return n;for(const child of n.children){const x=find(child,id);if(x)return x}}
 const doc={body,createElement:t=>new E(t),getElementById:id=>find(html,id),addEventListener(){}};
-const s={document:doc,console,confirm:()=>true,crypto:require('node:crypto').webcrypto,TextEncoder,Uint8Array};s.window=s;s.globalThis=s;vm.createContext(s);for(const fn of ['catalogo-p1.js','motor-p1.js','app-p1.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+fn,'utf8'),s);
+const s={document:doc,console,confirm:()=>true,crypto:require('node:crypto').webcrypto,TextEncoder,Uint8Array};s.window=s;s.globalThis=s;vm.createContext(s);for(const fn of ['catalogo-p1.js','motor-p1.js','seguimiento-p1.js','app-p1.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+fn,'utf8'),s);
 const $=id=>doc.getElementById(id),select=(id,v)=>{$(id).value=v;$(id).fire('change')},input=(id,v)=>{$(id).value=v;$(id).fire('input')};
 (async()=>{for(let i=0;i<50&&!$('routes').children.length;i++)await new Promise(r=>setTimeout(r,10));ck($('routes').children.length===6,'routes rendered');
 for(const r of s.P1_CATALOGO.routes){$('route-'+r.id).click();ck($('phase').value==='',r.id);$('create').click();ck($('errors').textContent.includes('No se puede continuar'),'context rejected');

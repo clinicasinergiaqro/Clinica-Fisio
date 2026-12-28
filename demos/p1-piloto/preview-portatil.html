@@ -3,9 +3,12 @@
 :root{color-scheme:light;--bg:#f3f6f8;--paper:#fff;--ink:#142b38;--muted:#526a77;--line:#d9e3e8;--accent:#136c69;--tint:#e9f6f3;--amber:#825a20;--warn:#fff4dc;--red:#a23131;--redbg:#fff0ef;--shadow:0 2px 12px #203d4e09}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}body[data-theme=dark]{color-scheme:dark;--bg:#131f27;--paper:#1c2b35;--ink:#edf6f8;--muted:#b0c4cc;--line:#354953;--accent:#7adbd2;--tint:#1b3e3f;--amber:#f1cc84;--warn:#382f21;--red:#ffb7b2;--redbg:#3e292b;--shadow:none}header{background:var(--paper);border-bottom:1px solid var(--line);padding:18px 28px;display:flex;align-items:center;justify-content:space-between;gap:12px}small,.subtle{color:var(--muted)}.brand{display:flex;gap:13px;align-items:center}.mark{width:42px;height:42px;border-radius:12px;background:#136c69;color:white;display:grid;place-items:center;font-size:22px;font-weight:700;letter-spacing:-2px}h1{font-size:19px;margin:0;letter-spacing:-.4px}h2{font-size:18px;line-height:1.3;margin:0 0 8px}h3{font-size:15px;margin:0 0 8px}h4{font-size:14px;margin:0 0 6px}p{margin:6px 0 12px}button,input,select,textarea{font:inherit;color:inherit}button{padding:10px 13px;border:1px solid var(--line);border-radius:9px;background:var(--paper);cursor:pointer;line-height:1.25;font-weight:600;min-height:40px}button:disabled{opacity:.55;cursor:not-allowed}button.primary{background:#136c69;border-color:#136c69;color:white}button.danger{color:var(--red)}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}input,select,textarea{display:block;width:100%;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}textarea{resize:vertical;min-height:68px}label{display:block;font-size:13px;font-weight:650}label+label{margin-top:8px}label>span{display:block;margin-bottom:4px}.banner{margin:18px auto 0;max-width:1600px;padding:0 24px}.notice{padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--warn);color:var(--amber)}.dangerbox{background:var(--redbg);color:var(--red);border-color:var(--red)}.okbox{background:var(--tint);color:var(--accent)}.workspace{display:grid;grid-template-columns:minmax(235px,.76fr) minmax(0,1.65fr) minmax(270px,1fr);gap:16px;max-width:1600px;margin:auto;padding:16px 24px 24px;align-items:start}.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px;min-width:0}.route{display:block;width:100%;text-align:left;margin:6px 0;white-space:normal}.route[aria-pressed=true]{background:var(--tint);border-color:var(--accent);color:var(--accent)}.route small{display:block;font-weight:400;line-height:1.3;margin-top:4px}.divider{height:1px;background:var(--line);margin:16px 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two label+label{margin:0}.buttons{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.wide{width:100%}.pill{background:var(--tint);color:var(--accent);display:inline-block;font-weight:650;border-radius:8px;padding:4px 8px;margin:2px 3px 2px 0;font-size:12px}.mutepill{background:var(--bg);color:var(--muted)}.phase-title{font-size:20px;margin:4px 0 12px}.muted{color:var(--muted)}details{border-top:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}summary{cursor:pointer;font-weight:650}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.55 system-ui,sans-serif;color:var(--muted);margin:9px 0 2px}.group{color:var(--muted);font-size:12px;font-weight:700;margin:16px 0 5px}.exercise{padding:12px;border:1px solid var(--line);border-radius:11px;margin:8px 0;overflow-wrap:anywhere}.exercise p{font-size:13px;margin:4px 0 7px}.exercise .buttons{margin-top:10px}.status{display:inline-block;font-size:12px;font-weight:650;color:var(--accent);background:var(--tint);padding:4px 9px;border-radius:6px;margin-bottom:8px}.count{color:var(--muted);font-size:12px}.sticky{position:sticky;top:12px}.placeholder{color:var(--muted);padding:14px 0}.formgrid{display:grid;gap:8px}#errors{margin:10px 0}.errorlist{padding-left:19px;margin:4px 0}.check{display:flex;align-items:flex-start;gap:8px;font-weight:500}.check input{width:20px;height:20px;flex:none;margin:0}.modal{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:99;padding:14px}.modal[hidden]{display:none}.dialog{max-width:580px;width:100%;max-height:90dvh;overflow:auto;background:var(--paper);padding:20px;border-radius:15px;border:1px solid var(--line)}.dialog h2{margin-bottom:12px}.dialog .buttons{margin-top:14px}.footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 24px 24px}.route-list{margin:8px 0}.sourcehead{font-weight:600;color:var(--muted);font-size:12px;margin:8px 0}.scope{font-weight:600;color:var(--ink)}
 @media(max-width:1100px){.workspace{grid-template-columns:minmax(220px, .7fr) minmax(0,1.6fr)}.sticky{position:static;grid-column:2}.workspace>aside:first-child{grid-row:span 2}}
 @media(max-width:700px){header{padding:12px 14px}h1{font-size:16px}.mark{width:36px;height:36px}.banner{padding:0 12px;margin-top:12px}.workspace{display:flex;flex-direction:column;padding:12px;gap:12px}.panel{width:100%;padding:13px}.route-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}.route{margin:0;font-size:12px;padding:9px;min-height:62px}.route small{font-size:10px}.two{grid-template-columns:1fr}.sticky{position:static}.phase-title{font-size:18px}.dialog{padding:14px}.banner .notice{font-size:12px}}
+/* Seguimiento por fase, sin porcentaje de recuperación. */
+.phase-tracker{margin:14px 0 16px;padding:13px;border:1px solid var(--line);background:var(--bg);border-radius:12px;min-width:0}.phase-location{font-size:12px;font-weight:750;color:var(--accent);margin-top:10px}.phase-current-name{font-size:16px;font-weight:700;margin:4px 0 12px}.phase-track-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}.phase-step{display:flex;flex-direction:column;gap:4px;text-align:left;padding:9px;min-width:0;overflow-wrap:anywhere;align-items:flex-start;line-height:1.35}.phase-step[aria-current=step]{background:var(--tint);border:2px solid var(--accent);color:var(--ink)}.phase-step:disabled{opacity:1;cursor:default}.phase-num{font-size:11px;color:var(--muted)}.phase-step-name{font-size:12px}.phase-step-status{font-size:11px;color:var(--muted);font-weight:500}.phase-step[aria-current=step] .phase-step-status{color:var(--accent);font-weight:700}.phase-next{margin:10px 0;padding:11px;border-left:3px solid var(--accent);background:var(--paper);border-radius:6px;overflow-wrap:anywhere}.phase-next p{margin:4px 0}.phase-criteria{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:12px;margin-top:10px;overflow-wrap:anywhere}.phase-literal{font-size:13px;white-space:pre-wrap}.phase-criteria label{margin-top:8px}.phase-criteria button{margin-top:10px}.phase-criteria #track-result{margin-top:8px}.phase-criteria #track-result:empty{display:none}.phase-quick{margin:12px auto 0;max-width:1552px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 16px;min-width:0}.phase-quick[hidden]{display:none}.phase-quick-inner{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}.phase-quick-route{font-size:12px;color:var(--accent);font-weight:700}.phase-quick button{flex-shrink:0}.phase-quick-inner strong{font-size:15px}@media(max-width:1600px){.phase-quick{margin-left:24px;margin-right:24px}}@media(max-width:700px){.phase-quick{margin-left:12px;margin-right:12px;padding:10px}.phase-quick-inner strong{font-size:13px}.phase-quick button{font-size:12px}}@media(max-width:700px){.phase-tracker{padding:10px}.phase-step{padding:8px}.phase-step-name{font-size:11px}.phase-criteria{padding:10px}}
 </style></head><body>
 <header><div class="brand"><span class="mark" aria-hidden="true">S+</span><div><h1>Clínica Sinergia</h1><small>Rehabilitación · MASTER SENIOR / P-1</small></div></div><button id="theme" type="button" aria-label="Cambiar tema">Oscuro</button></header>
 <div class="banner"><div class="notice"><strong>Entorno de prueba · solo casos ficticios.</strong> Menús de la biblioteca original, no prescripción ni ratificación clínica. Sin guardar, enviar, exportar ni generar rutina.</div></div>
+<div id="phase-quick" class="phase-quick" hidden aria-label="Estado de la fase seleccionada"></div>
 <main class="workspace" id="main">
 <aside class="panel"><h2>Ruta clínica</h2><p class="subtle">Selecciona el procedimiento o diagnóstico confirmado.</p><div id="routes" class="route-list"></div><div class="divider"></div><div id="context"><p class="placeholder">Elige una ruta para ingresar datos del caso sintético.</p></div></aside>
 <section class="panel" aria-label="Biblioteca de rehabilitación"><div id="clinical"><h2>Biblioteca por fase</h2><p class="placeholder">La semana es orientativa. La fase se confirma por criterios, no por fecha.</p></div></section>
@@ -154,9 +157,61 @@ return Object.freeze({BASE,BLOB,CATALOG_SHA,verifyIntegrity,deepFreeze,expected,
 });
 
 </script><script>
+/* P-1 mapa de fases / reevaluación sintética. No prescripción ni avance automático. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.P1Seguimiento=api;})(globalThis,function(){
+'use strict';
+const states=['no_evaluado','parcial','no_cumple','consignado'];
+const checks=['no_evaluado','compatible','incompatible'];
+const alarms=['no_evaluado','no','si'];
+const str=x=>typeof x==='string'?x.trim():'';
+const noteOK=x=>str(x).length>=8&&str(x).length<=600&&!/^(pendiente|no evaluado|no aplica|sin datos|desconocido|por confirmar|n\/a)$/i.test(str(x));
+function timeline(cat,routeId,phaseId,draft){
+ const route=cat?.routes?.find(r=>r.id===routeId);
+ if(!route)return {ok:false,phases:[],current:null,next:null};
+ const index=route.phases.findIndex(p=>p.id===phaseId);
+ const phase=route.phases[index]||null;
+ const blocked=!!phase&&draft?.status==='BLOQUEADO'&&['ALARMA','RESTRICCIONES_CONFLICTIVAS'].includes(draft.safetyHold?.reason)&&draft.routeId===routeId&&draft.phaseId===phaseId;
+ const recorded=!!phase&&draft?.status==='BORRADOR'&&draft.synthetic===true&&draft.routeId===routeId&&draft.phaseId===phaseId&&draft.context?.phaseConfirmed==='si'&&draft.source?.sha256===route.source.sha256&&draft.sourcePhase?.sha256===phase.source.sha256;
+ return {ok:true,routeId,position:index<0?null:index+1,total:route.phases.length,current:phase,recorded,blocked,next:index>=0?route.phases[index+1]||null:null,phases:route.phases.map((p,i)=>({id:p.id,name:p.name,position:i+1,status:index<0?'no_evaluada':i===index?(blocked?'bloqueada_reevaluacion':recorded?'registrada_simulacion':'en_consulta'):i<index?'anterior_sin_constancia':'posterior_no_evaluada'}))};
+}
+function snapshot(cat,draft,m){
+ if(!draft?.synthetic||draft.status!=='BORRADOR'||!Array.isArray(draft.items)||!m||typeof m.validateContext!=='function')return null;
+ const v=m.validateContext(cat,draft.context);
+ if(v.errors.length||draft.routeId!==v.route.id||draft.phaseId!==v.phase.id||draft.source?.sha256!==v.route.source.sha256||draft.sourcePhase?.sha256!==v.phase.source.sha256)return null;
+ return JSON.stringify([cat.sourceBlob,cat.baselineCommit,cat.schema,v.route.id,v.phase.id,v.phase.advance.sha256,draft.context,draft.items]);
+}
+function evaluate(cat,draft,m,record){
+ const key=snapshot(cat,draft,m);if(!key)return {ok:false,status:'BLOQUEADO',message:'Confirma primero un contexto clínico ficticio válido.'};
+ const status=record?.criteria, restrictions=record?.restrictions,response=record?.response, alarm=record?.alarm;
+ if(!states.includes(status)||!checks.includes(restrictions)||!checks.includes(response)||!alarms.includes(alarm))return {ok:false,status:'BLOQUEADO',message:'Selecciona estados explícitos; no se infieren datos.'};
+ // A reported alarm is visible even if the note has not been completed.
+ if(alarm==='si')return {ok:true,key,status:'ALARMA',message:'No progresar. Revisar las banderas rojas y la actuación/derivación de la ruta. Registro exclusivamente ficticio.',evidence:str(record.evidence),record:{criteria:status,restrictions,response,alarm,evidence:str(record.evidence)}};
+ if(!noteOK(record.evidence))return {ok:false,status:'BLOQUEADO',message:'Describe la evidencia ficticia observada; no basta una casilla o una fecha.'};
+ let outcome='NO_EVALUADO',message='Faltan datos evaluados. Mantener sin cambio de fase y reevaluar.';
+ if(alarm==='no'&&restrictions!=='no_evaluado'&&response!=='no_evaluado'&&status!=='no_evaluado'){
+  if(restrictions==='incompatible'||response==='incompatible'||status==='no_cumple'||status==='parcial'){
+   outcome='MANTENER_REEVALUAR';message='No progresar por calendario. Reevaluar criterios, respuesta y restricciones antes de considerar un cambio.';
+  }else if(status==='consignado'&&restrictions==='compatible'&&response==='compatible'){
+   const t=timeline(cat,draft.routeId,draft.phaseId,draft);
+   outcome=t.next?'CONSIDERAR_REEVALUACION_SIGUIENTE':'CONSIDERAR_REVISION_CIERRE';
+   message=t.next?'Criterios de salida consignados en simulación. Considerar reevaluar la siguiente fase; no significa permiso ni cambio automático.':'Criterios de salida consignados en simulación. Considerar revisión individual de cierre; no equivale a alta.';
+  }
+ }
+ return {ok:true,key,status:outcome,message,evidence:str(record.evidence),record:{criteria:status,restrictions,response,alarm,evidence:str(record.evidence)}};
+}
+function holdDraft(cat,draft,m,reason){
+ if(!snapshot(cat,draft,m)||!['ALARMA','RESTRICCIONES_CONFLICTIVAS'].includes(reason))return {ok:false};
+ return {ok:true,draft:{...draft,status:'BLOQUEADO',reviewed:false,reviewFingerprint:null,safetyHold:{reason,synthetic:true}}};
+}
+function holdMessage(reason){return reason==='ALARMA'?'Alarma reportada en la reevaluación ficticia. Borrador bloqueado; revisar seguridad y actuación/derivación de la ruta.':'Conflicto en restricciones vigentes. Borrador bloqueado hasta una nueva valoración documentada.'}
+function isCurrent(cat,draft,m,assessment){const key=snapshot(cat,draft,m);return !!key&&assessment?.ok===true&&assessment.key===key;}
+return Object.freeze({timeline,snapshot,evaluate,isCurrent,holdDraft,holdMessage});
+});
+
+</script><script>
 'use strict';
 (function(){
- const cat=window.P1_CATALOGO, M=window.P1Motor;
+ const cat=window.P1_CATALOGO, M=window.P1Motor, T=window.P1Seguimiento;
  const $=id=>document.getElementById(id);
  const el=(tag,txt,cls)=>{const n=document.createElement(tag); if(txt!==null&&txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n};
  const put=(parent,...nodes)=>{parent.append(...nodes);return parent};
@@ -169,9 +224,10 @@ return Object.freeze({BASE,BLOB,CATALOG_SHA,verifyIntegrity,deepFreeze,expected,
  const field=(id,label,v,change,kind='text',disabled=false)=>{const lab=el('label');const f=el(kind==='area'?'textarea':'input');f.id=id;if(kind!=='area')f.type=kind;f.maxLength=600;f.disabled=disabled;f.value=v||'';f.addEventListener('input',()=>change(f.value));return put(lab,el('span',label),f)};
  const yesNo=[['','Seleccionar…'],['si','Sí, confirmado'],['no','No'],['unknown','No evaluado / desconocido']];
  const blank=[['','Seleccionar…']];
- let r=null,p=null,c={},draft=null,query='',modalReturn=null;
+ let r=null,p=null,c={},draft=null,query='',modalReturn=null,assessment=null;
+ function pickPhase(v){if(draft)return;p=r.phases.find(x=>x.id===v)||null;c.phaseId=v;c.phaseConfirmed='';c.criteriaEvidence='';c.sourceAcknowledged='';assessment=null;query='';render()}
  const newC=(route)=>({synthetic:true,routeId:route.id,phaseId:''});
- function renderRoutes(){const n=$('routes');clear(n);for(const x of cat.routes){const b=btn(x.label,()=>{if(draft)return;r=x;p=null;c=newC(r);query='';render();},'route','route-'+x.id);b.disabled=!!draft;b.setAttribute('aria-pressed',String(r?.id===x.id));if(x.id.includes('menisco'))b.append(el('small',x.scope));n.append(b);}}
+ function renderRoutes(){const n=$('routes');clear(n);for(const x of cat.routes){const b=btn(x.label,()=>{if(draft)return;r=x;p=null;c=newC(r);assessment=null;query='';render();},'route','route-'+x.id);b.disabled=!!draft;b.setAttribute('aria-pressed',String(r?.id===x.id));if(x.id.includes('menisco'))b.append(el('small',x.scope));n.append(b);}}
  function write(key,v){c[key]=v;const e=$('errors');if(e)clear(e);}
  function selector(key,label,values){return choose('ctx-'+key,label,[...blank,...values],c[key],v=>write(key,v),!!draft);}
  function answer(key,label){return choose('ctx-'+key,label,yesNo,c[key],v=>write(key,v),!!draft)}
@@ -179,7 +235,7 @@ return Object.freeze({BASE,BLOB,CATALOG_SHA,verifyIntegrity,deepFreeze,expected,
  function demo(){if(!p)return;const x={synthetic:true,routeId:r.id,phaseId:p.id,caseId:'DEMO-01',side:'derecha',adult:'si',scopeConfirmed:'si',redFlags:'no',conflicting:'no',restrictionsConfirmed:'si',restrictions:'SIMULACIÓN: restricciones documentadas; respetar límites y órdenes de la fase ficticia.',phaseConfirmed:'si',criteriaEvidence:'SIMULACIÓN: criterios de entrada verificados manualmente para probar el flujo; no corresponde a una evaluación real.',sourceAcknowledged:'si',goal:'SIMULACIÓN: mejorar autonomía funcional respetando la fase.',surgeryDate:'2026-12-01',procedure:'SIMULACIÓN: '+r.scope,wound:'estable',loadOrder:'SIMULACIÓN: orden de carga de ejemplo documentada; no es una pauta clínica.',romOrder:'SIMULACIÓN: límites de ROM consignados en el caso ficticio.',braceOrder:'SIMULACIÓN: instrucciones de ayudas y órtesis consignadas.',approach:M.approaches[0],tissues:'SIMULACIÓN: tejidos, fijación y precauciones confirmados.',graft:M.grafts[0],graftDetails:'SIMULACIÓN: injerto y fijación confirmados.',pattern:M.patterns[0],meniscus:'medial',location:'SIMULACIÓN: localización documentada.',gtps:'compatible',irritability:'SIMULACIÓN: tolerancia al esfuerzo revisada.'};c=x;renderContext()}
  function renderContext(){const n=$('context');clear(n);if(!r){put(n,el('p','Elige una ruta.','placeholder'));return}
  put(n,el('h3','Datos y restricciones'),el('p',r.scope,'scope'));
- const phaseSelect=choose('phase','Fase confirmada por criterios',[...blank,...r.phases.map(x=>[x.id,x.name])],p?.id,v=>{p=r.phases.find(x=>x.id===v)||null;c.phaseId=v;c.phaseConfirmed='';c.criteriaEvidence='';c.sourceAcknowledged='';query='';render()},!!draft);put(n,phaseSelect);
+ const phaseSelect=choose('phase','Fase confirmada por criterios',[...blank,...r.phases.map(x=>[x.id,x.name])],p?.id,pickPhase,!!draft);put(n,phaseSelect);
  if(!draft){const db=btn('Cargar datos ficticios',demo,'wide','demo');db.disabled=!p;put(n,db,el('small','Atajo para probar la interfaz; no equivale a valoración clínica.'))}
  const fields=el('div',null,'formgrid');put(fields,selector('caseId','Caso sintético',M.demoCases),selector('side','Lateralidad',['derecha','izquierda']),answer('adult','Adulto elegible'),answer('scopeConfirmed','Variante exacta confirmada'),answer('redFlags','¿Señales de alarma presentes?'),answer('conflicting','¿Restricciones conflictivas?'),answer('restrictionsConfirmed','Restricciones documentadas'),input('restrictions','Restricciones / permisos'));
  if(r.approach==='quirurgico')put(fields,input('surgeryDate','Fecha de cirugía (solo referencia)','date'),input('procedure','Procedimiento según informe'),selector('wound','Herida y recuperación',[['estable','Compatible / estable'],['no','No compatible'],['unknown','No evaluada']]),input('loadOrder','Orden de carga'),input('romOrder','ROM sin carga y bajo carga'),input('braceOrder','Ayudas u órtesis'));
@@ -188,25 +244,73 @@ return Object.freeze({BASE,BLOB,CATALOG_SHA,verifyIntegrity,deepFreeze,expected,
  if(r.id.includes('menisco.')){if(r.id.includes('reparacion'))put(fields,selector('pattern','Patrón de reparación',M.patterns));put(fields,selector('meniscus','Menisco',['medial','lateral','ambos']),input('location','Localización y características'))}
  if(r.id==='rehab.gtps.conservador')put(fields,selector('gtps','Categoría GTPS',[['compatible','Conservadora compatible'],['no','No compatible'],['unknown','No aclarada']]),input('irritability','Irritabilidad y tolerancia'));
  put(fields,answer('phaseConfirmed','Criterios de entrada confirmados'),input('criteriaEvidence','Evidencia ficticia de criterios'),answer('sourceAcknowledged','Fuente y límites revisados'),input('goal','Objetivo funcional individual'));put(n,fields);
- if(draft){put(n,el('p','Contexto bloqueado para preservar el borrador.','subtle'),btn('Cambiar contexto / reiniciar',()=>{if(draft.items.length&&!window.confirm('Se descartará este borrador ficticio de la sesión. ¿Continuar?'))return;draft=null;render()},'wide','reset'))}
- else{put(n,el('div',null,'divider'),btn('Crear borrador desde biblioteca',()=>{const result=M.createDraft(cat,c);if(result.status==='BLOQUEADO'){errors($('errors'),result.reasons);return}draft=result;render();$('plan').scrollIntoView({block:'nearest'})},'primary wide','create'))}
+ if(draft){put(n,el('p','Contexto bloqueado para preservar el borrador.','subtle'),btn('Cambiar contexto / reiniciar',()=>{if((draft.items.length||assessment||draft.safetyHold)&&!window.confirm('Se descartará este borrador y su reevaluación ficticia de la sesión. ¿Continuar?'))return;if(draft.safetyHold){c.redFlags='unknown';c.conflicting='unknown';c.restrictionsConfirmed='unknown'}draft=null;assessment=null;c.phaseConfirmed='';c.criteriaEvidence='';c.sourceAcknowledged='';render()},'wide','reset'))}
+ else{put(n,el('div',null,'divider'),btn('Crear borrador desde biblioteca',()=>{const result=M.createDraft(cat,c);if(result.status==='BLOQUEADO'){errors($('errors'),result.reasons);return}draft=result;assessment=null;render();$('plan').scrollIntoView({block:'nearest'})},'primary wide','create'))}
  put(n,el('div'));n.lastChild.id='errors';n.lastChild.setAttribute('aria-live','polite');
  }
  function errors(parent,list){clear(parent);const box=el('div',null,'notice dangerbox');put(box,el('strong','No se puede continuar'));const ul=el('ul',null,'errorlist');for(const msg of list)put(ul,el('li',msg));put(box,ul);put(parent,box);}
+ function renderQuickPhase(){
+ const n=$('phase-quick');if(!n)return;clear(n);
+ if(!r){n.hidden=true;return}n.hidden=false;
+ const t=T.timeline(cat,r.id,p?.id,draft);
+ const block=el('div',null,'phase-quick-inner');
+ put(block,el('div',r.label,'phase-quick-route'),el('strong',t.current?'Fase '+t.position+' de '+t.total+' · '+(t.blocked?'Bloqueada por reevaluación':t.recorded?'Registrada (demo)':'En consulta'):'Fase por seleccionar'));
+ if(t.current)put(block,el('span',t.current.name,'subtle'));
+ put(n,block,btn('Ver trayecto',()=>$('phase-tracker')?.scrollIntoView({block:'start'}),'','quick-jump'));
+ }
+ function renderTracker(n){
+ const t=T.timeline(cat,r.id,p?.id,draft);
+ const wrap=el('section',null,'phase-tracker');wrap.id='phase-tracker';wrap.setAttribute('aria-label','Trayecto clínico de rehabilitación');
+ put(wrap,el('h3','Trayecto de rehabilitación'));
+ if(t.current){
+  put(wrap,el('div','Fase '+t.position+' de '+t.total+' · '+(t.blocked?'Bloqueada por reevaluación':t.recorded?'Registrada en simulación':'En consulta (no confirmada)'),'phase-location'),el('p',t.current.name,'phase-current-name'));
+ }else put(wrap,el('p','Selecciona una fase para consultar sus criterios.','subtle'));
+ const list=el('div',null,'phase-track-list');
+ for(const row of t.phases){
+  const active=row.id===p?.id;const labels={no_evaluada:'Sin evaluar',en_consulta:'En consulta',registrada_simulacion:'Fase registrada (demo)',bloqueada_reevaluacion:'Bloqueada · reevaluar',anterior_sin_constancia:'Anterior · sin constancia',posterior_no_evaluada:'Posterior · sin evaluar'};
+  const b=btn('',()=>pickPhase(row.id),'phase-step','track-'+row.id);b.disabled=!!draft;b.setAttribute('aria-pressed',String(active));if(active)b.setAttribute('aria-current','step');
+  put(b,el('span','Fase '+row.position,'phase-num'),el('strong',row.name,'phase-step-name'),el('span',labels[row.status],'phase-step-status'));put(list,b);
+ }
+ put(wrap,list,el('p','La posición en la biblioteca no es un porcentaje de recuperación; ninguna fase anterior se da por cumplida.','subtle'));
+ if(t.current){
+  const nxt=el('div',null,'phase-next');put(nxt,el('strong',t.next?'Siguiente fase en la biblioteca':'Última fase de la ruta'),el('p',t.next?t.next.name:'Revisión individual de criterios de salida.',null),el('small','No se cambia por fecha ni por casillas marcadas.'));put(wrap,nxt);
+  const adv=el('div',null,'phase-criteria');put(adv,el('h4',t.next?'Qué debe valorar antes de avanzar':'Qué debe valorar antes del cierre'));
+  // Literal completo: nunca se infiere un checklist de frases ambiguas.
+  put(adv,el('p',t.current.advance.text.replace(/\*\*/g,'').replace(/^- /,''),'phase-literal'),el('small','Fuente exacta · líneas '+t.current.advance.lineStart+'–'+t.current.advance.lineEnd));
+  if(draft?.safetyHold){
+   put(adv,el('div',T.holdMessage(draft.safetyHold.reason),'notice dangerbox'),el('p','No se habilitan ejercicios ni revisión del borrador. Reinicia el contexto ficticio para una nueva valoración.','subtle'));
+  }else if(draft){
+   if(!T.isCurrent(cat,draft,M,assessment))assessment=null;
+   const rec=assessment?.record||{criteria:'no_evaluado',restrictions:'no_evaluado',response:'no_evaluado',alarm:'no_evaluado',evidence:''};
+   const set=(k,v)=>{rec[k]=v;assessment=null;if((k==='alarm'&&v==='si')||(k==='restrictions'&&v==='incompatible')){const x=T.holdDraft(cat,draft,M,k==='alarm'?'ALARMA':'RESTRICCIONES_CONFLICTIVAS');if(x.ok){draft=x.draft;render();return}}const result=$('track-result');if(result){clear(result);put(result,el('p','Cambios pendientes de reevaluación simulada.','subtle'))}};
+   put(adv,choose('track-criteria','Criterios de salida',[['no_evaluado','No evaluados'],['parcial','Parciales'],['no_cumple','No se cumplen'],['consignado','Todos consignados por evaluador ficticio']],rec.criteria,v=>set('criteria',v)),
+     choose('track-response','Respuesta clínica documentada',[['no_evaluado','No evaluada'],['compatible','Compatible con los criterios de la fuente'],['incompatible','No compatible']],rec.response,v=>set('response',v)),
+     choose('track-restrictions','Restricciones vigentes / permisos',[['no_evaluado','No reevaluados'],['compatible','Compatibles según orden documentada'],['incompatible','Conflicto o permiso insuficiente']],rec.restrictions,v=>set('restrictions',v)),
+     choose('track-alarm','Señales de alarma en esta reevaluación',[['no_evaluado','No evaluadas'],['no','No reportadas tras evaluación ficticia'],['si','Presentes']],rec.alarm,v=>set('alarm',v)),
+     field('track-evidence','Evidencia ficticia y dato pendiente',rec.evidence,v=>set('evidence',v),'area'));
+   const result=el('div');result.id='track-result';result.setAttribute('aria-live','polite');
+   function showAssessment(x){clear(result);put(result,el('div',x.message,x.status==='ALARMA'||!x.ok?'notice dangerbox':x.status.startsWith('CONSIDERAR')?'notice okbox':'notice'))}
+   if(assessment)showAssessment(assessment);
+   put(adv,btn('Registrar reevaluación ficticia',()=>{const x=T.evaluate(cat,draft,M,rec);assessment=x.ok?x:null;showAssessment(x)},'wide','track-assess'),result,el('small','Solo memoria de esta sesión. No actualiza la fase, el expediente, el plan ni su revisión.'));
+  }else put(adv,el('p','Confirma los datos y crea un borrador ficticio para registrar la reevaluación.','subtle'));
+  put(wrap,adv);
+ }
+ put(n,wrap);
+ }
  function renderClinical(){const n=$('clinical');clear(n);if(!r){put(n,el('h2','Biblioteca por fase'),el('p','Selecciona una ruta y una fase. La semana no autoriza avanzar.','placeholder'));return}
- put(n,el('h2',r.label),el('p',r.scope,'subtle'));
+ put(n,el('h2',r.label),el('p',r.scope,'subtle'));renderTracker(n);
  const refs=el('details');put(refs,el('summary','Encuadre, seguridad y referencias de la ruta'));for(const x of r.reference)showRaw(refs,x.title,x.source);put(n,refs);
  if(!p){put(n,el('div','Elige explícitamente una fase. No se asigna automáticamente.','notice'));return}
- put(n,el('div',(draft?'CRITERIOS CONFIRMADOS EN SIMULACIÓN':'FASE SELECCIONADA · verificar criterios'),'sourcehead'),el('h3',p.name,'phase-title'),el('div','Restricciones de mayor protección y órdenes documentadas prevalecen; no usar el calendario como permiso.','notice'));
- showRaw(n,'Criterios de entrada / previo',p.prior);showRaw(n,'Todavía no · límites y precauciones',p.restrictions);showRaw(n,'Criterios para avanzar',p.advance);showRaw(n,'Texto original íntegro de la fase',p.source);
+ put(n,el('div',(draft?.safetyHold?'BORRADOR BLOQUEADO · reevaluación':draft?'CRITERIOS CONFIRMADOS EN SIMULACIÓN':'FASE SELECCIONADA · verificar criterios'),'sourcehead'),el('h3',p.name,'phase-title'),el('div','Restricciones de mayor protección y órdenes documentadas prevalecen; no usar el calendario como permiso.','notice'));
+ showRaw(n,'Criterios de entrada / previo',p.prior);showRaw(n,'Todavía no · límites y precauciones',p.restrictions);showRaw(n,'Texto original íntegro de la fase',p.source);
  put(n,el('div',null,'divider'),el('h3','Menú de la fase'),el('small','Seleccionar individualmente; no acumulativo ni automáticamente trasladable.'));
  const filter=el('input');filter.type='search';filter.id='filter';filter.placeholder='Buscar ejercicio o grupo';filter.setAttribute('aria-label','Buscar ejercicio');filter.value=query;
  const rows=el('div');rows.id='rowList';filter.addEventListener('input',()=>{query=filter.value;renderRows(rows)});put(n,filter,rows);renderRows(rows);}
  function doseChips(parent,dose){for(const d of dose)put(parent,el('span',d,'pill'));}
  function renderRows(n){clear(n);const normalized=query.toLocaleLowerCase();const rows=p.rows.filter(x=>(x.name+' '+x.group).toLocaleLowerCase().includes(normalized));put(n,el('p',rows.length+' elementos · '+rows.filter(x=>x.mode==='ejercicio_candidato').length+' candidatos con dosis de fuente','count'));let group='';
- for(const row of rows){if(group!==row.group){group=row.group;put(n,el('div',group,'group'))}const card=el('article',null,'exercise');put(card,el('h4',row.name),el('p',row.text.replace(/\*\*/g,'')));doseChips(card,row.dose);if(row.mode!=='ejercicio_candidato')put(card,el('p',row.reason,'subtle'));showRaw(card,'Fuente exacta',row.source);const added=draft?.items.some(x=>x.id===row.id);const chooseBtn=btn(added?'En borrador':'Seleccionar',()=>openModal(row),'wide',row.id);chooseBtn.disabled=!draft||added||row.mode!=='ejercicio_candidato';put(card,chooseBtn);put(n,card)}
+ for(const row of rows){if(group!==row.group){group=row.group;put(n,el('div',group,'group'))}const card=el('article',null,'exercise');put(card,el('h4',row.name),el('p',row.text.replace(/\*\*/g,'')));doseChips(card,row.dose);if(row.mode!=='ejercicio_candidato')put(card,el('p',row.reason,'subtle'));showRaw(card,'Fuente exacta',row.source);const added=draft?.items.some(x=>x.id===row.id);const chooseBtn=btn(added?'En borrador':'Seleccionar',()=>openModal(row),'wide',row.id);chooseBtn.disabled=!draft||draft.status!=='BORRADOR'||added||row.mode!=='ejercicio_candidato';put(card,chooseBtn);put(n,card)}
  }
- function openModal(row,item){modalReturn=document.activeElement;const n=$('modalBody');clear(n);$('modalTitle').textContent=(item?'Editar · ':'Seleccionar · ')+row.name;put(n,el('p','Dosis y texto originales; cualquier ajuste exige una justificación del fisioterapeuta ficticio.','subtle'));doseChips(n,row.dose);
+ function openModal(row,item){if(draft?.status!=='BORRADOR')return;modalReturn=document.activeElement;const n=$('modalBody');clear(n);$('modalTitle').textContent=(item?'Editar · ':'Seleccionar · ')+row.name;put(n,el('p','Dosis y texto originales; cualquier ajuste exige una justificación del fisioterapeuta ficticio.','subtle'));doseChips(n,row.dose);
  const current={id:row.id,compatible:item?.compatible||'',note:item?.note||'',setting:item?.setting||'',doseMode:item?.doseMode||'fuente',manualDose:item?.manualDose||'',changeReason:item?.changeReason||''};
  put(n,choose('item-compatible','¿Compatible con las restricciones del caso?',yesNo,current.compatible,v=>current.compatible=v),
  field('item-note','Motivo de selección / compatibilidad',current.note,v=>current.note=v,'area'),
@@ -218,15 +322,16 @@ return Object.freeze({BASE,BLOB,CATALOG_SHA,verifyIntegrity,deepFreeze,expected,
  function closeModal(){ $('modal').hidden=true;modalReturn?.focus();modalReturn=null;}
  document.addEventListener('keydown',e=>{if(!$('modal').hidden&&e.key==='Escape'){closeModal();return}if(!$('modal').hidden&&e.key==='Tab'){const nodes=[...$('modal').querySelectorAll('button, input, select, textarea')].filter(x=>!x.closest('[hidden]')&&!x.disabled);if(e.shiftKey&&document.activeElement===nodes[0]){e.preventDefault();nodes.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===nodes.at(-1)){e.preventDefault();nodes[0].focus()}}});
  function renderPlan(){const n=$('plan');clear(n);put(n,el('h2','Borrador editable'));if(!draft){put(n,el('p','Sin ejercicios seleccionados. Primero confirma los datos y crea el borrador.','placeholder'));return}
- const reviewed=M.isReviewed(draft);put(n,el('div',reviewed?'Revisión simulada · NO prescripción':'Borrador · requiere revisión','status'),el('p',r.label+' · '+draft.context.side),el('p',p.name,'subtle'),el('h3','Objetivo funcional'),el('p',draft.objective),el('div',null,'divider'),el('h3',draft.items.length+(draft.items.length===1?' ejercicio seleccionado':' ejercicios seleccionados')));
+ const held=!!draft.safetyHold;const reviewed=!held&&M.isReviewed(draft);put(n,el('div',held?'Bloqueado · reevaluar':reviewed?'Revisión simulada · NO prescripción':'Borrador · requiere revisión','status'),el('p',r.label+' · '+draft.context.side),el('p',p.name,'subtle'),el('h3','Objetivo funcional'),el('p',draft.objective),el('div',null,'divider'),el('h3',draft.items.length+(draft.items.length===1?' ejercicio seleccionado':' ejercicios seleccionados')));
+ if(held)put(n,el('div',T.holdMessage(draft.safetyHold.reason),'notice dangerbox'));
  if(!draft.items.length)put(n,el('p','No se seleccionó ningún ejercicio automáticamente.','placeholder'));
- for(const item of draft.items){const row=p.rows.find(x=>x.id===item.id);const card=el('article',null,'exercise');put(card,el('h4',row.name),el('small',item.setting==='no_asignado'?'Entorno no asignado':item.setting));if(item.doseMode==='fuente')doseChips(card,row.dose);else put(card,el('div','Ajuste manual: '+item.manualDose,'notice'),el('p',item.changeReason,'subtle'));put(card,el('p',item.note,'subtle'));showRaw(card,'Fuente original',row.source);put(card,put(el('div',null,'buttons'),btn('Editar',()=>openModal(row,item),'','edit-'+item.id),btn('Quitar',()=>{draft=M.removeItem(draft,item.id);renderPlan();renderClinical()},'danger','remove-'+item.id)));put(n,card)}
- const revBox=el('label',null,'check');const chk=el('input');chk.type='checkbox';chk.id='review-check';chk.checked=reviewed;chk.disabled=reviewed;put(revBox,chk,el('span','Confirmo revisión del caso ficticio completo.'));const err=el('div');err.id='review-errors';err.setAttribute('aria-live','polite');const rev=btn(reviewed?'Revisión simulada registrada':'Revisar borrador ficticio',()=>{const x=M.reviewMock(cat,draft,chk.checked);if(!x.ok){errors(err,x.reasons);return}draft=x.draft;renderPlan()},'primary wide','review');rev.disabled=reviewed;
+ for(const item of draft.items){const row=p.rows.find(x=>x.id===item.id);const card=el('article',null,'exercise');put(card,el('h4',row.name),el('small',item.setting==='no_asignado'?'Entorno no asignado':item.setting));if(item.doseMode==='fuente')doseChips(card,row.dose);else put(card,el('div','Ajuste manual: '+item.manualDose,'notice'),el('p',item.changeReason,'subtle'));put(card,el('p',item.note,'subtle'));showRaw(card,'Fuente original',row.source);if(!held)put(card,put(el('div',null,'buttons'),btn('Editar',()=>openModal(row,item),'','edit-'+item.id),btn('Quitar',()=>{draft=M.removeItem(draft,item.id);renderPlan();renderClinical()},'danger','remove-'+item.id)));put(n,card)}
+ const revBox=el('label',null,'check');const chk=el('input');chk.type='checkbox';chk.id='review-check';chk.checked=reviewed;chk.disabled=reviewed||held;put(revBox,chk,el('span','Confirmo revisión del caso ficticio completo.'));const err=el('div');err.id='review-errors';err.setAttribute('aria-live','polite');const rev=btn(reviewed?'Revisión simulada registrada':'Revisar borrador ficticio',()=>{const x=M.reviewMock(cat,draft,chk.checked);if(!x.ok){errors(err,x.reasons);return}draft=x.draft;renderPlan()},'primary wide','review');rev.disabled=reviewed||held;
  put(n,el('div',null,'divider'),revBox,rev,err,el('p','Cualquier edición invalida la revisión simulada. No se guarda al cerrar la página.','subtle'));const off=put(el('div',null,'buttons'),...['Guardar plan','Exportar / PDF','Enviar a rutina'].map(t=>{const b=btn(t,()=>M.disabledAction());b.disabled=true;return b}));put(n,off);
  }
- function render(){renderRoutes();renderContext();renderClinical();renderPlan()}
+ function render(){renderRoutes();renderContext();renderClinical();renderPlan();renderQuickPhase()}
  $('theme').addEventListener('click',()=>{document.body.dataset.theme=document.body.dataset.theme==='dark'?'light':'dark';$('theme').textContent=document.body.dataset.theme==='dark'?'Claro':'Oscuro'});
- async function boot(){try{const err=M.validateCatalog(cat);if(err.length)throw new Error(err.join('; '));if(!await M.verifyIntegrity(cat))throw new Error('No se pudo verificar la huella SHA-256 del catálogo.');M.deepFreeze(cat);render();$('foot').textContent='Fuente: biblioteca_rehab_ortopedia.md · '+cat.sourceBlob.slice(0,8)+' · Base '+cat.baselineCommit.slice(0,7)+' · sesión local sin almacenamiento';}catch(e){clear($('main'));put($('main'),el('div','Catálogo bloqueado: '+e.message,'notice dangerbox'))}}
+ async function boot(){try{if(!T)throw new Error('Componente de seguimiento no disponible.');const err=M.validateCatalog(cat);if(err.length)throw new Error(err.join('; '));if(!await M.verifyIntegrity(cat))throw new Error('No se pudo verificar la huella SHA-256 del catálogo.');M.deepFreeze(cat);render();$('foot').textContent='Fuente: biblioteca_rehab_ortopedia.md · '+cat.sourceBlob.slice(0,8)+' · Base '+cat.baselineCommit.slice(0,7)+' · sesión local sin almacenamiento';}catch(e){clear($('main'));put($('main'),el('div','Catálogo bloqueado: '+e.message,'notice dangerbox'))}}
  boot();
 })();
 
