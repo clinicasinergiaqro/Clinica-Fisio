@@ -143,7 +143,7 @@ function opAllowed(c){
 function safeBox(txt,alert,head){
   var s=el('div',null,'safety'+(alert?' alert':''));
   s.append(el('h3',head||'Antes de realizar · seguridad y límites'));
-  s.append(el('p',(txt&&String(txt).trim())?txt:'Ante señales de alarma o sospecha clínica, sigue la derivación indicada en la ficha; no provoques ni fuerces síntomas.'));
+  s.append(el('p',(txt&&String(txt).trim())?txt:'Aplicar criterio clínico y precauciones generales.'));
   card.append(s);return s;
 }
 function pendBanner(t){card.append(el('div','⏳ Pendiente de aprobación clínica — '+t,'pend'));}
@@ -191,7 +191,7 @@ function renderByState(c){
   // consulta_educativa / especializada / seguridad
   if(modo==='seguridad'){
     var s=safeBox(c.seguridad,true,'🛡️ Seguridad y derivación — primero');
-    s.append(el('p','Puerta de seguridad / tamiz: ante un hallazgo la acción es derivar, no provocar síntomas. '+((c.si_negativa_o_contraste&&c.si_negativa_o_contraste.trim())?c.si_negativa_o_contraste:'Un hallazgo ausente o no evaluable no descarta patología por sí solo.')));
+    s.append(el('p','Ante señales de alarma o sospecha clínica, sigue la derivación indicada en la ficha; no provoques ni fuerces síntomas. '+((c.si_negativa_o_contraste&&c.si_negativa_o_contraste.trim())?c.si_negativa_o_contraste:'Un hallazgo ausente o no evaluable no descarta patología por sí solo.')));
     qValora(c);
   }else if(modo==='especializada'){
     card.append(el('div','🎓 Maniobra especializada — requiere competencia y criterio de elegibilidad. Las instrucciones son solo para el rol clínico autorizado y una vez ratificada la ficha. No la realices por obligación de llenar un campo.','flag'));
