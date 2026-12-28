@@ -4487,7 +4487,9 @@
             if(!V.pend(im)) continue;
             V.revertir(im);   // normaliza el estado EXPLÍCITO de la variante (entradas REV01 de un solo estado): si el intento falla, queda declarada pendiente, nunca invisible
             var k=V.idbKey(im);
-            var d=null; try{ if(get && k) d=await get(k); }catch(_g){ d=null; }
+            var d=null, idbFallo=false;
+            try{ if(get && k) d=await get(k); }catch(_g){ d=null; idbFallo=true; }
+            if(idbFallo){ quedan++; continue; }   // ERROR de IndexedDB (transitorio/cuota): conservar y reintentar, nunca declarar perdida
             if(!d || String(d).indexOf('data:image/')!==0){
               if(im.dev && im.dev===_bioDevId()){ V.perdida(im,'La copia local ya no está disponible en el equipo de origen'); marcasError=true; }
               else { quedan++; im.nota='la copia local vive en el equipo donde se midió; se subirá desde ese equipo'; }
@@ -5866,7 +5868,7 @@
     try{ nonce=(typeof crypto!=='undefined' && crypto.randomUUID) ? crypto.randomUUID() : null; }catch(_n){}
     if(!nonce) nonce='v4n_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10);
     BIO._v4Apertura={ pid:String(p.id), nombre:String(p.name||p.id), nonce:nonce, ts:Date.now() };
-    _v4CargarWidget().then(function(){ window.SinergiaV4Bridge.open(V4_URL, nonce); })
+    return _v4CargarWidget().then(function(){ window.SinergiaV4Bridge.open(V4_URL, nonce); })
       .catch(function(){ toast('No se pudo abrir la herramienta V4 (sin conexión o versión sin V4)','error'); });
   }
   function _v4Descargar(nombre, href){ var a=document.createElement('a'); a.href=href; a.download=nombre; document.body.appendChild(a); a.click(); setTimeout(function(){ try{ a.remove(); }catch(_e){} },800); }
@@ -5920,10 +5922,12 @@
                nombre:((BIO._fuenteActual&&BIO._fuenteActual.nombre)||'Cuadro del medidor'),
                sourceId:((BIO._fuenteActual&&BIO._fuenteActual.sourceId)||null),
                tipoRom:(sel.tipoRom||null) };
-    _v4CargarWidget().then(function(){
-      BIO_v4Abrir();   // sella paciente + nonce de apertura y abre el instrumento
+    var pr=BIO_v4Abrir();   // sella paciente + nonce de apertura y ABRE el instrumento (devuelve su promesa)
+    if(!BIO._v4Apertura) return;   // sin paciente activo: BIO_v4Abrir ya avisó
+    if(pr && pr.then){ pr.then(function(){
+      // el send se ENCOLA en el widget hasta el onload del iframe; aquí el contenedor ya existe
       try{ window.SinergiaV4Bridge.send({ type:'SINERGIA_V4_LOAD_PROPOSAL', frameDataURL:dataURL, deteccion:det, meta:meta }); }catch(_s){}
-    }).catch(function(){ toast('No se pudo abrir la herramienta V4 (sin conexión o versión sin V4)','error'); });
+    }); }
   }
   // Recepción de una medición REVISADA en V4. Cola simple: cada captura del fisio en V4 llega aquí y
   // se muestra UNA pantalla de confirmación a la vez; nada se guarda sin tocar "Guardar al expediente".
@@ -6240,6 +6244,7 @@
     subirImagenesGonio:_subirImagenesGonio, evidenciaEstado:_bioEvidenciaEstado,
     evidenciaReintentar:BIO_evidenciaReintentar, dataURLaBlob:_bioDataURLaBlob,
     devId:_bioDevId, peorEstado:_bioPeorEstado, tokenROM:_gonioTokenROM,   // REV02
+    nuevaFuente:_bioNuevaFuente, v4Guardar:_v4Guardar, v4Recibir:_v4Recibir, v4Abrir:BIO_v4Abrir,   // REV02 (P1.01/P1.05/P0.01)
     // REV01 P1.05/P1.06: hooks de prueba de etiquetas y ROM granular no destructivo.
     gonioEtiquetasExtra:_gonioEtiquetasExtra, gonioLineaMedidaROM:_gonioLineaMedidaROM,
     gonioActualizarROMGranular:_gonioActualizarROMGranular,
