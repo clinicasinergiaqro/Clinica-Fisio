@@ -8,15 +8,12 @@
 # Reusa la autenticación WIF del entorno de pruebas (vars WIF_*_PRUEBAS); sin ellas se OMITE sin error.
 name: Preview REV02 medidor (canal de pruebas)
 
+# SOLO workflow_dispatch: la condición de atributo del WIF de pruebas hoy autoriza únicamente la rama
+# del entorno de pruebas, así que en esta rama el auth falla. Para activarlo: (a) ampliar en GCP la
+# condición del provider gh-provider para incluir refs/heads/claude/medidor-rev01-candidato, o
+# (b) copiar este archivo (aditivo) a la rama autorizada. Hasta entonces, el preview navegable es el
+# artifact privado de Carlos (él puede compartirlo con enlace desde la página del artifact).
 on:
-  push:
-    branches: [ claude/medidor-rev01-candidato ]
-    paths:
-      - 'preview-rev01/**'
-      - 'medidor-biomecanico.js'
-      - 'SINERGIA_V4_WIDGET.js'
-      - 'biomecanica-v4/**'
-      - '.github/workflows/preview-rev02-biomec.yml'
   workflow_dispatch: {}
 
 permissions:
