@@ -2113,12 +2113,36 @@
 
   // Sube el clip pendiente (cámara o archivo) a Storage. Devuelve el objeto video o null.
   // Compartido por ROM y sentadilla; si falla, la sesión se guarda igual (solo métricas).
+  // P1.07 (REV01): huella SHA-256 del ARCHIVO FUENTE — permite reanalizar el mismo video sin volver a
+  // subirlo (dedup por hash contra las sesiones ya guardadas del MISMO paciente) y deja trazable qué
+  // original respalda cada medición. El original NUNCA se recomprime ni se destruye (sube crudo).
+  async function _bioHashArchivo(src){
+    try{
+      if(!src || typeof src.arrayBuffer!=='function') return null;
+      var c=(typeof crypto!=='undefined'&&crypto&&crypto.subtle)?crypto:(typeof window!=='undefined'?window.crypto:null);
+      if(!c || !c.subtle) return null;
+      var buf=await src.arrayBuffer();
+      var dig=await c.subtle.digest('SHA-256', buf);
+      return Array.prototype.map.call(new Uint8Array(dig), function(b){ return ('0'+b.toString(16)).slice(-2); }).join('');
+    }catch(e){ return null; }
+  }
+  function _bioVideoExistente(p, hash){
+    if(!hash || !p || !Array.isArray(p.biomecanica)) return null;
+    for(var i=p.biomecanica.length-1;i>=0;i--){ var s=p.biomecanica[i];
+      if(s && !s.eliminado && s.video && s.video.url && s.video.hash===hash) return s.video; }
+    return null;
+  }
   async function _subirVideoSesion(p, meta, btn, pref){
     if(!(BIO.pendingVideo && typeof fbStorage!=='undefined' && fbStorage)) return null;
     try{
       var _src = BIO.pendingVideo.blob || BIO.pendingVideo.file;
       var _ext = BIO.pendingVideo.ext || 'webm';
       var _ts = Date.now();
+      // P1.07: mismo archivo ya subido a ESTE expediente → se REUTILIZA la referencia (sin re-subir ni duplicar).
+      var _hash = await _bioHashArchivo(_src);
+      var _prev = _bioVideoExistente(p, _hash);
+      if(_prev){ if(btn) btn.textContent='☁️ Video ya en el expediente (reutilizado)…';
+        return { url:_prev.url, fbPath:_prev.fbPath, mime:_prev.mime, tamanoBytes:_prev.tamanoBytes||0, fuente:meta.fuente, hash:_hash, reusado:true, estado:'sincronizada' }; }
       var _safe = (pref||'rom')+'_'+String(p.name||'paciente').replace(/[^\w]/g,'_')+'_'+_ts+'.'+_ext;
       var _path = 'clinica/sinergia/'+p.id+'/biomecanica/'+_ts+'_'+_safe;
       var _ref = fbStorage.ref(_path);
@@ -2129,7 +2153,7 @@
           function(err){ reject(err); },
           function(){ task.snapshot.ref.getDownloadURL().then(resolve).catch(reject); });
       });
-      return { url:_url, fbPath:_path, mime:BIO.pendingVideo.mime||('video/'+_ext), tamanoBytes:(_src&&_src.size)||0, fuente:meta.fuente };
+      return { url:_url, fbPath:_path, mime:BIO.pendingVideo.mime||('video/'+_ext), tamanoBytes:(_src&&_src.size)||0, fuente:meta.fuente, hash:_hash, estado:'sincronizada' };
     }catch(e){ console.warn('[BIO] subida de video falló:', e && e.message); toast('⚠️ El video no se pudo subir; se guardan las métricas','warning'); return null; }
   }
   // Persistencia común: push a p.biomecanica + historial + saveDB + cierre y re-render.
@@ -4821,12 +4845,21 @@
       _sinImagenAut=true;
     }
     var fuenteG = _fuenteDeTrazas(g);   // P1-7: derivada de las trazas por medida (camara/foto/video/mixta)
+    // P1.07 (REV01): el VIDEO FUENTE analizado se CONSERVA ligado a la sesión (antes video:null lo
+    // descartaba). Sube crudo (sin recomprimir) con huella SHA-256; si el MISMO archivo ya respalda otra
+    // sesión del expediente, se REUTILIZA la referencia (reanálisis sin duplicar originales). Los
+    // fotogramas↔medidas quedan asociados por traza.frameId/tSeg de cada medida.
+    var _vidG=null, _vidEstado=null;
+    if(BIO.pendingVideo && BIO.pendingVideo.file){
+      _vidG=await _subirVideoSesion(p, {fuente:fuenteG}, btn, 'gonio');
+      _vidEstado=_vidG?'sincronizada':'error-subida';
+    }
     var sesion={
       id:'bm_'+p.id+'_'+Date.now(), tipo:'goniometria', fuente:fuenteG,
       fecha:fechaHoy(), horaCreacion:horaAhora(), fechaHoraISO:new Date().toISOString(),
       terapeuta:usuarioActual(), convencion:'clinica', plano:'sagital',
       medidas:arr, hallazgos:_gonioHallazgos(arr), cita:GONIO_CITA,
-      calidad:{ nMedidas:arr.length }, imagenes:imagenes, video:null, reportePdf:null, eliminado:false
+      calidad:{ nMedidas:arr.length }, imagenes:imagenes, video:_vidG, videoEstado:_vidEstado, reportePdf:null, eliminado:false
     };
     if(_sinImagenAut) sesion.sinImagenAutorizada=true;                     // P0.02: rastro expreso
     sesion.evidenciaEstado=_bioEvidenciaEstado(sesion);                    // P0.02: estado explícito de la evidencia
@@ -4886,6 +4919,15 @@
       + _imgs.map(function(im){ return '<div style="display:inline-block"><a href="'+esc(im.url)+'" target="_blank" rel="noopener" style="text-decoration:none"><img src="'+esc(im.url)+'" alt="'+esc(im.etq||'')+'" style="width:96px;height:96px;object-fit:cover;border-radius:10px;border:1.5px solid var(--gray-200);display:block"><div style="font-size:10px;color:var(--gray-400);text-align:center;max-width:96px;margin-top:2px">'+esc(im.etq||'')+(im.grado!=null?(' '+Math.round(im.grado)+'°'):'')+'</div></a>'+(im.urlOrig?('<a href="'+esc(im.urlOrig)+'" target="_blank" rel="noopener" style="display:block;text-align:center;font-size:10px;color:var(--navy);max-width:96px">ver original</a>'):'')+'</div>'; }).join('')
       + '</div></div>') : '';
     imgHTML += evChip;   // P0.02
+    // P1.07: el video FUENTE de la goniometría queda accesible desde la tarjeta (o su fallo, declarado).
+    if(s.video && s.video.url){
+      imgHTML += '<div class="field-row"><div class="field-label">Video fuente</div><div class="field-value">'
+        + '<button data-url="'+esc(s.video.url)+'" onclick="window.open(this.dataset.url,\'_blank\')" style="background:var(--green);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer">▶️ Ver video analizado</button>'
+        + (s.video.reusado?' <span style="font-size:10px;color:var(--gray-400)">(mismo archivo de una sesión previa — sin duplicar)</span>':'')
+        + '</div></div>';
+    } else if(s.videoEstado==='error-subida'){
+      imgHTML += '<div class="field-row"><div class="field-label">Video fuente</div><div class="field-value" style="color:#B45309;font-weight:700">⚠️ El video analizado no se pudo subir (las métricas y sus cuadros quedaron registrados en la traza)</div></div>';
+    }
     var fuenteLbl = s.fuente==='foto' ? '📷 Foto' : (s.fuente==='video' ? '📁 Video' : (s.fuente==='mixta' ? '🔀 Mixta' : (s.fuente==='imagen' ? '📷 Imagen' : (s.fuente==='v4' ? 'Revisión V4 (manual)' : '📷 Cámara'))));   // P1-7: 'imagen' = sesiones viejas · 'v4' = puente de revisión manual
     var pdfBtn = (s.reportePdf && s.reportePdf.url)
       ? '<button data-url="'+esc(s.reportePdf.url)+'" onclick="window.open(this.dataset.url,\'_blank\')" style="background:var(--navy);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer">📄 Ver PDF</button>'
@@ -5872,6 +5914,8 @@
     // REV01 P1.05/P1.06: hooks de prueba de etiquetas y ROM granular no destructivo.
     gonioEtiquetasExtra:_gonioEtiquetasExtra, gonioLineaMedidaROM:_gonioLineaMedidaROM,
     gonioActualizarROMGranular:_gonioActualizarROMGranular,
+    // REV01 P1.07: hooks de prueba de conservación del archivo fuente (hash + dedup).
+    subirVideoSesion:_subirVideoSesion, hashArchivo:_bioHashArchivo, videoExistente:_bioVideoExistente,
     setSello:function(id,name){ _bioSello = id==null ? null : { id:String(id), name:String(name||id), en:new Date().toISOString() }; },
     getSello:function(){ return _bioSello; },
     persistirSesion:_persistirSesion,

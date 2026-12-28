@@ -268,6 +268,55 @@ const medida=(o={})=>({ key:'cod_flex',grupo:'Codo',mov:'Flexión',lado:'der',gr
       assert.match(out,/^Goniometría cámara 2D \[cod_flex:der\]/); assert.equal(out.split('\n').length,1);
     });
   }
+  // ───────────────────────────── P1.07 — archivo fuente conservado + reanálisis sin duplicar ─────────────────────────────
+  {
+    let puts=0;
+    const fbCount={ ref:(p)=>({ put:()=>{puts++;return { on:(ev,prog,err,done)=>setTimeout(done,0), snapshot:{ ref:{ getDownloadURL:()=>Promise.resolve('https://storage.fake/'+p) } } };} }) };
+    const pac={ id:'pA', name:'Ficticio A', biomecanica:[] };
+    const cx=mkCtx({ currentPatient:pac, fbStorage:fbCount });
+    cx.crypto=globalThis.crypto; cx.window.crypto=globalThis.crypto;
+    const T=cx.window.__BIO_TEST, BIO=cx.window.__BIO_FR.BIO;
+    const vid=new Blob(['video-sintetico-sin-phi-0123456789'],{type:'video/mp4'});
+    await chk('P1.07 huella SHA-256 estable del archivo fuente', async()=>{
+      const h1=await T.hashArchivo(vid), h2=await T.hashArchivo(new Blob(['video-sintetico-sin-phi-0123456789'],{type:'video/mp4'}));
+      const h3=await T.hashArchivo(new Blob(['OTRO contenido'],{type:'video/mp4'}));
+      assert.match(h1,/^[0-9a-f]{64}$/); assert.equal(h1,h2); assert.notEqual(h1,h3);
+    });
+    let v1;
+    await chk('P1.07 primera subida: sube el ORIGINAL crudo con hash y estado', async()=>{
+      BIO.pendingVideo={ file:vid, mime:'video/mp4', ext:'mp4' };
+      v1=await T.subirVideoSesion(pac,{fuente:'video'},null,'gonio');
+      assert.ok(v1 && v1.url && v1.hash); assert.equal(v1.estado,'sincronizada'); assert.equal(puts,1);
+    });
+    await chk('P1.07 REANÁLISIS del mismo archivo: reutiliza la referencia, NO duplica el original', async()=>{
+      pac.biomecanica.push({ id:'bm_prev', tipo:'goniometria', eliminado:false, video:v1 });
+      BIO.pendingVideo={ file:new Blob(['video-sintetico-sin-phi-0123456789'],{type:'video/mp4'}), mime:'video/mp4', ext:'mp4' };
+      const v2=await T.subirVideoSesion(pac,{fuente:'video'},null,'gonio');
+      assert.equal(v2.reusado,true); assert.equal(v2.fbPath,v1.fbPath); assert.equal(puts,1);   // cero subidas nuevas
+    });
+    await chk('P1.07 una sesión ELIMINADA no presta su video (dedup respeta tombstones)', async()=>{
+      pac.biomecanica[0].eliminado=true;
+      BIO.pendingVideo={ file:new Blob(['video-sintetico-sin-phi-0123456789'],{type:'video/mp4'}), mime:'video/mp4', ext:'mp4' };
+      const v3=await T.subirVideoSesion(pac,{fuente:'video'},null,'gonio');
+      assert.ok(!v3.reusado); assert.equal(puts,2);
+    });
+  }
+  {
+    // Fallo de subida del video → la sesión guarda las métricas con estado HONESTO 'error-subida' (nunca silencioso).
+    const pac={ id:'pA', name:'Ficticio A', biomecanica:[], valoracion:{rom:''} };
+    const cx=mkCtx({ currentPatient:pac, fbStorage:{ ref:()=>({ put:()=>({ on:(ev,p2,err)=>setTimeout(()=>err(new Error('sin red (simulado)')),0) }) }) } });
+    cx.crypto=globalThis.crypto; cx.window.crypto=globalThis.crypto;
+    const T=cx.window.__BIO_TEST, BIO=cx.window.__BIO_FR.BIO;
+    T.setSello('pA','Ficticio A');
+    T.setAccGonio({ cod_flex_der: medida() });
+    BIO.pendingVideo={ file:new Blob(['clip'],{type:'video/mp4'}), mime:'video/mp4', ext:'mp4' };
+    await chk('P1.07 video no sube → métricas guardadas + videoEstado=error-subida declarado', async()=>{
+      await T.guardarSesionGonio();
+      assert.equal(pac.biomecanica.length,1);
+      assert.equal(pac.biomecanica[0].video,null);
+      assert.equal(pac.biomecanica[0].videoEstado,'error-subida');
+    });
+  }
   console.log('REV01-CODE:',pass,'PASS,',fail,'FAIL');
   process.exitCode=fail?1:0;
 })();
