@@ -1479,9 +1479,41 @@
   }
 
   // ── Abrir / cerrar ─────────────────────────────────────────────────────────
+  // ── P0.01 (REV01): IDENTIDAD CLÍNICA — sello de paciente del instrumento ─────────────────
+  // Al ABRIR el medidor se sella el expediente destino. Captura, análisis, subida y guardado
+  // verifican contra el sello: si el expediente activo cambió a mitad (A→B), la acción se
+  // ABORTA sin mutación cruzada y el borrador en memoria se conserva. El sello NO se limpia
+  // al cerrar: un guardado tardío de una sesión vieja sigue verificándose contra el expediente
+  // con el que se abrió. Compat: flujos SIN sello (hooks de prueba D7 de main que llaman
+  // guardarSesionGonio directo, sin abrir el overlay) conservan el comportamiento previo.
+  // El puente V4 tiene su PROPIO sello por registro (_v4PacienteId), que se mantiene.
+  var _bioSello=null;
+  function _bioSellar(){
+    var cur=(typeof currentPatient!=='undefined')?currentPatient:null;
+    _bioSello = (cur && cur.id!=null) ? { id:String(cur.id), name:String(cur.name||cur.id), en:new Date().toISOString() } : null;
+    return _bioSello;
+  }
+  function _bioSelloRoto(){
+    if(!_bioSello || !_bioSello.id) return false;   // sin sello → nada que romper (compat)
+    var cur=(typeof currentPatient!=='undefined')?currentPatient:null;
+    return !cur || String(cur.id)!==String(_bioSello.id);
+  }
+  function _bioPacConSello(accion){
+    var cur=(typeof currentPatient!=='undefined')?currentPatient:null;
+    if(!_bioSello || !_bioSello.id){
+      if(!cur){ toast('Sin paciente activo','error'); return null; }
+      return cur;   // compat sin sello (hooks de prueba)
+    }
+    if(!cur || String(cur.id)!==String(_bioSello.id)){
+      toast('🛑 El expediente activo cambió'+(cur&&cur.name?(' (ahora: '+cur.name+')'):'')+'. '+(accion||'Esta medición')+' pertenece a '+(_bioSello.name||_bioSello.id)+' y NO se escribió en otro expediente. Abre su expediente y vuelve a guardar.','error');
+      return null;
+    }
+    return cur;
+  }
   function abrirMedidorBiomecanico(tipoInicial){
     var pid = (typeof currentPatient!=='undefined' && currentPatient) ? currentPatient.id : null;
     if(!pid){ toast('Abre un expediente primero','warning'); return; }
+    _bioSellar();   // P0.01: el destino clínico queda sellado desde la apertura
     construirOverlay();
     resetEstado();
     aplicarTipoMedicion(tipoInicial || BIO.tipoMedicion || 'rom');
@@ -1586,6 +1618,7 @@
 
   // ── MODO A: cámara en vivo ─────────────────────────────────────────────────
   async function iniciarCamara(){
+    if(_bioSelloRoto()){ toast('🛑 El expediente activo cambió. Reabre el medidor desde el expediente del paciente antes de medir.','error'); return; }   // P0.01
     BIO.modo='camara'; _bumpGen(); _ensureHandsSiMuneca();
     BIO.facing = BIO.facing || 'environment';   // TRASERA por defecto (se apunta al paciente)
     mostrarVista('bio-vista-camara');
@@ -1867,6 +1900,7 @@
   // ── MODO B: analizar video subido ──────────────────────────────────────────
   async function procesarVideo(file){
     if(!file.type || file.type.indexOf('video')!==0){ toast('Selecciona un archivo de video','error'); return; }
+    if(_bioSelloRoto()){ toast('🛑 El expediente activo cambió. Reabre el medidor desde el expediente del paciente antes de analizar.','error'); return; }   // P0.01
     BIO.modo='video'; _bumpGen(); _ensureHandsSiMuneca();
     // Guardar el archivo elegido para subirlo al expediente al guardar (antes/después visual).
     var _ext=(String(file.name||'').split('.').pop()||'').toLowerCase().replace(/[^a-z0-9]/g,'') || (file.type.indexOf('mp4')>=0?'mp4':(file.type.indexOf('quicktime')>=0?'mov':'webm'));
@@ -2100,6 +2134,12 @@
   }
   // Persistencia común: push a p.biomecanica + historial + saveDB + cierre y re-render.
   async function _persistirSesion(p, sesion, btn, accionTxt){
+    // P0.01 (REV01): defensa en profundidad — jamás persistir a un expediente distinto del sellado.
+    if(_bioSello && _bioSello.id && p && String(p.id)!==String(_bioSello.id)){
+      toast('🛑 Guardado BLOQUEADO: la sesión no corresponde al expediente sellado ('+(_bioSello.name||_bioSello.id)+'). No se escribió nada.','error');
+      if(btn){ btn.disabled=false; btn.textContent='💾 Guardar'; }
+      return false;
+    }
     if(btn){ btn.textContent='⏳ Guardando…'; }
     if(!Array.isArray(p.biomecanica)) p.biomecanica=[];
     // Sello de trazabilidad común a TODA medición: versión del algoritmo + ajustes REALES de cámara (solo en vivo).
@@ -2139,8 +2179,8 @@
     if(typeof renderExpediente==='function') renderExpediente('biomecanica');
   }
   async function guardarSesion(medidas, meta){
-    var p = (typeof currentPatient!=='undefined') ? currentPatient : null;
-    if(!p){ toast('Sin paciente activo','error'); return; }
+    var p = _bioPacConSello('Esta medición');   // P0.01: identidad clínica sellada al abrir
+    if(!p){ return; }
     var btn=document.getElementById('bio-res-guardar'); if(btn){ btn.disabled=true; btn.textContent='⏳ Guardando…'; }
     var sesion = {
       id:'bm_'+p.id+'_'+Date.now(),
@@ -2260,8 +2300,8 @@
     if(g) g.addEventListener('click', function(){ guardarSesionSent(res, meta); });
   }
   async function guardarSesionSent(res, meta){
-    var p = (typeof currentPatient!=='undefined') ? currentPatient : null;
-    if(!p){ toast('Sin paciente activo','error'); return; }
+    var p = _bioPacConSello('Esta medición');   // P0.01: identidad clínica sellada al abrir
+    if(!p){ return; }
     var btn=document.getElementById('bio-res-guardar'); if(btn){ btn.disabled=true; btn.textContent='⏳ Guardando…'; }
     var sesion = {
       id:'bm_'+p.id+'_'+Date.now(),
@@ -2407,8 +2447,8 @@
     return r;
   }
   async function guardarSesionMarcha(res, meta){
-    var p = (typeof currentPatient!=='undefined') ? currentPatient : null;
-    if(!p){ toast('Sin paciente activo','error'); return; }
+    var p = _bioPacConSello('Esta medición');   // P0.01: identidad clínica sellada al abrir
+    if(!p){ return; }
     var btn=document.getElementById('bio-res-guardar'); if(btn){ btn.disabled=true; btn.textContent='⏳ Guardando…'; }
     // Hallazgo D: verifica el tiempo físico (gatea SOLO temporales/espaciales; los ángulos no se tocan).
     var _tv;
@@ -4092,6 +4132,7 @@
   // MODO C: subir una FOTO (ideal camilla / decúbito prono) → pose en imagen estática → ángulo + foto anotada.
   async function procesarFoto(file){
     if(!file || !file.type || file.type.indexOf('image')!==0){ toast('Selecciona una imagen (JPG/PNG)','error'); return; }
+    if(_bioSelloRoto()){ toast('🛑 El expediente activo cambió. Reabre el medidor desde el expediente del paciente antes de analizar.','error'); return; }   // P0.01
     _bumpGen(); BIO.framesDescartados=0;   // nueva generación (foto exenta de la cola); O4: reinicia descartes
     if(!BIO.accG) BIO.accG=nuevoAccGonio();
     _gonioSelDefault(BIO.accG);
@@ -4339,6 +4380,7 @@
   // compuesto de pantalla ya NO se usa como fallback (imagen de un cuadro con cifra de otro, prohibido).
   function _gonioCapturarCore(cual){
     var g=BIO.accG; if(!g||!g.sel){ return; }
+    if(_bioSelloRoto()){ toast('🛑 El expediente activo cambió. Esta captura pertenece a '+(_bioSello&&_bioSello.name||'otro expediente')+'; abre su expediente para continuar.','error'); return; }   // P0.01
     if(BIO._ed && BIO._ed.on){ toast('Termina el ajuste: toca "Usar estos puntos" (o Cancelar) antes de capturar','warning'); return; }
     var esEst=(BIO.modo==='estatico'), tup=null;
     if(esEst){
@@ -4615,7 +4657,7 @@
     return prev.join('\n');
   }
   async function guardarSesionGonio(){
-    var p=(typeof currentPatient!=='undefined')?currentPatient:null; if(!p){ toast('Sin paciente activo','error'); return; }
+    var p=_bioPacConSello('Esta goniometría'); if(!p){ return; }   // P0.01: identidad clínica sellada al abrir
     var g=BIO.accG, arr=_gonioMedidasArr(g);
     if(!arr.length){ toast('Sin medidas que guardar','warning'); return; }
     var btn=document.getElementById('bio-gonio-guardar'); if(btn){ btn.disabled=true; btn.textContent='⏳ Guardando…'; }
@@ -5621,6 +5663,12 @@
     gonioFueraRango:_gonioFueraRango, romConfiable:_romConfiable,
     scoreVisGonio:_scoreVisGonio, contarVisGonio:_contarVisGonio,
     GONIO_CAT:GONIO_CAT, ALGO_VER:BIO_ALGO_VER,
+    // REV01 P0.01: hooks SOLO de prueba del sello de identidad clínica.
+    bioSellar:_bioSellar, bioSelloRoto:_bioSelloRoto, bioPacConSello:_bioPacConSello,
+    setSello:function(id,name){ _bioSello = id==null ? null : { id:String(id), name:String(name||id), en:new Date().toISOString() }; },
+    getSello:function(){ return _bioSello; },
+    persistirSesion:_persistirSesion,
+    guardarSesion:guardarSesion, guardarSesionSent:guardarSesionSent, guardarSesionMarcha:guardarSesionMarcha,
     // [D7] hooks SOLO de prueba (réplica): permiten ejercitar el guardado del goniómetro con medidas
     // inyectadas y verificar el destino (Biomecánica siempre; Valoración solo si se confirma). No afectan producción.
     guardarSesionGonio:guardarSesionGonio,
