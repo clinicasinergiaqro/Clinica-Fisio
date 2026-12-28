@@ -3079,6 +3079,10 @@
   }
   function _gonioFmtGrado(m){
     if(!m || m.grado==null) return '—';
+    // REV01: la posición sin tope no certifica déficit ni extensión completa.
+    if(_gonioSinExtremo(m)){
+      return Math.round(m.grado)+'° (posición mostrada; tope sin confirmar)'+(_gonioSuperaTecho(m)?' (supera techo)':(_gonioFueraRango(m)?' (revisar)':''));
+    }
     if(m.hiperext){ return (m.grado<=1) ? '0° (neutro)' : ('+'+Math.round(m.grado)+'° hiperext'); }
     if(m.defic){ return (m.grado<=1) ? '0° (completa)' : ('déficit '+Math.round(m.grado)+'°'+(_gonioSuperaTecho(m)?' (supera techo)':'')); }
     if(_gonioSuperaTecho(m)) return Math.round(m.grado)+'° (supera techo)';   // V3: por encima del techo manda sobre "(revisar)"
@@ -4533,7 +4537,19 @@
   }
   function _gonioHallazgos(arr){
     var out=[]; arr.forEach(function(m){ if(_gonioAlerta(m)){
-      out.push(m.grupo.toLowerCase()+' '+m.mov.toLowerCase()+' '+(m.lado==='izq'?'izquierda':'derecha')+' '+(m.defic?('con déficit de '+Math.round(m.grado)+'°'):('limitada ('+Math.round(m.grado)+'°, normal '+m.normTxt+')')));
+      var etq=m.grupo.toLowerCase()+' '+m.mov.toLowerCase()+' '+(m.lado==='izq'?'izquierda':'derecha');
+      var v=Math.round(m.grado)+'°';
+      if(_gonioSuperaTecho(m)||_gonioFueraRango(m)){
+        out.push(etq+': '+v+' fuera del intervalo esperado; revisar geometría y contexto clínico');
+      }else if(_gonioSinExtremo(m)||m.estadoAnatomico==='requiere-revision'){
+        out.push(etq+': '+v+' pendiente de revisión; no interpretar como ROM máximo');
+      }else if(m.hiperext){
+        out.push(etq+': hiperextensión de '+v+' por encima del umbral orientativo; revisar');
+      }else if(m.defic){
+        out.push(etq+': déficit de '+v+' en la medición registrada');
+      }else{
+        out.push(etq+': '+v+' por debajo del umbral orientativo ('+m.normTxt+')');
+      }
     }});
     return out;
   }
@@ -4555,8 +4571,8 @@
     }).join('');
     var hall=_gonioHallazgos(arr);
     var interp = hall.length
-      ? 'Hallazgos: '+hall.join('; ')+'. El resto de los arcos dentro de rangos de referencia.'
-      : 'Todos los arcos medidos se encuentran dentro de rangos de referencia.';
+      ? 'Observaciones de medición: '+hall.join('; ')+'. Interpretar únicamente con el contexto clínico.'
+      : 'Sin alertas automáticas en las lecturas mostradas. Esto no certifica normalidad, ROM máximo ni validez clínica.';
     var cont=document.getElementById('bio-vista-resumen');
     cont.innerHTML =
       '<h3>Resumen — Goniometría de cámara</h3>'
@@ -4867,7 +4883,10 @@
     if(s.tipo==='goniometria'){
       med.forEach(function(m){ var l=/izq/i.test(m.lado)?'Izq':'Der';
         var dir = m.defic ? 'down' : (m.hiperext ? '' : 'up');   // más ROM mejor; menos déficit mejor; hiperext neutro
-        out.push({ k:(m.key||'')+'_'+m.lado, etq:(m.grupo||'')+' '+(m.mov||'')+' '+l, num:(m.grado==null?null:m.grado), disp:_gonioFmtGrado(m), dir:dir, margen:(m.margen!=null?m.margen:5) }); });
+        out.push({ k:(m.key||'')+'_'+m.lado, etq:(m.grupo||'')+' '+(m.mov||'')+' '+l, num:(m.grado==null?null:m.grado), disp:_gonioFmtGrado(m), dir:dir, margen:(m.margen!=null?m.margen:5),
+          comparabilidad:{ protocolo:(m.traza&&m.traza.protocolo)||null,
+            posicion:_gonioSinExtremo(m), requiereRevision:m.estadoAnatomico==='requiere-revision',
+            fuente:(m.traza&&m.traza.fuente)||s.fuente||null } }); });
     } else if(s.tipo==='sentadilla'){
       var L={ fppa_izq:'Valgo FPPA Izq', fppa_der:'Valgo FPPA Der', mkd_izq:'Desplaz. medial Izq', mkd_der:'Desplaz. medial Der', sep_rodillas:'Separación rodillas', tronco_lateral:'Tronco lateral', sacro_descenso:'Descenso del sacro' };
       var Ds={ fppa_izq:'down', fppa_der:'down', mkd_izq:'down', mkd_der:'down', tronco_lateral:'down' };   // menos valgo/inclinación = mejor
@@ -4914,7 +4933,13 @@
         var mg=(b&&b.margen!=null)?b.margen:((a&&a.margen!=null)?a.margen:5);   // P2-12: margen de la métrica (m.margen o 5°)
         var signed=(a&&a.signed)||(b&&b.signed);
         var cruzaSigno = signed && a.num!==0 && b.num!==0 && ((a.num>0)!==(b.num>0));   // FPPA: cruce valgo(+)↔varo(−) NO es mejora directa
-        if(cruzaSigno){
+        var ca=a.comparabilidad, cb=b.comparabilidad;
+        var noComparable=!!(ca&&cb&&(ca.posicion||cb.posicion||ca.requiereRevision||cb.requiereRevision||
+          (ca.protocolo!==cb.protocolo&&(ca.protocolo||cb.protocolo))||
+          (ca.fuente&&cb.fuente&&ca.fuente!==cb.fuente)));
+        if(noComparable){
+          dcell='<span class="cmp-eq" title="Protocolos, fuente, revisión o extremo de ROM no equivalentes">No directamente comparables</span>';
+        } else if(cruzaSigno){
           dcell='<span class="cmp-eq" title="Cruzó de valgo a varo (o viceversa): revisar, no es una mejora directa">'+sg+d+' ⚠︎</span>';
         } else if(d===0){ dcell='<span class="cmp-eq">0</span>'; }
         else if(Math.abs(d) < mg){   // P2-12: dentro del margen de error → gris, no se colorea como cambio real
@@ -5353,7 +5378,12 @@
         return {ok:false,reason:'PUNTO_FUERA_DE_IMAGEN'};
     }
     var ax=p.B.x-p.A.x, ay=p.B.y-p.A.y, bx=p.C.x-p.B.x, by=p.C.y-p.B.y;
-    if(Math.hypot(ax,ay)<1e-7 || Math.hypot(bx,by)<1e-7) return {ok:false,reason:'SEGMENTO_DEGENERADO'};
+    var lenProx=Math.hypot(ax,ay), lenDist=Math.hypot(bx,by), dimMin=Math.min(w,h);
+    if(lenProx<1e-7 || lenDist<1e-7) return {ok:false,reason:'SEGMENTO_DEGENERADO'};
+    // Mismo gate geométrico del visor V4: no autoriza ejes subpíxel ni segmentos demasiado cortos.
+    var esMuneca=rec.selection.movement.indexOf('wrist-')===0;
+    if(lenProx<0.075*dimMin || lenDist<(esMuneca?0.045:0.065)*dimMin)
+      return {ok:false,reason:'SEGMENTO_DEMASIADO_CORTO'};
     var calculated=Math.abs(Math.atan2(ax*by-ay*bx,ax*bx+ay*by))*180/Math.PI;
     var raw=Number(rec.calculation.degreeRaw), shown=Number(rec.calculation.degreeDisplay);
     if(!Number.isFinite(raw) || !Number.isFinite(shown) || Math.abs(raw-calculated)>0.02 ||
@@ -5361,6 +5391,8 @@
       return {ok:false,reason:'ANGULO_NO_COINCIDE_CON_EJES'};
     if(!['derecho','izquierdo','der','izq'].includes(rec.selection.side))return {ok:false,reason:'LATERALIDAD_INVALIDA'};
     if(!rec.selection.protocol || typeof rec.selection.protocol!=='string')return {ok:false,reason:'PROTOCOLO_AUSENTE'};
+    var protocolos=esMuneca?['proxy-3mcp-manual','lateral-5mcp-manual']:['2d-ejes-manuales'];
+    if(protocolos.indexOf(rec.selection.protocol)<0)return {ok:false,reason:'PROTOCOLO_INCOMPATIBLE'};
     if(rec.selection.movement==='elbow-hyperextension' && rec.evidence.directionConfirmed!==true)
       return {ok:false,reason:'HIPEREXTENSION_NO_CONFIRMADA'};
     return {ok:true,angulo:calculated};
