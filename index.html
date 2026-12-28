@@ -1849,7 +1849,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-28a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-28b';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -26151,6 +26151,9 @@ function renderNuevoPaciente(){
       window._forzarDermaAlEditar=false; window._focoMSKAlEditar=false;
     } else {
       cargarBorradorNuevoSiExiste();
+      // [MASTER-SENIOR 2026-12-28] Si el equipo trae versión vieja, avisar ANTES con pasos claros (banner).
+      // best-effort, offline-safe: _altaVersionVieja() devuelve false si no puede confirmar → no molesta.
+      try{ _altaVersionVieja().then(function(_vj){ if(_vj){ try{ _altaUpdBanner(); }catch(_){} } }).catch(function(){}); }catch(_){}
       // ALTA DERMATOFUNCIONAL: abre el apartado 🧴 activado, oculta la exploración MSK y avisa el modo.
       // (Solo en CREAR, no en edición. El paciente queda marcado como dermato al guardar con el toggle ON.)
       if(window._nuevoModoDerma){
@@ -26673,6 +26676,54 @@ function _altaFaltaBanner(falta){
   }catch(_){}
 }
 function _altaFaltaBannerClear(){ try{ var b=document.getElementById('alta-falta-banner'); if(b) b.remove(); }catch(_){} }
+// [MASTER-SENIOR 2026-12-28] Banner NO destructivo cuando se recupera un borrador: el borrador YA se
+// restauró solo (nada que perder); aquí solo se avisa y se ofrece "Empezar de cero" como acción aparte.
+function _altaBorradorBanner(fecha){
+  try{
+    var cont=document.getElementById('content-nuevo'); if(!cont) return;
+    var b=document.getElementById('alta-borrador-banner'); if(b) b.remove();
+    var html='<div id="alta-borrador-banner" style="background:#EEF3FB;border:1px solid #cfe0f3;border-left:4px solid #1B3A6B;border-radius:11px;padding:11px 13px;margin:0 0 10px">'
+      +'<div style="font-weight:750;color:#14305c;font-size:14px">📝 Recuperamos tu borrador</div>'
+      +'<div style="font-size:12.5px;color:#39506e;line-height:1.5;margin-top:3px">Seguías llenando este expediente'+(fecha?(' (última edición: '+escapeHTML(String(fecha))+')'):'')+'. Continúa donde te quedaste — <b>no se perdió nada.</b></div>'
+      +'<button type="button" onclick="_altaBorradorEmpezarDeCero()" style="margin-top:8px;background:#fff;border:1px solid #c6d2e2;color:#44566f;font-weight:650;font-size:12.5px;padding:7px 12px;border-radius:9px;cursor:pointer">🗑 Empezar de cero (paciente nuevo en blanco)</button>'
+      +'</div>';
+    cont.insertAdjacentHTML('afterbegin', html);
+  }catch(_){}
+}
+function _altaBorradorBannerClear(){ try{ var b=document.getElementById('alta-borrador-banner'); if(b) b.remove(); }catch(_){} }
+function _altaBorradorEmpezarDeCero(){
+  try{
+    if(!confirm('¿Seguro que quieres BORRAR lo que llevabas en este borrador y empezar un paciente NUEVO en blanco?\n\nEsto no se puede deshacer.')) return;
+    try{ descartarBorradorNuevo(); }catch(_){}
+    window._nuevoEditPid=null; window._nuevoModoDerma=false; window._medCondVals={};
+    try{ _altaBorradorBannerClear(); }catch(_){}
+    try{ renderNuevoPaciente(); }catch(_){}   // re-render en blanco (ya no hay borrador → queda limpio)
+  }catch(_){}
+}
+// [MASTER-SENIOR 2026-12-28] Banner proactivo: si el equipo trae una versión VIEJA, avisa ANTES (con pasos
+// claros) que primero hay que actualizar. Reusa _altaVersionVieja() + la recarga segura que ya existen.
+function _altaUpdBanner(){
+  try{
+    var cont=document.getElementById('content-nuevo'); if(!cont) return;
+    if(document.getElementById('alta-upd-banner')) return;
+    var html='<div id="alta-upd-banner" style="background:#FFF4DE;border:2px solid #E6A93B;border-radius:13px;padding:13px 14px;margin:0 0 11px">'
+      +'<div style="display:flex;gap:8px;align-items:flex-start"><div style="font-size:19px">🔄</div><div style="font-size:15px;font-weight:800;color:#7a4e00;line-height:1.25">Primero actualiza la app en este equipo</div></div>'
+      +'<div style="font-size:12.8px;color:#5c4718;line-height:1.5;margin:8px 0 10px">Tu borrador quedó guardado — <b>no se pierde nada.</b> Esta tableta tiene una versión vieja; sigue estos pasos:</div>'
+      +'<ol style="margin:0 0 11px 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:12.6px;color:#4a3a14;line-height:1.45">'
+      +'<li><b style="color:#1B3A6B">1.</b> Toca <b>Actualizar ahora</b>. La app se recarga sola (unos segundos).</li>'
+      +'<li><b style="color:#1B3A6B">2.</b> Al volver, entra otra vez a <b>Nuevo paciente</b>: tu borrador aparece solo.</li>'
+      +'<li><b style="color:#1B3A6B">3.</b> Complétalo y toca <b>Crear expediente</b>.</li>'
+      +'</ol>'
+      +'<button type="button" onclick="_altaUpdAhora()" style="display:block;width:100%;text-align:center;background:#1B3A6B;color:#fff;font-weight:800;font-size:15px;padding:12px;border-radius:11px;border:none;border-bottom:3px solid #C9A84C;cursor:pointer">🔄 Actualizar ahora</button>'
+      +'<div style="font-size:11.5px;color:#8a6a24;text-align:center;margin-top:8px">¿No cambia después de actualizar? Cierra la app por completo y vuelve a abrirla.</div>'
+      +'</div>';
+    cont.insertAdjacentHTML('afterbegin', html);
+  }catch(_){}
+}
+function _altaUpdAhora(){
+  try{ if(typeof guardarBorradorNuevo==='function') guardarBorradorNuevo(); }catch(_){}   // asegura el borrador antes de recargar
+  try{ if(typeof _recargarConShellLimpio==='function') _recargarConShellLimpio(true); else location.reload(); }catch(_){ try{ location.reload(); }catch(__){} }
+}
 async function guardarNuevoPaciente(){
   // [ESTUDIO-ALTA-NO-SE-PIERDE] No crear el expediente mientras un estudio sigue subiendo: si no,
   // window._altaEstudios todavía no lo contiene y el alta se guardaría sin él (carrera de tiempos).
@@ -26794,7 +26845,7 @@ async function guardarNuevoPaciente(){
   // valor del campo (queda aceptado:false si no se marca). REACTIVAR cuando el aviso esté aprobado:
   // restaurar el bloque `if(!aceptaDatos){ showToast(...); return; }` que vivía aquí.
   const aceptaDatos = !!document.getElementById('n-consent-datos')?.checked;
-  limpiarDirty(); try{ _altaFaltaBannerClear(); }catch(_){} // pasó todas las validaciones: el expediente se creará
+  limpiarDirty(); try{ _altaFaltaBannerClear(); _altaBorradorBannerClear(); var _ub=document.getElementById('alta-upd-banner'); if(_ub)_ub.remove(); }catch(_){} // pasó todas las validaciones: el expediente se creará
   // M3: Detección de duplicados por nombre (no aplica al editar)
   if(!window._nuevoEditPid){
     const similares=buscarPacientesSimilares(nombre);
@@ -28578,11 +28629,15 @@ async function cargarBorradorNuevoSiExiste(){
     // Si el bueno vino de IDB (localStorage vacío/evictado), re-sembrar localStorage para el flush síncrono.
     if(draft===dIDB){ try{ localStorage.setItem(DRAFT_NUEVO, JSON.stringify(draft)); }catch(_){} }
     var fecha=new Date(draft.updatedAt||Date.now()).toLocaleString('es-MX');
-    if(confirm('Hay un borrador de nuevo paciente sin guardar.\n\nÚltima edición: '+fecha+'\n\n¿Deseas recuperarlo?')){
-      aplicarBorradorNuevo(draft.data); if(typeof updateSegSummary==='function')updateSegSummary(); showToast('Borrador recuperado','success');
-    } else {
-      if(confirm('¿Deseas descartar este borrador?')){ try{localStorage.removeItem(DRAFT_NUEVO);}catch(_){} try{ if(typeof idbSet==='function') idbSet('__draft__'+DRAFT_NUEVO, ''); }catch(_){} showToast('Borrador descartado','warning'); }
-    }
+    // [MASTER-SENIOR 2026-12-28] AUTO-RECUPERAR: el borrador SIEMPRE se restaura, sin depender de que el
+    // fisio adivine el botón de un confirm. ANTES un "Cancelar → ¿descartar? Aceptar" por error BORRABA sus
+    // datos (los fisios no sabían que había que tocar "Aceptar" para recuperar → se perdía el expediente).
+    // Ahora: se restaura solo + banner informativo; DESCARTAR es una acción aparte, deliberada y clara
+    // ("Empezar de cero"). Imposible perder el borrador por tocar mal un botón.
+    aplicarBorradorNuevo(draft.data);
+    if(typeof updateSegSummary==='function')updateSegSummary();
+    try{ _altaBorradorBanner(fecha); }catch(_){}
+    try{ showToast('📝 Recuperamos tu borrador','success'); }catch(_){}
   }catch(e){ console.warn('cargar borrador nuevo:',e); }
 }
 
