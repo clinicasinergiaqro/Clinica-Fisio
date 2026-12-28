@@ -11,6 +11,9 @@
 - SIN líneas separadoras horizontales (═══, ───, etc.), SIN numeración en saltos de línea que corte la selección.
 - En el iPad los separadores cortan la selección y no se puede copiar completo: todo seguido en una sola caja.
 
+## 📁 CARPETA DE DRIVE "SINERGIA · Avances App (Claude)" — REGLA NUEVA DE ENTREGA (Carlos, 2026-12-28)
+Carlos pidió un Drive para ver todo lo avanzado y llevarlo a ChatGPT a iterar mejoras (énfasis: flujo foto/video del celular → análisis → ROM). Se creó la carpeta **`1tt7Y6jiUCTmU-rvNNQhzu9-jHi40F1hz`** (https://drive.google.com/drive/folders/1tt7Y6jiUCTmU-rvNNQhzu9-jHi40F1hz, dueño la cuenta de Carlos) con: 00 LÉEME (reglas de uso) · 01 Resumen general de la app (contexto para IA externa, corte v1-2026-12-26b) · 02 Medidor biomecánico estado completo (producción + cadena V3→V4 en rama) · 03 Fotos/videos→ROM ÉNFASIS (flujo actual + 9 ideas de mejora + invariantes) · codigo_medidor-biomecanico.js (módulo de la rama, sha 49873250…). **REGLA de aquí en adelante (las DOS conversaciones):** todo entregable para Carlos se sube a ESA carpeta como TEXTO listo para copiar/pegar (Google Doc vía `mcp__Google_Drive__create_file` con `parentId` de la carpeta, textContent plano) Y se señala en el chat con su link en UNA caja copiable. **SIN PHI JAMÁS en esa carpeta** (va a ChatGPT): cero nombres/fotos/estudios de pacientes, cero tokens/correos. Las propuestas que ChatGPT devuelva las implementa Claude (código+pruebas+deploy autorizado), respetando las reglas permanentes de este archivo.
+
 ## REGLA PERMANENTE — ACTIVO y MIGRADO (histórico) se tratan IGUAL
 Esto nos pasa UNA Y OTRA VEZ, así que es regla de oro en todo lo que toque pacientes:
 - Un paciente puede existir como **ACTIVO** (id `p…`, en `patientsDB`/Sheet) o como **MIGRADO/HISTÓRICO** (id `mig_pac_…`, solo en Firestore), y a veces el MISMO paciente vive en ambos lados. NUNCA asumir que un paciente es solo uno de los dos.
