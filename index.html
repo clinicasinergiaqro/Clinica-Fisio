@@ -1849,7 +1849,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-28d';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-28e';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -8025,15 +8025,34 @@ function _appInstaladaPWA(){
 function _esDispositivoIOS(){
   try{ var ua=navigator.userAgent||''; return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints||0)>1); }catch(_){ return false; }
 }
+function _esAndroid(){
+  try{ return /Android/.test(navigator.userAgent||''); }catch(_){ return false; }
+}
+// [ANTI-PÉRDIDA 2026-12-28e] Aviso de instalar EN TODAS las plataformas móviles cuando corre en PESTAÑA (no instalada):
+//  · iOS en Safari → riesgo REAL (iOS borra el almacenamiento a los ~7 días) → banner ROJO urgente.
+//  · Android en Chrome → riesgo MENOR (Android no borra por tiempo, solo bajo presión de disco; persist() ya se pidió)
+//    → banner ÁMBAR, recomienda instalar sin afirmar un borrado a 7 días (que en Android NO existe).
+//  · Escritorio → cuota enorme, sin timer, + respaldo al servidor → sin banner (no molestar una pestaña de compu).
+// En TODAS, el respaldo al servidor (_flushBorradoresActivos) + persist() ya protegen; instalar es el blindaje extra.
 function _avisarInstalarPWA(){
   try{
-    if(_appInstaladaPWA() || !_esDispositivoIOS()) return;        // instalada o no-iOS → sin riesgo del cap de 7 días
+    if(_appInstaladaPWA()) return;                               // ya instalada en el inicio → sin riesgo
+    var ios=_esDispositivoIOS(), android=_esAndroid();
+    if(!ios && !android) return;                                 // escritorio → sin banner
     if(document.getElementById('aviso-instalar-pwa')) return;
     try{ if(sessionStorage.getItem('sinergia_aviso_pwa_cerrado')==='1') return; }catch(_){}
     var b=document.createElement('div');
     b.id='aviso-instalar-pwa';
-    b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99990;background:#7a1f1f;color:#fff;border-radius:12px;padding:12px 40px 12px 14px;font-size:13px;line-height:1.5;box-shadow:0 6px 22px rgba(0,0,0,.35)';
-    b.innerHTML='⚠️ <b>Abre Sinergia desde el ícono del inicio</b>, no en Safari. En pestaña de Safari, iOS puede <b>borrar tus datos a los 7 días</b>. Toca <b>Compartir ⬆️ → “Agregar a inicio”</b> y abre siempre desde ese ícono.'
+    var bg, msg;
+    if(ios){
+      bg='#7a1f1f';
+      msg='⚠️ <b>Abre Sinergia desde el ícono del inicio</b>, no en Safari. En pestaña de Safari, iOS puede <b>borrar tus datos a los 7 días</b>. Toca <b>Compartir ⬆️ → “Agregar a inicio”</b> y abre siempre desde ese ícono.';
+    } else {
+      bg='#8a5a12';
+      msg='📲 <b>Instala Sinergia en tu pantalla de inicio</b> para mayor seguridad de tus datos. En Chrome: menú <b>⋮ → “Instalar app” / “Agregar a pantalla principal”</b>, y ábrela siempre desde ese ícono.';
+    }
+    b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99990;background:'+bg+';color:#fff;border-radius:12px;padding:12px 40px 12px 14px;font-size:13px;line-height:1.5;box-shadow:0 6px 22px rgba(0,0,0,.35)';
+    b.innerHTML=msg
       +'<span onclick="try{sessionStorage.setItem(\'sinergia_aviso_pwa_cerrado\',\'1\')}catch(_){}; var e=document.getElementById(\'aviso-instalar-pwa\'); if(e) e.remove();" style="position:absolute;top:8px;right:10px;font-weight:800;font-size:18px;cursor:pointer">✕</span>';
     document.body.appendChild(b);
   }catch(_){}
