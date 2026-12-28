@@ -123,23 +123,30 @@ const chk=(name,fn)=>Promise.resolve().then(fn).then(()=>{pass++;console.log('PA
       assert.notEqual(f1different,f1,'mismos metadatos no prueban identidad');
       assert.equal(BIO._fuentesSesion.length,3);
     });
-    await chk('P1.01 guardado con 3 videos: fuentes declaradas, solo la subida enlaza url', async()=>{
+    await chk('P1.01 guardado con 3 videos: conservación ESTRICTA — las TRES fuentes quedan sincronizadas (contrato REV04 R04.03)', async()=>{
+      // [CAMBIO DE CONTRATO REV04, orden §4/§10] ANTES solo se conservaba el ÚLTIMO video (BIO.pendingVideo)
+      // y los anteriores del lote quedaban declarados 'no-conservado'. AHORA se conservan TODAS las fuentes
+      // SELECCIONADAS —incluso una sin medición (f2)— cada una con su url 'sincronizada'. Se sustituye la
+      // vieja aserción ('no-conservado' para f1/f2) por esta exigencia más estricta; la procedencia por
+      // sourceId de cada medida se mantiene idéntica (historial conservado). Fuentes con original REAL
+      // (Blob/File); un placeholder de metadatos no es subible y quedaría honestamente 'no-conservado'.
       BIO._fuentesSesion=null; BIO._fuenteActual=null;
-      const f1=T.nuevaFuente('video',{name:'v1.mp4',size:10});
-      const f2=T.nuevaFuente('video',{name:'v2.mp4',size:20});
-      const f3=T.nuevaFuente('video',{name:'v3.mp4',size:30});
+      const b1=new Blob(['video-uno'],{type:'video/mp4'}), b2=new Blob(['video-dos-distinto'],{type:'video/mp4'}), b3=new Blob(['video-tres-otro'],{type:'video/mp4'});
+      const f1=T.nuevaFuente('video',b1);
+      const f2=T.nuevaFuente('video',b2);   // seleccionada pero SIN medición → también se conserva (§10)
+      const f3=T.nuevaFuente('video',b3);
       const uploads=[]; cx.window.fbStorage=fbOk(uploads); cx.fbStorage=cx.window.fbStorage;
       const pac={ id:'pA', name:'A', biomecanica:[], valoracion:{rom:''} };
       cx.currentPatient=pac; T.setSello('pA','A');
       T.setAccGonio({ cod_flex_der: medida({traza:{fuente:'video',extremoRango:'confirmado',sourceId:f1}}),
                       rod_flex_der: medida({key:'rod_flex',grupo:'Rodilla',mov:'Flexión',grado:95,traza:{fuente:'video',extremoRango:'confirmado',sourceId:f3}}) });
-      BIO.pendingVideo={ file:new Blob(['v3-bytes'],{type:'video/mp4'}), mime:'video/mp4', ext:'mp4', sourceId:f3 };
+      BIO.pendingVideo={ file:b3, mime:'video/mp4', ext:'mp4', sourceId:f3 };
       await T.guardarSesionGonio();
       const s=pac.biomecanica[0];
       assert.equal(s.fuentes.length,3);
       const m={}; s.fuentes.forEach(f=>m[f.sourceId]=f);
-      assert.equal(m[f3].estado,'sincronizada'); assert.ok(m[f3].url);
-      assert.equal(m[f1].estado,'no-conservado'); assert.equal(m[f2].estado,'no-conservado');
+      for(const id of [f1,f2,f3]){ assert.equal(m[id].estado,'sincronizada','fuente '+id+' no conservada'); assert.ok(m[id].url); }
+      assert.equal(uploads.length,3,'se suben las TRES fuentes, no solo la última');
       // cada medición nombra SU fuente → con tres videos no hay ambigüedad de procedencia
       const porKey={}; s.medidas.forEach(x=>porKey[x.key]=x);
       assert.equal(porKey.cod_flex.traza.sourceId,f1);
