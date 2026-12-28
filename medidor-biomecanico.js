@@ -1345,6 +1345,11 @@
       '.bio-gact-btn{background:rgba(255,255,255,.06);color:#D9E2EC;border:1.5px solid rgba(255,255,255,.22)}',
       '.bio-gdiv{height:1px;background:rgba(255,255,255,.1);margin:10px 0}',
       '.bio-gonio-ctrl{padding-bottom:max(16px,env(safe-area-inset-bottom))}',
+      '.bio-idpac{background:#0F2742;color:#E9EEF5;border:1px solid rgba(231,187,87,.35);border-radius:10px;padding:8px 12px;margin:0 0 10px;font:600 12.5px/1.35 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.bio-idpac b{color:#E7BB57;font-weight:800}',
+      '.bio-idpac span{color:#8FA0B5;font-weight:500;font-size:11px}',
+      '.bio-guia{background:rgba(231,187,87,.10);border:1px solid rgba(231,187,87,.35);color:#E9EEF5;border-radius:10px;padding:8px 12px;margin-top:8px;font:500 12px/1.5 system-ui;text-align:left}',
+      '.bio-head{padding-top:max(10px,env(safe-area-inset-top))}',
       '#bio-overlay button:focus-visible,#bio-overlay select:focus-visible{outline:2px solid var(--bio-gold,#E7BB57);outline-offset:2px}',
       '@media (prefers-reduced-motion:reduce){#bio-overlay *{transition:none!important;animation:none!important}}',
       '@media (min-width:1024px){',
@@ -1386,8 +1391,10 @@
       +   '<button class="bio-modo-btn bio-modo-cam" id="bio-go-cam">▶️ Cámara en vivo</button>'
       +   '<button class="bio-modo-btn bio-modo-vid" id="bio-go-vid">📁 Subir video</button>'
       +   '<button class="bio-modo-btn bio-modo-foto" id="bio-go-foto" style="display:none">📷 Subir foto</button>'
+      +   '<button class="bio-modo-btn bio-modo-foto" id="bio-go-tomar" style="display:none">📸 Tomar foto ahora</button>'
       +   '<input type="file" id="bio-file" accept="video/*" multiple style="display:none">'
       +   '<input type="file" id="bio-file-foto" accept="image/*" style="display:none">'
+      +   '<input type="file" id="bio-file-tomar" accept="image/*" capture="environment" style="display:none">'
       +   '<div id="bio-gonio-caps" style="display:none;width:100%;max-width:400px;margin-top:2px"></div>'
       + '</div>'
       // Vista cámara en vivo
@@ -1456,6 +1463,12 @@
       procesarVideo(files[0]);
     });
     document.getElementById('bio-go-foto').addEventListener('click', function(){ document.getElementById('bio-file-foto').click(); });
+    // REV02 P2: "Tomar foto ahora" — abre la CÁMARA del teléfono directo (input capture) y analiza esa foto.
+    document.getElementById('bio-go-tomar').addEventListener('click', function(){ document.getElementById('bio-file-tomar').click(); });
+    document.getElementById('bio-file-tomar').addEventListener('change', function(ev){
+      var f=ev.target.files && ev.target.files[0]; ev.target.value='';
+      if(f) procesarFoto(f);
+    });
     document.getElementById('bio-file-foto').addEventListener('change', function(ev){
       var f = ev.target.files && ev.target.files[0]; ev.target.value='';
       if(f) procesarFoto(f);
@@ -1497,6 +1510,11 @@
     if(!_bioSello || !_bioSello.id) return false;   // sin sello → nada que romper (compat)
     var cur=(typeof currentPatient!=='undefined')?currentPatient:null;
     return !cur || String(cur.id)!==String(_bioSello.id);
+  }
+  // (REV02 P2) Identidad clínica SIEMPRE visible dentro del instrumento (viene del sello de apertura).
+  function _bioIdPacHTML(){
+    if(!_bioSello || !_bioSello.id) return '';
+    return '<div class="bio-idpac">Expediente: <b>'+esc(_bioSello.name||_bioSello.id)+'</b><span> · si cambias de paciente, reabre el medidor</span></div>';
   }
   function _bioPacConSello(accion){
     var cur=(typeof currentPatient!=='undefined')?currentPatient:null;
@@ -1567,6 +1585,7 @@
     var gSel=document.getElementById('bio-gonio-sel'); if(gSel) gSel.style.display=esG?'block':'none';
     var gCap=document.getElementById('bio-gonio-caps'); if(gCap) gCap.style.display=esG?'block':'none';
     var gFoto=document.getElementById('bio-go-foto'); if(gFoto) gFoto.style.display=esG?'block':'none';
+    var gTomar=document.getElementById('bio-go-tomar'); if(gTomar) gTomar.style.display=esG?'block':'none';   // REV02 P2
     if(esG) pintarGonioInicio();
   }
   function _leerEstatura(){
@@ -2230,6 +2249,19 @@
       toast('✅ Guardada. 📹 Siguiente video ('+BIO.videoCola.length+' en cola tras este)…','info');
       procesarVideo(_n);
       return;
+    }
+    // (REV02 P2) Varias mediciones SIN volver a entrar: tras guardar una goniometría se ofrece seguir
+    // midiendo al MISMO paciente (el sello de apertura se conserva). _confirmar es fail-closed → en
+    // entornos sin diálogos (suites) se cierra igual que siempre.
+    if(BIO.tipoMedicion==='gonio' && _confirmar('✅ Guardada en el expediente.\n\n¿Medir OTRA articulación de este paciente ahora mismo?')){
+      try{
+        BIO.accG=nuevoAccGonio(); BIO.pendingVideo=null; BIO._fuentesSesion=null; BIO._fuenteActual=null;
+        BIO.modo=null; BIO._estaticoBase=null; BIO._estaticoLm=null; BIO._estaticoImg=null; BIO._estaticoFuente=null;
+        BIO._ed=null; BIO._gxHyst=null;
+        if(typeof renderExpediente==='function') renderExpediente('biomecanica');
+        mostrarVista('bio-vista-inicio'); pintarGonioInicio();
+        return;
+      }catch(_cont){}
     }
     cerrarMedidor();
     if(typeof renderExpediente==='function') renderExpediente('biomecanica');
@@ -3589,8 +3621,10 @@
   function _gonioCapsHTML(g){
     var caps=[]; GONIO_CAT.forEach(function(e){
       ['der','izq'].forEach(function(ld){
-        var m=g.medidas[e.key+'_'+ld];
-        if(m) caps.push({ txt:e.grupo+' '+e.mov+' '+(ld==='izq'?'I':'D')+': '+_gonioFmtGrado(m), key:e.key+'_'+ld, al:_gonioAlerta(m) });
+        ['','_activo','_pasivo'].forEach(function(tr){    // (REV02 P0.06) las celdas activo/pasivo son capturas propias
+          var m=g.medidas[e.key+'_'+ld+tr];
+          if(m) caps.push({ txt:e.grupo+' '+e.mov+' '+(ld==='izq'?'I':'D')+(tr?(' ('+tr.slice(1)+')'):'')+': '+_gonioFmtGrado(m), key:e.key+'_'+ld+tr, al:_gonioAlerta(m) });
+        });
       });
     });
     return caps.length
@@ -3610,7 +3644,8 @@
     var esEstC=(BIO.modo==='estatico');
     var editando=(BIO._ed&&BIO._ed.on);
     box.innerHTML =
-      _gonioSelectorHTML(g)
+      _bioIdPacHTML()   // REV02 P2: identidad clínica visible durante toda la medición
+      + _gonioSelectorHTML(g)
       // (P0 2026-11-22) MUÑECA: protocolos NO intercambiables — (B) proxy computacional del 3.er
       // metacarpiano (automático, el que mide el detector de mano) vs (A) lateral clásico del 5.º
       // metacarpiano (convención de goniometría manual; SIEMPRE requiere revisión del fisio al capturar).
@@ -3683,7 +3718,21 @@
     if(!BIO.accG) BIO.accG=nuevoAccGonio();
     _gonioSelDefault(BIO.accG);
     var selBox=document.getElementById('bio-gonio-sel');
-    if(selBox) selBox.innerHTML = '<div class="bio-gsel-hint">1) Elige qué medir · 2) toma la medición en vivo, con una foto o un video.</div>' + _gonioSelectorHTML(BIO.accG);
+    if(selBox){
+      // (REV02 P2) flujo móvil: identidad visible → qué medir (+tipo de ROM) → cómo capturar; con la
+      // guía breve de colocación de ESA articulación (posición del paciente y de la cámara).
+      var _eSelG=null; try{ var _k=BIO.accG.sel.key; for(var _gi=0;_gi<GONIO_CAT.length;_gi++){ if(GONIO_CAT[_gi].key===_k){ _eSelG=GONIO_CAT[_gi]; break; } } }catch(_eg){}
+      selBox.innerHTML = _bioIdPacHTML()
+        + '<div class="bio-gsel-hint">1) Confirma el expediente · 2) elige qué medir · 3) captura (foto, video, en vivo o manual).</div>'
+        + _gonioSelectorHTML(BIO.accG)
+        + ((_eSelG && _eSelG.guia) ? '<div class="bio-guia">Colocación: '+esc(_eSelG.guia)+'</div>' : '');
+    }
+    try{   // REV02 P2: entradas con nombre de ACCIÓN móvil (tomar/grabar/galería/manual)
+      var _bc=document.getElementById('bio-go-cam');  if(_bc) _bc.textContent='🎥 Grabar / medir en vivo';
+      var _bv=document.getElementById('bio-go-vid');  if(_bv) _bv.textContent='🖼️ Video de la galería';
+      var _bf=document.getElementById('bio-go-foto'); if(_bf) _bf.textContent='🖼️ Foto de la galería';
+      var _bt=document.getElementById('bio-go-tomar'); if(_bt) _bt.style.display='block';
+    }catch(_rl2){}
     var capBox=document.getElementById('bio-gonio-caps');
     if(capBox){
       var arr=_gonioMedidasArr(BIO.accG);
@@ -4058,6 +4107,25 @@
     var ox=r.left+(r.width-dw)/2, oy=r.top+(r.height-dh)/2;
     return { x:(ev.clientX-ox)/esc, y:(ev.clientY-oy)/esc, esc:esc };
   }
+  // (REV02 P2) LUPA del ajuste manual: mientras se ARRASTRA un punto, un círculo ampliado (2.2x)
+  // en la esquina opuesta muestra el área bajo el dedo — en el celular el dedo tapa el punto.
+  function _lupaDraw(ctx, base, pt){
+    try{
+      if(!ctx || !base || !pt) return;
+      var W=ctx.canvas.width, H=ctx.canvas.height;
+      var R=Math.max(54, Math.round(Math.min(W,H)*0.11)), zoom=2.2;
+      var cx=(pt.x < W/2) ? (W-R-14) : (R+14), cy=R+14;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.clip();
+      ctx.fillStyle='#10283D'; ctx.fillRect(cx-R,cy-R,2*R,2*R);
+      ctx.drawImage(base, pt.x-R/zoom, pt.y-R/zoom, (2*R)/zoom, (2*R)/zoom, cx-R, cy-R, 2*R, 2*R);
+      ctx.strokeStyle='#E7BB57'; ctx.lineWidth=Math.max(2,R*0.045);
+      ctx.beginPath(); ctx.moveTo(cx-R*0.5,cy); ctx.lineTo(cx+R*0.5,cy); ctx.moveTo(cx,cy-R*0.5); ctx.lineTo(cx,cy+R*0.5); ctx.stroke();
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.strokeStyle='#10283D'; ctx.lineWidth=Math.max(3,R*0.08); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx,cy,Math.max(1,R-2),0,Math.PI*2); ctx.strokeStyle='#FFFFFF'; ctx.lineWidth=1.5; ctx.stroke();
+    }catch(_l){}
+  }
   function _edBindPointer(){
     if(BIO._edBound) return;
     var cv=document.getElementById('bio-canvas'); if(!cv) return;
@@ -4101,7 +4169,9 @@
         var p=_evToCanvasPx(ev, cv); if(!p) return;
         ed.pts[ed.drag].x=Math.max(0, Math.min(cv.width, p.x));
         ed.pts[ed.drag].y=Math.max(0, Math.min(cv.height, p.y));
-        if(!BIO._edRaf){ BIO._edRaf=requestAnimationFrame(function(){ BIO._edRaf=null; _recalcEstatico(); }); }
+        BIO._lupa={ x:ed.pts[ed.drag].x, y:ed.pts[ed.drag].y };   // REV02 P2: lupa mientras se arrastra
+        if(!BIO._edRaf){ BIO._edRaf=requestAnimationFrame(function(){ BIO._edRaf=null; _recalcEstatico();
+          if(BIO._lupa && BIO._ed && BIO._ed.on && BIO._ed.drag){ try{ _lupaDraw(BIO.ctx, BIO._estaticoBase, BIO._lupa); }catch(_lp){} } }); }
         ev.preventDefault(); return;
       }
       if(BIO._pan){
@@ -4115,8 +4185,10 @@
     function fin(ev){
       delete ptrs[ev.pointerId];
       if(Object.keys(ptrs).length<2) BIO._pinch=null;
+      var _tapLupa=!!(BIO._ed && BIO._ed.drag && BIO._lupa);
       if(BIO._ed) BIO._ed.drag=null;
       BIO._pan=null;
+      if(_tapLupa){ BIO._lupa=null; try{ requestAnimationFrame(function(){ _recalcEstatico(); }); }catch(_rl){} }   // REV02 P2: quitar la lupa al soltar
     }
     cv.addEventListener('pointerup', fin); cv.addEventListener('pointercancel', fin);
     cv.addEventListener('dblclick', function(){ if(esGonioEstatico()) _zoomReset(); });
@@ -4465,7 +4537,10 @@
     // siguientes van a la celda del nuevo tipo; la medida/evidencia del tipo anterior queda intacta.
     if(kind==='tiporom'){
       g.sel.tipoRom = (val==='activo'||val==='pasivo') ? val : null;
-      try{ if(BIO.modo==='camara'||BIO.modo==='estatico') pintarGonioCtrl(); }catch(_tr){}
+      try{
+        if(BIO.modo==='estatico'){ pintarGonioCtrl(); _recalcEstatico(); }   // re-render + recomputar la tupla del cuadro (clase V3.2: _gonioSelDefault resetea el pico)
+        else if(BIO.modo==='camara'){ pintarGonioCtrl(); }
+      }catch(_tr){}
       return;
     }
     _bumpGen();   // cambió articulación/movimiento/lado: descarta cuadros en vuelo de la selección anterior
@@ -4823,7 +4898,7 @@
     mostrarResumenGonio();
   }
   function _gonioMedidasArr(g){
-    var arr=[]; GONIO_CAT.forEach(function(e){ ['der','izq'].forEach(function(ld){ var m=g.medidas[e.key+'_'+ld]; if(m) arr.push(m); }); });
+    var arr=[]; GONIO_CAT.forEach(function(e){ ['der','izq'].forEach(function(ld){ ['','_activo','_pasivo'].forEach(function(tr){ var m=g.medidas[e.key+'_'+ld+tr]; if(m) arr.push(m); }); }); });   // (REV02 P0.06) incluye las celdas por tipo de ROM
     return arr;
   }
   // Texto compacto para el campo ROM de la Valoración: "Cadera flex D118°/I120°; Rodilla ..."
