@@ -1849,7 +1849,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-28e';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-28f';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -4886,7 +4886,13 @@ async function drenarColaHistDoc(){
     try{ localStorage.setItem('COLA_SYNC_HIST_DOC', JSON.stringify(restantes)); }catch(e){}
     if(fallidos.length){
       _persistirFallidosHistDoc(fallidos);
-      try{ showToastCritico_('⚠️ '+fallidos.length+' cambio(s) de expediente histórico NO se pudieron guardar (conflicto/permiso). Guardados para revisión — avisa al administrador.'); }catch(_){}
+      // Un CONFLICTO de recencia (la nube tiene una versión más nueva) NO es pérdida ni "rendida": es el
+      // anti-pisado. No asustar con "mándale a soporte"; dirigir al resolvedor ⚖️. Solo si hay un fallo REAL
+      // (permiso/permanente, no conflicto) se usa el aviso fuerte.
+      var _soloConf = fallidos.every(function(it){ return _esConflictoHistDoc(it && it.error); });
+      try{ showToastCritico_(_soloConf
+        ? ('⚠️ '+fallidos.length+' expediente(s) por revisar — otro equipo los guardó después; tu cambio quedó en espera para no borrar lo más nuevo (nada se perdió). Abre 🔎 → ⚖️ Revisar conflictos.')
+        : ('⚠️ '+fallidos.length+' cambio(s) de expediente histórico NO se pudieron guardar (conflicto/permiso). Guardados para revisión — avisa al administrador.')); }catch(_){}
     }
     if(restantes.length) console.warn('[hist-doc]', restantes.length, 'cambios de expediente histórico aún sin sincronizar');
   } finally { _DRENANDO_HIST_DOC = false; }
@@ -5028,6 +5034,113 @@ async function _autoSanarFallidosHistDoc(){
       console.warn('[hist-doc self-heal] limpiados', limpiados, '· recuperados(estudios)', rescatados, '· conservados', quedan.length);
     }
   } finally { _SANANDO_FALL_HIST_DOC=false; }
+}
+
+// ── RESOLVER DE CONFLICTOS de recencia del DOC de expediente ─────────────────────────────────────────
+// Un "conflicto: el doc cambió después de encolarse" NO es pérdida: la nube tiene una versión MÁS NUEVA del
+// expediente (otro equipo lo guardó DESPUÉS de que ESTE encoló su cambio). El guard anti-pisado
+// (drenarColaHistDoc) se niega a sobrescribir lo nuevo con lo viejo → conserva el cambio en espera y lo marca
+// para revisión. Hoy un fisio NO podía limpiarlo (Rescatar/Reconectar excluyen conflictos a propósito) → se
+// veía "🔴 1 rendida / mándale a soporte" y asustaba (caso Camila/Ximena, expediente duplicado). Aquí: muestra
+// campo por campo lo TUYO (en espera) vs lo de la NUBE y deja elegir —quedarte con la nube (descartar lo tuyo)
+// o subir lo tuyo (reemplazar la nube)— con la info a la vista. Toca SOLO las colas de ESTE dispositivo; cero
+// backend; nunca auto-decide. La "1" de un iPad SOLO se limpia con código que corra en ese iPad (el servidor
+// no alcanza su localStorage) → por eso este botón vive en la app.
+function _esConflictoHistDoc(err){ return /conflicto|cambi[oó]\s+despu[eé]s\s+de\s+encolarse/i.test(String(err||'')); }
+function _conflictosHistDoc(){
+  try{ var f=JSON.parse(localStorage.getItem('COLA_SYNC_HIST_DOC_FALLIDOS')||'[]');
+    return (Array.isArray(f)?f:[]).filter(function(it){ return it && it.pid && _esConflictoHistDoc(it.error||it.ultimoError); });
+  }catch(_){ return []; }
+}
+function _claveConflicto(it){ try{ return String(it.pid||'')+'|'+String(it.ts||'')+'|'+String(it.falladoEn||'')+'|'+Object.keys(it.campos||{}).sort().join(','); }catch(_){ return String((it&&it.pid)||''); } }
+function _stableConf(v){ if(v===null||typeof v!=='object') return JSON.stringify(v===undefined?null:v); if(Array.isArray(v)) return '['+v.map(_stableConf).join(',')+']'; return '{'+Object.keys(v).sort().map(function(k){ return JSON.stringify(k)+':'+_stableConf(v[k]); }).join(',')+'}'; }
+function _previewCampo(v){
+  try{
+    if(v===null||v===undefined) return '(vacío)';
+    if(typeof v==='string'){ var s=v.trim(); return s?escapeHTML(s.slice(0,220)):'(vacío)'; }
+    if(typeof v==='number'||typeof v==='boolean') return escapeHTML(String(v));
+    if(Array.isArray(v)) return escapeHTML(v.length+' elemento(s)');
+    var parts=[]; Object.keys(v).forEach(function(k){ var x=v[k]; if(typeof x==='string'&&x.trim()) parts.push(k+': '+x.trim()); else if(typeof x==='number'||typeof x==='boolean') parts.push(k+': '+x); });
+    var out=parts.join(' · '); return out?escapeHTML(out.slice(0,260)):escapeHTML(_stableConf(v).slice(0,200));
+  }catch(_){ return '(?)'; }
+}
+async function _abrirResolverConflictos(){
+  var prev=document.querySelector('[data-resolverconf]'); if(prev) prev.remove();
+  var ov=document.createElement('div'); ov.setAttribute('data-resolverconf','1');
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100003;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:28px 12px';
+  ov.onclick=function(e){ if(e.target===ov) ov.remove(); };
+  var box=document.createElement('div'); box.style.cssText='background:#fff;border-radius:16px;width:100%;max-width:640px;padding:18px';
+  box.innerHTML='<div style="font-size:12px;color:var(--gray-400)">⏳ Leyendo la nube…</div>';
+  ov.appendChild(box); document.body.appendChild(ov);
+  await _pintarResolverConflictos(box);
+}
+async function _pintarResolverConflictos(box){
+  var head='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><div style="font-size:16px;font-weight:800;color:var(--navy)">⚖️ Revisar conflictos de expediente</div><button onclick="var o=this.closest(\'[data-resolverconf]\');if(o)o.remove()" style="background:none;border:none;font-size:22px;color:var(--gray-400);cursor:pointer">×</button></div>'
+    +'<div style="font-size:11.5px;color:var(--gray-500);margin-bottom:12px">Otro equipo guardó estos expedientes <b>después</b> que tú. Tu cambio quedó en espera para <b>no borrar lo más nuevo</b>. Nada se perdió. Con la info a la vista, elige quedarte con lo de la nube o subir lo tuyo.</div>';
+  var items=_conflictosHistDoc();
+  if(!items.length){ box.innerHTML=head+'<div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:10px;padding:12px;font-size:13px;color:#065F46;font-weight:700">✅ No hay conflictos por revisar en este dispositivo.</div>'; try{ actualizarIndicadorSync(); }catch(_){} return; }
+  var ok=false; try{ ok=await FST_init(); }catch(_){}
+  if(!ok||!window._fstDb){ box.innerHTML=head+'<div style="background:#FEF2F2;border:1px solid #FCA5A5;border-radius:10px;padding:12px;font-size:13px;color:#7C2D12">Sin conexión a la nube — conéctate (WiFi/datos) y vuelve a abrir esto para comparar.</div>'; return; }
+  var cards='';
+  for(var i=0;i<items.length;i++){
+    var it=items[i], pid=it.pid, nombre=_nombrePacPorId(pid)||('id '+String(pid).slice(0,8)), clave=_claveConflicto(it);
+    var d=null; try{ var snap=await _conTimeout(window._fstDb.collection('pacientes').doc(pid).get(),7000); d=(snap&&snap.exists&&snap.data())||null; }catch(_){}
+    var _BOOK={fechaActualizacion:1,ultimoUsuario:1,updatedAt:1,fechaUltimaModificacion:1,ultimaModificacion:1,fecha:1,ultimaEdicion:1,soap:1,sesiones:1,numSesionEpisodioActual:1,numEpisodio:1,historialCambios:1};
+    var campos=it.campos||{}, difs='';
+    if(d){
+      Object.keys(campos).forEach(function(k){
+        if(_BOOK[k]) return;
+        if(_stableConf(d[k])===_stableConf(campos[k])) return;   // igual → no es diferencia
+        difs+='<div style="margin-top:8px;border-top:1px dashed #E2E8F2;padding-top:7px"><div style="font-size:11px;font-weight:800;color:var(--navy);text-transform:capitalize">'+escapeHTML(k)+'</div>'
+          +'<div style="font-size:11.5px;color:#065F46;margin-top:2px"><b>Tuyo (en espera):</b> '+_previewCampo(campos[k])+'</div>'
+          +'<div style="font-size:11.5px;color:#92400E;margin-top:2px"><b>En la nube'+(d.ultimoUsuario?(' (de '+escapeHTML(String(d.ultimoUsuario))+')'):'')+':</b> '+_previewCampo(d[k])+'</div></div>';
+      });
+    }
+    if(!d) difs='<div style="font-size:11.5px;color:#7C2D12;margin-top:6px">⚠️ No se pudo leer la nube ahora. Reintenta más tarde; no decidas a ciegas.</div>';
+    else if(!difs) difs='<div style="font-size:11.5px;color:var(--gray-500);margin-top:6px">La nube ya tiene lo mismo que tu cambio (solo difería la fecha/sello). Es seguro quedarte con la nube.</div>';
+    var _ca=escapeHTML(JSON.stringify(clave));
+    cards+='<div style="border:1px solid var(--gray-200);border-left:4px solid #B45309;border-radius:12px;padding:12px;margin-bottom:11px">'
+      +'<div style="font-weight:800;color:var(--navy);font-size:14px">'+escapeHTML(nombre)+'</div>'
+      +difs
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:11px">'
+      +'<button onclick="_resolverConflictoNube('+_ca+')" style="font-size:12.5px;font-weight:800;border:none;border-radius:9px;padding:9px 14px;cursor:pointer;font-family:inherit;background:#2E7D52;color:#fff">✓ Quedarme con la nube (descartar lo mío)</button>'
+      +(d?('<button onclick="_resolverConflictoMio('+_ca+')" style="font-size:12.5px;font-weight:800;border:none;border-radius:9px;padding:9px 14px;cursor:pointer;font-family:inherit;background:#EEF1F6;color:var(--navy)">↑ Subir lo mío (reemplaza la nube)</button>'):'')
+      +'</div></div>';
+  }
+  box.innerHTML=head+cards;
+}
+function _quitarConflictoPorClave(clave){
+  var f=[]; try{ f=JSON.parse(localStorage.getItem('COLA_SYNC_HIST_DOC_FALLIDOS')||'[]'); if(!Array.isArray(f)) f=[]; }catch(_){ f=[]; }
+  var quitado=null, quedan=[];
+  for(var i=0;i<f.length;i++){ if(quitado===null && _esConflictoHistDoc(f[i]&&(f[i].error||f[i].ultimoError)) && _claveConflicto(f[i])===clave){ quitado=f[i]; } else quedan.push(f[i]); }
+  try{ localStorage.setItem('COLA_SYNC_HIST_DOC_FALLIDOS', JSON.stringify(quedan)); }catch(_){}
+  return quitado;
+}
+function _resolverConflictoNube(clave){
+  var it=_conflictosHistDoc().filter(function(x){ return _claveConflicto(x)===clave; })[0];
+  var nombre=it?(_nombrePacPorId(it.pid)||'este expediente'):'este expediente';
+  if(!window.confirm('Vas a DESCARTAR tu cambio en espera de "'+nombre+'".\n\nSe queda la versión que YA está en la nube (la más nueva). Esto NO borra nada de la nube.\n\n¿Seguro?')) return;
+  _quitarConflictoPorClave(clave);
+  try{ actualizarIndicadorSync(); }catch(_){}
+  try{ showToast('Listo — te quedaste con la versión de la nube','success'); }catch(_){}
+  var box=document.querySelector('[data-resolverconf] > div'); if(box) _pintarResolverConflictos(box);
+}
+async function _resolverConflictoMio(clave){
+  var it=_conflictosHistDoc().filter(function(x){ return _claveConflicto(x)===clave; })[0];
+  if(!it){ try{ showToast('Ese conflicto ya no está','info'); }catch(_){} return; }
+  var nombre=_nombrePacPorId(it.pid)||'este expediente';
+  if(!window.confirm('Vas a SUBIR tu versión de "'+nombre+'" y REEMPLAZAR lo que hay ahora en la nube.\n\nSolo hazlo si TU cambio es el bueno (el otro equipo verá el tuyo). ¿Seguro?')) return;
+  if(!_quitarConflictoPorClave(clave)){ try{ showToast('Ese conflicto ya no está','info'); }catch(_){} return; }
+  try{
+    var q=JSON.parse(localStorage.getItem('COLA_SYNC_HIST_DOC')||'[]'); if(!Array.isArray(q)) q=[];
+    var nuevo={ pid:it.pid, campos:it.campos, ts:Date.now(), intentos:0 };   // ts fresco → supera el guard de recencia → se escribe
+    if(it.tipo) nuevo.tipo=it.tipo;
+    q.push(nuevo); localStorage.setItem('COLA_SYNC_HIST_DOC', JSON.stringify(q));
+  }catch(_){}
+  try{ showToast('Subiendo tu versión…','info'); }catch(_){}
+  try{ if(typeof drenarColaHistDoc==='function') await drenarColaHistDoc(); }catch(_){}
+  try{ actualizarIndicadorSync(); }catch(_){}
+  var box=document.querySelector('[data-resolverconf] > div'); if(box) _pintarResolverConflictos(box);
 }
 
 // ── SELF-HEAL de FALLIDOS de NOTAS e "inasistencias" (mismo "N sin sincronizar" clavado, pero para las
@@ -5333,8 +5446,13 @@ async function _mostrarSaludSyncEquipo(){
       var vv=_esVieja(v), st=_esStale(v);
       // Sin respaldo = lo MÁS grave (expediente que puede perderse del todo) → rojo fuerte. Versión vieja
       // también va rojo (equipo SIN candados), aunque sus colas estén vacías → no es "al día" de verdad.
-      var color= sr>0?'#7C2D12':((tf>0||vv)?'#B91C1C':(tp>0?'#B45309':(st?'#4B5563':'#2E7D52')));
-      var estado= sr>0?('🆘 '+sr+' SIN RESPALDO'+((tf+tp)>0?(' · +'+(tf+tp)+' sin subir'):'')) : (tf>0?('🔴 '+tf+' rendida'+(tf!==1?'s':'')+(tp>0?(' · '+tp+' pend.'):'')) : (tp>0?('🟠 '+tp+' pendiente'+(tp!==1?'s':'')):(vv?'🔴 versión vieja':(st?'⚫ no reporta':'🟢 al día'))));
+      // ¿Todos los fallidos de este equipo son CONFLICTOS de recencia? (dato a salvo en la nube, anti-pisado)
+      // → NO pintar rojo "rendida": pintar ámbar "por revisar" y dirigir al resolvedor ⚖️ (caso Camila/Ximena).
+      var _muF=(Array.isArray(v.muestras)?v.muestras:[]), _confN=0, _otherFail=0;
+      _muF.forEach(function(m){ if(m&&/fallid/i.test(String(m.q||''))){ if(_esConflictoHistDoc(m.e)) _confN++; else _otherFail++; } });
+      var _soloConf = tf>0 && sr===0 && _otherFail===0 && _confN>0 && !vv;
+      var color= sr>0?'#7C2D12':(_soloConf?'#B45309':((tf>0||vv)?'#B91C1C':(tp>0?'#B45309':(st?'#4B5563':'#2E7D52'))));
+      var estado= sr>0?('🆘 '+sr+' SIN RESPALDO'+((tf+tp)>0?(' · +'+(tf+tp)+' sin subir'):'')) : (_soloConf?('⚠️ '+tf+' por revisar'+(tp>0?(' · '+tp+' pend.'):'')) : (tf>0?('🔴 '+tf+' rendida'+(tf!==1?'s':'')+(tp>0?(' · '+tp+' pend.'):'')) : (tp>0?('🟠 '+tp+' pendiente'+(tp!==1?'s':'')):(vv?'🔴 versión vieja':(st?'⚫ no reporta':'🟢 al día')))));
       var badges=(vv?'<span style="background:#B91C1C;color:#fff;border-radius:6px;padding:1px 6px;font-size:9.5px;font-weight:800;margin-left:6px">⚠️ VERSIÓN VIEJA</span>':'')+(st?'<span style="background:#4B5563;color:#fff;border-radius:6px;padding:1px 6px;font-size:9.5px;font-weight:800;margin-left:6px">⚫ NO REPORTA</span>':'');
       var mu=(Array.isArray(v.muestras)?v.muestras:[]);
       var srMu=(Array.isArray(v.sinRespaldoMuestras)?v.sinRespaldoMuestras:[]);
@@ -5347,7 +5465,7 @@ async function _mostrarSaludSyncEquipo(){
         +listaSR
         +lista
         +avisoVieja
-        +((tp+tf)>0?'<div style="font-size:11px;color:var(--gray-500);margin-top:7px">→ Que esta persona abra <b>🔍 Revisión de este dispositivo</b> → <b>🔧 Reconectar y subir</b>.</div>':'')
+        +((tp+tf)>0?('<div style="font-size:11px;color:var(--gray-500);margin-top:7px">→ Que esta persona abra <b>🔍 Revisión de este dispositivo</b> → '+(_soloConf?'<b>⚖️ Revisar conflictos</b> (no se perdió nada; decide quedarse con la nube o subir lo suyo)':'<b>🔧 Reconectar y subir</b>')+'.</div>'):'')
         +'</div>';
     }).join('');
     box.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><div style="font-size:16px;font-weight:800;color:var(--navy)">🛰️ Salud de sincronización del equipo</div><button onclick="var o=this.closest(\'[data-saludsync]\');if(o)o.remove()" style="background:none;border:none;font-size:22px;color:var(--gray-400);cursor:pointer">×</button></div>'
@@ -12190,6 +12308,7 @@ function _detHTMLAcciones(hayHallazgos){
   var html = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">'
     +'<button id="det-forzar-update" onclick="_detForzarUpdate()" style="font-size:13px;font-weight:800;border:none;border-radius:10px;padding:9px 16px;cursor:pointer;font-family:inherit;background:var(--navy);color:#fff">🔄 Forzar actualización</button>'
     +'<button id="det-reconectar" onclick="_detReconectarYSubir()" style="font-size:13px;font-weight:800;border:none;border-radius:10px;padding:9px 16px;cursor:pointer;font-family:inherit;background:#B45309;color:#fff">🔧 Reconectar y subir</button>'
+    +((function(){ try{ var _nc=(typeof _conflictosHistDoc==='function')?_conflictosHistDoc().length:0; return _nc>0?('<button id="det-resolver-conf" onclick="_abrirResolverConflictos()" style="font-size:13px;font-weight:800;border:none;border-radius:10px;padding:9px 16px;cursor:pointer;font-family:inherit;background:#B45309;color:#fff">⚖️ Revisar conflictos ('+_nc+')</button>'):''; }catch(e){ return ''; } })())
     +'<button id="det-diag-escritura" onclick="_diagnosticoEscritura()" style="font-size:13px;font-weight:800;border:none;border-radius:10px;padding:9px 16px;cursor:pointer;font-family:inherit;background:#EEF1F6;color:var(--navy)">🩺 Diagnóstico de escritura</button>'
     +'<button id="det-rescatar" onclick="_detRescatar()" style="font-size:13px;font-weight:800;border:none;border-radius:10px;padding:9px 16px;cursor:pointer;font-family:inherit;background:'+(hayHallazgos?'#B91C1C':'#EEF1F6')+';color:'+(hayHallazgos?'#fff':'var(--gray-500)')+'">☁️ Rescatar (subir lo pendiente)</button>'
     +((function(){ try{ var _a=JSON.parse(localStorage.getItem('COLA_SYNC_HIST_FALLIDOS')||'[]'); return Array.isArray(_a)&&_a.some(function(it){ return it && it.tipo==='nueva'; }); }catch(e){ return false; } })()?('<button id="det-limpia-hist" onclick="_detLimpiarHistFallidos()" style="font-size:13px;font-weight:800;border:none;border-radius:10px;padding:9px 16px;cursor:pointer;font-family:inherit;background:#EEF1F6;color:var(--gray-500)">🔁 Verificar histórico en nube</button>'):'')
@@ -12738,7 +12857,15 @@ async function _detReconectarYSubir(){
     set('🔧 Reconectar y subir', false);
     try{ actualizarIndicadorSync(); }catch(_e){}
     if(totalRest===0){ try{ if(typeof showToastCritico_==='function') showToastCritico_('✅ ¡Todo subido! 0 pendientes. Ya puedes cerrar esto.'); else showToast('✅ Todo subido — 0 pendientes','success'); }catch(_){} }
-    else { try{ if(typeof showToastCritico_==='function') showToastCritico_('Subieron algunas. Faltan '+totalRest+(motivo?(' · motivo: '+motivo.slice(0,110)):'')+' — mándale esta captura a soporte'); else showToast('Faltan '+totalRest+(motivo?(' · '+motivo.slice(0,90)):''),'warning'); }catch(_){} }
+    else {
+      // Si lo ÚNICO que queda son CONFLICTOS de recencia (dato a salvo en la nube), NO asustar con "mándale a
+      // soporte": dirigir al resolvedor ⚖️. Solo si hay un fallo REAL (no conflicto) se usa el aviso de soporte.
+      var _nConf=0; try{ _nConf=_conflictosHistDoc().length; }catch(_){}
+      if(_nConf>0 && (totalRest - _nConf) <= 0){
+        try{ if(typeof showToastCritico_==='function') showToastCritico_('⚠️ '+_nConf+' expediente(s) por revisar — otro equipo los guardó después. No se perdió nada. Abre 🔎 → ⚖️ Revisar conflictos para decidir.'); else showToast(_nConf+' por revisar — abre ⚖️ Revisar conflictos','warning'); }catch(_){}
+      } else {
+        try{ if(typeof showToastCritico_==='function') showToastCritico_('Subieron algunas. Faltan '+totalRest+(motivo?(' · motivo: '+motivo.slice(0,110)):'')+' — mándale esta captura a soporte'); else showToast('Faltan '+totalRest+(motivo?(' · '+motivo.slice(0,90)):''),'warning'); }catch(_){} }
+    }
   }catch(e){ set('🔧 Reconectar y subir', false); try{ showToast('Error: '+((e&&e.message)||''),'error'); }catch(_){} }
 }
 // Refresco con señal: siempre da feedback al tocar (aunque la lista no cambie) y recalcula candidatos.
