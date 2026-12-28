@@ -135,16 +135,32 @@ const medida=(o={})=>({ key:'cod_flex',grupo:'Codo',mov:'Flexión',lado:'der',gr
     // Copia local desaparecida (p.ej. iOS desalojó IDB) → estado honesto 'error-subida', jamás un falso éxito.
     const cx=mkCtx({ currentPatient:null, fbStorage:fbOk() });
     cx.window.idbGet=async()=>undefined; cx.window.idbSet=async()=>true;
+    // [REV02 P0.04 — contrato MÁS ESTRICTO, documentado] La copia local ausente solo es 'error-subida'
+    // en el equipo de ORIGEN de la evidencia (im.dev); desde cualquier otro equipo la evidencia sigue
+    // 'pendiente-subida' (vive donde se midió y se subirá desde ahí; nunca se declara perdida de lejos).
     const pac={ id:'pA', name:'A', biomecanica:[{ id:'bm_2', tipo:'goniometria', eliminado:false,
       imagenes:[{ key:'k', etq:'x', estado:'pendiente-subida', idbKey:'__bio_ev_x' }] }] };
     cx.currentPatient=pac;
     const T=cx.window.__BIO_TEST;
-    await chk('P0.02 copia local perdida → error-subida (honesto), no falso éxito', async()=>{
+    await chk('P0.02 copia perdida en el equipo de ORIGEN → error-subida (honesto), no falso éxito', async()=>{
+      pac.biomecanica[0].imagenes[0].dev=T.devId();   // este equipo ES el de origen
       await T.evidenciaReintentar();
       const im=pac.biomecanica[0].imagenes[0];
       assert.equal(im.estado,'error-subida'); assert.ok(!im.url);
       assert.equal(pac.biomecanica[0].evidenciaEstado,'error-subida');
     });
+    await chk('P0.04 copia en OTRO equipo → sigue pendiente (jamás se marca perdida de lejos)', async()=>{
+      const pac2={ id:'pA', name:'A', biomecanica:[{ id:'bm_3', tipo:'goniometria', eliminado:false,
+        imagenes:[{ key:'k', etq:'x', estado:'pendiente-subida', idbKey:'__bio_ev_lejana', dev:'otro_equipo' }] }] };
+      cx.currentPatient=pac2;
+      await T.evidenciaReintentar();
+      const im=pac2.biomecanica[0].imagenes[0];
+      assert.notEqual(im.estado,'error-subida');
+      assert.equal(_bioPeor(im),'pendiente-subida');
+      assert.ok(/equipo donde se midió/.test(im.nota||''));
+      cx.currentPatient=pac;
+    });
+    function _bioPeor(im){ return T.peorEstado(im); }
   }
   {
     // Ni Storage ni IDB: guardar exige AUTORIZACIÓN EXPRESA de "sin imagen"; sin ella NO se guarda.
@@ -246,15 +262,26 @@ const medida=(o={})=>({ key:'cod_flex',grupo:'Codo',mov:'Flexión',lado:'der',gr
       'Goniometría cámara 2D [cod_flex:der] (01/12/2026, estimación angular 2D pendiente de validación clínica formal, no validado contra goniómetro físico): Codo Flexión derecha: 110°.',
       'Goniometría cámara 2D [rod_flex:izq] (01/12/2026, estimación angular 2D pendiente de validación clínica formal, no validado contra goniómetro físico): Rodilla Flexión izquierda: 88°.'
     ].join('\n');
-    await chk('P1.06 re-medir cod_flex der reemplaza SOLO su línea; conserva manual, V4, legado y otras articulaciones', ()=>{
+    // [REV02 P0.06 — contrato MÁS ESTRICTO, documentado] El tipo de ROM entra a la IDENTIDAD de la
+    // línea: [cod_flex:der:activo] y [cod_flex:der:pasivo] coexisten, y una línea histórica SIN tipo
+    // declarado ([cod_flex:der]) es OTRA medición que se CONSERVA (independencia de datos históricos).
+    await chk('P1.06/P0.06 el tipo de ROM identifica la línea; histórico sin tipo se conserva', ()=>{
       const out=T.gonioActualizarROMGranular(romPrevio,[medida({grado:125,traza:{extremoRango:'confirmado',tipoRom:'activo'}})],'28/12/2026');
       assert.match(out,/texto del fisioterapeuta/);                                   // manual intacto
       assert.match(out,/Goniometría revisada V4 \[mun_flex:der\]/);                   // V4 intacta
       assert.match(out,/cribado ±5–10°.*rodilla flexión derecha 95°/);                // resumen LEGADO intacto (histórico)
       assert.match(out,/\[rod_flex:izq\].*88°/);                                      // otra articulación intacta
-      assert.doesNotMatch(out,/\[cod_flex:der\].*110°/);                              // su línea vieja reemplazada
-      assert.match(out,/\[cod_flex:der\] \(28\/12\/2026.*ROM activo.*125°/);          // la nueva, con fecha y tipo de ROM
-      assert.equal((out.match(/\[cod_flex:der\]/g)||[]).length,1);                    // sin acumulación
+      assert.match(out,/\[cod_flex:der\].*110°/);                                     // histórica SIN tipo declarado: SE CONSERVA
+      assert.match(out,/\[cod_flex:der:activo\] \(28\/12\/2026.*ROM activo.*125°/);   // la nueva, identificada por tipo
+      // re-medir el MISMO activo reemplaza SOLO su línea
+      const out2=T.gonioActualizarROMGranular(out,[medida({grado:130,traza:{extremoRango:'confirmado',tipoRom:'activo'}})],'28/12/2026');
+      assert.equal((out2.match(/\[cod_flex:der:activo\]/g)||[]).length,1);
+      assert.match(out2,/\[cod_flex:der:activo\].*130°/);
+      assert.match(out2,/\[cod_flex:der\].*110°/);
+      // y el PASIVO coexiste con el activo (M08)
+      const out3=T.gonioActualizarROMGranular(out2,[medida({grado:140,traza:{extremoRango:'confirmado',tipoRom:'pasivo'}})],'28/12/2026');
+      assert.match(out3,/\[cod_flex:der:activo\].*130°/);
+      assert.match(out3,/\[cod_flex:der:pasivo\].*140°/);
     });
     await chk('P1.06 la línea declara la honestidad obligada y las condiciones', ()=>{
       const l=T.gonioLineaMedidaROM(medida({key:'mun_flex',grupo:'Muñeca',mov:'Flexión',lado:'izq',grado:38,estadoAnatomico:'requiere-revision',traza:{extremoRango:'sin confirmar',protocolo:'proxy-3mcp',tipoRom:'pasivo'}}),'28/12/2026');

@@ -159,7 +159,10 @@ function capture(){if($('capture').disabled)return;
  // (?v4nonce=…). El host descarta mensajes sin su nonce — un tercero en el mismo origen no puede inyectar.
  try{if(window.parent!==window && /^https?:$/.test(window.location.protocol)){
      const _nonce=new URLSearchParams(window.location.search).get('v4nonce')||null;
-     window.parent.postMessage({type:'SINERGIA_V4_REVIEWED_MEASUREMENT',nonce:_nonce,record:{...structuredClone(record),evidencePng:thumb}},window.location.origin);
+     // REV02 P0.01: bajo el sandbox del host el origen propio es OPACO ('null') y no sirve como
+     // targetOrigin; el host igualmente filtra por source+nonce+esquema+tamaño antes de aceptar.
+     const _tgt=(window.location.origin && window.location.origin!=='null')?window.location.origin:'*';
+     window.parent.postMessage({type:'SINERGIA_V4_REVIEWED_MEASUREMENT',nonce:_nonce,record:{...structuredClone(record),evidencePng:thumb}},_tgt);
  }}catch(_bridge){}
  $('capture').textContent='Medición capturada ✓';setTimeout(()=>$('capture').textContent='Capturar medición revisada',1600);}
 $('capture').onclick=capture;

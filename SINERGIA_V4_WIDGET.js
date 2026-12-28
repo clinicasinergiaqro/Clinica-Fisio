@@ -4,10 +4,12 @@
  */
 (function(){'use strict';
  let container=null,callback=null,nonce=null;
- function open(url='/biomecanica-v4/index.html'){
+ function open(url='/biomecanica-v4/index.html',aperturaNonce=null){
    if(container){container.remove();container=null;}
    // REV01 P0.03: nonce de sesión — solo los mensajes del iframe que ESTE host abrió (y con ESTE nonce) se aceptan.
-   nonce=(typeof crypto!=='undefined'&&crypto.randomUUID)?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2));
+   // REV02 P0.01: si el host pasa el nonce de SU apertura (BIO_v4Abrir), se usa ESE, de modo que cada
+   // medición recibida queda atada a la apertura (y al paciente) que la originó.
+   nonce=aperturaNonce||((typeof crypto!=='undefined'&&crypto.randomUUID)?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2)));
    url=url+(url.indexOf('?')>=0?'&':'?')+'v4nonce='+encodeURIComponent(nonce);
    container=document.createElement('div');container.id='sinergia-v4-host';
    container.style.cssText='position:fixed;inset:0;z-index:100000;background:#f3f6f8;display:flex;flex-direction:column';
@@ -16,10 +18,17 @@
    const close=document.createElement('button');close.textContent='Cerrar';close.style.cssText='padding:8px 13px;background:#c9a34d;border:0;border-radius:6px;color:#142c43;cursor:pointer;font-weight:700';close.onclick=()=>{container?.remove();container=null};
    bar.append(label,close);
    const iframe=document.createElement('iframe');iframe.src=url;iframe.title='Medidor Sinergia V4';iframe.style.cssText='border:0;width:100%;flex:1';
+   // REV02 P0.01: SANDBOX sin allow-same-origin → el iframe corre con origen OPACO y NO puede tocar
+   // window.parent (expediente, currentPatient, saveDB). Solo le queda postMessage, que este listener
+   // filtra por source + nonce + esquema + tamaño. allow-modals/downloads: avisos y export de escritorio.
+   iframe.setAttribute('sandbox','allow-scripts allow-modals allow-downloads');
    iframe.setAttribute('allow','');container.append(bar,iframe);document.body.appendChild(container);
  }
  window.addEventListener('message',e=>{
-   if(e.origin!==window.location.origin || e.source!==container?.querySelector('iframe')?.contentWindow) return;
+   // REV02 P0.01: con el sandbox el origen del iframe es OPACO ('null'); la identidad fuerte es
+   // e.source === NUESTRO iframe (más nonce+esquema+tamaño abajo). Cualquier otro origen se descarta.
+   const _okOrigin=(e.origin==='null' || e.origin===window.location.origin);
+   if(!_okOrigin || e.source!==container?.querySelector('iframe')?.contentWindow) return;
    if(e.data?.type!=='SINERGIA_V4_REVIEWED_MEASUREMENT')return;
    // REV01 P0.03: nonce de sesión + tope de tamaño + esquema mínimo. No confiar solo en flags del iframe:
    // el host re-valida DE NUEVO cada registro con _v4ComprobarRegistro al recibir y al guardar.
@@ -28,6 +37,8 @@
    if(!rec || typeof rec!=='object' || typeof rec.selection!=='object' || typeof rec.calculation!=='object' || typeof rec.evidence!=='object'){console.warn('[V4] mensaje descartado: esquema inválido');return;}
    try{ if(JSON.stringify(rec).length>3500000){console.warn('[V4] mensaje descartado: excede el tope de tamaño');return;} }catch(_sz){return;}
    // El host puede escuchar y pedir confirmación del terapeuta. NO hay guardado automático.
+   // REV02 P0.01: el registro viaja con el nonce verificado, para que el host lo ate a SU apertura.
+   try{ rec._v4Nonce=nonce; }catch(_nn){}
    window.dispatchEvent(new CustomEvent('sinergia:medicion-revisada',{detail:rec}));
    if(typeof callback==='function') callback(rec);
  });

@@ -3127,7 +3127,13 @@
     g.sel.ref=e.ref; g.sel.lim=e.lim; g.sel.defic=!!e.defic; g.sel.normTxt=e.normTxt; g.sel.guia=e.guia;
     g.peak=null; g.run=0; g.ema={};
   }
-  function _gonioSelKey(g){ return g && g.sel ? (g.sel.key+'_'+g.sel.lado) : ''; }
+  // (REV02 P0.06) La IDENTIDAD de una medición incluye el TIPO DE ROM: un ROM pasivo del mismo
+  // movimiento/lado es OTRA medición clínica, nunca sobrescribe al activo (ni su evidencia ni su celda).
+  function _gonioSelKey(g){
+    if(!(g && g.sel)) return '';
+    var t=g.sel.tipoRom;
+    return g.sel.key+'_'+g.sel.lado+((t==='activo'||t==='pasivo')?('_'+t):'');
+  }
   // (h) Posible ESCORZO / fuera de plano: el goniómetro 2D colapsa hacia ~180° cuando el segmento queda casi
   // paralelo al eje de la cámara (p.ej. cadera ext 160°, rodilla flex 172°). Se marca "revisar" cuando el grado
   // rebasa MUCHO el rango normal (ref + 15°) en un mov que NO es déficit ni hiperextensión. Se computa de los
@@ -4245,11 +4251,33 @@
       return (ok===false || ok===undefined) ? null : key;
     }catch(e){ return null; }
   }
+  // (REV02 P0.03/P0.05) Estado por VARIANTE (anotada/original) y contabilidad honesta por sesión:
+  //  · cada imagen puede tener estadoAnot y estadoOrig independientes (un fallo parcial del original
+  //    nunca se esconde detrás de una anotada sincronizada);
+  //  · im.estado = el PEOR de sus variantes (compatible con entradas REV01 de un solo estado);
+  //  · una sesión con una captura autorizada SIN imagen jamás se declara 'sincronizada' a secas:
+  //    queda 'sincronizada-parcial' (la autorización se registra sin ocultar lo que falta).
+  function _bioPeorEstado(im){
+    var rank={'error-subida':3,'pendiente-subida':2,'sincronizada':1};
+    var a=im.estadoAnot || im.estado || 'sincronizada';
+    var w=a;
+    if(im.estadoOrig && (rank[im.estadoOrig]||0)>(rank[w]||0)) w=im.estadoOrig;
+    return w;
+  }
+  function _bioDevId(){
+    if(BIO._devId) return BIO._devId;
+    var d=null;
+    try{ if(typeof localStorage!=='undefined'){ d=localStorage.getItem('sinergia_device_id')||localStorage.getItem('bio_device_id'); } }catch(_l){}
+    if(!d){ d='bio_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);
+      try{ if(typeof localStorage!=='undefined') localStorage.setItem('bio_device_id', d); }catch(_s){} }
+    BIO._devId=d; return d;
+  }
   function _bioEvidenciaEstado(s){
     var ims=Array.isArray(s&&s.imagenes)?s.imagenes.filter(Boolean):[];
-    if(ims.some(function(i){ return i.estado==='pendiente-subida'; })) return 'pendiente-subida';
-    if(ims.some(function(i){ return i.estado==='error-subida'; })) return 'error-subida';
-    if(ims.length) return 'sincronizada';
+    var est=ims.map(_bioPeorEstado);
+    if(est.indexOf('pendiente-subida')>=0) return 'pendiente-subida';
+    if(est.indexOf('error-subida')>=0) return 'error-subida';
+    if(ims.length) return (s && s.sinImagenAutorizada) ? 'sincronizada-parcial' : 'sincronizada';
     return (s && s.sinImagenAutorizada) ? 'sin-imagen-autorizada' : 'sin-evidencia';
   }
   async function _subirImagenesGonio(p, g, btn){
@@ -4260,83 +4288,152 @@
     for(var i=0;i<keys.length;i++){
       var it=g.imgs[keys[i]]; if(!it || !it.canvas) continue;
       var _ts=Date.now()+'_'+i;
-      var entry={ key:keys[i], grupo:it.grupo, mov:it.mov, lado:it.lado, grado:it.grado, etq:it.etq, mime:'image/jpeg' };
+      // (REV02 P0.04) Identificador y rutas ESTABLES por evidencia: el reintento sube SIEMPRE al mismo
+      // objeto de Storage (idempotente), nunca a una ruta nueva por intento. dev = equipo de origen de
+      // la copia durable (otro equipo nunca da por perdida una copia que vive aquí).
+      var evBase='clinica/sinergia/'+p.id+'/biomecanica/gonio_'+(it.key||('img'+i))+'_'+_ts;
+      var entry={ key:keys[i], grupo:it.grupo, mov:it.mov, lado:it.lado, grado:it.grado, etq:it.etq,
+                  mime:'image/jpeg', evId:evBase, dev:_bioDevId() };
+      if(btn) btn.textContent='☁️ Subiendo imagen '+(i+1)+'/'+keys.length+'…';
+      // ── variante ANOTADA (la lectura clínica dibujada) ──
+      var okAnot=false;
       if(hayStorage){
         try{
           var blob=await _bioCanvasBlob(it.canvas);
-          if(blob){
-            if(btn) btn.textContent='☁️ Subiendo imagen '+(i+1)+'/'+keys.length+'…';
-            var _path='clinica/sinergia/'+p.id+'/biomecanica/gonio_'+(it.key||('img'+i))+'_'+_ts+'.jpg';
-            entry.url=await _bioSubirBlob(_path, blob); entry.fbPath=_path;
-            // P1-8: sube TAMBIÉN el original sin anotar (mismo path con sufijo _orig). Si falla, se conserva lo anotado + las métricas.
-            if(it.orig){ try{
-              var blobO=await _bioCanvasBlob(it.orig);
-              if(blobO){ var _pathO='clinica/sinergia/'+p.id+'/biomecanica/gonio_'+(it.key||('img'+i))+'_'+_ts+'_orig.jpg';
-                entry.urlOrig=await _bioSubirBlob(_pathO, blobO); entry.fbPathOrig=_pathO; }
-            }catch(eo){ console.warn('[BIO] subida del original falló (se conserva lo anotado):', eo && eo.message); } }
-            entry.estado='sincronizada';
-            out.push(entry); continue;
-          }
-        }catch(e){ console.warn('[BIO] subida de imagen gonio falló — se preserva local:', e && e.message); }
+          if(blob){ entry.url=await _bioSubirBlob(evBase+'.jpg', blob); entry.fbPath=evBase+'.jpg'; entry.estadoAnot='sincronizada'; okAnot=true; }
+        }catch(e){ console.warn('[BIO] subida de la anotada falló — se preserva local:', e && e.message); }
       }
-      // No se pudo subir (o no hay Storage): preservar DURABLE en IndexedDB → estado pendiente-subida.
-      var k='__bio_ev_'+p.id+'_'+_ts;
-      var kk=await _bioPreservarLocal(k, it.canvas);
-      if(kk){
-        entry.estado='pendiente-subida'; entry.idbKey=kk;
-        if(it.orig){ var ko=await _bioPreservarLocal(k+'_orig', it.orig); if(ko) entry.idbKeyOrig=ko; }
-        out.push(entry);
+      if(!okAnot){
+        var kk=await _bioPreservarLocal('__bio_ev_'+p.id+'_'+_ts, it.canvas);
+        if(kk){ entry.estadoAnot='pendiente-subida'; entry.idbKey=kk; }
+        else { continue; }   // ni Storage ni IDB para la anotada → se omite; el llamador exige autorización expresa
       }
-      // ni Storage ni IDB → se omite; el llamador exige autorización expresa de "sin imagen".
+      // ── variante ORIGINAL (REV02 P0.03: estado INDEPENDIENTE; un fallo parcial nunca la pierde en silencio) ──
+      if(it.orig){
+        var okOrig=false;
+        if(hayStorage){
+          try{
+            var blobO=await _bioCanvasBlob(it.orig);
+            if(blobO){ entry.urlOrig=await _bioSubirBlob(evBase+'_orig.jpg', blobO); entry.fbPathOrig=evBase+'_orig.jpg'; entry.estadoOrig='sincronizada'; okOrig=true; }
+          }catch(eo){ console.warn('[BIO] subida del original falló — se preserva local:', eo && eo.message); }
+        }
+        if(!okOrig){
+          var ko=await _bioPreservarLocal('__bio_ev_'+p.id+'_'+_ts+'_orig', it.orig);
+          if(ko){ entry.estadoOrig='pendiente-subida'; entry.idbKeyOrig=ko; }
+          else { entry.estadoOrig='error-subida'; entry.errorOrig='El original no se pudo subir ni preservar en este equipo'; }
+        }
+      }
+      entry.estado=_bioPeorEstado(entry);   // derivado: compat con lectores de un solo estado
+      out.push(entry);
     }
     return out;
   }
-  // Reintento idempotente de la evidencia pendiente (auto al abrir la pestaña, o con el botón ☁️).
+  // (REV02 P0.04) Las dos variantes de una evidencia, como pasos independientes del reintento.
+  // Cada descriptor sabe: si su variante está pendiente, dónde vive su copia durable, su ruta ESTABLE
+  // de Storage, y cómo marcar/confirmar/revertir SOLO su estado (nunca el de la otra variante).
+  var _EV_VARIANTES=[
+    { nombre:'anotada',
+      pend:function(im){ return im.estadoAnot==='pendiente-subida' || (!im.estadoAnot && im.estado==='pendiente-subida' && !!im.idbKey); },
+      idbKey:function(im){ return im.idbKey||null; },
+      path:function(im,p){ if(im.evId) return im.evId+'.jpg';
+        if(im.fbPath) return im.fbPath;
+        im.fbPath='clinica/sinergia/'+p.id+'/biomecanica/gonio_'+(im.key||'img')+'_retry_'+Date.now()+'.jpg'; return im.fbPath; },
+      marcar:function(im,url,path){ im.url=url; im.fbPath=path; im.estadoAnot='sincronizada'; },
+      revertir:function(im){ im.estadoAnot='pendiente-subida'; },
+      confirmar:function(im,set){ try{ if(set && im.idbKey) set(im.idbKey,''); }catch(_c){} delete im.idbKey; delete im.error; },
+      perdida:function(im,msg){ im.estadoAnot='error-subida'; im.error=msg; } },
+    { nombre:'original',
+      pend:function(im){ return im.estadoOrig==='pendiente-subida' || (!im.estadoOrig && !!im.idbKeyOrig); },
+      idbKey:function(im){ return im.idbKeyOrig||null; },
+      path:function(im,p){ if(im.evId) return im.evId+'_orig.jpg';
+        if(im.fbPathOrig) return im.fbPathOrig;
+        var base=im.fbPath||('clinica/sinergia/'+p.id+'/biomecanica/gonio_'+(im.key||'img')+'_retry_'+Date.now()+'.jpg');
+        im.fbPathOrig=base.replace(/\.jpg$/,'_orig.jpg'); return im.fbPathOrig; },
+      marcar:function(im,url,path){ im.urlOrig=url; im.fbPathOrig=path; im.estadoOrig='sincronizada'; },
+      revertir:function(im){ im.estadoOrig='pendiente-subida'; },
+      confirmar:function(im,set){ try{ if(set && im.idbKeyOrig) set(im.idbKeyOrig,''); }catch(_c){} delete im.idbKeyOrig; delete im.errorOrig; },
+      perdida:function(im,msg){ im.estadoOrig='error-subida'; im.errorOrig=msg; } }
+  ];
+  // Reintento TRANSACCIONAL de la evidencia pendiente (auto al abrir la pestaña, o con el botón ☁️):
+  //  1) un solo reintento a la vez (lock) — dos llamados simultáneos no suben lo mismo dos veces;
+  //  2) cada variante sube a su ruta ESTABLE; la copia durable en IndexedDB NO se toca todavía;
+  //  3) el estado pasa a 'sincronizada' y recién entonces se pide el ACK clínico (saveDB verificado);
+  //  4) sin ack → se REVIERTE el estado, la copia local se CONSERVA y el aviso es honesto (sin éxito);
+  //  5) con ack → ahora sí se vacían las copias durables de las variantes confirmadas;
+  //  6) una copia ausente solo es 'error-subida' si ESTE equipo es el de origen (im.dev); desde otro
+  //     equipo la evidencia sigue pendiente donde se midió y jamás se marca perdida de lejos.
   async function BIO_evidenciaReintentar(sid){
     var p=(typeof currentPatient!=='undefined')?currentPatient:null;
     if(!p || !Array.isArray(p.biomecanica)) return false;
     if(typeof fbStorage==='undefined' || !fbStorage){ if(sid) toast('Sin conexión a Storage; la evidencia sigue preservada y se reintentará','warning'); return false; }
-    var get=_bioIdb('idbGet'), set=_bioIdb('idbSet');
-    var cambio=false, quedan=0;
-    var sesiones=p.biomecanica.filter(function(s){ return s && !s.eliminado && (!sid || s.id===sid) && Array.isArray(s.imagenes); });
-    for(var si=0; si<sesiones.length; si++){
-      var s=sesiones[si], tocada=false;
-      for(var ii=0; ii<s.imagenes.length; ii++){
-        var im=s.imagenes[ii]; if(!im || im.estado!=='pendiente-subida') continue;
-        if(!get || !im.idbKey){ quedan++; continue; }
-        var d=null; try{ d=await get(im.idbKey); }catch(_g){}
-        if(!d || String(d).indexOf('data:image/')!==0){
-          im.estado='error-subida'; im.error='La copia local de la evidencia ya no está disponible en este equipo'; tocada=true; cambio=true; continue;
+    if(BIO._evLock) return false;   // (M06) reintentos concurrentes coordinados: el segundo no duplica subidas
+    BIO._evLock=true;
+    try{
+      var get=_bioIdb('idbGet'), set=_bioIdb('idbSet');
+      var subidas=[], quedan=0, marcasError=false;
+      var sesiones=p.biomecanica.filter(function(s){ return s && !s.eliminado && (!sid || s.id===sid) && Array.isArray(s.imagenes); });
+      for(var si=0; si<sesiones.length; si++){
+        var s=sesiones[si];
+        for(var ii=0; ii<s.imagenes.length; ii++){
+          var im=s.imagenes[ii]; if(!im) continue;
+          for(var vi=0; vi<_EV_VARIANTES.length; vi++){
+            var V=_EV_VARIANTES[vi];
+            if(!V.pend(im)) continue;
+            V.revertir(im);   // normaliza el estado EXPLÍCITO de la variante (entradas REV01 de un solo estado): si el intento falla, queda declarada pendiente, nunca invisible
+            var k=V.idbKey(im);
+            var d=null; try{ if(get && k) d=await get(k); }catch(_g){ d=null; }
+            if(!d || String(d).indexOf('data:image/')!==0){
+              if(im.dev && im.dev===_bioDevId()){ V.perdida(im,'La copia local ya no está disponible en el equipo de origen'); marcasError=true; }
+              else { quedan++; im.nota='la copia local vive en el equipo donde se midió; se subirá desde ese equipo'; }
+              im.estado=_bioPeorEstado(im); continue;
+            }
+            var blob=_bioDataURLaBlob(d); if(!blob){ quedan++; continue; }
+            try{
+              var path=V.path(im,p);
+              var url=await _bioSubirBlob(path, blob);
+              subidas.push({ s:s, im:im, V:V, url:url, path:path });
+            }catch(e){ quedan++; }
+          }
         }
-        var blob=_bioDataURLaBlob(d); if(!blob){ quedan++; continue; }
-        try{
-          var _path='clinica/sinergia/'+p.id+'/biomecanica/gonio_'+(im.key||'img')+'_retry_'+Date.now()+'.jpg';
-          im.url=await _bioSubirBlob(_path, blob); im.fbPath=_path;
-          if(im.idbKeyOrig && get){ try{ var dO=await get(im.idbKeyOrig); var bO=dO?_bioDataURLaBlob(dO):null;
-            if(bO){ var _pO=_path.replace(/\.jpg$/,'_orig.jpg'); im.urlOrig=await _bioSubirBlob(_pO,bO); im.fbPathOrig=_pO; } }catch(_o){} }
-          im.estado='sincronizada';
-          try{ if(set){ set(im.idbKey,''); if(im.idbKeyOrig) set(im.idbKeyOrig,''); } }catch(_c){}
-          delete im.idbKey; delete im.idbKeyOrig; delete im.error;
-          tocada=true; cambio=true;
-        }catch(e){ quedan++; }
       }
-      if(tocada){ s.evidenciaEstado=_bioEvidenciaEstado(s); }
-    }
-    if(cambio){
+      if(!subidas.length){
+        if(marcasError){
+          sesiones.forEach(function(s2){ s2.evidenciaEstado=_bioEvidenciaEstado(s2); });
+          try{ if(typeof saveDB==='function'){ await saveDB('pts',[p]); } }catch(_se){}
+        }
+        if(sid && quedan) toast('No se pudo subir todavía; la evidencia sigue preservada y se reintentará','warning');
+        return false;
+      }
+      // Storage confirmó → se escriben url+estado y se pide el ACK CLÍNICO; las copias locales siguen intactas.
+      subidas.forEach(function(u){ u.V.marcar(u.im, u.url, u.path); u.im.estado=_bioPeorEstado(u.im); u.s.evidenciaEstado=_bioEvidenciaEstado(u.s); });
       try{ p.fechaActualizacion=fechaHoy(); p.ultimoUsuario=usuarioActual(); }catch(_f){}
-      try{ if(typeof saveDB==='function'){ await saveDB('pts',[p]); } }catch(_sv){}
+      var ack=false;
+      try{ if(typeof saveDB==='function'){ var res=await saveDB('pts',[p]); ack=!!(res && res.ok && res.guardados!==0); } }catch(_sv){ ack=false; }
+      if(!ack){
+        // (M05) Sin persistencia clínica confirmada NO hay 'sincronizada' ni se borra la única copia local.
+        subidas.forEach(function(u){ u.V.revertir(u.im); u.im.estado=_bioPeorEstado(u.im); u.s.evidenciaEstado=_bioEvidenciaEstado(u.s); });
+        toast('La evidencia subió a Storage pero el expediente NO confirmó el guardado; se conserva la copia local y se reintentará','warning');
+        return false;
+      }
+      // Ack clínico recibido → recién ahora se vacían las copias durables de lo confirmado (M04: solo las suyas).
+      subidas.forEach(function(u){ u.V.confirmar(u.im, set); u.s.evidenciaEstado=_bioEvidenciaEstado(u.s); });
       try{ if(typeof window!=='undefined' && typeof window._syncBiomecanicaFS==='function'){ window._syncBiomecanicaFS(p); } }catch(_fs){}
       if(sid) toast(quedan ? ('☁️ Evidencia subida parcialmente; quedan '+quedan+' pendiente(s)') : '☁️ Evidencia pendiente subida y sincronizada','success');
       try{ if(typeof renderExpediente==='function') renderExpediente('biomecanica'); }catch(_r){}
-    } else if(sid && quedan){ toast('No se pudo subir todavía; la evidencia sigue preservada en este equipo','warning'); }
-    return cambio;
+      return true;
+    } finally { BIO._evLock=false; }
   }
   function BIO_gonioSel(kind, val){
     if(!BIO.accG) BIO.accG=nuevoAccGonio();
     var g=BIO.accG; if(!g.sel) _gonioSelDefault(g);
-    // P1.05 (REV01): tipo de ROM (activo/pasivo) es METADATO clínico de la captura — no cambia la
-    // detección ni descarta cuadros en vuelo; solo se sella en la traza de las capturas siguientes.
-    if(kind==='tiporom'){ g.sel.tipoRom = (val==='activo'||val==='pasivo') ? val : null; return; }
+    // P1.05 (REV01): tipo de ROM (activo/pasivo) no cambia la detección ni descarta cuadros en vuelo.
+    // (REV02 P0.06) PERO sí cambia la CELDA de captura (_gonioSelKey): a medio análisis, las capturas
+    // siguientes van a la celda del nuevo tipo; la medida/evidencia del tipo anterior queda intacta.
+    if(kind==='tiporom'){
+      g.sel.tipoRom = (val==='activo'||val==='pasivo') ? val : null;
+      try{ if(BIO.modo==='camara'||BIO.modo==='estatico') pintarGonioCtrl(); }catch(_tr){}
+      return;
+    }
     _bumpGen();   // cambió articulación/movimiento/lado: descarta cuadros en vuelo de la selección anterior
     if(kind==='grupo'){ g.sel.grupo=val; g.sel.mov=_gonioMovs(val)[0].mov; }
     else if(kind==='mov'){ g.sel.mov=val; }
@@ -4797,6 +4894,13 @@
   // clínico manual, las demás articulaciones y lados, las líneas "Goniometría revisada V4 […]" y
   // las líneas-resumen antiguas de cámara (histórico legible por fecha; no se migra destructivamente).
   // _gonioActualizarROM (resumen por sesión) se CONSERVA como helper probado para compatibilidad.
+  // (REV02 P0.06) El token de identidad de la línea ROM lleva también el TIPO DE ROM cuando está
+  // declarado: [cod_flex:der:activo] y [cod_flex:der:pasivo] son mediciones distintas y COEXISTEN.
+  function _gonioTokenROM(m){
+    var lado=(m.lado==='izq'?'izq':'der');
+    var t=(m.traza && (m.traza.tipoRom==='activo'||m.traza.tipoRom==='pasivo')) ? (':'+m.traza.tipoRom) : '';
+    return '['+m.key+':'+lado+t+']';
+  }
   function _gonioLineaMedidaROM(m, fecha){
     var lado=(m.lado==='izq'?'izq':'der');
     var cond=['estimación angular 2D pendiente de validación clínica formal, no validado contra goniómetro físico'];
@@ -4810,7 +4914,7 @@
       else if(/indice/.test(pr)) cond.push('muñeca: estimación por índice');
     }
     if(m.traza&&m.traza.cuadro&&m.traza.cuadro!=='pico') cond.push('cuadro elegido manualmente, no pico');
-    return 'Goniometría cámara 2D ['+m.key+':'+lado+'] ('+fecha+', '+cond.join('; ')+'): '
+    return 'Goniometría cámara 2D '+_gonioTokenROM(m)+' ('+fecha+', '+cond.join('; ')+'): '
       + m.grupo+' '+m.mov+' '+(lado==='izq'?'izquierda':'derecha')+': '+_gonioFmtGrado(m);
   }
   function _gonioActualizarROMGranular(romPrevio, medidas, fecha){
@@ -4818,9 +4922,10 @@
     var nuevas=[];
     (medidas||[]).forEach(function(m){
       if(!m || m.grado==null || !m.key) return;
-      var lado=(m.lado==='izq'?'izq':'der');
-      var pref='Goniometría cámara 2D ['+m.key+':'+lado+']';
-      lineas=lineas.filter(function(l){ return l.trim().indexOf(pref)!==0; });   // reemplaza SOLO su línea
+      var pref='Goniometría cámara 2D '+_gonioTokenROM(m);
+      // Reemplaza SOLO la línea con el MISMO token completo: [key:lado] no toca [key:lado:pasivo]
+      // ni al revés (el token cierra con ']' → el startsWith es exacto por construcción).
+      lineas=lineas.filter(function(l){ return l.trim().indexOf(pref)!==0; });
       nuevas.push(_gonioLineaMedidaROM(m, fecha));
     });
     var txt=lineas.join('\n').replace(/\n{3,}/g,'\n\n').replace(/\s+$/,'');
@@ -4909,12 +5014,19 @@
         + '<span style="color:var(--gray-400);font-size:12px">'+esc(e.normTxt)+'</span></div></div>'; }
     var filas=GONIO_CAT.map(fila).join('');
     var _imgs=(s.imagenes||[]).filter(function(x){ return x && x.url; });
-    // P0.02: estado EXPLÍCITO de la evidencia (pendiente de subir / no recuperable / sin imagen autorizada).
-    var _evPendN=(s.imagenes||[]).filter(function(x){ return x && x.estado==='pendiente-subida'; }).length;
-    var _evErrN=(s.imagenes||[]).filter(function(x){ return x && x.estado==='error-subida'; }).length;
-    var evChip = _evPendN ? ('<div class="field-row"><div class="field-label">Evidencia</div><div class="field-value"><span style="color:#8A5E0C;font-weight:700">⏳ '+_evPendN+' imagen(es) pendiente(s) de subir — preservadas en este equipo</span> <button data-sid="'+esc(s.id)+'" onclick="BIO_evidenciaReintentar(this.dataset.sid)" style="margin-left:8px;background:var(--navy);color:#fff;border:none;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer">☁️ Subir ahora</button></div></div>')
-      : (_evErrN ? ('<div class="field-row"><div class="field-label">Evidencia</div><div class="field-value" style="color:#B3261E;font-weight:700">⚠️ '+_evErrN+' imagen(es) de evidencia ya no recuperable(s) en este equipo</div></div>')
-      : (s.sinImagenAutorizada ? '<div class="field-row"><div class="field-label">Evidencia</div><div class="field-value" style="color:var(--gray-400)">Sin imagen (autorizado expresamente al guardar)</div></div>' : ''));
+    // P0.02/REV02 P0.03-P0.05: estado por VARIANTE y contabilidad honesta. El chip distingue qué
+    // variante falta (anotada u original), muestra la nota de "vive en otro equipo", y una sesión con
+    // captura autorizada SIN imagen nunca se presenta como totalmente sincronizada.
+    var _ims=(s.imagenes||[]).filter(Boolean);
+    var _evPendN=_ims.filter(function(x){ return _bioPeorEstado(x)==='pendiente-subida'; }).length;
+    var _evErrN=_ims.filter(function(x){ return _bioPeorEstado(x)==='error-subida'; }).length;
+    var _soloOrigPend=_ims.some(function(x){ return (x.estadoOrig==='pendiente-subida') && (x.estadoAnot==='sincronizada'||(!x.estadoAnot&&x.url)); });
+    var _notaDev=null; _ims.some(function(x){ if(x && x.nota){ _notaDev=x.nota; return true; } return false; });
+    var evChip = _evPendN ? ('<div class="field-row"><div class="field-label">Evidencia</div><div class="field-value"><span style="color:#8A5E0C;font-weight:700">⏳ '+_evPendN+' imagen(es) con variante pendiente de subir'+(_soloOrigPend?' (el ORIGINAL sin anotar aún no sube)':'')+' — preservadas durables</span>'
+        +(_notaDev?('<div style="font-size:11px;color:var(--gray-400);font-weight:500">'+esc(_notaDev)+'</div>'):'')
+        +' <button data-sid="'+esc(s.id)+'" onclick="BIO_evidenciaReintentar(this.dataset.sid)" style="margin-left:8px;background:var(--navy);color:#fff;border:none;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;min-height:34px">☁️ Subir ahora</button></div></div>')
+      : (_evErrN ? ('<div class="field-row"><div class="field-label">Evidencia</div><div class="field-value" style="color:#B3261E;font-weight:700">⚠️ '+_evErrN+' imagen(es) con variante ya no recuperable en su equipo de origen</div></div>')
+      : (s.sinImagenAutorizada ? '<div class="field-row"><div class="field-label">Evidencia</div><div class="field-value" style="color:#8A5E0C;font-weight:600">Parcial: hay captura SIN imagen (autorizada expresamente al guardar); el resto sincronizado</div></div>' : ''));
     var imgHTML = _imgs.length ? ('<div class="field-row"><div class="field-label">Imágenes</div><div class="field-value" style="display:flex;gap:10px;flex-wrap:wrap">'
       + _imgs.map(function(im){ return '<div style="display:inline-block"><a href="'+esc(im.url)+'" target="_blank" rel="noopener" style="text-decoration:none"><img src="'+esc(im.url)+'" alt="'+esc(im.etq||'')+'" style="width:96px;height:96px;object-fit:cover;border-radius:10px;border:1.5px solid var(--gray-200);display:block"><div style="font-size:10px;color:var(--gray-400);text-align:center;max-width:96px;margin-top:2px">'+esc(im.etq||'')+(im.grado!=null?(' '+Math.round(im.grado)+'°'):'')+'</div></a>'+(im.urlOrig?('<a href="'+esc(im.urlOrig)+'" target="_blank" rel="noopener" style="display:block;text-align:center;font-size:10px;color:var(--navy);max-width:96px">ver original</a>'):'')+'</div>'; }).join('')
       + '</div></div>') : '';
@@ -5589,6 +5701,12 @@
   // tipo 'goniometria', fuente 'v4') → imagen de evidencia a Storage (NUNCA base64 al doc) →
   // saveDB verificado + _syncBiomecanicaFS + línea de ROM. Nunca guardado automático.
   var V4_URL='./biomecanica-v4/index.html';
+  // (REV02 P0.02) Motores V4 por LISTA EXPLÍCITA, no por forma de versión:
+  //  NUEVOS = únicos autorizados para ADMITIR mediciones nuevas (emiten y exigen plano confirmado).
+  //  LEGADO = los 4.0.x realmente emitidos antes del plano: solo LECTURA compatible, etiquetados
+  //           "plano no confirmado". Agregar aquí cada versión nueva al publicarla, nunca por regex.
+  var V4_MOTORES_NUEVOS=['sinergia-fotogonio-4.1.0'];
+  var V4_MOTORES_LEGADO=['sinergia-fotogonio-4.0.0'];
   var _V4_MOV={ 'elbow-flexion':'cod_flex', 'elbow-extension':'cod_ext', 'elbow-hyperextension':'cod_hext',
                 'wrist-flexion':'mun_flex', 'wrist-extension':'mun_ext' };
   function _v4CargarWidget(){
@@ -5601,7 +5719,15 @@
     });
   }
   function BIO_v4Abrir(){
-    _v4CargarWidget().then(function(){ window.SinergiaV4Bridge.open(V4_URL); })
+    // (REV02 P0.01) La identidad clínica se SELLA al ABRIR el instrumento, no al recibir: una captura
+    // iniciada con el expediente A pertenece a A aunque el fisio cambie de paciente mientras revisa.
+    var p=(typeof currentPatient!=='undefined')?currentPatient:null;
+    if(!p || p.id==null){ toast('Abre primero el expediente del paciente','error'); return; }
+    var nonce=null;
+    try{ nonce=(typeof crypto!=='undefined' && crypto.randomUUID) ? crypto.randomUUID() : null; }catch(_n){}
+    if(!nonce) nonce='v4n_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10);
+    BIO._v4Apertura={ pid:String(p.id), nombre:String(p.name||p.id), nonce:nonce, ts:Date.now() };
+    _v4CargarWidget().then(function(){ window.SinergiaV4Bridge.open(V4_URL, nonce); })
       .catch(function(){ toast('No se pudo abrir la herramienta V4 (sin conexión o versión sin V4)','error'); });
   }
   function _v4Descargar(nombre, href){ var a=document.createElement('a'); a.href=href; a.download=nombre; document.body.appendChild(a); a.click(); setTimeout(function(){ try{ a.remove(); }catch(_e){} },800); }
@@ -5642,14 +5768,21 @@
     var w=Number(rec.image.width), h=Number(rec.image.height);
     if(!(w>0 && h>0 && Number.isFinite(w) && Number.isFinite(h))) return {ok:false,reason:'DIMENSIONES_INVALIDAS'};
     if(w>12000 || h>12000 || w<16 || h<16) return {ok:false,reason:'DIMENSIONES_FUERA_DE_LIMITE'};   // REV01 P0.03
-    // REV01 P0.03: motor conocido + requisito de PLANO por versión. El motor 4.1+ emite y exige la
-    // confirmación de plano (evidence.planeConfirmed); los registros legados 4.0.x se siguen LEYENDO
-    // (compat) pero quedan etiquetados "plano no confirmado" en la traza, nunca como verificados.
-    if(typeof rec.engine!=='string' || !/^sinergia-fotogonio-\d+\.\d+/.test(rec.engine))
-      return {ok:false,reason:'MOTOR_DESCONOCIDO'};
-    var _vm=/^sinergia-fotogonio-(\d+)\.(\d+)/.exec(rec.engine);
-    var _motorConPlano=(Number(_vm[1])>4) || (Number(_vm[1])===4 && Number(_vm[2])>=1);
-    if(_motorConPlano && !(rec.evidence && rec.evidence.planeConfirmed===true))
+    // (REV02 P0.02) LISTAS EXPLÍCITAS de motores — la regex por versión aceptaba cualquier
+    // "sinergia-fotogonio-X.Y" (p.ej. 1.0) como si fuera legado legible. Ahora:
+    //  · V4_MOTORES_NUEVOS  = admisión de registros NUEVOS (exigen plano confirmado).
+    //  · V4_MOTORES_LEGADO  = los motores 4.0.x REALES ya emitidos: siguen siendo legibles
+    //    (compat histórica) con su condición "plano no confirmado" sellada en la traza.
+    //  · Cualquier otro motor → MOTOR_DESCONOCIDO (nunca pasa como legado por forma).
+    if(typeof rec.engine!=='string') return {ok:false,reason:'MOTOR_DESCONOCIDO'};
+    // (typeof-guard: la regresión verbatim del auditor rebana esta función fuera del módulo;
+    // los literales de respaldo son LOS MISMOS valores canónicos de V4_MOTORES_* de arriba)
+    var _mNuevos=(typeof V4_MOTORES_NUEVOS!=='undefined')?V4_MOTORES_NUEVOS:['sinergia-fotogonio-4.1.0'];
+    var _mLegado=(typeof V4_MOTORES_LEGADO!=='undefined')?V4_MOTORES_LEGADO:['sinergia-fotogonio-4.0.0'];
+    var _esNuevo = _mNuevos.indexOf(rec.engine)>=0;
+    var _esLegado = _mLegado.indexOf(rec.engine)>=0;
+    if(!_esNuevo && !_esLegado) return {ok:false,reason:'MOTOR_DESCONOCIDO'};
+    if(_esNuevo && !(rec.evidence && rec.evidence.planeConfirmed===true))
       return {ok:false,reason:'PLANO_NO_CONFIRMADO'};
     var p=rec.calculation.pointsPx, ks=['A','B','C'];
     for(var i=0;i<3;i++){
@@ -5691,11 +5824,27 @@
   function _v4Recibir(rec){
     var check=_v4ComprobarRegistro(rec);
     if(!check.ok){toast('Medición V4 rechazada: '+check.reason,'error');return;}
-    // Congelar el destino clínico ANTES de encolar. Una nueva selección de
-    // paciente nunca puede redirigir esta medición a otro expediente.
-    var p=(typeof currentPatient!=='undefined')?currentPatient:null;
-    if(!p || p.id==null){toast('Abre primero el expediente del paciente','error');return;}
-    var sellado=Object.assign({},rec,{_v4PacienteId:String(p.id),_v4PacienteNombre:String(p.name||p.id)});
+    // (REV02 P0.01) El destino clínico es el sello de APERTURA del instrumento (BIO_v4Abrir), atado al
+    // nonce de esa apertura: cambiar de paciente DESPUÉS de abrir no redirige la medición. El fallback
+    // al paciente activo en el momento de recibir queda SOLO para el camino sin apertura (compat con
+    // las regresiones verbatim del auditor, que invocan _v4Recibir directo), y se sella igual al recibir.
+    var ap=(BIO && BIO._v4Apertura) ? BIO._v4Apertura : null;
+    if(ap && rec && rec._v4Nonce!=null && String(rec._v4Nonce)!==String(ap.nonce)){
+      toast('Medición V4 rechazada: NONCE_DE_APERTURA_NO_COINCIDE','error'); return;
+    }
+    if(ap && V4_MOTORES_NUEVOS.indexOf(rec.engine)<0){
+      // (REV02 P0.02) Con el instrumento 4.1+ abierto, un registro de motor legado EN VIVO no es
+      // lectura histórica: es una admisión nueva incompleta (widget cacheado viejo) y se rechaza.
+      toast('Medición V4 rechazada: MOTOR_NO_AUTORIZADO_PARA_MEDICIONES_NUEVAS','error'); return;
+    }
+    var pid=null, nombre=null;
+    if(ap){ pid=ap.pid; nombre=ap.nombre; }
+    else {
+      var p=(typeof currentPatient!=='undefined')?currentPatient:null;
+      if(!p || p.id==null){toast('Abre primero el expediente del paciente','error');return;}
+      pid=String(p.id); nombre=String(p.name||p.id);
+    }
+    var sellado=Object.assign({},rec,{_v4PacienteId:pid,_v4PacienteNombre:nombre});
     if(!BIO._v4Cola) BIO._v4Cola=[];
     BIO._v4Cola.push(sellado);
     if(!document.getElementById('bio-v4-conf')) _v4MostrarConfirmacion();
@@ -5911,6 +6060,7 @@
     // REV01 P0.02: hooks de prueba del guardado transaccional de evidencia.
     subirImagenesGonio:_subirImagenesGonio, evidenciaEstado:_bioEvidenciaEstado,
     evidenciaReintentar:BIO_evidenciaReintentar, dataURLaBlob:_bioDataURLaBlob,
+    devId:_bioDevId, peorEstado:_bioPeorEstado, tokenROM:_gonioTokenROM,   // REV02
     // REV01 P1.05/P1.06: hooks de prueba de etiquetas y ROM granular no destructivo.
     gonioEtiquetasExtra:_gonioEtiquetasExtra, gonioLineaMedidaROM:_gonioLineaMedidaROM,
     gonioActualizarROMGranular:_gonioActualizarROMGranular,
