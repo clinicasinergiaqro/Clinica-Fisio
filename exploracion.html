@@ -48,6 +48,7 @@ p{margin:0 0 8px;white-space:pre-line}
 .safety h3{margin:0 0 5px;color:inherit;border:0;padding:0}
 .safety.alert{border-left-color:var(--alert-bd);background:var(--alert-bg);color:var(--alert)}
 .flag{display:block;font-weight:800;margin:10px 0;padding:10px 14px;border-radius:10px;background:var(--alert-bg);color:var(--alert);border:1px solid var(--alert-bd)}
+.pend{display:block;font-weight:700;margin:10px 0;padding:10px 14px;border-radius:10px;background:var(--pale);color:var(--navy);border:1px solid var(--border)}
 .reg-ej{background:var(--pale);border:1px dashed var(--border);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--sub)}
 .reg-ej b{color:var(--text)}
 .subcards{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
@@ -93,7 +94,7 @@ body.embedded .closebar{display:flex;justify-content:flex-end;position:sticky;to
   <p class="eyebrow">Clínica Sinergia</p>
   <h1>Exploración clínica</h1>
   <p class="desc">Biblioteca educativa: qué valora cada prueba, cómo se realiza, cuándo no hacerla y cómo registrarla.</p>
-  <p class="notice">Candidato Rev.05 · consulta privada, educativa. No guarda resultados, no diagnostica, no toca el expediente. Fichas pendientes de ratificación clínica.</p>
+  <p class="notice">Consulta educativa privada. No guarda resultados, no diagnostica, no toca el expediente. Las fichas están pendientes de ratificación clínica: la guía de cómo realizar cada prueba se publica solo cuando el responsable clínico la aprueba.</p>
 </div></header>
 <main>
   <div class="controls">
@@ -113,18 +114,92 @@ body.embedded .closebar{display:flex;justify-content:flex-end;position:sticky;to
 "use strict";
 var D=null,byId=new Map(),selected="",activeId="",started=false,curQuery=null,pendingNote=null;
 var embedded=(new URLSearchParams(location.search).get('emb')==='1');
+// REV = vista de revisión privada: muestra candidatas NO aprobadas (salvo restringidas) con aviso persistente.
+// En producción (proyección pública) NO existe contenido operativo de no aprobadas, y además el visor lo bloquea.
+var REV=/[?&]rev=1/.test(location.search);
+var expectPO=(new URLSearchParams(location.search).get('po')||''); // origen esperado del padre (validación postMessage)
+var EST_OK={pendiente:1,restringida:1,aprobada:1};
+var MODO_OK={consulta_educativa:1,especializada:1,seguridad:1,referencia_no_ejecutar:1,historia_no_provocar:1,restringida:1};
+function catOk(x){return !!(x&&typeof x==='object'&&Array.isArray(x.fichas)&&Array.isArray(x.mapa_app));}
 var q=document.getElementById('q'),region=document.getElementById('region'),scope=document.getElementById('scope'),
     list=document.getElementById('list'),card=document.getElementById('card'),count=document.getElementById('count');
 var norm=function(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();};
 function el(tag,str,cls){var n=document.createElement(tag);if(str!=null)n.textContent=str;if(cls)n.className=cls;return n;}
 function section(title,txt,cls){if(!txt||!String(txt).trim())return;card.append(el('h3',title));var p=el('p',txt);if(cls)p.className=cls;card.append(p);}
-// tipos que son banderas (no ejecutar / no rutina / historia / seguridad-tamiz)
-function flagFor(tipo){var t=norm(tipo);
-  if(t.indexOf('no ejecutar')>=0||t.indexOf('pendiente')>=0)return{cls:'alert',txt:'⛔ Variante pendiente de cotejo — NO ejecutar como demostración. Consultar solo como referencia.'};
-  if(t.indexOf('no de rutina')>=0)return{cls:'alert',txt:'⚠️ No se enseña como maniobra de rutina. Usar solo con indicación clara y criterio clínico.'};
-  if(t.indexOf('historia')>=0)return{cls:'alert',txt:'ℹ️ Solo como dato de historia clínica — no provocar la maniobra.'};
-  if(t==='seguridad'||t.indexOf('tamiz')>=0||t.indexOf('regla de decision')>=0)return{cls:'safe',txt:'🛡️ Puerta de seguridad / tamiz — detecta señales de alarma, no se usa para provocar síntomas.'};
-  return null;
+// ===== RENDER POR ESTADO DE APROBACIÓN + MODO DE CONSULTA (REV.06 §3) =====
+// La proyección pública de producción NO trae contenido operativo de fichas no aprobadas;
+// además el visor lo bloquea aquí (candado doble). Fallo cerrado ante estado/modo inválido.
+// En revisión privada (REV) se ven las candidatas no restringidas con aviso persistente.
+function opAllowed(c){
+  var e=c.estado_aprobacion,m=c.modo_consulta;
+  if(!EST_OK[e]||!MODO_OK[m])return false;                              // fallo cerrado
+  if(e==='restringida'||m==='restringida')return false;                 // bloqueo duro
+  if(m==='referencia_no_ejecutar'||m==='historia_no_provocar')return false;
+  if(e==='aprobada')return true;                                        // ratificada
+  return REV;                                                           // pendiente: solo revisión privada
+}
+function safeBox(txt,alert,head){
+  var s=el('div',null,'safety'+(alert?' alert':''));
+  s.append(el('h3',head||'Antes de realizar · seguridad y límites'));
+  s.append(el('p',(txt&&String(txt).trim())?txt:'Aplicar criterio clínico y precauciones generales.'));
+  card.append(s);return s;
+}
+function pendBanner(t){card.append(el('div','⏳ Pendiente de aprobación clínica — '+t,'pend'));}
+function qValora(c){section('Qué valora',c.objetivo);}
+function opBody(c){ // contenido operativo (solo cuando opAllowed)
+  if(c.estado_aprobacion!=='aprobada')pendBanner('contenido candidato en revisión; aún no ratificado por el responsable clínico.');
+  section('Cómo se realiza',c.tecnica);
+  section('Cómo interpretar el hallazgo',c.lectura);
+  if(c.modo_consulta!=='seguridad')section('Resultado negativo / contraste',c.si_negativa_o_contraste);
+  if(c.registro_ejemplo&&c.registro_ejemplo.trim()){
+    card.append(el('h3','Cómo registrar (solo ejemplo)'));
+    var re=el('div',null,'reg-ej');re.append(el('b','Ejemplo de redacción: '));re.append(document.createTextNode(c.registro_ejemplo));card.append(re);
+  }
+  section('Seguimiento',c.seguimiento);
+  if(REV&&c.contrastar_original&&c.contrastar_original.trim())section('Contrastar con',c.contrastar_original);
+  var d=el('details');d.append(el('summary','Fuentes y apoyo visual'));
+  if(c.pagina_manual){var mr=el('p',null,'manualref');mr.append(document.createTextNode('Manual original de exploración · página '+c.pagina_manual+(c.pagina_atlas?' · atlas pág. '+c.pagina_atlas:'')));d.append(mr);}
+  if(c.apoyo_visual)d.append(el('p',c.apoyo_visual,'manualref'));
+  if(c.estado_visual)d.append(el('p','Figura: '+c.estado_visual,'manualref'));
+  var links=pubLinks(c);
+  if(links.length){var lw=el('div',null,'links');links.forEach(function(u){var a=el('a',u);a.href=u;a.target='_blank';a.rel='noopener noreferrer';lw.append(a);});d.append(el('p','Referencias para cotejo (no equivalen a validación integral de la técnica):','manualref'));d.append(lw);}
+  else{d.append(el('p','Sin referencia pública enlazada aún · ficha pendiente de ratificación clínica.','manualref'));}
+  card.append(d);
+}
+function renderByState(c){
+  var est=c.estado_aprobacion,modo=c.modo_consulta;
+  if(!EST_OK[est]||!MODO_OK[modo]){ // FALLO CERRADO: nunca técnica, nunca falso negativo
+    card.append(el('div','⚠️ Consulta no disponible para esta ficha. Clasificación incompleta; revísala con el responsable clínico.','flag'));
+    if(c.seguridad)safeBox(c.seguridad,true);
+    return;
+  }
+  if(est==='restringida'||modo==='restringida'){
+    card.append(el('div','⛔ No realizar esta maniobra a partir de esta ficha.','flag'));
+    safeBox((c.seguridad?c.seguridad+' ':'')+'Pendiente de ratificación de técnica y fuente por el responsable clínico competente. No la uses para confirmar ni descartar un diagnóstico y no la repitas a partir de esta ficha.',true);
+    qValora(c);return;
+  }
+  if(modo==='referencia_no_ejecutar'){
+    card.append(el('div','📄 Ficha de referencia — no es una maniobra de uso rutinario autorizada. No se ofrece técnica operativa ni imágenes como guía.','flag'));
+    safeBox(c.seguridad,true);qValora(c);return;
+  }
+  if(modo==='historia_no_provocar'){
+    card.append(el('div','🗣️ Solo interrogatorio — pregunta si la tos, el estornudo o los esfuerzos agravan los síntomas y regístralo. No inducir la maniobra ni provocar el pujo.','flag'));
+    safeBox(c.seguridad,true);qValora(c);return;
+  }
+  // consulta_educativa / especializada / seguridad
+  if(modo==='seguridad'){
+    var s=safeBox(c.seguridad,true,'🛡️ Seguridad y derivación — primero');
+    s.append(el('p','Puerta de seguridad / tamiz: ante un hallazgo la acción es derivar, no provocar síntomas. '+((c.si_negativa_o_contraste&&c.si_negativa_o_contraste.trim())?c.si_negativa_o_contraste:'Un hallazgo ausente o no evaluable no descarta patología por sí solo.')));
+    qValora(c);
+  }else if(modo==='especializada'){
+    card.append(el('div','🎓 Maniobra especializada — requiere competencia y criterio de elegibilidad. Las instrucciones son solo para el rol clínico autorizado y una vez ratificada la ficha. No la realices por obligación de llenar un campo.','flag'));
+    safeBox(c.seguridad,true);qValora(c);
+  }else{ // consulta_educativa
+    safeBox(c.seguridad,false);qValora(c);
+    card.append(el('p','Un resultado aislado no establece una lesión; intégralo con la historia y el resto de la exploración. Distingue lateralidad, síntoma familiar, respuesta, ayuda utilizada, limitaciones y «no evaluada».','manualref'));
+  }
+  if(opAllowed(c))opBody(c);
+  else pendBanner('la guía de cómo realizar esta prueba estará disponible cuando el responsable clínico la ratifique.');
 }
 // separación por naturaleza: pruebas / mediciones y observaciones / tamices y seguridad / antecedentes
 function tipoBucket(tipo){var t=norm(tipo);
@@ -151,7 +226,7 @@ function pubLinks(c){
   var urls=[].concat(c.fuentes_originales||[],c.fuentes_nuevas_contexto||[]);
   var seen={},out=[];
   urls.forEach(function(u){
-    if(typeof u!=='string'||!/^https?:\/\//i.test(u))return;
+    if(typeof u!=='string'||!/^https:\/\//i.test(u))return; // solo HTTPS, nunca HTML ejecutable
     if(/drive\.google\.com|docs\.google\.com/i.test(u))return; // nunca enlaces privados
     if(seen[u])return;seen[u]=1;out.push(u);
   });
@@ -206,32 +281,7 @@ function show(row){
     if(!picked){ card.append(el('p','Esta opción agrupa varias maniobras. Elige una arriba para ver su seguridad, técnica e interpretación.','empty')); return; }
     c=byId.get(activeId);
   }
-  var fl=flagFor(c.tipo);
-  if(fl&&fl.cls!=='safe')card.append(el('div',fl.txt,'flag'));
-  // SEGURIDAD primero (antes de la maniobra)
-  var safe=el('div',null,'safety'+(fl&&fl.cls==='alert'?' alert':''));
-  safe.append(el('h3','Antes de realizar · seguridad y límites'));
-  safe.append(el('p',c.seguridad||'Sin notas de seguridad específicas registradas; aplicar criterio clínico y precauciones generales.'));
-  if(fl&&fl.cls==='safe')safe.append(el('p',fl.txt));
-  card.append(safe);
-  section('Qué valora',c.objetivo);
-  section('Cómo se realiza',c.tecnica);
-  section('Cómo interpretar el hallazgo',c.lectura);
-  section('Resultado negativo / contraste',c.si_negativa_o_contraste);
-  if(c.registro_ejemplo&&c.registro_ejemplo.trim()){
-    card.append(el('h3','Cómo registrar (solo ejemplo)'));
-    var re=el('div',null,'reg-ej');re.append(el('b','Ejemplo de redacción: '));re.append(document.createTextNode(c.registro_ejemplo));card.append(re);
-  }
-  section('Seguimiento',c.seguimiento);
-  if(c.contrastar_original&&c.contrastar_original.trim())section('Contrastar con',c.contrastar_original);
-  var d=el('details');d.append(el('summary','Fuentes y apoyo visual'));
-  if(c.pagina_manual){var mr=el('p',null,'manualref');mr.append(document.createTextNode('Manual original de exploración · página '+c.pagina_manual+(c.pagina_atlas?' · atlas pág. '+c.pagina_atlas:'')));d.append(mr);}
-  if(c.apoyo_visual)d.append(el('p',c.apoyo_visual,'manualref'));
-  if(c.estado_visual)d.append(el('p','Figura: '+c.estado_visual,'manualref'));
-  var links=pubLinks(c);
-  if(links.length){var lw=el('div',null,'links');links.forEach(function(u){var a=el('a',u);a.href=u;a.target='_blank';a.rel='noopener noreferrer';lw.append(a);});d.append(el('p','Referencias para cotejo (no equivalen a validación integral de la técnica):','manualref'));d.append(lw);}
-  else{d.append(el('p','Sin referencia pública enlazada aún · ficha pendiente de ratificación clínica.','manualref'));}
-  card.append(d);
+  renderByState(c); // dispatch por estado_aprobacion + modo_consulta (fallo cerrado)
   // RELACIÓN EXPLÍCITA del catálogo: maniobras del conjunto (p.ej. provocación sacroilíaca) → selección explícita
   if(c.componentes&&c.componentes.length){
     var cw=el('div',null,'related');cw.append(el('h3','Maniobras del conjunto — elige una'));
@@ -324,13 +374,17 @@ function loadLocal(){
   }
 }
 if(embedded){
+  // Si hay datos embebidos (p.ej. réplica/revisión privada), úsalos de inmediato.
+  var dEl0=document.getElementById('data');
+  if(dEl0&&dEl0.textContent&&dEl0.textContent.trim())loadLocal();
   window.addEventListener('message',function(ev){
-    if(ev.source!==window.parent)return;
-    var m=ev.data;if(!m||typeof m!=='object')return;
-    if(m.t==='sin-exp-data'){
-      if(m.error){count.textContent='';card.replaceChildren(el('p','No se pudo cargar el catálogo ('+m.error+').','empty'));return;}
-      boot(m.catalog,m.q);
-    }
+    if(ev.source!==window.parent)return;                    // solo del padre (ventana concreta)
+    if(expectPO&&ev.origin!==expectPO)return;               // origen esperado del padre (nulo no autoriza)
+    var m=ev.data;if(!m||typeof m!=='object')return;         // estructura mínima
+    if(m.t!=='sin-exp-data')return;                          // tipo
+    if(m.error){count.textContent='';card.replaceChildren(el('p','No se pudo cargar el catálogo ('+String(m.error).slice(0,120)+').','empty'));return;}
+    if(!catOk(m.catalog)){count.textContent='';card.replaceChildren(el('p','Catálogo recibido con estructura inválida.','empty'));return;} // estructura del catálogo
+    boot(m.catalog,m.q);
   });
   try{window.parent.postMessage({t:'sin-exp-ready'},'*');}catch(_){}
   setTimeout(function(){ if(!D)loadLocal(); },4000); // respaldo si el padre no envía dato (p.ej. abierto fuera del flujo)

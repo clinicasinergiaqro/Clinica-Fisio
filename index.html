@@ -36094,7 +36094,7 @@ function _qaPrbDup(name,line){var cur=_vcapGet('prb'),n=_qaNorm(name);if(!n||!_q
     x.onclick=function(){dlg.close();};
     dlg.onclose=function(){ window.removeEventListener('message',onMsg); dlg.remove(); try{t.focus({preventScroll:true});}catch(_){} };
     bar.appendChild(x); dlg.appendChild(bar); dlg.appendChild(fr); document.body.appendChild(dlg);
-    fr.src='./exploracion.html?emb=1'; // la consulta va por postMessage, no en la URL
+    fr.src='./exploracion.html?emb=1&po='+encodeURIComponent(location.origin); // po = origen esperado del padre (validación postMessage); la consulta va por postMessage, no en la URL
     dlg.showModal(); x.focus();
   });
 })();
