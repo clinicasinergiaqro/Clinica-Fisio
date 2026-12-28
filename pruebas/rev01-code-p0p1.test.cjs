@@ -197,6 +197,30 @@ const medida=(o={})=>({ key:'cod_flex',grupo:'Codo',mov:'Flexión',lado:'der',gr
       assert.equal(r.plane.confirmed,false); assert.equal(r.evidence.planeConfirmed,false);
     });
   }
+  // ───────────────────────────── P0.04 — COMPARADOR: matriz de comparabilidad ─────────────────────────────
+  {
+    const cx=mkCtx({});
+    const T=cx.window.__BIO_TEST;
+    const ses=(med)=>({tipo:'goniometria',calidad:{algoVersion:'x'},medidas:[med]});
+    const cmp=(a,b)=>T.cmpTablaHTML(ses(a),ses(b));
+    await chk('P0.04 ROM activo vs pasivo → No directamente comparables', ()=>{
+      const h=cmp(medida({grado:90,traza:{extremoRango:'confirmado',tipoRom:'activo'}}), medida({grado:110,traza:{extremoRango:'confirmado',tipoRom:'pasivo'}}));
+      assert.match(h,/No directamente comparables/); assert.doesNotMatch(h,/cmp-up/);
+    });
+    await chk('P0.04 mismo tipo de ROM no bloquea', ()=>{
+      const h=cmp(medida({grado:90,traza:{extremoRango:'confirmado',tipoRom:'activo'}}), medida({grado:110,traza:{extremoRango:'confirmado',tipoRom:'activo'}}));
+      assert.doesNotMatch(h,/No directamente comparables/); assert.match(h,/cmp-up/);
+    });
+    await chk('P0.04 medición LEGADA sin metadatos → Δ descriptivo gris, no verde/rojo', ()=>{
+      const legacy=medida({grado:90}); delete legacy.traza;   // sesión antigua: sin traza
+      const h=cmp(legacy, medida({grado:120,traza:{extremoRango:'confirmado'}}));
+      assert.match(h,/Comparabilidad no determinada/); assert.doesNotMatch(h,/cmp-up/); assert.match(h,/\+30/);   // el Δ SÍ se muestra (descriptivo)
+    });
+    await chk('P0.04 Δ coloreado lleva la aclaración "no demuestra mejoría"', ()=>{
+      const h=cmp(medida({grado:90}), medida({grado:120}));
+      assert.match(h,/no demuestra por sí solo mejoría/);
+    });
+  }
   console.log('REV01-CODE:',pass,'PASS,',fail,'FAIL');
   process.exitCode=fail?1:0;
 })();

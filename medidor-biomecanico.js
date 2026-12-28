@@ -5041,7 +5041,11 @@
         out.push({ k:(m.key||'')+'_'+m.lado, etq:(m.grupo||'')+' '+(m.mov||'')+' '+l, num:(m.grado==null?null:m.grado), disp:_gonioFmtGrado(m), dir:dir, margen:(m.margen!=null?m.margen:5),
           comparabilidad:{ protocolo:(m.traza&&m.traza.protocolo)||null,
             posicion:_gonioSinExtremo(m), requiereRevision:m.estadoAnatomico==='requiere-revision',
-            fuente:(m.traza&&m.traza.fuente)||s.fuente||null } }); });
+            fuente:(m.traza&&m.traza.fuente)||s.fuente||null,
+            // REV01 P0.04: tipo de ROM (activo/pasivo) entra a la matriz; medición legada sin metadatos
+            // de condición queda marcada (su Δ se muestra DESCRIPTIVO, sin color de mejoría).
+            tipoRom:(m.traza&&m.traza.tipoRom)||null,
+            metaOk:!!(m.traza && (m.traza.extremoRango!=null || m.traza.protocolo || m.traza.fuente || m.traza.tipoRom)) } }); });
     } else if(s.tipo==='sentadilla'){
       var L={ fppa_izq:'Valgo FPPA Izq', fppa_der:'Valgo FPPA Der', mkd_izq:'Desplaz. medial Izq', mkd_der:'Desplaz. medial Der', sep_rodillas:'Separación rodillas', tronco_lateral:'Tronco lateral', sacro_descenso:'Descenso del sacro' };
       var Ds={ fppa_izq:'down', fppa_der:'down', mkd_izq:'down', mkd_der:'down', tronco_lateral:'down' };   // menos valgo/inclinación = mejor
@@ -5091,9 +5095,17 @@
         var ca=a.comparabilidad, cb=b.comparabilidad;
         var noComparable=!!(ca&&cb&&(ca.posicion||cb.posicion||ca.requiereRevision||cb.requiereRevision||
           (ca.protocolo!==cb.protocolo&&(ca.protocolo||cb.protocolo))||
+          (ca.tipoRom&&cb.tipoRom&&ca.tipoRom!==cb.tipoRom)||
           (ca.fuente&&cb.fuente&&ca.fuente!==cb.fuente)));
+        // REV01 P0.04: UNA medición registró protocolo/condiciones y la OTRA no (legado asimétrico) →
+        // el Δ se muestra DESCRIPTIVO (gris, sin color de mejoría): "comparabilidad no determinada".
+        // Ausencia SIMÉTRICA (ambas antiguas, mismo pipeline) conserva el comportamiento previo,
+        // acotado por la leyenda del pie (contrato pre-existente de las suites del comparador).
+        var metaIncompleta=!!(ca&&cb&&(ca.metaOk!==cb.metaOk));
         if(noComparable){
-          dcell='<span class="cmp-eq" title="Protocolos, fuente, revisión o extremo de ROM no equivalentes">No directamente comparables</span>';
+          dcell='<span class="cmp-eq" title="Protocolos, tipo de ROM (activo/pasivo), fuente, revisión o extremo de ROM no equivalentes">No directamente comparables</span>';
+        } else if(metaIncompleta){
+          dcell='<span class="cmp-eq" title="Comparabilidad no determinada: una de las mediciones es antigua y no registró protocolo/condiciones. Δ solo descriptivo.">'+sg+d+' ·</span>';
         } else if(cruzaSigno){
           dcell='<span class="cmp-eq" title="Cruzó de valgo a varo (o viceversa): revisar, no es una mejora directa">'+sg+d+' ⚠︎</span>';
         } else if(d===0){ dcell='<span class="cmp-eq">0</span>'; }
@@ -5105,7 +5117,7 @@
           var cls='cmp-eq';
           if(dir==='up') cls=(d>0?'cmp-up':'cmp-dn');
           else if(dir==='down') cls=(d>0?'cmp-dn':'cmp-up');
-          dcell='<span class="'+cls+'">'+sg+d+' '+ar+'</span>';
+          dcell='<span class="'+cls+'" title="Diferencia REGISTRADA entre mediciones equivalentes; por sí sola no demuestra mejoría ni empeoramiento clínico.">'+sg+d+' '+ar+'</span>';
         }
       }
       return '<tr><td>'+esc(etq)+'</td><td class="n">'+da+'</td><td class="n">'+db+'</td><td class="n">'+dcell+'</td></tr>';
@@ -5114,7 +5126,7 @@
     var bannerVer = (avA&&avB&&avA!==avB)
       ? '<div style="background:#FEF3C7;border:1px solid #FCD34D;color:#92400E;font-size:11px;padding:6px 9px;border-radius:8px;margin-bottom:8px">⚠️ Versiones de algoritmo distintas (A: '+esc(avA)+' · B: '+esc(avB)+'): la comparación puede no ser directa.</div>'
       : '';
-    var pie = '<div style="color:#9BA3B5;font-size:11px;margin-top:8px">Δ en gris = dentro del margen estimado (±5–10°, no validado contra goniómetro físico) o cruce de signo (valgo↔varo): posible ruido, revisar.</div>';
+    var pie = '<div style="color:#9BA3B5;font-size:11px;margin-top:8px">Δ es DESCRIPTIVO: compara mediciones del mismo movimiento/lado en condiciones equivalentes y no demuestra por sí solo mejoría clínica (cribado 2D, no validado contra goniómetro físico; estimación angular 2D pendiente de validación clínica formal). Gris = dentro del margen estimado, cruce de signo (valgo↔varo) o comparabilidad no determinada. Una fila queda bloqueada cuando el protocolo, el tipo de ROM (activo/pasivo), la fuente, la revisión o el extremo de ROM no son equivalentes.</div>';
     return bannerVer + '<table class="cmp-tbl"><thead><tr><th>Movimiento</th><th class="n">Antes</th><th class="n">Después</th><th class="n">Δ</th></tr></thead><tbody>'+filas+'</tbody></table>' + pie;
   }
   function _cmpOpt(ses, selId){
