@@ -1,0 +1,1 @@
+{"engine":"chromium","scenarios":{"fase_historial":"PASS","bloqueo":"PASS","sin_permiso_escritura":"PASS","sin_rol_lectura":"PASS"},"jsErrors":0,"note":"los 2 console 403 son respuestas de permiso esperadas (Sin permiso)","webkit":"no disponible en el entorno (declarado)"}

@@ -1,0 +1,11 @@
+{
+  "name": "p1-persistencia-lab",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Laboratorio aislado P-1 (persistencia + permisos) sobre emulador Firebase demo-sinergia-p1. NO se despliega.",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "firebase-admin": "14.7.0",
+    "firebase-tools": "15.40.0"
+  }
+}

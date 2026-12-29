@@ -1,0 +1,1 @@
+{"firestore":{"rules":"firestore.p1-demo.rules"},"emulators":{"auth":{"host":"127.0.0.1","port":9199},"firestore":{"host":"127.0.0.1","port":8181},"ui":{"enabled":false},"singleProjectMode":true}}

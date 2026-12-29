@@ -1,0 +1,32 @@
+# P-1 · REV.03 persistencia + permisos — manifiesto SHA-256 (2026-12-29)
+# Base REV.02 8259993 sobre main a99112b (v1-2026-12-28g). Sin merge/deploy/bump.
+# Entorno: node 22.23.5 · JDK 21 · emulador Firestore v1.22.0 · firebase-admin 14.7.0 · firebase-tools 15.40.0
+
+## Paquete ChatGPT (verificado byte a byte)
+010a5b3984cd2731fca0016a6f919cd199f19172fff1e5fef72a00e077b0f08b  servicio-p1.js
+bfa9de7cb8b110e1c4bb78538d4f57de25584a56473f1f34ba5afe5fb82d813d  emulador-p1.js
+a839f9ae3230ce8d3bb55c6bb5435421c76c50ae9f60c6fafe3dceaa4021c5e5  firebase.p1-demo.json
+7bff2de50c73415a3b12a6783f42ff621b1b04803ffc4e2634e6ba68e5d655f9  firestore.p1-demo.rules
+8bf3bf128e48e1348c96cea8007e1cc1ea5fcaf07b65f691fb173d10f690e513  test-servicio-p1.js
+ed042f66b35c5f52518ab3bf64baef85271d2f80f77816c8617fc067e2d79273  test-emulador-real.js
+60ccd6a422dfdbcd8f634c3e7b9493ef9d0301bb7192962896a9fff8bede33a6  resultado-unitario.json
+
+## Añadidos de laboratorio (Code)
+b78deac6f33c3a245ea2316ebaae3ebd0f6f8ccf9889d5a9c674cb97b215c269  test-emulador-extra.js
+94848ec43e79ade0b4c73b70a33a1746e4d632d0b036d7557b976c6db5022b50  lab-setup.js
+d5a236bc6253ed9cfb24a8076590e665667df10b6695cc39934bcf97120d684f  lab-server.js
+55127498c3cccb8b16d29e0647b6924e4dd6bd7835b67e6857b37aa4b093ef2a  lab-view.html
+7f14441c7065e8d209d66ba31e53798e3cc067c2d6bbe34e2cb2c26ed91fc4ca  MAPEO_IDENTIDAD_REAL.md
+9d7bced53ea869109479e3e9557b13fd0503c9744d351e92ee7546afc360f89a  LEEME-LAB.md
+0b55c3baa690ceb63a2c2f4b868907c1908c61d7d25021e44f3d15c05d765368  EVIDENCIA_REV03.md
+63ea6becd01e2394d9142d4f16597d92ffe7b3b027f27b01e25ba075cd7be945  resultado-emulador-real.json
+3bf0848a128797dc19cd66dccb5fc01eb279112cba58b367a548a8daa49c0c69  resultado-emulador-extra.json
+ea9b07a4e3d749c08dbbfca4bbc26dc5b8f01751eaf6e50144d0ee11c89f87c9  resultado-lab-ui.json
+74d1af9ac3976aa891b0f6defd72c049dbaa178410c320f3c1ae4f29fd03dd0c  package.json
+fa6f1b6116d2e1d03afa402ed65421294cd7e8a36666ab9efb20253043e31224  package-lock.json
+
+## Núcleo REV.02 CONGELADO (referencia, byte-idéntico)
+7dd76bb18a1f30c0dac4b381596547771b860f3cc410ef9ebde458df37767520  ../p1-integracion/catalogo-p1.json
+b5dc33ee96499e091d5c834696757d29eb8b79c3baeb9780e857820abcf00b3f  ../p1-integracion/motor-p1.js
+b1dec71d333d44ff676d38fd8f804ede81641dc98522746a5472381acba26a9d  ../p1-integracion/seguimiento-p1.js
+41374bb4e26590c204e5163b7409354738fd4515f4c2d7a822dcaa1c0f2955f1  ../p1-integracion/registro-p1.js

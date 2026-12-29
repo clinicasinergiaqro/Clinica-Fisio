@@ -1,0 +1,219 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratorio de persistencia P-1 · demo-sinergia-p1 (emulador)</title>
+<style>
+:root{--navy:#102a4c;--navy2:#1b3a63;--gold:#b9842b;--line:#d9e0ea;--bg:#f3f6f8;--paper:#fff;--muted:#5a6b82;--red:#b4232a;--redbg:#fdECEC;--green:#1d7a4d;--greenbg:#e9f6ef;--amber:#8a5e0c;--amberbg:#fdf3dc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#16233a;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:14px 18px 60px}
+.lab-banner{background:var(--amberbg);border:1px solid #e7cf8f;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#6b531a;margin-bottom:12px}
+h1{font-size:20px;letter-spacing:-.3px;margin:4px 0 2px}
+.eyebrow{font-size:11px;font-weight:750;letter-spacing:.07em;color:var(--muted);text-transform:uppercase}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(16,42,76,.06);padding:14px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:650}
+select,button{font:inherit;min-height:38px;border-radius:9px;border:1px solid var(--line);background:#fff;padding:7px 10px}
+button{cursor:pointer;font-weight:650}
+button.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+button.gold{background:var(--gold);border-color:var(--gold);color:#102a4c}
+button:disabled{opacity:.5;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#status{margin:10px 0;padding:9px 12px;border-radius:9px;font-weight:650;font-size:13.5px}
+.s-idle{background:#eef2f7;color:var(--muted)} .s-saving{background:#eaf1fb;color:#1b3a63}
+.s-ok{background:var(--greenbg);color:var(--green)} .s-err{background:var(--redbg);color:var(--red)} .s-perm{background:var(--amberbg);color:var(--amber)}
+.estado{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.pill{font-size:11.5px;font-weight:750;border-radius:999px;padding:3px 9px;background:#eef2f7;color:#2a3a54}
+.pill.block{background:var(--redbg);color:var(--red)}
+.phase{border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:8px;padding:9px 11px;margin:7px 0;background:#fbfcfe}
+.phase.actual{border-left-color:var(--navy);background:#eef3fb}
+.phase.block{border-left-color:var(--red);background:var(--redbg)}
+.phase .st{font-size:12px;color:var(--muted);font-weight:650}
+.phase.block .st{color:var(--red)}
+.hist{border:1px solid var(--line);border-left:3px solid var(--navy2);border-radius:8px;padding:9px 11px;margin:7px 0;background:#f8fafd}
+.hist .m{font-size:12px;color:var(--muted)}
+.muted{color:var(--muted);font-size:12.5px}
+h3{font-size:13px;letter-spacing:.02em;margin:14px 0 6px;color:var(--navy)}
+.fail{background:var(--redbg);border:1px solid #e9bcbd;border-radius:10px;padding:10px 12px;color:#7a1a20}
+</style></head>
+<body><div class="wrap">
+<div class="lab-banner">⚗️ <strong>Laboratorio</strong> — estado servido por el <strong>emulador Firebase <code>demo-sinergia-p1</code></strong> (Auth + Firestore locales). Expedientes 100% sintéticos, sin paciente real, sin backend productivo, sin prescripción ni ratificación. El preview clínico REV.02 permanece intacto y aislado; esta vista no lo toca.</div>
+<div class="eyebrow">Seguimiento de rehabilitación P-1 · persistencia longitudinal</div>
+<h1>Estado del servidor (persistido)</h1>
+
+<div class="panel">
+  <div class="grid">
+    <label>Identidad (UID ficticio, Auth Emulator)
+      <select id="uid">
+        <option value="p1-demo-fisio-a">Fisioterapeuta A · FISIO-DEMO-01 (escritura)</option>
+        <option value="p1-demo-fisio-b">Fisioterapeuta B · FISIO-DEMO-02 (escritura)</option>
+        <option value="p1-demo-lector">Lector · LECTOR-DEMO-01 (solo lectura)</option>
+        <option value="p1-demo-otro-ext">Usuario sin rol (sin autorización)</option>
+      </select></label>
+    <label>Caso sintético
+      <select id="caseId"><option>DEMO-01</option><option>DEMO-02</option><option selected>DEMO-03</option></select></label>
+    <label>Episodio
+      <select id="episodeId"><option selected>DEMO-EP-01</option><option>DEMO-EP-02</option><option>DEMO-EP-03</option></select></label>
+    <label>Lateralidad
+      <select id="side"><option selected>derecha</option><option>izquierda</option></select></label>
+    <label style="grid-column:1/-1">Ruta (6 pilotos)
+      <select id="routeId">
+        <option value="rehab.tka.primaria" selected>Prótesis de rodilla (TKA primaria)</option>
+        <option value="rehab.tha.primaria">Prótesis de cadera (THA primaria)</option>
+        <option value="rehab.lca.menisco.reparacion">LCA + reparación meniscal</option>
+        <option value="rehab.menisco.meniscectomia">Meniscectomía parcial</option>
+        <option value="rehab.menisco.reparacion">Reparación meniscal</option>
+        <option value="rehab.gtps.conservador">GTPS conservador</option>
+      </select></label>
+  </div>
+  <div class="btns">
+    <button class="primary" id="btn-signin">Abrir sesión (emulador)</button>
+    <button id="btn-reload" disabled>Recargar del servidor</button>
+  </div>
+  <div class="btns">
+    <button class="gold" data-cmd="registrar_fase" disabled>Registrar fase</button>
+    <button data-cmd="reevaluar" disabled>Reevaluar (favorable)</button>
+    <button data-cmd="avanzar" disabled>Avanzar fase</button>
+    <button data-cmd="bloquear" disabled>Bloquear (alarma)</button>
+    <button data-cmd="revalorar" disabled>Revalorar (liberar)</button>
+  </div>
+  <div id="status" class="s-idle">Sin sesión. Elige identidad y abre sesión en el emulador.</div>
+</div>
+
+<div id="view" class="panel"><div class="muted">Sin datos cargados.</div></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const state={token:null,uid:null,subject:null};
+let epoch=0, inflight=null;
+const stText=(cls,msg)=>{const s=$('status');s.className=cls;s.textContent=msg;};
+function subjectFromUI(){return {caseId:$('caseId').value,episodeId:$('episodeId').value,side:$('side').value,routeId:$('routeId').value};}
+function setCmdEnabled(on){document.querySelectorAll('[data-cmd]').forEach(b=>b.disabled=!on);$('btn-reload').disabled=!on;}
+function clearRender(){$('view').innerHTML='<div class="muted">Limpiando estado anterior…</div>';}
+
+async function api(url,bodyObj){
+  const myEpoch=epoch;
+  if(inflight){try{inflight.abort();}catch(_){}}
+  const ctrl=new AbortController();inflight=ctrl;
+  let r;
+  try{ r=await fetch(url,{method:'POST',headers:{'content-type':'application/json',...(state.token?{authorization:'Bearer '+state.token}:{})},body:JSON.stringify(bodyObj),signal:ctrl.signal,cache:'no-store'}); }
+  catch(e){ if(myEpoch!==epoch)return {stale:true}; return {netfail:true}; }
+  if(myEpoch!==epoch)return {stale:true};           // identidad cambió mientras volaba → se descarta
+  let body=null;try{body=await r.json();}catch(_){}
+  if(myEpoch!==epoch)return {stale:true};
+  return {status:r.status,body};
+}
+
+async function signin(){
+  epoch++;                                          // nueva identidad: aborta lo anterior
+  state.token=null;state.uid=$('uid').value;state.subject=subjectFromUI();
+  setCmdEnabled(false);clearRender();
+  stText('s-saving','Abriendo sesión en el emulador…');
+  const res=await api('/lab/signin',{uid:state.uid});
+  if(res.stale)return;
+  if(res.status!==200||!res.body||!res.body.token){stText('s-err','No se pudo abrir sesión en el emulador.');return;}
+  state.token=res.body.token;
+  stText('s-idle','Sesión abierta como '+state.uid+' (token solo en memoria).');
+  await loadView();
+}
+
+async function loadView(){
+  if(!state.token)return;
+  const sub=state.subject;
+  const res=await api('/p1/read',sub);
+  if(res.stale)return;
+  if(res.netfail){stText('s-err','No guardado. Reintentar o recargar.');return;}
+  if(res.status===403){ setCmdEnabled(false); $('btn-reload').disabled=false; renderDenied(); stText('s-perm','Sin permiso.'); return; }
+  if(res.status!==200||!res.body||!res.body.ok){stText('s-err','No se pudo leer el estado del servidor.');renderDenied();return;}
+  render(res.body);
+  setCmdEnabled(true);
+  if(!/Guardado|Guardando/.test($('status').textContent)) stText('s-idle','Estado cargado del servidor (emulador).');
+}
+
+function buildCommand(cmd,view){
+  const k=state.subject, eventId='DEMO-EVT-LAB-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,8).toUpperCase(); // solo [A-Z0-9-] por contrato
+  const rev=view?view.revision:0;
+  const phases=view&&view.phases||[];
+  const curPhase=view&&view.current?view.current.phaseId:(phases[0]&&phases[0].id);
+  const base={subject:k,eventId,expectedRevision:rev};
+  const rec=o=>({criteria:'consignado',response:'compatible',restrictions:'compatible',alarm:'no',...o});
+  if(cmd==='registrar_fase'){const p=phases[1]||phases[0];return {...base,kind:'registrar_fase',phaseId:p.id,fixture:'BASE',confirm:true};}
+  if(cmd==='reevaluar'){return {...base,kind:'reevaluar',phaseId:curPhase,fixture:'BASE',record:rec()};}
+  if(cmd==='bloquear'){return {...base,kind:'reevaluar',phaseId:curPhase,fixture:'BASE',record:rec({alarm:'si'})};}
+  if(cmd==='revalorar'){return {...base,kind:'revalorar_bloqueo',phaseId:curPhase,fixture:'BASE',confirm:true,record:rec()};}
+  if(cmd==='avanzar'){const i=phases.findIndex(p=>p.id===curPhase),nx=phases[i+1];if(!nx)return null;return {...base,kind:'cambiar_fase',phaseId:nx.id,fixture:'BASE',priorFixture:'BASE',confirm:true};}
+  return null;
+}
+
+async function doCommand(cmd){
+  const current=window.__lastView;
+  const c=buildCommand(cmd,current);
+  if(!c){stText('s-err','No hay fase siguiente para avanzar.');return;}
+  setCmdEnabled(false);
+  stText('s-saving','Guardando…');
+  const res=await api('/p1/append',c);
+  if(res.stale)return;                                 // identidad cambió: no mostrar nada
+  if(res.netfail){stText('s-err','No guardado. Reintentar o recargar.');setCmdEnabled(true);return;}
+  if(res.status===200&&res.body&&res.body.ok){
+    stText('s-ok', res.body.duplicate?'Guardado en laboratorio. (idempotente)':'Guardado en laboratorio.');
+    await loadView();                                  // re-lee del servidor, nunca avanza por su cuenta
+    return;
+  }
+  if(res.status===403){stText('s-perm','Sin permiso.');setCmdEnabled(true);return;}
+  // 401/409/422/503/otro → nunca falso éxito
+  stText('s-err','No guardado. Reintentar o recargar.');
+  setCmdEnabled(true);
+}
+
+const STLABEL={FASE_ACTUAL_DEMO:'Fase actual',BLOQUEADA_DEMO:'Bloqueada por reevaluación',DOCUMENTADA_PREVIAMENTE_DEMO:'Documentada previamente',SIN_CONSTANCIA:'Sin constancia'};
+const KLABEL={registrar_fase:'Registro de fase',reevaluar:'Reevaluación',cambiar_fase:'Cambio de fase',bloquear:'Bloqueo de seguridad',revalorar_bloqueo:'Revaloración de bloqueo'};
+function esc(s){return String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+
+function renderDenied(){ $('view').innerHTML='<div class="fail"><strong>Sin permiso.</strong> La identidad seleccionada no está autorizada para este caso sintético. El servidor (emulador) denegó la lectura.</div>'; window.__lastView=null; }
+
+function render(v){
+  window.__lastView=v;
+  const blocked=v.current&&v.current.status==='BLOQUEADO';
+  let h='';
+  h+='<div class="estado"><span class="eyebrow">Estado actual</span>';
+  if(v.revision===0){ h+='<span class="pill">Sin fase registrada</span>'; }
+  else{
+    h+='<span class="pill '+(blocked?'block':'')+'">'+(blocked?'Bloqueada por reevaluación':'Fase '+v.position+' de '+v.total)+'</span>';
+    h+='<span class="muted">rev. '+v.revision+'</span>';
+  }
+  h+='</div>';
+  if(v.revision>0&&v.current){
+    const cur=(v.phases.find(p=>p.id===v.current.phaseId)||{}).name||v.current.phaseId;
+    h+='<div style="margin-top:6px"><strong>'+esc(cur)+'</strong>';
+    if(blocked)h+=' <span class="pill block">BLOQUEADO</span>';
+    h+='</div>';
+    if(v.next&&!blocked)h+='<div class="muted" style="margin-top:4px">Siguiente fase por valorar: '+esc(v.next)+'</div>';
+    if(blocked)h+='<div class="muted" style="margin-top:4px">Requiere revaloración explícita para liberar (alarma negativa, restricciones/respuesta compatibles). La nota sola no libera.</div>';
+  }
+  h+='<h3>Mapa de fases (persistido)</h3>';
+  (v.phases||[]).forEach(p=>{
+    const cls=p.status==='FASE_ACTUAL_DEMO'?'actual':p.status==='BLOQUEADA_DEMO'?'block':'';
+    h+='<div class="phase '+cls+'"><div><strong>'+esc(p.name)+'</strong></div><div class="st">'+(STLABEL[p.status]||p.status)+(p.visits?' · '+p.visits+' registro(s)':'')+'</div></div>';
+  });
+  h+='<h3>Historial cronológico (append-only, servidor)</h3>';
+  const ev=v.events||[];
+  if(!ev.length)h+='<div class="muted">Sin eventos.</div>';
+  ev.forEach((e,i)=>{
+    h+='<div class="hist"><div><strong>#'+(i+1)+' · '+(KLABEL[e.kind]||e.kind)+'</strong></div>';
+    const phName=(v.phases.find(p=>p.id===e.phaseId)||{}).name||e.phaseId;
+    h+='<div class="m">Fase: '+esc(phName)+'</div>';
+    if(e.record)h+='<div class="m">Criterios: '+esc(e.record.criteria)+' · Respuesta: '+esc(e.record.response)+' · Restricciones: '+esc(e.record.restrictions)+' · Alarma: '+esc(e.record.alarm)+'</div>';
+    if(e.reason)h+='<div class="m">Motivo de bloqueo: '+esc(e.reason)+'</div>';
+    h+='</div>';
+  });
+  h+='<div class="muted" style="margin-top:10px">Estado del <strong>servidor</strong> (emulador Firestore); persiste entre consultas y reinicios del proceso. Tokens solo en memoria; nada se pasa a ningún iframe.</div>';
+  $('view').innerHTML=h;
+}
+
+$('btn-signin').addEventListener('click',signin);
+$('btn-reload').addEventListener('click',()=>{stText('s-saving','Recargando…');loadView();});
+document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',()=>doCommand(b.getAttribute('data-cmd'))));
+// Cambiar cualquier selector de identidad/sujeto limpia estado y exige reabrir/leer.
+['uid','caseId','episodeId','side','routeId'].forEach(id=>$(id).addEventListener('change',()=>{epoch++;state.token=state.uid===$('uid').value?state.token:null;setCmdEnabled(false);clearRender();stText('s-idle','Identidad/sujeto cambiado. Abre sesión / lee del servidor.');window.__lastView=null;}));
+</script>
+</div></body></html>
