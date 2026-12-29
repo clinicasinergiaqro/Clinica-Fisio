@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>REV02 · Checklist de pruebas físicas — Medidor biomecánico</title>
+<title>REV05 · Checklist de pruebas físicas — Medidor biomecánico</title>
 <style>
 :root{--navy:#10283D;--navy2:#16324e;--oro:#E7BB57;--ok:#1F8A4C;--bad:#B3261E;--amb:#8A5E0C;--g:#8FA0B5}
 *{box-sizing:border-box}
@@ -29,9 +29,9 @@ button{min-height:44px;border:none;border-radius:11px;font:700 13px system-ui;pa
 .hint{font-size:11px;color:var(--g)}
 a{color:#174a8c}
 </style></head><body>
-<div class="warn">🧪 PRUEBAS FÍSICAS REV02 — usar SOLO el entorno de prueba aislado (pacientes FICTICIOS). Capturas SIN información clínica real. No inventar resultados: lo no probado se deja en blanco o "No aplica".</div>
+<div class="warn">🧪 PRUEBAS FÍSICAS REV05 — usar SOLO el entorno de prueba aislado (pacientes FICTICIOS). Capturas SIN información clínica real. No inventar resultados: lo no probado se deja en blanco o "No aplica".</div>
 <header><h1>Checklist de dispositivos físicos · Medidor biomecánico</h1>
-<p>Tareas A–K de la orden REV02 §9. El cronómetro y el contador de toques se registran por tarea; al final toca «Copiar informe» y pégalo en el chat/Drive.</p></header>
+<p>Tareas de la orden REV05 (multimedia + seguridad + 4 reportes). El cronómetro y el contador de toques se registran por tarea; al final toca «Copiar informe» y pégalo en el chat/Drive.</p></header>
 <main>
 <div class="meta" id="meta">
   <label>Dispositivo (modelo)</label><input id="m-disp" placeholder="p. ej. iPhone 13 / Pixel 7 / iPad 9ª gen">
@@ -39,7 +39,7 @@ a{color:#174a8c}
   <label>Versión del sistema</label><input id="m-os" placeholder="iOS 18.x / Android 15…">
   <label>Red</label><input id="m-red" placeholder="Wi-Fi / datos celulares">
   <div class="hint" id="m-ua"></div>
-  <div class="hint" style="margin-top:6px">Entorno a probar: <b>la URL del preview REV02</b> (aislado; nada toca producción). <a href="./index.html">Abrir el preview</a></div>
+  <div class="hint" style="margin-top:6px">Entorno a probar: <b>la URL del preview REV05</b> (aislado; nada toca producción). <a href="./index.html">Abrir el preview</a></div>
 </div>
 <div id="tareas"></div>
 <div class="foot">
@@ -54,18 +54,22 @@ a{color:#174a8c}
 var TAREAS=[
  ['A','Tomar una foto, medir y guardar','Expediente ficticio A → Goniómetro → 📸 Tomar foto ahora → captura → guardar. ¿Cuántos toques? ¿Dónde dudaste?'],
  ['B','Grabar un video y seleccionar un cuadro','Graba en vivo o sube un video; usa la línea de tiempo para fijar un cuadro distinto del pico.'],
- ['C','Ajustar un ángulo manualmente','✋ Ajustar puntos: arrastra los 3 puntos con el dedo. ¿La LUPA ayuda? ¿Los puntos se distinguen?'],
- ['D','Registrar ROM activo y pasivo','Mismo movimiento/lado: captura con Tipo de ROM=activo y luego =pasivo. Verifica que queden LAS DOS.'],
- ['E','Añadir varios videos','Selecciona 2–3 videos de la galería de una vez; verifica la cola y que cada medición diga su fuente.'],
+ ['C','Ajustar un ángulo manualmente (táctil)','✋ Ajustar puntos: arrastra los 3 puntos con el dedo. ¿La LUPA ayuda? ¿Los puntos se distinguen? ¿Botones ≥44 px? Probar en iPhone, iPad y Android.'],
+ ['D','Registrar ROM activo y pasivo','Mismo movimiento/lado: captura con Tipo de ROM=activo y luego =pasivo. Verifica que queden LAS DOS (tarjeta y PDF, filas independientes).'],
+ ['E','Añadir varios VIDEOS de una vez','🖼️ Videos de la galería → selecciona 2–3 de una sola vez; verifica la cola «Siguiente archivo (N)» y que cada medición diga su fuente.'],
+ ['L','Añadir varias FOTOS de una vez (REV05)','🖼️ Fotos de la galería → selecciona 2–3 FOTOS a la vez; deben procesarse EN COLA una tras otra (no solo la primera). Selector de fotos y de videos son INDEPENDIENTES.'],
+ ['M','Abrir el ORIGINAL crudo conservado (REV05)','Tras guardar una foto/video, en la tarjeta → «Archivos fuente» → «Abrir foto/video original»: debe abrir el archivo CRUDO original (HEIC/MOV con su MIME), no el JPEG anotado. Si la subida falló, dice «No se pudo subir el original».'],
  ['F','Cortar internet durante el guardado','Activa modo avión en plena subida: la evidencia debe quedar PENDIENTE (no perdida, no éxito falso) y subir sola al volver la red.'],
  ['G','Cerrar y recuperar una sesión','Cierra la app/pestaña a media medición y reabre: ¿qué se recuperó? ¿algo afirmó estar guardado sin estarlo?'],
  ['H','Cambiar de paciente durante el análisis','Abre el goniómetro con A, cambia al expediente C e intenta capturar/guardar: debe BLOQUEARSE sin escribir nada.'],
+ ['N','A→B→A y reapertura durante subida (REV05)','Empieza a guardar en A; a mitad de la subida cambia a B; luego vuelve a A. Nada de A debe aparecer en B ni al revés; el ROM de cada uno queda intacto. Repite reabriendo el MISMO paciente a media subida: no debe duplicar.'],
  ['I','Revisar mediciones anteriores','Pestaña 🦴: tarjetas, estados de evidencia, comparador (condición visible junto al Δ, sin hover).'],
+ ['O','Los 4 formatos de reporte (REV05)','Desde una tarjeta: 📄 Generar PDF (completo, modelo 24) · «PDF resumen» (formato A) · ⚖️ Comparar → «📄 PDF comparativo» (activo vs pasivo = «No comparable») · ⬇️ «anotada» y «sin anotaciones» bajo cada miniatura. Revisa que se vean bien en el celular.'],
  ['J','Generar PDF desde el celular','Desde una tarjeta: 📄 Generar PDF y compártelo con las opciones del teléfono. (En el canal de preview sí funciona; en el artifact de Claude las descargas están bloqueadas.)'],
  ['K','Importar HEIC/HEVC','Foto HEIC y video HEVC/.MOV del carrete: ¿se leen? Si el navegador no los soporta, el aviso debe ser CLARO (incompatibilidad declarada, no un cuelgue).']
 ];
-var ST=JSON.parse(localStorage.getItem('rev02chk')||'{}');
-function save(){ localStorage.setItem('rev02chk', JSON.stringify(ST)); }
+var ST=JSON.parse(localStorage.getItem('rev05chk')||'{}');
+function save(){ localStorage.setItem('rev05chk', JSON.stringify(ST)); }
 function fmt(ms){ var s=Math.round(ms/1000); return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2); }
 function render(){
   var host=document.getElementById('tareas'); host.innerHTML='';
@@ -101,7 +105,7 @@ function tic(){ if(ticI) clearInterval(ticI);
   ticI=setInterval(function(){ var any=false; TAREAS.forEach(function(t){ var st=ST[t[0]]; if(st&&st.run){ any=true; var el=document.getElementById('tm-'+t[0]); if(el) el.textContent=fmt(st.t+(Date.now()-st.run)); } }); if(!any){ clearInterval(ticI); ticI=null; } },500); }
 function informe(){
   var m=ST._meta||{};
-  var out=['INFORME DE PRUEBAS FÍSICAS — MEDIDOR BIOMECÁNICO REV02','Fecha: '+new Date().toLocaleString(),
+  var out=['INFORME DE PRUEBAS FÍSICAS — MEDIDOR BIOMECÁNICO REV05','Fecha: '+new Date().toLocaleString(),
     'Dispositivo: '+(m['m-disp']||'—')+' · Navegador: '+(m['m-nav']||'—')+' · SO: '+(m['m-os']||'—')+' · Red: '+(m['m-red']||'—'),
     'UserAgent: '+navigator.userAgent,''];
   TAREAS.forEach(function(t){ var st=ST[t[0]]||{};
@@ -117,7 +121,7 @@ function copiar(){ var txt=informe();
     .then(function(){ alert('Informe copiado. Pégalo en el chat o en Drive.'); },
           function(){ prompt('Copia el informe:', txt); }); }
 function compartir(){ var txt=informe();
-  if(navigator.share){ navigator.share({title:'Pruebas físicas REV02', text:txt}).catch(function(){}); } else copiar(); }
+  if(navigator.share){ navigator.share({title:'Pruebas físicas REV05', text:txt}).catch(function(){}); } else copiar(); }
 function reiniciar(){ if(confirm('¿Borrar los avances del checklist en este dispositivo?')){ ST={}; save(); render(); } }
 document.getElementById('m-ua').textContent='Detectado: '+navigator.userAgent;
 ['m-disp','m-nav','m-os','m-red'].forEach(function(id){ var v=(ST._meta||{})[id]; if(v) document.getElementById(id).value=v; });
