@@ -67,7 +67,7 @@ h3{font-size:13px;letter-spacing:.02em;margin:14px 0 6px;color:var(--navy)}
   </div>
   <div class="btns">
     <button class="primary" id="btn-signin">Abrir sesión (emulador)</button>
-    <button id="btn-reload" disabled>Recargar del servidor</button>
+    <button id="btn-reload" disabled>Recargar / confirmar guardado</button>
   </div>
   <div class="btns">
     <button class="gold" data-cmd="registrar_fase" disabled>Registrar fase</button>
@@ -85,91 +85,127 @@ h3{font-size:13px;letter-spacing:.02em;margin:14px 0 6px;color:var(--navy)}
 'use strict';
 const $=id=>document.getElementById(id);
 const state={token:null,uid:null,subject:null};
-let epoch=0, inflight=null;
+let epoch=0, inflight=null, busy=false, ready=false, lastView=null;
+const pending=new Map(), alarmHolds=new Set();
 const stText=(cls,msg)=>{const s=$('status');s.className=cls;s.textContent=msg;};
 function subjectFromUI(){return {caseId:$('caseId').value,episodeId:$('episodeId').value,side:$('side').value,routeId:$('routeId').value};}
-function setCmdEnabled(on){document.querySelectorAll('[data-cmd]').forEach(b=>b.disabled=!on);$('btn-reload').disabled=!on;}
-function clearRender(){$('view').innerHTML='<div class="muted">Limpiando estado anterior…</div>';}
-
-async function api(url,bodyObj){
-  const myEpoch=epoch;
-  if(inflight){try{inflight.abort();}catch(_){}}
-  const ctrl=new AbortController();inflight=ctrl;
-  let r;
-  try{ r=await fetch(url,{method:'POST',headers:{'content-type':'application/json',...(state.token?{authorization:'Bearer '+state.token}:{})},body:JSON.stringify(bodyObj),signal:ctrl.signal,cache:'no-store'}); }
-  catch(e){ if(myEpoch!==epoch)return {stale:true}; return {netfail:true}; }
-  if(myEpoch!==epoch)return {stale:true};           // identidad cambió mientras volaba → se descarta
-  let body=null;try{body=await r.json();}catch(_){}
-  if(myEpoch!==epoch)return {stale:true};
-  return {status:r.status,body};
+const subjectKey=()=>JSON.stringify(state.subject);
+const scopeKey=()=>JSON.stringify([state.uid,state.subject]);
+const isWriter=()=>['p1-demo-fisio-a','p1-demo-fisio-b'].includes(state.uid);
+const actorForUid=uid=>uid==='p1-demo-fisio-a'?'FISIO-DEMO-01':uid==='p1-demo-fisio-b'?'FISIO-DEMO-02':null;
+function actions(){
+  const v=lastView, blocked=v?.current?.status==='BLOQUEADO';
+  const hold=alarmHolds.has(subjectKey());
+  const unresolved=pending.has(scopeKey());
+  const allowed=new Set();
+  if(!busy&&ready&&state.token&&isWriter()&&v){
+    if(hold){ if(v.current&&!blocked)allowed.add('bloquear'); }
+    else if(!unresolved){
+      if(v.revision===0)allowed.add('registrar_fase');
+      else if(blocked)allowed.add('revalorar');
+      else {
+        allowed.add('reevaluar');allowed.add('bloquear');
+        if(v.current?.assessment?.status==='CONSIDERAR_REEVALUACION_SIGUIENTE'&&v.next)allowed.add('avanzar');
+      }
+    }
+  }
+  document.querySelectorAll('[data-cmd]').forEach(b=>b.disabled=!allowed.has(b.getAttribute('data-cmd')));
+  $('btn-reload').disabled=busy||!state.token;
+  $('btn-signin').disabled=busy;
+  return allowed;
 }
-
+function clearRender(){ready=false;lastView=null;window.__lastView=null;$('view').innerHTML='<div class="muted">Sin estado confirmado del servidor.</div>';}
+function resetIdentity(){
+  epoch++;if(inflight)inflight.abort();inflight=null;busy=false;
+  state.token=null;state.uid=null;state.subject=null;clearRender();actions();
+}
+async function api(url,bodyObj){
+  const myEpoch=epoch,ctrl=new AbortController();inflight=ctrl;
+  try{
+    const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json',...(state.token?{authorization:'Bearer '+state.token}:{})},body:JSON.stringify(bodyObj),signal:ctrl.signal,cache:'no-store'});
+    let body=null;try{body=await r.json();}catch(_){}
+    return myEpoch===epoch?{status:r.status,body}:{stale:true};
+  } catch(_){return myEpoch===epoch?{netfail:true}:{stale:true};}
+  finally{if(inflight===ctrl)inflight=null;}
+}
 async function signin(){
-  epoch++;                                          // nueva identidad: aborta lo anterior
-  state.token=null;state.uid=$('uid').value;state.subject=subjectFromUI();
-  setCmdEnabled(false);clearRender();
+  resetIdentity();state.uid=$('uid').value;state.subject=subjectFromUI();busy=true;actions();
   stText('s-saving','Abriendo sesión en el emulador…');
   const res=await api('/lab/signin',{uid:state.uid});
   if(res.stale)return;
-  if(res.status!==200||!res.body||!res.body.token){stText('s-err','No se pudo abrir sesión en el emulador.');return;}
-  state.token=res.body.token;
-  stText('s-idle','Sesión abierta como '+state.uid+' (token solo en memoria).');
-  await loadView();
+  if(res.status!==200||!res.body?.token||res.body.uid!==state.uid){busy=false;stText('s-err','No se pudo abrir sesión en el emulador.');actions();return;}
+  state.token=res.body.token;busy=false;await loadView(false);
 }
-
-async function loadView(){
-  if(!state.token)return;
-  const sub=state.subject;
-  const res=await api('/p1/read',sub);
+function acceptedView(v){
+  return v?.ok===true&&Number.isInteger(v.revision)&&v.revision>=0&&Array.isArray(v.events)&&v.events.length===v.revision&&Array.isArray(v.phases)&&v.phases.length>0;
+}
+async function loadView(retry=false){
+  if(!state.token||busy)return;
+  busy=true;clearRender();actions();
+  stText('s-saving','Recargando…');
+  const res=await api('/p1/read',state.subject);
   if(res.stale)return;
-  if(res.netfail){stText('s-err','No guardado. Reintentar o recargar.');return;}
-  if(res.status===403){ setCmdEnabled(false); $('btn-reload').disabled=false; renderDenied(); stText('s-perm','Sin permiso.'); return; }
-  if(res.status!==200||!res.body||!res.body.ok){stText('s-err','No se pudo leer el estado del servidor.');renderDenied();return;}
-  render(res.body);
-  setCmdEnabled(true);
-  if(!/Guardado|Guardando/.test($('status').textContent)) stText('s-idle','Estado cargado del servidor (emulador).');
+  busy=false;
+  if(res.status===401){state.token=null;stText('s-perm','Sesión vencida. Abre sesión nuevamente.');actions();return;}
+  if(res.status===403){renderDenied();stText('s-perm','Sin permiso.');actions();return;}
+  if(res.status!==200||!acceptedView(res.body)){stText('s-err','No se pudo confirmar el estado del servidor. Recarga.');actions();return;}
+  const v=res.body;render(v);lastView=v;ready=true;
+  const k=scopeKey(),hold=subjectKey(), c=pending.get(k);
+  if(v.current?.status==='BLOQUEADO')alarmHolds.delete(hold);
+  if(c&&v.events.some(e=>e.eventId===c.eventId&&e.revision===c.expectedRevision+1&&e.actor===actorForUid(state.uid)&&e.kind===c.kind&&e.phaseId===c.phaseId)){
+    pending.delete(k);stText('s-ok','Guardado en laboratorio.');
+  }else if(c&&v.revision!==c.expectedRevision){
+    // Never repeat a write over a different revision. A reported alarm remains latched locally.
+    pending.delete(k);stText('s-err','El historial cambió. No se confirmó el guardado; revisa el estado.');
+  }else if(c&&retry){
+    return submit(c);
+  }else if(c){
+    stText('s-err','No se confirmó el guardado. Recarga para reintentar el mismo evento.');
+  }else stText('s-idle','Estado cargado del servidor (emulador).');
+  if(alarmHolds.has(hold)&&v.current?.status!=='BLOQUEADO')stText('s-err','Alarma no confirmada en servidor. El avance sigue bloqueado; registra el bloqueo.');
+  actions();
 }
-
 function buildCommand(cmd,view){
-  const k=state.subject, eventId='DEMO-EVT-LAB-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,8).toUpperCase(); // solo [A-Z0-9-] por contrato
-  const rev=view?view.revision:0;
-  const phases=view&&view.phases||[];
-  const curPhase=view&&view.current?view.current.phaseId:(phases[0]&&phases[0].id);
+  const k=state.subject, eventId='DEMO-EVT-LAB-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
+  const rev=view.revision, phases=view.phases, curPhase=view.current?.phaseId||phases[0]?.id;
   const base={subject:k,eventId,expectedRevision:rev};
+  // These are fixed SIMULATION fixtures. Never enable or reuse them for patients.
   const rec=o=>({criteria:'consignado',response:'compatible',restrictions:'compatible',alarm:'no',...o});
   if(cmd==='registrar_fase'){const p=phases[1]||phases[0];return {...base,kind:'registrar_fase',phaseId:p.id,fixture:'BASE',confirm:true};}
-  if(cmd==='reevaluar'){return {...base,kind:'reevaluar',phaseId:curPhase,fixture:'BASE',record:rec()};}
-  if(cmd==='bloquear'){return {...base,kind:'reevaluar',phaseId:curPhase,fixture:'BASE',record:rec({alarm:'si'})};}
-  if(cmd==='revalorar'){return {...base,kind:'revalorar_bloqueo',phaseId:curPhase,fixture:'BASE',confirm:true,record:rec()};}
+  if(cmd==='reevaluar')return {...base,kind:'reevaluar',phaseId:curPhase,fixture:'BASE',record:rec()};
+  if(cmd==='bloquear')return {...base,kind:'bloquear',phaseId:curPhase,reason:'ALARMA'};
+  if(cmd==='revalorar')return {...base,kind:'revalorar_bloqueo',phaseId:curPhase,fixture:'BASE',confirm:true,record:rec()};
   if(cmd==='avanzar'){const i=phases.findIndex(p=>p.id===curPhase),nx=phases[i+1];if(!nx)return null;return {...base,kind:'cambiar_fase',phaseId:nx.id,fixture:'BASE',priorFixture:'BASE',confirm:true};}
   return null;
 }
-
 async function doCommand(cmd){
-  const current=window.__lastView;
-  const c=buildCommand(cmd,current);
-  if(!c){stText('s-err','No hay fase siguiente para avanzar.');return;}
-  setCmdEnabled(false);
-  stText('s-saving','Guardando…');
+  if(!actions().has(cmd))return;
+  const c=buildCommand(cmd,lastView);
+  if(!c)return;
+  if(cmd==='bloquear')alarmHolds.add(subjectKey());
+  pending.set(scopeKey(),c);
+  await submit(c);
+}
+async function submit(c){
+  if(busy||!state.token)return;
+  busy=true;ready=false;actions();stText('s-saving','Guardando…');
   const res=await api('/p1/append',c);
-  if(res.stale)return;                                 // identidad cambió: no mostrar nada
-  if(res.netfail){stText('s-err','No guardado. Reintentar o recargar.');setCmdEnabled(true);return;}
-  if(res.status===200&&res.body&&res.body.ok){
-    stText('s-ok', res.body.duplicate?'Guardado en laboratorio. (idempotente)':'Guardado en laboratorio.');
-    await loadView();                                  // re-lee del servidor, nunca avanza por su cuenta
-    return;
-  }
-  if(res.status===403){stText('s-perm','Sin permiso.');setCmdEnabled(true);return;}
-  // 401/409/422/503/otro → nunca falso éxito
-  stText('s-err','No guardado. Reintentar o recargar.');
-  setCmdEnabled(true);
+  if(res.stale)return;
+  busy=false;
+  if(res.status===200&&res.body?.ok===true){await loadView(false);return;}
+  // A network error does not prove that the write failed. Do not reuse a stale view or generate a new event ID.
+  clearRender();
+  if(res.status===401){state.token=null;stText('s-perm','Sesión vencida. Guardado no confirmado; abre sesión nuevamente.');}
+  else if(res.status===403)stText('s-perm','Sin permiso.');
+  else stText('s-err','Guardado no confirmado. Reintentar o recargar.');
+  actions();
 }
 
 const STLABEL={FASE_ACTUAL_DEMO:'Fase actual',BLOQUEADA_DEMO:'Bloqueada por reevaluación',DOCUMENTADA_PREVIAMENTE_DEMO:'Documentada previamente',SIN_CONSTANCIA:'Sin constancia'};
 const KLABEL={registrar_fase:'Registro de fase',reevaluar:'Reevaluación',cambiar_fase:'Cambio de fase',bloquear:'Bloqueo de seguridad',revalorar_bloqueo:'Revaloración de bloqueo'};
 function esc(s){return String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
 
-function renderDenied(){ $('view').innerHTML='<div class="fail"><strong>Sin permiso.</strong> La identidad seleccionada no está autorizada para este caso sintético. El servidor (emulador) denegó la lectura.</div>'; window.__lastView=null; }
+function renderDenied(){ $('view').innerHTML='<div class="fail"><strong>Sin permiso.</strong> La identidad seleccionada no está autorizada para este caso sintético. El servidor (emulador) denegó la lectura.</div>'; window.__lastView=null; lastView=null; ready=false; }
 
 function render(v){
   window.__lastView=v;
@@ -211,9 +247,9 @@ function render(v){
 }
 
 $('btn-signin').addEventListener('click',signin);
-$('btn-reload').addEventListener('click',()=>{stText('s-saving','Recargando…');loadView();});
+$('btn-reload').addEventListener('click',()=>loadView(true));
 document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',()=>doCommand(b.getAttribute('data-cmd'))));
 // Cambiar cualquier selector de identidad/sujeto limpia estado y exige reabrir/leer.
-['uid','caseId','episodeId','side','routeId'].forEach(id=>$(id).addEventListener('change',()=>{epoch++;state.token=state.uid===$('uid').value?state.token:null;setCmdEnabled(false);clearRender();stText('s-idle','Identidad/sujeto cambiado. Abre sesión / lee del servidor.');window.__lastView=null;}));
+['uid','caseId','episodeId','side','routeId'].forEach(id=>$(id).addEventListener('change',()=>{resetIdentity();stText('s-idle','Identidad/sujeto cambiado. Abre sesión y lee del servidor.');}));
 </script>
 </div></body></html>

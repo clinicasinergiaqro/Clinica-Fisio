@@ -1,0 +1,5 @@
+# Salidas generadas / reproducibles — NO se versionan
+artifact/
+__pycache__/
+*.pyc
+node_modules/

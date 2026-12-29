@@ -1,0 +1,8 @@
+{
+  "suite": "test-integrado-emulador.js",
+  "checks": 97,
+  "result": "PASS",
+  "mode": "real Auth + Firestore emulator (demo-sinergia-p1); identity-gate ACL server-side en transacción; motor congelado por adaptador sintético; ledger sin tope 50 con paginación",
+  "run": "env -u FIREBASE_CONFIG -u GOOGLE_APPLICATION_CREDENTIALS GCLOUD_PROJECT=demo-sinergia-p1 FIRESTORE_EMULATOR_HOST=127.0.0.1:8181 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9199 NODE_PATH=../p1-persistencia/node_modules node test-integrado-emulador.js",
+  "scenarios": ["episodio UUID inmutable","fase+consulta+historial","reevaluacion->avance sin autoavance (REVIEW_FIRST)","bloqueo por alarma + revalorar","51+ eventos + paginacion (sin tope 50)","lectores/supervisor sin grant -> ACCESS","lector no escribe","historial legible tras revocacion de actor","carrera concurrente -> CAS CONFLICT","dos lados independientes (0 cruces)","un activo por paciente/lado/ruta","archivar -> nuevo episodio","activo + migrado paridad","paciente borrado -> ACCESS","sin id / identidad invalida -> 400","ruta no ratificada -> NOT_AUTHORIZED","cierre sin alta","reevaluacion obsoleta rechazada","persistencia relectura"]
+}

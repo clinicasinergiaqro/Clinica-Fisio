@@ -1,0 +1,5 @@
+{
+  "checks": 47,
+  "result": "PASS",
+  "mode": "pure contract, server-record fixtures only; not real ACL"
+}

@@ -1,0 +1,5 @@
+{
+  "checks": 8,
+  "result": "PASS",
+  "mode": "real loopback HTTP; no Auth/Firestore connection"
+}

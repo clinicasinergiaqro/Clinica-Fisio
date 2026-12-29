@@ -1,0 +1,17 @@
+{
+  "checks": 22,
+  "fails": [],
+  "pageerrors": [],
+  "caps": [
+    "01_app_protocolo_entrada_p1.png",
+    "02_episodio_abierto.png",
+    "03_fase_historial_reeval.png",
+    "04_continuidad_reapertura.png",
+    "05_vista_escritorio.png",
+    "05_vista_ipad.png",
+    "05_vista_movil.png",
+    "06_vista_escritorio_dark.png",
+    "06_vista_ipad_dark.png",
+    "06_vista_movil_dark.png"
+  ]
+}

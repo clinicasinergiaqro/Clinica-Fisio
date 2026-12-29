@@ -20,6 +20,10 @@ createServer(async(req,res)=>{
  // CSP estricta: nada externo; mismo origen; sin inline-eval. Loopback únicamente.
  res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
  const send=(s,b,t='application/json; charset=utf-8')=>{res.statusCode=s;res.setHeader('Content-Type',t);res.end(b);};
+ // Reject cross-origin requests at the browser-facing boundary, before proxying.
+ const expected=HOST+':'+PORT, origin=req.headers.origin;
+ if(req.headers.host!==expected||(origin&&origin!=='http://'+expected)||req.headers['sec-fetch-site']==='cross-site')return send(403,JSON.stringify({ok:false,code:'LOCAL_ONLY'}));
+ if(req.method==='POST'&&req.headers['content-type']!=='application/json')return send(415,JSON.stringify({ok:false,code:'CONTENT'}));
  try{
   if(req.method==='GET'&&(req.url==='/'||req.url==='/lab-view.html'))return send(200,HTML,'text/html; charset=utf-8');
   if(req.method==='POST'&&req.url==='/lab/signin'){
@@ -41,5 +45,5 @@ createServer(async(req,res)=>{
    return send(r.status,text);
   }
   return send(404,JSON.stringify({ok:false,code:'NOT_FOUND'}));
- }catch(e){ return send(502,JSON.stringify({ok:false,code:'PROXY',detail:String(e.message||e)})); }
+ }catch(e){ return send(502,JSON.stringify({ok:false,code:'PROXY'})); }
 }).listen(PORT,HOST,()=>console.log('lab-server on http://'+HOST+':'+PORT));
