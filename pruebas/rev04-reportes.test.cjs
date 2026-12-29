@@ -64,7 +64,7 @@ chk('C comparativo: Δ visible entre mediciones equivalentes',()=>{
   const t=[],pg={}; e.A.BIO_construirPDF_comparativo(A,B,pac,fakePdf(t,pg),[]);
   const j=t.join('\n');
   assert.match(j,/Informe comparativo/); assert.match(j,/Antes/); assert.match(j,/Después/);
-  assert.match(j,/\+10 ▲/);   // Δ comparable mostrado
+  assert.match(j,/\+10 \(sube\)/);   // Cambio comparable mostrado (ASCII: jsPDF no rinde glifos Δ/▲)
   assert.match(j,/condiciones equivalentes; por sí solo no demuestra mejoría/);   // nota honesta de la fila comparable
 });
 chk('C comparativo: ROM activo vs pasivo → "No comparable" (no se equipara)',()=>{

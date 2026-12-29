@@ -5611,7 +5611,7 @@
     if(metaInc) return { disp:(sg+d), txt:(sg+d), comp:'comparabilidad no determinada (una medición sin protocolo/condiciones)' };
     if(d===0) return { disp:'0', txt:'0', comp:'sin cambio' };
     if(Math.abs(d)<mg) return { disp:(sg+d), txt:(sg+d), comp:'dentro del margen estimado ±'+mg+'°; puede ser ruido' };
-    return { disp:(sg+d), txt:((sg+d)+(d>0?' ▲':' ▼')), comp:'Δ registrado en condiciones equivalentes; por sí solo no demuestra mejoría clínica' };
+    return { disp:(sg+d), txt:((sg+d)+(d>0?' (sube)':' (baja)')), comp:'Cambio registrado en condiciones equivalentes; por sí solo no demuestra mejoría clínica' };
   }
   function BIO_construirPDF_comparativo(A, B, p, jsPDFCtor, pares){
     jsPDFCtor = jsPDFCtor || (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
@@ -5637,11 +5637,11 @@
     var ra=_cmpExtraer(A||{}), rb=_cmpExtraer(B||{}), ma={}, mb={}, keys=[], seen={};
     ra.forEach(function(r){ ma[r.k]=r; if(!seen[r.k]){ seen[r.k]=1; keys.push(r.k); } });
     rb.forEach(function(r){ mb[r.k]=r; if(!seen[r.k]){ seen[r.k]=1; keys.push(r.k); } });
-    var cMov=M, cAnt=M+200, cDes=M+270, cDel=M+340, cCmp=M+410, cmpW=W-M-cCmp;
+    var cMov=M, cAnt=M+195, cDes=M+258, cDel=M+322, cCmp=M+432, cmpW=W-M-cCmp;
     doc.setFont('helvetica','bold'); doc.setTextColor(NAVY[0],NAVY[1],NAVY[2]); doc.setFontSize(12); doc.text('Comparación de mediciones', M, y); y+=8;
     doc.setDrawColor(LINE[0],LINE[1],LINE[2]); doc.line(M,y,W-M,y); y+=16;
     doc.setFontSize(10); doc.setTextColor(GRIS[0],GRIS[1],GRIS[2]); doc.setFont('helvetica','bold');
-    doc.text('Movimiento', cMov, y); doc.text('Antes', cAnt, y); doc.text('Después', cDes, y); doc.text('Δ', cDel, y); doc.text('Comparabilidad', cCmp, y); y+=6;
+    doc.text('Movimiento', cMov, y); doc.text('Antes', cAnt, y); doc.text('Después', cDes, y); doc.text('Cambio', cDel, y); doc.text('Comparabilidad', cCmp, y); y+=6;
     doc.line(M,y,W-M,y); y+=15; doc.setFontSize(10.5);
     if(!keys.length){ doc.setFont('helvetica','normal'); doc.setTextColor(GRIS[0],GRIS[1],GRIS[2]); doc.text('Estas mediciones no tienen grados para comparar.', M, y); y+=16; }
     keys.forEach(function(k){ var a=ma[k], b=mb[k], etq=(a&&a.etq)||(b&&b.etq)||k, v=_cmpVeredicto(a,b);
@@ -5649,16 +5649,16 @@
       if(y+rowH>H-80){ doc.addPage(); _hdr('Informe comparativo — Antes / Después (cont.)'); y=100; }
       doc.setFont('helvetica','normal'); doc.setTextColor(INK[0],INK[1],INK[2]); doc.text(etq, cMov, y);
       doc.setTextColor(GRIS[0],GRIS[1],GRIS[2]); doc.text((a&&a.disp)||'—', cAnt, y); doc.text((b&&b.disp)||'—', cDes, y);
-      var noC=(v.txt==='No comparable'); doc.setFont('helvetica','bold');
+      var noC=(v.txt==='No comparable'); doc.setFont('helvetica','bold'); doc.setFontSize(9.5);
       if(noC){ doc.setTextColor(GRIS[0],GRIS[1],GRIS[2]); } else { doc.setTextColor(INK[0],INK[1],INK[2]); }
-      doc.text(String(v.txt), cDel, y);
+      doc.text(String(v.txt), cDel, y); doc.setFontSize(10.5);
       doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(GRIS[0],GRIS[1],GRIS[2]);
       cmpLines.forEach(function(l2,ci){ doc.text(l2, cCmp, y+ci*10); }); doc.setFontSize(10.5);
       y+=rowH+4;
     });
     y+=6; doc.setDrawColor(LINE[0],LINE[1],LINE[2]); doc.line(M,y,W-M,y); y+=16;
     doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(GRIS[0],GRIS[1],GRIS[2]);
-    doc.splitTextToSize('Δ = Después − Antes, DESCRIPTIVO: compara el mismo movimiento/lado en condiciones equivalentes y por sí solo NO demuestra mejoría clínica. Una fila queda "No comparable" cuando el protocolo, el tipo de ROM (activo/pasivo), la fuente, la revisión o el extremo de ROM no son equivalentes. Estimación angular 2D pendiente de validación clínica formal (no validada contra goniómetro físico). No sustituye la exploración clínica.', W-2*M).forEach(function(l2){ doc.text(l2, M, y); y+=11; });
+    doc.splitTextToSize('Cambio = Después menos Antes, DESCRIPTIVO: compara el mismo movimiento/lado en condiciones equivalentes y por sí solo NO demuestra mejoría clínica. Una fila queda "No comparable" cuando el protocolo, el tipo de ROM (activo/pasivo), la fuente, la revisión o el extremo de ROM no son equivalentes. Estimación angular 2D pendiente de validación clínica formal (no validada contra goniómetro físico). No sustituye la exploración clínica.', W-2*M).forEach(function(l2){ doc.text(l2, M, y); y+=11; });
     // Imágenes anotadas lado a lado (si el llamador las bajó): pares {antes,despues}.
     if(pares && pares.length){
       doc.addPage(); _hdr('Comparativo — evidencia visual (antes / después)');
