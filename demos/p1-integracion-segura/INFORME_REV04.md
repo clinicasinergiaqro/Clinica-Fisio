@@ -65,7 +65,7 @@
 
 ## 5. Límites honestos (NO declarados como hechos)
 
-- **WebKit no está instalado** en este entorno → **no ejecutado**. Chromium sí (390/834/1280, claro/oscuro).
+- **WebKit no está instalado** en este entorno → **no ejecutado**. Chromium sí (390/834/1280). La vista usa un **tema clínico fijo** (no implementa modo oscuro); las capturas con `prefers-color-scheme: dark` salieron idénticas a las claras.
 - **Pruebas físicas** (iPhone/iPad/Android reales) **no ejecutadas**.
 - La **fuerza Sinergia se mantiene 0–10** (sin conversión a %/MRC/Daniels); el motor/seguimiento no la tocan.
 
