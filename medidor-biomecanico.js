@@ -4588,6 +4588,70 @@
     }catch(_e){}
     return out;
   }
+  // REV06 P0 (doc 39): RECUPERACIÓN VISIBLE. Los originales crudos pendientes y los BORRADORES INDEPENDIENTES
+  // (archivos elegidos durante un guardado en curso, R06.04) dejan de ser invisibles: el fisio los VE en la
+  // pestaña y puede reintentarlos / recuperarlos. Nada se borra (orden REV06: borrado real deshabilitado).
+  async function _bioListarBorradores(p){
+    var out=[]; try{
+      var keys=_bioIdb('idbGetAllKeys'), get=_bioIdb('idbGet'); if(!keys||!get||!p||p.id==null) return out;
+      var uid=_bioUid(), all=await keys();
+      for(var i=0;i<(all||[]).length;i++){ var k=String(all[i]||'');
+        if(k.indexOf('bioImportDraft::')!==0) continue;
+        var rec=null; try{ rec=await get(k); }catch(_g){ rec=null; }
+        if(!rec || typeof rec!=='object' || rec.kind!=='import-durante-guardado' || rec.estado!=='borrador-independiente') continue;
+        if(String(rec.pac||'')!==String(p.id) || rec.uid!==uid) continue;   // nunca exponer el borrador de otro paciente/usuario
+        out.push({ key:k, tipo:rec.tipo||'archivo', size:rec.size||0, mime:rec.mime||'', creado:rec.creado||null });
+      }
+    }catch(_e){}
+    return out;
+  }
+  function _bioPendientesOrig(p){
+    var out=[]; try{ (Array.isArray(p&&p.biomecanica)?p.biomecanica:[]).forEach(function(s){ if(!s||s.eliminado||!Array.isArray(s.fuentes)) return;
+      s.fuentes.forEach(function(f){ if(f && f.estado==='pendiente-subida' && f.origKey) out.push({ sid:s.id, sourceId:f.sourceId, tipo:f.tipo||'archivo', dev:f.dev||null, propio:(f.dev===_bioDevId()) }); }); }); }catch(_e){}
+    return out;
+  }
+  // Recupera un borrador independiente: reabre el goniómetro y re-inyecta el archivo por la MISMA vía del
+  // selector (_bioImportarLoteGonio). Marca el borrador 'recuperado' (NO lo borra: la copia cruda sigue durable).
+  async function BIO_recuperarBorrador(key){
+    try{
+      var get=_bioIdb('idbGet'), set=_bioIdb('idbSet'); if(!get) return {ok:false,motivo:'sin-idb'};
+      var p=(typeof currentPatient!=='undefined')?currentPatient:null; if(!p||p.id==null) return {ok:false,motivo:'sin-expediente'};
+      var rec=null; try{ rec=await get(key); }catch(_g){ rec=null; }
+      if(!rec || typeof rec!=='object' || rec.kind!=='import-durante-guardado' || !rec.blob) return {ok:false,motivo:'sin-borrador'};
+      if(String(rec.pac||'')!==String(p.id) || rec.uid!==_bioUid()) return {ok:false,motivo:'ajeno'};   // nunca recuperar a otro expediente/usuario
+      var blob=rec.blob, nombre=(rec.tipo==='video'?'video':'foto')+'_recuperado.'+_bioExtOriginal(rec.mime,'');
+      var file; try{ file=new File([blob],nombre,{type:rec.mime||blob.type||''}); }catch(_nf){ file=blob; try{ file.name=nombre; }catch(_n2){} }
+      try{ if(typeof abrirMedidorBiomecanico==='function') abrirMedidorBiomecanico('gonio'); }catch(_ab){}
+      try{ if(typeof setTimeout==='function') setTimeout(function(){ try{ if(typeof _bioImportarLoteGonio==='function') _bioImportarLoteGonio([file]); }catch(_imp){} }, 350); }catch(_st){}
+      try{ rec.estado='recuperado'; rec.recuperadoEn=new Date().toISOString(); if(set) await set(key, rec); }catch(_m){}   // NO se borra: copia cruda conservada, solo cambia de estado
+      return {ok:true, tipo:rec.tipo||'archivo'};
+    }catch(e){ return {ok:false,motivo:'excepcion'}; }
+  }
+  async function _bioPintarRecuperacion(p){
+    try{
+      var host=(typeof document!=='undefined')?document.getElementById('bio-recuperacion'):null; if(!host) return;
+      var pend=_bioPendientesOrig(p), bor=await _bioListarBorradores(p);
+      if((!pend||!pend.length) && (!bor||!bor.length)){ host.innerHTML=''; host.style.display='none'; return; }
+      var h='<div class="section-card" style="margin:0 0 10px;border:1.5px solid #E7BB57;background:#FFF9EC">'
+        + '<div class="section-title" style="color:#8A5E0C">☁️ Archivos por recuperar</div>';
+      if(pend && pend.length){
+        var propios=pend.filter(function(x){return x.propio;}).length;
+        h+='<div class="field-row"><div class="field-label">Originales pendientes</div><div class="field-value">'
+         + pend.length+' archivo(s) original(es) sin subir — se reintentan solos al reconectar.'
+         + (propios? ' <button onclick="BIO_reintentarFuentesUI()" style="margin-top:6px;background:var(--navy);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer">☁️ Reintentar ahora</button>':'')
+         + '</div></div>';
+      }
+      if(bor && bor.length){
+        h+='<div class="field-row"><div class="field-label">Borradores independientes</div><div class="field-value">'
+         + bor.length+' archivo(s) elegido(s) durante un guardado anterior — NO se perdieron:';
+        bor.forEach(function(b){ h+='<div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:12px">'+esc((b.tipo==='video'?'🎥 Video':'📷 Foto'))+(b.creado?(' · '+esc(String(b.creado).slice(0,10))):'')+'</span>'
+          + '<button data-k="'+esc(b.key)+'" onclick="BIO_recuperarBorradorUI(this.dataset.k)" style="background:var(--green,#1F8A4C);color:#fff;border:none;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer">▶ Recuperar y analizar</button></div>'; });
+        h+='</div></div>';
+      }
+      h+='</div>';
+      host.innerHTML=h; host.style.display='';
+    }catch(_e){}
+  }
   // (REV02 P0.03/P0.05) Estado por VARIANTE (anotada/original) y contabilidad honesta por sesión:
   //  · cada imagen puede tener estadoAnot y estadoOrig independientes (un fallo parcial del original
   //    nunca se esconde detrás de una anotada sincronizada);
@@ -5763,6 +5827,10 @@
         });
       }
     }catch(_oh){}
+    // REV06 P0 (doc 39): pintar la RECUPERACIÓN VISIBLE (originales pendientes + borradores independientes)
+    // tras el render; async, nunca bloquea; idempotente (se repinta en cada apertura de la pestaña).
+    try{ if(typeof document!=='undefined' && typeof setTimeout==='function'){ setTimeout(function(){ _bioPintarRecuperacion(p); }, 200); } }catch(_pr){}
+    var _recHost='<div id="bio-recuperacion" style="display:none"></div>';
     var lista = Array.isArray(p.biomecanica) ? p.biomecanica.filter(function(s){ return s && !s.eliminado; }) : [];
     // [RESKIN v2] sistema visual institucional (solo PRESENTACIÓN; reutiliza las funciones reales).
     var _IC_HEAD='';   // el emblema oficial de la clínica lo pinta el CSS como fondo de .bio-head-ic
@@ -5786,12 +5854,12 @@
       + '</div>';
     var histLabel = '<div class="bio-sec-label bio-hist-label">Historial de mediciones</div>';
     if(!lista.length){
-      return head + panel + histLabel
+      return head + _recHost + panel + histLabel
         + '<div class="bio-empty"><div class="bio-empty-ic">'+_IC_EMPTY+'</div>'
         + '<div class="bio-empty-t">Todavía no hay evaluaciones registradas.</div>'
         + '<div class="bio-empty-s">Aquí podrás consultar y comparar la evolución del paciente.</div></div>';
     }
-    var html = head + panel + histLabel;
+    var html = head + _recHost + panel + histLabel;
     if(lista.length>=2){
       html += '<button class="bio-cmp" onclick="BIO_comparar()">⚖️ Comparar antes / después</button>';
     }
@@ -6876,6 +6944,9 @@
   window.BIO_evidenciaReintentar = BIO_evidenciaReintentar;     // REV01 P0.02: reintento manual de evidencia pendiente
   window.BIO_inventarioHuerfanos = BIO_inventarioHuerfanos;     // REV06 P1: inventario read-only de huérfanos (NUNCA borra)
   window.BIO_reintentarFuentes = _bioReintentarFuentes;         // REV06 P0: reintento idempotente del original crudo pendiente
+  window.BIO_recuperarBorrador = BIO_recuperarBorrador;         // REV06 P0 (doc 39): recuperación visible de borradores independientes
+  window.BIO_recuperarBorradorUI = function(k){ Promise.resolve(BIO_recuperarBorrador(k)).then(function(r){ if(r&&r.ok) toast('Recuperando el archivo en el goniómetro…','info'); else toast('No se pudo recuperar el borrador','warning'); }); };
+  window.BIO_reintentarFuentesUI = function(){ var p=(typeof currentPatient!=='undefined')?currentPatient:null; if(!p) return; toast('Reintentando subir el original…','info'); Promise.resolve(_bioReintentarFuentes(p)).then(function(){ try{ if(typeof renderExpediente==='function') renderExpediente('biomecanica'); }catch(_r){} }); };
   window.BIO_gonioAjustar = BIO_gonioAjustar;                   // V3: corrección manual de puntos (A3)
   window.BIO_gonioAjustarOk = BIO_gonioAjustarOk;
   window.BIO_gonioAjustarUndo = BIO_gonioAjustarUndo;
@@ -6939,6 +7010,7 @@
     stagingOriginal:_bioStagingOriginal, origKey:_bioOrigKey, reintentarFuentes:_bioReintentarFuentes,
     borrarStaging:_bioBorrarStaging, stashImportDurante:_bioStashImportDurante,
     dedupSeguro:_bioDedupSeguro, inventarioHuerfanos:BIO_inventarioHuerfanos, uid:_bioUid, draftId:_bioDraftId,
+    listarBorradores:_bioListarBorradores, pendientesOrig:_bioPendientesOrig, recuperarBorrador:BIO_recuperarBorrador,
     setSello:function(id,name){ _bioSello = id==null ? null : { id:String(id), name:String(name||id), en:new Date().toISOString() }; },
     getSello:function(){ return _bioSello; },
     persistirSesion:_persistirSesion,
