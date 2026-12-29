@@ -1,0 +1,13 @@
+{
+  "checks": 34,
+  "result": "PASS",
+  "fails": [],
+  "metrics": [
+    {
+      "eventos": 51,
+      "ms_lectura_pagina": 187
+    }
+  ],
+  "nota_paginacion": "La página de eventos es paginación de SALIDA (slice de la vista). El backend hace REPLAY COMPLETO del ledger de Firestore en cada lectura (lee todos los eventos + recomputa el motor). Coste ~lineal; para historiales muy grandes conviene un checkpoint versionado verificable (propuesta, no truncar historial).",
+  "mode": "real Auth + Firestore emulator; servicio-contexto explícito; sin datos reales"
+}

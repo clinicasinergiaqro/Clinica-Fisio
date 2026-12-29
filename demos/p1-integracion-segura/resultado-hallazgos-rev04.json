@@ -1,0 +1,8 @@
+{
+  "mode": "REV.04 historical simulation; these are findings, NOT approval",
+  "observed": {
+    "registroSinContexto": true,
+    "reevaluacionSinEvidencia": true,
+    "avancePorOtroActor": true
+  }
+}

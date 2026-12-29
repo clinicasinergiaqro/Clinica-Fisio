@@ -1,0 +1,6 @@
+{
+  "checks": 336,
+  "routes": 6,
+  "result": "PASS",
+  "mode": "actual frozen engine with explicit clinician-input fixtures; no Auth/Firestore, no patient data"
+}

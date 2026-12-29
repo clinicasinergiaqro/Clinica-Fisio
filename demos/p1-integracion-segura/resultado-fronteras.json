@@ -1,0 +1,5 @@
+{
+  "checks": 29,
+  "result": "PASS",
+  "mode": "actual backend functions with transaction double, static gateway path and header tests; no real emulator"
+}

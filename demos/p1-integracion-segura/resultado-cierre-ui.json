@@ -1,0 +1,15 @@
+{
+  "checks": 21,
+  "result": "PASS",
+  "fails": [],
+  "errors": [],
+  "caps": [
+    "c1_episodio_dark_390.png",
+    "c2_registro_dark_390.png",
+    "c3_claro_desktop.png",
+    "c3_claro_ipad.png",
+    "c3_claro_movil.png",
+    "c3_oscuro_desktop.png"
+  ],
+  "mode": "Chromium real sobre candidato-contexto-server + Auth/Firestore emulator; WebKit/físico NO ejecutado"
+}

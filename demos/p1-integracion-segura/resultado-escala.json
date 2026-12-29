@@ -1,0 +1,58 @@
+{
+  "modo": "EN MEMORIA (CPU del motor congelado); sin emulador ni red; 1 ruta (TKA), 1 línea temporal",
+  "medido": [
+    {
+      "eventos": 10,
+      "lectura_apertura_ms": 33.88,
+      "lectura_ultima_pagina_ms": 34.19,
+      "escritura_marginal_evento_us": 36890,
+      "crecer_desde_cero_ms": 207,
+      "pagina_devuelta": 10,
+      "hay_mas": false,
+      "total_en_servidor": 10
+    },
+    {
+      "eventos": 25,
+      "lectura_apertura_ms": 80.69,
+      "lectura_ultima_pagina_ms": 64.79,
+      "escritura_marginal_evento_us": 84496,
+      "crecer_desde_cero_ms": 913,
+      "pagina_devuelta": 12,
+      "hay_mas": true,
+      "total_en_servidor": 25
+    },
+    {
+      "eventos": 50,
+      "lectura_apertura_ms": 95.97,
+      "lectura_ultima_pagina_ms": 102.56,
+      "escritura_marginal_evento_us": 106891,
+      "crecer_desde_cero_ms": 1788,
+      "pagina_devuelta": 12,
+      "hay_mas": true,
+      "total_en_servidor": 50
+    },
+    {
+      "eventos": 75,
+      "lectura_apertura_ms": 143.59,
+      "lectura_ultima_pagina_ms": 144.77,
+      "escritura_marginal_evento_us": 148189,
+      "crecer_desde_cero_ms": 3199,
+      "pagina_devuelta": 12,
+      "hay_mas": true,
+      "total_en_servidor": 75
+    }
+  ],
+  "lectura_ms_por_evento": 2.025,
+  "proyeccion_lectura_apertura_ms": {
+    "51": 103,
+    "250": 506,
+    "1000": 2025
+  },
+  "proyeccion_base": "La lectura es O(n) (un recorrido del ledger; medido lineal en 10/25/50/75 eventos, R²≈1). Proyección = 2.025 ms/evento × N. 250 y 1000 PROYECTADOS, no medidos a término.",
+  "escritura_a_escala": "Crecer a 250/1000 por la vía de append es O(n²) (cada append re-reproduce el prefijo). A 1000 ≈ varios minutos → NO ejecutado a término (SIGTERM). Es el límite de escala documentado.",
+  "memoria_rss_mb": 95.3,
+  "memoria_heapUsed_mb": 20.9,
+  "nota_paginacion": "La página de eventos (after/limit) es paginación de SALIDA/VISUAL: readView reproduce SIEMPRE el ledger completo (readLedger lee evs.orderBy(__name__) sin límite) y luego corta la página. Por eso lectura_apertura_ms ≈ lectura_ultima_pagina_ms (ambas pagan el replay completo). NO es paginación real.",
+  "nota_escritura": "El registry interno es incremental; el servicio transaccional re-reproduce para integridad (fail-closed). Producción a gran escala: checkpoint/snapshot versionado (sin truncar historia). Para P-1 (seguimiento de fases, pocas decenas de eventos por episodio) el costo es aceptable; el límite O(n²) aplica solo a historiales muy largos.",
+  "resultado": "PASS"
+}
