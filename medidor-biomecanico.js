@@ -5416,9 +5416,13 @@
     if(!_resumen && imgs && imgs.length){
       var conImg=imgs.filter(function(im){ return im && im.dataUrl; });
       var sinImg=imgs.filter(function(im){ return !(im && im.dataUrl); });
+      // REV05: el conteo no debe ser optimista — una imagen puede tener dataUrl y aun
+      // así fallar en jsPDF.addImage después de decodificar. Se cuenta la inserción REAL
+      // y las que se decodificaron pero no se pudieron insertar se DECLARAN abajo.
+      var _noIns=[], _okIns=0;
       doc.addPage(); _hdr('Anexo de evidencia visual');
       doc.setTextColor(INK[0],INK[1],INK[2]); doc.setFont('helvetica','normal'); doc.setFontSize(10);
-      doc.text(conImg.length+' de '+imgs.length+' evidencia(s) incluida(s).', M, 98);
+      doc.text(conImg.length+' evidencia(s) con imagen recuperada de '+imgs.length+' seleccionada(s).', M, 98);
       var colW=(W-2*M-16)/2, maxH=300, yImg=118;
       for(var ii=0; ii<conImg.length; ii+=2){
         var par=[conImg[ii], conImg[ii+1]].filter(Boolean);
@@ -5428,11 +5432,19 @@
         par.forEach(function(im, j){
           var ar=im.h/Math.max(1,im.w), hC=Math.min(maxH, colW*ar), wC=hC/ar;
           var xCol=M + j*(colW+16), x=xCol + (colW-wC)/2;
-          try{ doc.addImage(im.dataUrl, (String(im.dataUrl).indexOf('image/png')>=0?'PNG':'JPEG'), x, yImg, wC, hC); }catch(_a){}
+          var _ins=false;
+          try{ doc.addImage(im.dataUrl, (String(im.dataUrl).indexOf('image/png')>=0?'PNG':'JPEG'), x, yImg, wC, hC); _ins=true; _okIns++; }catch(_a){ _noIns.push(im); }
           doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(GRIS[0],GRIS[1],GRIS[2]);
-          doc.text(String(im.etq||'')+(im.grado!=null?(' · '+Math.round(im.grado)+'°'):''), xCol+colW/2, yImg+hC+12, { align:'center' });
+          doc.text(String(im.etq||'')+(im.grado!=null?(' · '+Math.round(im.grado)+'°'):'')+(_ins?'':' — no insertable'), xCol+colW/2, yImg+hC+12, { align:'center' });
         });
         yImg += rowH+30;
+      }
+      // Fusiona las que fallaron la inserción (decodificadas pero no insertables) con las no recuperables/pendientes.
+      _noIns.forEach(function(im){ sinImg.push({ etq:im.etq, grado:im.grado, motivo:'se decodificó pero jsPDF no la pudo insertar' }); });
+      if(_okIns<conImg.length){
+        if(yImg>H-80){ doc.addPage(); _hdr('Anexo de evidencia visual (cont.)'); yImg=98; }
+        doc.setFont('helvetica','bold'); doc.setTextColor(AMBAR[0],AMBAR[1],AMBAR[2]); doc.setFontSize(9.5);
+        doc.text('Insertadas realmente en el PDF: '+_okIns+' de '+conImg.length+' recuperada(s).', M, yImg); yImg+=14;
       }
       if(sinImg.length){
         if(yImg>H-80){ doc.addPage(); _hdr('Anexo de evidencia visual (cont.)'); yImg=98; }

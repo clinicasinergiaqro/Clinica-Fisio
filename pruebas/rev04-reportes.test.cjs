@@ -46,7 +46,9 @@ chk('B anexo de evidencia: cuenta incluidas y declara las no recuperables',()=>{
               {ok:false,etq:'Codo pasivo',grado:120,motivo:'no recuperable'}];
   const t=[],pg={}; e.A.BIO_construirPDF_gonio(s,pac,fakePdf(t,pg),imgs);
   const j=t.join('\n');
-  assert.match(j,/Anexo de evidencia visual/); assert.match(j,/1 de 2 evidencia/); assert.match(j,/NO recuperable/);
+  // REV05: el conteo del anexo pasó a ser honesto — "N con imagen recuperada de M seleccionada(s)"
+  // (antes "N de M incluida(s)", que era optimista si jsPDF.addImage fallaba tras decodificar).
+  assert.match(j,/Anexo de evidencia visual/); assert.match(j,/1 evidencia\(s\) con imagen recuperada de 2 seleccionada\(s\)/); assert.match(j,/NO recuperable/);
 });
 // ── A · resumen (compacto) OMITE el anexo aunque haya imágenes ──
 chk('A resumen: opts.resumen omite el anexo de evidencia',()=>{
