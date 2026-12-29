@@ -58,6 +58,7 @@
   window.__IDB={};
   window.idbSet=async function(k,v){ if(v===''){ delete window.__IDB[k]; } else { window.__IDB[k]=v; } return true; };
   window.idbGet=async function(k){ return window.__IDB[k]; };
+  window.idbGetAllKeys=async function(){ return Object.keys(window.__IDB||{}); };   // REV06: para BIO_inventarioHuerfanos
 
   // Sync a Firestore SIMULADO: marca las sesiones 'sincronizada' salvo con el toggle offline.
   window._syncBiomecanicaFS=async function(p){

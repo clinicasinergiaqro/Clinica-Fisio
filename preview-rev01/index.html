@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SINERGIA · Preview REV05 — Biomecánica (entorno de prueba aislado)</title>
+<title>SINERGIA · Preview REV06 — Biomecánica (entorno de prueba aislado)</title>
 <meta name="claude:search" content="Entorno de prueba aislado del medidor biomecánico de Clínica Sinergia (candidato REV01 vs versión actual). Permite medir ángulos articulares con fotos o videos sintéticos, revisar mediciones en la herramienta V4 manual, comparar sesiones, simular fallos de almacenamiento y cambio de paciente. Todos los pacientes son ficticios y los servicios simulados; nada se conecta a producción. También llamado: preview biomecánica, goniómetro de prueba, sandbox del medidor.-">
 <style>
   :root{ --navy:#1B3A6B; --navy-dark:#10283D; --gold:#C9A84C; --green:#1F8A4C; --white:#fff;
@@ -49,7 +49,7 @@
 <body>
 <div class="ban">🧪 ENTORNO DE PRUEBA AISLADO · servicios SIMULADOS (sin Firebase/Sheets reales) · pacientes 100% FICTICIOS · nada sale de esta pestaña · <a href="./checklist.html" style="color:#FFE7A9;font-weight:800">📋 Checklist de pruebas físicas</a></div>
 <div class="top">
-  <b>SINERGIA · Medidor biomecánico — Preview REV05</b>
+  <b>SINERGIA · Medidor biomecánico — Preview REV06</b>
   <span class="chipver" id="chip-ver">…</span>
   <span style="flex:1"></span>
   <button class="btn ghost" style="padding:6px 10px;font-size:12px" onclick="__PREVIEW.cambiarVersion()">⇄ Cambiar versión (actual ↔ candidato)</button>
@@ -57,16 +57,17 @@
 <div class="wrap">
 
   <div class="card" style="border-color:#C9A84C;background:#FFFCF4">
-    <h3 style="color:#8A5E0C">🆕 REV05 — qué probar aquí (multimedia + seguridad)</h3>
+    <h3 style="color:#8A5E0C">🆕 REV06 — qué probar aquí (conservación durable + recuperación)</h3>
     <div style="font-size:12.5px;color:#49536a;line-height:1.5">
-      <b>Varias FOTOS de una vez:</b> en goniómetro, «🖼️ Fotos de la galería» acepta <b>selección múltiple</b> (image/* multiple) → se procesan en cola, una tras otra; «Siguiente archivo (N en cola)». Fotos y videos usan <b>dos selectores independientes</b> (no mezcla desde un selector del SO). ·
-      <b>Originales crudos:</b> la foto/el video se conservan <b>byte-por-byte con su MIME real</b> (HEIC/MOV…) a Storage; en la tarjeta «Archivos fuente» con «Abrir original», o «No se pudo subir el original» si falló. ·
-      <b>Seguridad entre expedientes:</b> cambia de paciente a mitad de una subida → el guardado en vuelo <b>aborta</b> y no escribe en el expediente equivocado (A→B→A, reapertura, reanálisis tardío). ·
-      <b>Reportes:</b> «📄 Generar PDF» (completo, modelo 24) · «PDF resumen» (formato A) · «⚖️ Comparar» → «📄 PDF comparativo» (activo vs pasivo = «No comparable») · «⬇️ anotada / sin anotaciones» bajo cada miniatura. ·
-      <b>Evidencia honesta:</b> el anexo del PDF cuenta las <b>realmente insertadas</b> y declara las pendientes/no recuperables.
+      <b>El original crudo NUNCA se pierde:</b> con «⛔ Storage falla» activo, mide por foto/video y guarda → el archivo CRUDO queda <b>preservado durable en este equipo</b> (no en el documento clínico) y la fuente queda <b>«Original pendiente de subida»</b>, no «error». Quita «Storage falla» y toca «☁️ Subir ahora» en la tarjeta → sube a ruta ESTABLE y pasa a «Original sincronizado» (reintento idempotente). ·
+      <b>No cerrar una sesión perdiendo el original:</b> con «Storage falla» <b>y sin espacio local</b> + confirmaciones en «Cancelar», al guardar un original que no se pudo conservar la sesión <b>NO se finaliza</b> (ni ROM); con «Aceptar» se guarda registrando «sin original conservado». ·
+      <b>Archivo nuevo durante una subida:</b> si eliges otra foto/video mientras hay un guardado en curso, NO se absorbe en la sesión en vuelo ni se descarta: queda en un <b>borrador independiente</b> recuperable (feedback accesible). ·
+      <b>Seguridad entre expedientes:</b> cambia de paciente a mitad de la subida → el guardado en vuelo <b>aborta</b> y nada se escribe en el expediente equivocado (A→B→A, reapertura, reanálisis tardío). La clave del respaldo va por UID+expediente: un reintento nunca cruza paciente ni usuario. ·
+      <b>Inventario de huérfanos (solo lectura):</b> <code>BIO_inventarioHuerfanos(paciente)</code> clasifica confirmados / pendientes / no-referenciados-aparentes (dudoso-revisar) — <b>NUNCA borra</b>. ·
+      <b>Reportes A/B/C/D</b> y <b>evidencia honesta</b> del anexo (realmente insertadas vs pendientes/no recuperables) intactos.
     </div>
     <div style="font-size:11.5px;color:#8A5E0C;margin-top:8px;line-height:1.45">
-      <b>⚠️ Límites del preview:</b> la detección MediaPipe, la cámara, los codecs HEIC/HEVC/MOV y Storage/Firestore son <b>simulados</b> en esta pestaña. La cola de fotos, la conservación de originales con cámara real y la experiencia táctil en iPhone/iPad/Android se validan en el <a href="./checklist.html" style="color:#8A5E0C;font-weight:800">checklist de pruebas físicas</a>.
+      <b>⚠️ Límites del preview:</b> la detección MediaPipe, la cámara, los codecs HEIC/HEVC/MOV, IndexedDB real y Storage/Firestore son <b>simulados</b> en esta pestaña (el respaldo durable usa un IndexedDB en memoria). La conservación con cámara/galería reales, el reintento al reconectar en el dispositivo y la experiencia táctil en iPhone/iPad/Android se validan en el <a href="./checklist.html" style="color:#8A5E0C;font-weight:800">checklist de pruebas físicas</a>.
     </div>
   </div>
 
