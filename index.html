@@ -30212,6 +30212,8 @@ function renderProtocolo(){
 // nombre, PHI, tokens ni storage; su HTML vive bajo demos/ (ignorado por Hosting) → inerte en
 // producción. No toca el flujo "Protocolo" actual, ni planTto/_protoSel/saveDB. Reversible.
 function _p1SeguimientoDemoActivo(){
+  // El flag solo es de prueba en loopback; ni URL ni storage lo habilitan en otro host.
+  try{ if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname)) return false; }catch(_){ return false; }
   try{ if(localStorage.getItem('p1_seguimiento_demo')==='1') return true; }catch(_){}
   try{ return /[?&]p1demo=1(?:&|$)/.test(location.search); }catch(_){ return false; }
 }
@@ -30224,6 +30226,7 @@ function _p1SeguimientoEntradaHTML(){
     + '</div>';
 }
 function _abrirSeguimientoP1Demo(){
+  if(!_p1SeguimientoDemoActivo()) return;
   try{
     var dlg=document.getElementById('p1-seg-dialog');
     if(!dlg){
@@ -30237,12 +30240,13 @@ function _abrirSeguimientoP1Demo(){
       var fr=document.createElement('iframe'); fr.id='p1-seg-frame'; fr.title='Seguimiento de rehabilitación P-1';
       // sandbox SIN allow-same-origin → ORIGEN NULO; sin PHI, sin tokens, sin acceso al DOM del padre.
       fr.setAttribute('sandbox','allow-scripts');
+      fr.setAttribute('referrerpolicy','no-referrer');
       fr.style.cssText='width:100%;height:calc(92vh - 50px);border:none;background:#f3f6f8';
       fr.src='./demos/p1-integracion/seguimiento-p1.html?emb=1&po='+encodeURIComponent(location.origin);
       dlg.appendChild(bar); dlg.appendChild(fr);
       document.body.appendChild(dlg);
       // El hijo (origen nulo) solo puede pedir cerrar; validamos por referencia de la ventana del iframe.
-      window.addEventListener('message', function(ev){ if(ev.source===fr.contentWindow && ev.data==='p1-close'){ try{dlg.close();}catch(_){} } });
+      window.addEventListener('message', function(ev){ if(ev.origin==='null' && ev.source===fr.contentWindow && ev.data==='p1-close'){ try{dlg.close();}catch(_){} } });
     }
     if(typeof dlg.showModal==='function') dlg.showModal(); else dlg.setAttribute('open','');
   }catch(e){ try{ showToast('No se pudo abrir el candidato de prueba'); }catch(_){ } }

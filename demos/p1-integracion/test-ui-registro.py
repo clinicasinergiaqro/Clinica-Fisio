@@ -69,9 +69,8 @@ with sync_playwright() as pw:
     ck("Fase 3 de 6" in seg(), "advanced to phase 3")
     ck("Documentada previamente" in page.locator("#seg .phase-step").nth(1).inner_text(), "phase 2 now documented previously")
 
-    # alarma -> bloqueo inmediato
+    # alarma -> bloqueo inmediato, no se pulsa registro
     page.locator("#rev-alarm").select_option("si")
-    page.locator("#btn-reevaluar").click()
     ck("Bloqueada" in seg() or "bloquea" in seg().lower(), "alarm blocks")
     ck(page.locator("#btn-reevaluar").count() == 0, "no reeval while blocked")
     ck(page.locator("#btn-revalorar").count() == 1, "revalorar available while blocked")
@@ -79,6 +78,11 @@ with sync_playwright() as pw:
 
     # revalorar bloqueo (misma fase, explícito)
     page.locator("#rev-note").fill("SIMULACIÓN: nueva valoración ficticia explícita y compatible de la misma fase.")
+    page.locator("#btn-revalorar").click()
+    ck(page.locator("#btn-reevaluar").count()==0,"note alone cannot release hold")
+    for sid,val in [("#hold-alarm","no"),("#hold-restrictions","compatible"),("#hold-response","compatible")]:
+        page.locator(sid).select_option(val)
+    page.locator("#hold-confirm").check()
     page.locator("#btn-revalorar").click()
     ck(page.locator("#btn-reevaluar").count() == 1, "reeval restored after explicit revaluation")
 
@@ -118,6 +122,32 @@ with sync_playwright() as pw:
     ck("EXP-β" in page.locator("#exp").inner_text(), "second synthetic expediente")
     ck("Sin fase registrada" in seg(), "independent timeline for other expediente")
 
+    # ---- Recorrido real de las 6 rutas, no solo apertura de dos fixtures ----
+    fixture_routes=[["rehab.tka.primaria","rehab.lca.menisco.reparacion","rehab.menisco.meniscectomia"],
+                    ["rehab.menisco.reparacion","rehab.tha.primaria","rehab.gtps.conservador"]]
+    routes_seen=set()
+    for exp,rids in enumerate(fixture_routes):
+        page.locator("#sel-exp").select_option(str(exp))
+        for ep,rid in enumerate(rids):
+            page.locator("#sel-ep").select_option(str(ep))
+            pp=page.evaluate("(rid)=>P1_CATALOGO.routes.find(r=>r.id===rid).phases.map(p=>p.id)",rid)
+            ck(steps()==len(pp),"phase map matches "+rid);routes_seen.add(rid)
+            if page.locator("#reg-phase").count():
+                page.locator("#reg-phase").select_option(pp[0])
+                page.locator("#reg-note").fill("SIMULACIÓN: registro inicial del recorrido.")
+                page.locator("#btn-registrar").click()
+            for sid,val in [("#rev-criteria","consignado"),("#rev-response","compatible"),("#rev-restrictions","compatible"),("#rev-alarm","no")]:
+                page.locator(sid).select_option(val)
+            page.locator("#rev-evidence").fill("SIMULACIÓN: reevaluación documentada en recorrido clínico.")
+            page.locator("#btn-reevaluar").click()
+            ck(page.locator("#btn-avanzar").count()==1,"current assessment permits only considering next")
+            page.locator("#rev-evidence").fill("SIMULACIÓN: cambio de evidencia aún no reevaluado.")
+            ck(page.locator("#btn-avanzar").is_disabled(),"pending edit disables advance")
+            page.locator("#rev-restrictions").select_option("incompatible")
+            ck(page.locator("#btn-avanzar").count()==0,"conflict holds immediately")
+            ck("conflicto de restricciones" in seg().lower(),"reason matches conflict")
+    ck(len(routes_seen)==6,"all six routes visited and actually exercised")
+
     # ---- Aislamiento duro ----
     ck(not errors, "no pageerror: " + repr(errors))
     ck(not extern, "no external requests: " + repr(extern))
@@ -125,4 +155,4 @@ with sync_playwright() as pw:
     ck(page.evaluate("() => typeof window.saveDB==='undefined' && typeof window.firebase==='undefined'"), "no app globals leaked in")
     browser.close()
 server.shutdown()
-print(json.dumps({"checks": checks, "routes_covered": 2, "viewports": 3, "external": extern, "errors": errors, "engine": engine}, ensure_ascii=False, indent=2))
+print(json.dumps({"checks": checks, "routes_covered": len(routes_seen), "viewports": 3, "external": extern, "errors": errors, "engine": engine}, ensure_ascii=False, indent=2))

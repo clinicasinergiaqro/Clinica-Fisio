@@ -1,0 +1,36 @@
+# P-1 · Cierre de seguridad REV.02 — manifiesto SHA-256 (2026-12-29)
+# Base: HEAD 159c955 sobre main a99112b (v1-2026-12-28g). Sin merge/deploy/bump.
+#
+# --- Parche aplicado (paquete verificado) ---
+37ee71ce67f0051c85d9db8fa56c70d2ed1885bef58ae09788a75afe0fece6e1  P1_INTEGRACION_SEGURIDAD_REV02.patch
+#
+# --- Preview autocontenido (regenerado byte-idéntico al entregado) ---
+a1cbb3da4015c8dda408dd1906602af5bfe7ce28413aae0c0b36460bf6e6eb6f  seguimiento-p1.html
+#
+# --- Núcleo clínico CONGELADO (byte-idéntico a REV.01) ---
+7dd76bb18a1f30c0dac4b381596547771b860f3cc410ef9ebde458df37767520  catalogo-p1.json
+b5dc33ee96499e091d5c834696757d29eb8b79c3baeb9780e857820abcf00b3f  motor-p1.js
+b1dec71d333d44ff676d38fd8f804ede81641dc98522746a5472381acba26a9d  seguimiento-p1.js
+41374bb4e26590c204e5163b7409354738fd4515f4c2d7a822dcaa1c0f2955f1  registro-p1.js
+#
+# --- UI candidata corregida + pruebas ---
+740b0f7239d480ec9340346664d5c31228b6b5ead897f66548c5f8bf6d9a3828  app-registro.js
+20656a79065ff977616da76df59f3b8884938ba4287acdba0c7c435ea663f0d0  test-ui-registro.py
+22649670660e3bdd966beff84a99f7b2e70eedaf7bb61d515e2e72a00202b78a  test-regresion-index.py
+ccee5073fbf8264d445e0c2d3d43622bc8a678660e7ccf8afac7fc38efe1a3b5  test-registro-ui-seguridad.js
+5937cf4a6abad570e7949a8d8f9c7907a1e04c5c4352ed77dc5e2e411b1617a9  test-hook-p1.js
+594bf609f51bca2737eea58e2a6fb6707a021bdecb4d2135c683a72edb591e49  test-registro-p1.js
+#
+# --- Fixture de prueba (window.P1_CATALOGO = catálogo congelado) ---
+201af962d8a851b6d9231d897fbddc704b079b667d4987f86ca040768fd764fc  catalogo-p1.js
+#
+# --- Generador + estilos (sin cambio) ---
+6da427f73e475aaf795b9247f7f09d928eeb1e7b1228728fe85879c0f9eda524  build_portatil.py
+cd903a82e5e3828b9f99793b389e5b057a26289101979c4c7d697f0f355a1b9d  estilo-base.css
+#
+# --- Producción: index.html post-parche (solo el hook P-1) ---
+65ff38ae3c76c1e13de16dcf31a8e6a09109da54f231d44dc8e64c88c50b15ed  index.html  (gitblob a2aaa5e191653bd4e5b5bc27655f13b7ce7fe759)
+#
+# --- Fuentes base ancladas por el catálogo (cotejo test-p1.js = 4876) ---
+# biblioteca_rehab_ortopedia.md  gitblob 1336475b8b4f162c501d90a468110de33580ac58
+# protocolos.json                gitblob 25d5ebc43b05c7158275822f0a6c49ab553a9359

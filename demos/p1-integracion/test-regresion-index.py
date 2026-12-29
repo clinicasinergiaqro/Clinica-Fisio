@@ -69,11 +69,15 @@ with sync_playwright() as pw:
     # 3) Con flag aparece.
     ck(page.evaluate("()=>{localStorage.setItem('p1_seguimiento_demo','1');var h=_p1SeguimientoEntradaHTML();localStorage.removeItem('p1_seguimiento_demo');return h.indexOf('Abrir seguimiento')>=0;}"), "entry appears with flag")
 
-    # 4) Abrir el candidato: dialog + iframe sandbox origen-nulo, src al candidato bajo demos/, sin PHI.
+    # 4) Invocación directa sin flag no crea diálogo. Solo loopback explícito.
     page.evaluate("()=>_abrirSeguimientoP1Demo()")
+    ck(page.locator("#p1-seg-dialog").count()==0,"direct call without flag fails closed")
+    page.evaluate("()=>{localStorage.setItem('p1_seguimiento_demo','1');_abrirSeguimientoP1Demo();localStorage.removeItem('p1_seguimiento_demo')}")
+
     ck(page.locator("#p1-seg-dialog").count()==1, "dialog created")
     sb=page.get_attribute("#p1-seg-frame","sandbox")
     ck(sb=="allow-scripts", "iframe sandbox = allow-scripts (null origin, no same-origin)")
+    ck(page.get_attribute("#p1-seg-frame","referrerpolicy")=="no-referrer","no parent referrer")
     src=page.get_attribute("#p1-seg-frame","src")
     ck("demos/p1-integracion/seguimiento-p1.html" in src, "iframe src = candidate under demos/ (ignored by Hosting)")
     ck(("name=" not in src) and ("nombre=" not in src) and ("pid=" not in src) and ("patient" not in src.lower()), "no PHI/patient in iframe src")
