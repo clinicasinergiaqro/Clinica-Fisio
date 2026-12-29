@@ -2238,7 +2238,7 @@
       if(_prev){ if(btn) btn.textContent='☁️ Video ya en el expediente (reutilizado)…';
         return { url:_prev.url, fbPath:_prev.fbPath, mime:_prev.mime, tamanoBytes:_prev.tamanoBytes||0, fuente:meta.fuente, hash:_hash, reusado:true, estado:'sincronizada', sourceId:sid }; }
       var _safe = (pref||'rom')+'_'+_ts+'_'+Math.random().toString(36).slice(2,10)+'.'+_ext;
-      var _path = 'clinica/sinergia/'+p.id+'/biomecanica/'+_ts+'_'+_safe;
+      var _path = (pref==='gonio'&&sid)?_bioRutaOriginal(p,sid,_bioExtOriginal(mime,_ext)):'clinica/sinergia/'+p.id+'/biomecanica/'+_ts+'_'+_safe;
       var _ref = fbStorage.ref(_path);
       var _url = await new Promise(function(resolve,reject){
         var task=_ref.put(_src,{contentType:mime});
@@ -2253,7 +2253,7 @@
     }catch(e){ BIO._vidUpTask=null; console.warn('[BIO] subida de video falló:', e && e.message); toast('⚠️ El video no se pudo subir; se guardan las métricas','warning'); return null; }
   }
   // Persistencia común: push a p.biomecanica + historial + saveDB + cierre y re-render.
-  async function _persistirSesion(p, sesion, btn, accionTxt){
+  async function _persistirSesion(p, sesion, btn, accionTxt, onAckClinico){
     var _apPersist=_bioSello;
     // P0.01 (REV01): defensa en profundidad — jamás persistir a un expediente distinto del sellado.
     if(_bioSello && _bioSello.id && p && String(p.id)!==String(_bioSello.id)){
@@ -2280,6 +2280,7 @@
     p.fechaActualizacion=fechaHoy(); p.ultimoUsuario=usuarioActual();
     try{
       var res = (typeof saveDB==='function') ? await saveDB('pts',[p]) : {ok:false};
+      if(res && res.ok===true && Number(res.guardados)>0 && typeof onAckClinico==='function'){ try{ await onAckClinico(); }catch(_ackOriginal){} }
       toast(res && res.ok ? '✅ Medición guardada en el expediente' : '⚠️ Guardada local, Sheets pendiente', res && res.ok ? 'success' : 'warning');
     }catch(e){
       toast('⚠️ Sin conexión — guardada local, se sincronizará','warning');
@@ -4416,6 +4417,12 @@
   // ACK de Storage; sin ACK clínico se conserva copia+journal y nada irreversible se borra.
   function _bioUid(){ try{ return (typeof fbAuth!=='undefined'&&fbAuth&&fbAuth.currentUser&&fbAuth.currentUser.uid)?String(fbAuth.currentUser.uid):'anon'; }catch(e){ return 'anon'; } }
   function _bioDraftId(){ return (_bioSello && _bioSello.en) ? String(_bioSello.en) : 'nodraft'; }   // estable por apertura del instrumento
+  function _bioExtOriginal(mime, ext){
+    var m=String(mime||'').toLowerCase();
+    if(m==='image/jpeg') return 'jpg';
+    if(m==='video/quicktime') return 'mov';
+    return ((m.split('/')[1]||String(ext||'bin')).replace(/[^a-z0-9]/gi,'')||'bin');
+  }
   function _bioOrigKey(p, sourceId){ return 'bioOrig::'+_bioUid()+'::'+String(p&&p.id)+'::'+_bioDraftId()+'::'+String(sourceId)+'::'+_bioDevId(); }
   var _BIO_ORIG_MIME=/^(image|video)\/[a-z0-9.+-]+$/i;
   var _BIO_ORIG_MAX=512*1024*1024;   // tope defensivo (no inventar staging de algo irreal)
@@ -4430,9 +4437,10 @@
     if(size>_BIO_ORIG_MAX) return {ok:false, motivo:'tamano'};
     var set=_bioIdb('idbSet'); if(!set) return {ok:false, motivo:'sin-idb'};
     if(!p || p.id==null) return {ok:false, motivo:'sin-expediente'};
+    if(_bioUid()==='anon') return {ok:false,motivo:'sin-uid-autenticado'};
     var key=_bioOrigKey(p, f.sourceId);
     var rec={ v:1, uid:_bioUid(), pac:String(p.id), draft:_bioDraftId(), sourceId:f.sourceId, dev:_bioDevId(),
-              tipo:f.tipo||'', mime:mime, size:size, ext:(f.ext||(mime.split('/')[1]||'').replace(/[^a-z0-9]/gi,'')||''),
+              tipo:f.tipo||'', mime:mime, size:size, ext:_bioExtOriginal(mime,f.ext),
               kind:'original-crudo', blob:file, estado:'pendiente-subida', creado:new Date().toISOString() };
     try{ var ok=await set(key, rec); if(ok===false || ok===undefined) return {ok:false, motivo:'cuota'}; return {ok:true, key:key}; }
     catch(e){ return {ok:false, motivo:'excepcion'}; }
@@ -4473,6 +4481,9 @@
     if(!p || !Array.isArray(p.biomecanica)) return false;
     if(typeof fbStorage==='undefined' || !fbStorage) return false;
     if(BIO._fuentesLock) return false;
+    var uidReintento=_bioUid(), devReintento=_bioDevId();
+    function sigueReintento(){return uidReintento!=='anon'&&_bioUid()===uidReintento&&_bioDevId()===devReintento&&(typeof currentPatient==='undefined'||currentPatient===p);}
+    if(!sigueReintento()) return false;
     BIO._fuentesLock=true;
     try{
       var get=_bioIdb('idbGet'), set=_bioIdb('idbSet');
@@ -4482,9 +4493,16 @@
         var s=sesiones[si];
         for(var fi=0; fi<s.fuentes.length; fi++){
           var f=s.fuentes[fi]; if(!f || f.estado!=='pendiente-subida' || !f.origKey) continue;
+          if(!sigueReintento()) return false;
+          // Un puntero del documento clínico no concede autorización para leer ni subir otro journal.
+          var partes=String(f.origKey).split('::');
+          if(f.dev!==devReintento){ quedan++; f.notaOriginal='el original vive en el equipo donde se midió; se subirá desde ese equipo'; continue; }
+          if(partes.length!==6||partes[0]!=='bioOrig'||partes[1]!==uidReintento||partes[2]!==String(p.id)||partes[4]!==String(f.sourceId)||partes[5]!==devReintento){ quedan++; continue; }
           var d=null, idbFallo=false;
           try{ if(get) d=await get(f.origKey); }catch(_g){ d=null; idbFallo=true; }
+          if(!sigueReintento()) return false;
           if(idbFallo){ quedan++; continue; }
+          if(d&&typeof d==='object'&&(d.kind!=='original-crudo'||d.uid!==uidReintento||String(d.pac)!==String(p.id)||String(d.sourceId)!==String(f.sourceId)||d.dev!==devReintento||d.draft!==partes[3]||d.tipo!==f.tipo)){ quedan++; continue; }
           var _blob=d && d.blob;
           if(!_blob || !(typeof _blob.arrayBuffer==='function'||typeof _blob.slice==='function')){
             if(f.dev && f.dev===_bioDevId()){ f.estado='error-subida'; f.errorOriginal='La copia local del original ya no está disponible en el equipo de origen'; marcasError=true; }
@@ -4492,9 +4510,10 @@
             continue;
           }
           var _mime=(d.mime)||(_blob.type)||'application/octet-stream';
-          var _ext=(d.ext)||((_mime.split('/')[1]||'bin'));
+          if(!_BIO_ORIG_MIME.test(_mime)||_blob.type!==_mime||(typeof d.size==='number'&&d.size!==_blob.size)){ quedan++; continue; }
+          var _ext=_bioExtOriginal(_mime,d.ext);
           var _path=_bioRutaOriginal(p, f.sourceId, _ext);
-          try{ var url=await _bioSubirBlobTipo(_path, _blob, _mime); subidas.push({ s:s, f:f, url:url, path:_path, key:f.origKey }); }
+          try{ var url=await _bioSubirBlobTipo(_path, _blob, _mime); if(!sigueReintento()) return false; subidas.push({ s:s, f:f, url:url, path:_path, key:f.origKey }); }
           catch(e){ quedan++; }
         }
       }
@@ -4502,17 +4521,19 @@
         if(marcasError){ sesiones.forEach(function(s2){ try{ s2.evidenciaEstado=_bioEvidenciaEstado(s2); }catch(_e){} }); try{ if(typeof saveDB==='function') await saveDB('pts',[p]); }catch(_se){} }
         return false;
       }
+      if(!sigueReintento()) return false;
       // Storage confirmó → se escribe url+estado y se pide el ACK CLÍNICO; la copia durable sigue intacta.
       subidas.forEach(function(u){ u.f.estado='sincronizada'; u.f.url=u.url; u.f.fbPath=u.path; delete u.f.errorOriginal; delete u.f.notaOriginal; });
       try{ p.fechaActualizacion=fechaHoy(); p.ultimoUsuario=usuarioActual(); }catch(_f){}
       var ack=false;
-      try{ if(typeof saveDB==='function'){ var res=await saveDB('pts',[p]); ack=!!(res && res.ok && res.guardados!==0); } }catch(_sv){ ack=false; }
+      try{ if(typeof saveDB==='function'){ var res=await saveDB('pts',[p]); ack=!!(res && res.ok===true && Number(res.guardados)>0); } }catch(_sv){ ack=false; }
       if(!ack){
         subidas.forEach(function(u){ u.f.estado='pendiente-subida'; delete u.f.url; delete u.f.fbPath; });   // sin ACK no hay 'sincronizada' ni se borra la única copia
         if(sid) toast('El original subió a Storage pero el expediente NO confirmó el guardado; se conserva la copia local y se reintentará','warning');
         return false;
       }
-      for(var ui=0; ui<subidas.length; ui++){ await _bioBorrarStaging(subidas[ui].key); }   // ACK clínico → recién ahora se vacía la copia durable confirmada
+      if(!sigueReintento()) return false;
+      for(var ui=0; ui<subidas.length; ui++){ if(!sigueReintento()) return false; await _bioBorrarStaging(subidas[ui].key); }   // ACK clínico → recién ahora se vacía la copia durable confirmada
       try{ if(typeof window!=='undefined' && typeof window._syncBiomecanicaFS==='function'){ window._syncBiomecanicaFS(p); } }catch(_fs){}
       if(sid) toast(quedan ? ('☁️ Originales subidos parcialmente; quedan '+quedan+' pendiente(s)') : '☁️ Original(es) pendiente(s) subido(s) y sincronizado(s)','success');
       try{ if(typeof renderExpediente==='function') renderExpediente('biomecanica'); }catch(_r){}
@@ -5288,14 +5309,24 @@
     try{
     // Congelar la apertura y las fuentes ANTES del primer await. Nunca leer los
     // archivos globales de otra apertura al reanudar una subida de evidencia.
-    var _apertura=_bioSello, _pend= BIO.pendingVideo;
+    var _apertura=_bioSello, _pend= BIO.pendingVideo, _uidGuardado=_bioUid();
     var _ftes=(BIO._fuentesSesion||[]).map(function(f){ return {sourceId:f.sourceId,tipo:f.tipo,nombre:f.nombre,tamanoBytes:f.tamanoBytes,estado:f.estado,url:f.url,fbPath:f.fbPath,hash:f.hash,mime:f.mime,_file:f._archivo||null}; });
     function _sigue(){
-      if(_apertura!==_bioSello || _bioSelloRoto() || BIO.accG!==g || (typeof currentPatient!=='undefined'&&currentPatient!==p)){
+      if(_apertura!==_bioSello || _uidGuardado!==_bioUid() || _bioSelloRoto() || BIO.accG!==g || (typeof currentPatient!=='undefined'&&currentPatient!==p)){
         toast('Guardado interrumpido: cambió la apertura del instrumento. No se escribió la sesión en otro expediente.','error');
         if(btn){ btn.disabled=false; btn.textContent='Guardar al expediente'; } return false;
       }
       return true;
+    }
+    // Stage TODAS las fuentes crudas de esta apertura antes de cualquier operación de red, incluida la anotada.
+    for(var _si=0; _si<_ftes.length; _si++){
+      var _sf=_ftes[_si];
+      if(_sf.tipo!=='foto'&&_sf.tipo!=='video') continue;
+      if(_sf.estado==='sincronizada'&&_sf.url) continue;
+      if(!_sf._file&&_pend&&_pend.sourceId===_sf.sourceId) _sf._file=_pend.blob||_pend.file;
+      _sf._stage=await _bioStagingOriginal(p,_sf);
+      if(!_sigue()) return;
+      if(_sf._stage.ok){_sf.origKey=_sf._stage.key;_sf.dev=_bioDevId();}
     }
     var imagenes = await _subirImagenesGonio(p, g, btn);   // P0.02: sincronizada | pendiente-subida (preservada en IDB) | omitida solo si tampoco se pudo preservar
     if(!_sigue()) return;
@@ -5334,11 +5365,11 @@
           if(_f.estado==='sincronizada'&&_f.url) continue;
           // REV06 P0: staging DURABLE del crudo ANTES de la red (File/Blob, no base64; vive solo en IDB).
           var _hadFotoFile=!!(_f._file && (typeof _f._file.arrayBuffer==='function'||typeof _f._file.slice==='function'));
-          var _stgF=_hadFotoFile ? await _bioStagingOriginal(p,_f) : {ok:false,motivo:'sin-archivo'};
+          var _stgF=_f._stage||{ok:false,motivo:'sin-archivo'};
           if(!_sigue()) return;
           var _foto=await _bioSubirFotoFuente(p,_f,btn);
           if(!_sigue()) return;
-          if(_foto){ _f.estado='sincronizada'; _f.url=_foto.url; _f.fbPath=_foto.fbPath; _f.mime=_foto.mime; if(_stgF.ok) await _bioBorrarStaging(_stgF.key); }
+          if(_foto){ _f.estado='sincronizada'; _f.url=_foto.url; _f.fbPath=_foto.fbPath; _f.mime=_foto.mime;  }
           else if(_stgF.ok){ _f.estado='pendiente-subida'; _f.origKey=_stgF.key; _f.dev=_bioDevId(); }   // copia cruda durable → reintento idempotente
           else if(_hadFotoFile){ _f.estado='error-subida'; _f.sinOriginalDurable=true; }                 // original real pero NI Storage NI IDB lo conservaron (gatea R06.03)
           else { _f.estado='error-subida'; }                                                             // nunca hubo archivo crudo (no gatea)
@@ -5354,12 +5385,12 @@
         var _mime=(_file.type)||((_pendSid===_f.sourceId&&_pend&&_pend.mime))||'video/mp4';
         var _ext=((_pendSid===_f.sourceId&&_pend&&_pend.ext))||((String(_mime).split('/')[1]||'webm').replace(/[^a-z0-9]/gi,''))||'webm';
         // REV06 P0: staging DURABLE del video crudo ANTES de la red (File/Blob, no base64; vive solo en IDB).
-        var _stgV=await _bioStagingOriginal(p, { _file:_file, sourceId:_f.sourceId, tipo:'video', mime:_mime, ext:_ext });
+        var _stgV=_f._stage||{ok:false,motivo:'sin-archivo'};
         if(!_sigue()) return;
         var _up=await _subirVideoSesion(p, {fuente:fuenteG}, btn, 'gonio', { blob:_file, file:_file, mime:_mime, ext:_ext, sourceId:_f.sourceId });
         if(!_sigue()) return;
         if(_f.sourceId===_pendSid) _pendHandled=true;
-        if(_up){ _f.estado='sincronizada'; _f.url=_up.url; _f.fbPath=_up.fbPath; _f.hash=_up.hash||null; if(_stgV.ok) await _bioBorrarStaging(_stgV.key);
+        if(_up){ _f.estado='sincronizada'; _f.url=_up.url; _f.fbPath=_up.fbPath; _f.hash=_up.hash||null; 
                  if(!_vidG && (_pendSid==null || _pendSid===_f.sourceId)) _vidG=_up; }
         else if(_stgV.ok){ _f.estado='pendiente-subida'; _f.origKey=_stgV.key; _f.dev=_bioDevId(); }   // copia cruda durable → reintento idempotente
         else { _f.estado='error-subida'; _f.sinOriginalDurable=true; }                                  // original usable pero NI Storage NI IDB lo conservaron (gatea R06.03)
@@ -5439,7 +5470,11 @@
       }
     }catch(e){}
     try{ sesion.calidad.requierenRevision = arr.filter(function(m){ return m.estadoAnatomico==='requiere-revision'; }).length; }catch(_q){}
-    await _persistirSesion(p, sesion, btn, 'Goniometría sagital (cámara)');
+    await _persistirSesion(p, sesion, btn, 'Goniometría sagital (cámara)', async function(){
+      // Storage y ACK clínico verificables, no borrar el único staging antes de ambos.
+      if(_uidGuardado==='anon'||_bioUid()!==_uidGuardado) return;
+      for(var i=0;i<_ftes.length;i++){var f=_ftes[i]; if(_bioUid()!==_uidGuardado)return; if(f.estado==='sincronizada'&&f.url&&f._stage&&f._stage.ok) await _bioBorrarStaging(f._stage.key);}
+    });
     } finally { BIO._gonioGuardando=false; }   // REV06: libera la marca de guardado en curso en TODA salida (return/throw/éxito)
   }
 

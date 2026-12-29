@@ -88,8 +88,8 @@ async function check(n,f){ try{ await f(); ++pass; console.log('PASS',n); }catch
     const e=env();
     // Sesión con una fuente pendiente cuya copia NO está en disco y cuyo dev es OTRO equipo.
     e.pac.biomecanica=[{ id:'bm_A_1', tipo:'goniometria', eliminado:false, fuentes:[
-      { sourceId:'s_otro', tipo:'video', estado:'pendiente-subida', origKey:'bioOrig::X::A::d::s_otro::OTRO_EQUIPO', dev:'OTRO_EQUIPO' },
-      { sourceId:'s_aqui', tipo:'video', estado:'pendiente-subida', origKey:'bioOrig::X::A::d::s_aqui::'+e.T.devId(), dev:e.T.devId() }
+      { sourceId:'s_otro', tipo:'video', estado:'pendiente-subida', origKey:'bioOrig::UID_ficticio_1::A::d::s_otro::OTRO_EQUIPO', dev:'OTRO_EQUIPO' },
+      { sourceId:'s_aqui', tipo:'video', estado:'pendiente-subida', origKey:'bioOrig::UID_ficticio_1::A::d::s_aqui::'+e.T.devId(), dev:e.T.devId() }
     ] }];
     e.ctl.fail=false;
     await e.T.reintentarFuentes(e.pac, 'bm_A_1');

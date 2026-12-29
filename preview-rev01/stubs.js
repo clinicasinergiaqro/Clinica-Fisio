@@ -71,4 +71,5 @@
   // renderExpediente del app → repintar la pestaña del preview.
   window.renderExpediente=function(){ if(window.__PREVIEW && window.__PREVIEW.pintarPestana) window.__PREVIEW.pintarPestana(); };
   window.currentUser={ name:'FISIO DEMO' };
+  window.fbAuth={currentUser:{uid:'UID_DEMO_PRIVADO'}}; // únicamente preview ficticio, sin Firebase real
 })();
