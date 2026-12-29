@@ -46,9 +46,12 @@ chk('B anexo de evidencia: cuenta incluidas y declara las no recuperables',()=>{
               {ok:false,etq:'Codo pasivo',grado:120,motivo:'no recuperable'}];
   const t=[],pg={}; e.A.BIO_construirPDF_gonio(s,pac,fakePdf(t,pg),imgs);
   const j=t.join('\n');
-  // REV05: el conteo del anexo pasó a ser honesto — "N con imagen recuperada de M seleccionada(s)"
-  // (antes "N de M incluida(s)", que era optimista si jsPDF.addImage fallaba tras decodificar).
-  assert.match(j,/Anexo de evidencia visual/); assert.match(j,/1 evidencia\(s\) con imagen recuperada de 2 seleccionada\(s\)/); assert.match(j,/NO recuperable/);
+  // REV05: el conteo del anexo es honesto — "N con imagen recuperada de M seleccionada(s)".
+  // REV07 (rediseño Laboratorio de Movimiento): el reporte B presenta la evidencia recuperada como foto
+  // anotada en grande por movimiento; la que no casa con una medición va a "Evidencia visual adicional" y
+  // las no recuperables se DECLARAN. El contrato de HONESTIDAD (cuenta recuperadas + declara no recuperables)
+  // se mantiene; sólo cambia el encabezado del anexo.
+  assert.match(j,/Evidencia visual adicional/); assert.match(j,/1 evidencia\(s\) con imagen recuperada de 2 seleccionada\(s\)/); assert.match(j,/NO recuperable/);
 });
 // ── A · resumen (compacto) OMITE el anexo aunque haya imágenes ──
 chk('A resumen: opts.resumen omite el anexo de evidencia',()=>{
@@ -65,9 +68,11 @@ chk('C comparativo: Δ visible entre mediciones equivalentes',()=>{
   const B={id:'SB',fecha:'2026-12-28',terapeuta:'Fisio',tipo:'goniometria',medidas:[medida('activo',100)]};
   const t=[],pg={}; e.A.BIO_construirPDF_comparativo(A,B,pac,fakePdf(t,pg),[]);
   const j=t.join('\n');
-  assert.match(j,/Informe comparativo/); assert.match(j,/Antes/); assert.match(j,/Después/);
-  assert.match(j,/\+10 \(sube\)/);   // Cambio comparable mostrado (ASCII: jsPDF no rinde glifos Δ/▲)
-  assert.match(j,/condiciones equivalentes; por sí solo no demuestra mejoría/);   // nota honesta de la fila comparable
+  assert.match(j,/Seguimiento comparativo/); assert.match(j,/Antes/); assert.match(j,/Después/);   // REV07: encabezado "Seguimiento comparativo"
+  // REV07: la tarjeta comparativa muestra el valor del cambio ("+10°") y su dirección ("(sube)") como
+  // elementos separados (ASCII: jsPDF no rinde glifos Δ/▲). Se verifican AMBOS (valor + dirección).
+  assert.match(j,/\+10°/); assert.match(j,/\(sube\)/);
+  assert.match(j,/por sí solo no demuestra mejoría/);   // nota honesta de comparabilidad
 });
 chk('C comparativo: ROM activo vs pasivo → "No comparable" (no se equipara)',()=>{
   const A={id:'SA',fecha:'2026-12-01',terapeuta:'Fisio',tipo:'goniometria',medidas:[medida('activo',90)]};
