@@ -2949,7 +2949,7 @@
           ? '<button data-sid="'+esc(s.id)+'" onclick="BIO_reconstruccion(this.dataset.sid)" style="background:var(--navy);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer">🎬 Reconstrucción</button>'
           : '<span style="color:var(--gray-400);font-size:11px">sin trayectorias</span>')
       +   ((s.reportePdf && s.reportePdf.url)
-          ? '<button data-url="'+esc(s.reportePdf.url)+'" onclick="window.open(this.dataset.url,\'_blank\')" style="background:var(--navy);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer">📄 Ver PDF</button>'
+          ? '<button data-sid="'+esc(s.id)+'" onclick="BIO_verPdf(this.dataset.sid)" style="background:var(--navy);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer">📄 Ver PDF</button>'
           : '<button data-sid="'+esc(s.id)+'" onclick="BIO_pdf(this.dataset.sid)" style="background:var(--white);color:var(--navy);border:1.5px solid var(--gray-200);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer">📄 Generar PDF</button>')
       +   videoBtn
       +   '<button data-sid="'+esc(s.id)+'" onclick="BIO_eliminar(this.dataset.sid)" style="background:var(--red-light);color:var(--red);border:1.5px solid #FCA5A5;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer">🗑️ Eliminar</button>'
@@ -5761,7 +5761,7 @@
       + '</div>';
     var fuenteLbl = s.fuente==='foto' ? '📷 Foto' : (s.fuente==='video' ? '📁 Video' : (s.fuente==='mixta' ? '🔀 Mixta' : (s.fuente==='imagen' ? '📷 Imagen' : (s.fuente==='v4' ? 'Revisión V4 (manual)' : '📷 Cámara'))));   // P1-7: 'imagen' = sesiones viejas · 'v4' = puente de revisión manual
     var pdfBtn = (s.reportePdf && s.reportePdf.url)
-      ? '<button data-url="'+esc(s.reportePdf.url)+'" onclick="window.open(this.dataset.url,\'_blank\')" style="background:var(--navy);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer">📄 Ver PDF</button>'
+      ? '<button data-sid="'+esc(s.id)+'" onclick="BIO_verPdf(this.dataset.sid)" style="background:var(--navy);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer">📄 Ver PDF</button>'
       : '<button data-sid="'+esc(s.id)+'" onclick="BIO_pdf(this.dataset.sid)" style="background:var(--white);color:var(--navy);border:1.5px solid var(--gray-200);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer">📄 Generar PDF</button>';
     return '<div class="section-card" style="margin-bottom:10px">'
       + '<div class="section-title" style="display:flex;align-items:center;justify-content:space-between">'
@@ -6035,7 +6035,7 @@
       var fuente = s.fuente==='video' ? '📁 Video' : '📷 Cámara';
       var filas = filasSesionHTML(s);
       var pdfBtn = (s.reportePdf && s.reportePdf.url)
-        ? '<button data-url="'+esc(s.reportePdf.url)+'" onclick="window.open(this.dataset.url,\'_blank\')" style="background:var(--navy);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer">📄 Ver PDF</button>'
+        ? '<button data-sid="'+esc(s.id)+'" onclick="BIO_verPdf(this.dataset.sid)" style="background:var(--navy);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer">📄 Ver PDF</button>'
         : '<button data-sid="'+esc(s.id)+'" onclick="BIO_pdf(this.dataset.sid)" style="background:var(--white);color:var(--navy);border:1.5px solid var(--gray-200);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer">📄 Generar PDF</button>';
       var videoBtn = (s.video && s.video.url)
         ? '<button data-url="'+esc(s.video.url)+'" onclick="window.open(this.dataset.url,\'_blank\')" style="background:var(--green);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer">▶️ Ver video</button>'
@@ -6710,6 +6710,81 @@
       toast('🖼️ Ficha exportada','success');
     }catch(e){ toast('No se pudo generar la ficha','error'); }
   }
+  // REV08.1 — VIGENCIA DEL PDF (regresión reauditada por ChatGPT): un reportePdf guardado NO debe reusarse
+  // si el contenido clínico que representa cambió (observaciones editadas, fotos recuperadas después,
+  // evidencias pendientes sincronizadas, mediciones corregidas, estados de confianza actualizados). La firma
+  // es una huella de contenido VERIFICABLE (cyrb53 ~53 bits, recomputable): se sella al generar y se compara
+  // al reusar. No se borra ni sustituye destructivamente ningún archivo (cada generación crea una ruta nueva
+  // en Storage; sólo se actualiza el puntero). El original del paciente NO se toca. CERO backend/reglas:
+  // s.reportePdf.firma es sub-campo de p.biomecanica, ya sincronizado.
+  function _bioHashStr(str){
+    var h1=0xdeadbeef, h2=0x41c6ce57; str=String(str==null?'':str);
+    for(var i=0,ch;i<str.length;i++){ ch=str.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); }
+    h1=Math.imul(h1^(h1>>>16),2246822507); h1^=Math.imul(h2^(h2>>>13),3266489909);
+    h2=Math.imul(h2^(h2>>>16),2246822507); h2^=Math.imul(h1^(h1>>>13),3266489909);
+    var n=4294967296*(2097151&h2)+(h1>>>0);
+    return n.toString(16);
+  }
+  // Serializa SOLO los datos clínicos que el reporte imprime (sobre-capturar es seguro: a lo más regenera;
+  // sub-capturar es el bug). Lee lo que exista en cada tipo de sesión (gonio/sentadilla/marcha/rom).
+  function _reporteFirma(s,p){
+    try{
+      if(!s) return '';
+      var parts=[];
+      parts.push('tipo:'+String(s.tipo||''));
+      parts.push('fecha:'+String(s.fecha||''));
+      parts.push('nombre:'+String((p&&p.name)||''));
+      parts.push('obs:'+String(s.observaciones||''));
+      parts.push('hall:'+((s.hallazgos||[]).join('|')));
+      parts.push('sinImg:'+(s.sinImagenAutorizada?'1':'0'));
+      parts.push('vid:'+String((s.video&&s.video.url)||'')+'|'+String(s.videoEstado||'')+'|'+((s.video&&s.video.reusado)?'r':''));
+      var med=(s.medidas||[]).map(function(m){
+        if(!m) return '';
+        var tr=m.traza||{};
+        var g=(m.grado!=null)?Math.round(Number(m.grado)*10)/10:(m.media!=null?Math.round(Number(m.media)*100)/100:(m.valor!=null?m.valor:''));
+        return [m.key||m.movimiento||'', m.lado||'', g, m.media!=null?m.media:'', m.extremo!=null?m.extremo:'', m.extremoRango!=null?m.extremoRango:'',
+                m.unidad||'', (m.confiable===false?'0':(m.confiable===true?'1':'')), m.estadoAnatomico||m.estado||'', m.revision||'', m.grupo||'', m.mov||'',
+                tr.fuente||'', tr.tipoRom||'', tr.plano||'', (tr.planoConfirmado===false?'pf0':(tr.planoConfirmado===true?'pf1':'')), tr.cuadro||'', tr.revision||''].join('|');
+      });
+      parts.push('med:'+med.join(';'));
+      var img=(s.imagenes||[]).map(function(im){ if(!im) return '';
+        return [im.etq||'', im.url||'', im.urlOrig||'', im.estado||'', im.estadoOrig||'', im.estadoAnot||'', (im.grado!=null?Math.round(Number(im.grado)):'')].join('|'); });
+      parts.push('img:'+img.join(';'));
+      var fts=(s.fuentes||[]).map(function(f){ if(!f) return '';
+        return [f.tipo||'', f.nombre||'', f.estado||'', f.url||''].join('|'); });
+      parts.push('fuentes:'+fts.join(';'));
+      if(s.tipo==='goniometria') parts.push('design:rev08-master43');
+      return _bioHashStr(parts.join('\n'));
+    }catch(e){ return ''; }
+  }
+  // Vigente = hay url + firma sellada que COINCIDE con la firma del contenido actual. Sin firma (reportes
+  // viejos / REV07) o firma distinta ⇒ NO vigente ⇒ se regenera. Gonio exige además el diseño rev08 (un PDF
+  // REV07 jamás se presenta como REV08).
+  function _reportePdfVigente(s,p){
+    try{
+      if(!(s && s.reportePdf && s.reportePdf.url && s.reportePdf.firma)) return false;
+      if(s.tipo==='goniometria' && s.reportePdf.diseno!=='rev08-master43') return false;
+      var f=_reporteFirma(s,p);
+      return !!(f && s.reportePdf.firma===f);
+    }catch(e){ return false; }
+  }
+  // `firma` opcional = huella capturada ANTES de la subida (del contenido realmente renderizado). Si el
+  // fisio edita observaciones/mediciones DURANTE la subida, la firma sellada refleja lo generado, no lo
+  // posterior → la próxima apertura detecta desactualización y regenera (escenario 8).
+  function _reportePdfRef(s,p,url,fbPath,extra,firma){
+    var o={ url:url, fbPath:fbPath, fecha:fechaHoy(), generadoPor:usuarioActual(), firma:(firma!=null?firma:_reporteFirma(s,p)), firmadoEn:new Date().toISOString() };
+    if(extra){ for(var k in extra){ if(Object.prototype.hasOwnProperty.call(extra,k)) o[k]=extra[k]; } }
+    return o;
+  }
+  // Botón "Ver PDF" de las tarjetas: NUNCA abre reportePdf.url directo. Verifica vigencia; si no es vigente,
+  // regenera con los datos actuales (BIO_pdf) en vez de mostrar un PDF viejo.
+  async function BIO_verPdf(sid){
+    var p=(typeof currentPatient!=='undefined')?currentPatient:null; if(!p) return;
+    var s=(p.biomecanica||[]).find(function(x){return x&&!x.eliminado&&x.id===sid;}); if(!s){ toast('Medición no encontrada','warning'); return; }
+    if(_reportePdfVigente(s,p)){ window.open(s.reportePdf.url,'_blank'); return; }
+    toast('El PDF guardado no refleja los datos actuales; generando uno nuevo…','');
+    return BIO_pdf(sid);
+  }
   async function BIO_pdfResumen(sid){
     var p=typeof currentPatient!=='undefined'?currentPatient:null;
     var s=p&&(p.biomecanica||[]).find(function(x){return x&&!x.eliminado&&x.id===sid&&x.tipo==='goniometria';});
@@ -6725,7 +6800,7 @@
     var p=(typeof currentPatient!=='undefined')?currentPatient:null; if(!p) return;
     var s=(p.biomecanica||[]).find(function(x){return x.id===sid;}); if(!s) return;
     if(s.tipo==='sentadilla'){
-      if(s.reportePdf && s.reportePdf.url){ window.open(s.reportePdf.url,'_blank'); return; }
+      if(_reportePdfVigente(s,p)){ window.open(s.reportePdf.url,'_blank'); return; }
       var jsC=(window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
       if(!jsC){ toast('jsPDF no disponible','error'); return; }
       toast('Generando PDF…','');
@@ -6735,34 +6810,38 @@
           var fnd=(s.trayectorias&&s.trayectorias.fondo!=null)?s.trayectorias.fondo:Math.floor(paq.n/2);
           im.tray=_reconImg(paq,'tray',360,640,fnd); im.sacro=_reconImg(paq,'sacro',560,380,0); im.rodillas=_reconImg(paq,'rodillas',560,380,0);
         }
-        var pd=BIO_construirPDF_sent(s, p, jsC, im), bl=pd.output('blob'), t2=Date.now();
+        var pd=BIO_construirPDF_sent(s, p, jsC, im), bl=pd.output('blob'), t2=Date.now(), _firmaGen=_reporteFirma(s,p);
         if(typeof fbStorage!=='undefined' && fbStorage){
           var sf='sentadilla_'+String(p.name||'paciente').replace(/[^\w]/g,'_')+'_'+t2+'.pdf', pt='clinica/sinergia/'+p.id+'/biomecanica/'+t2+'_'+sf, rf=fbStorage.ref(pt);
           await rf.put(new File([bl],sf,{type:'application/pdf'}),{contentType:'application/pdf'});
-          var u2=await rf.getDownloadURL(); s.reportePdf={ url:u2, fbPath:pt, fecha:fechaHoy(), generadoPor:usuarioActual() };
+          var u2=await rf.getDownloadURL();
+          var _ctxS=(currentPatient===p) && ((p.biomecanica||[]).find(function(q){return q===s&&!q.eliminado;})===s);   // REV08.1: identidad tras subida+URL
+          s.reportePdf=_reportePdfRef(s,p,u2,pt,null,_firmaGen);
           if(typeof saveDB==='function'){ try{ await saveDB('pts',[p]); }catch(e){} }
-          if(typeof renderExpediente==='function') renderExpediente('biomecanica');
-          window.open(u2,'_blank'); toast('✅ PDF generado','success');
+          if(_ctxS && currentPatient===p){ if(typeof renderExpediente==='function') renderExpediente('biomecanica'); if(!s.eliminado) window.open(u2,'_blank'); toast('✅ PDF generado','success'); }
+          else { toast('PDF generado y guardado; el expediente cambió — ábrelo desde la ficha.','warning'); }
         } else { pd.save('sentadilla_'+t2+'.pdf'); }
       }catch(e){ console.error('[BIO] PDF sentadilla',e); toast('❌ No se pudo generar el PDF: '+(e.message||''),'error'); }
       return;
     }
     if(s.tipo==='goniometria'){
-      if(s.reportePdf && s.reportePdf.url && s.reportePdf.diseno==='rev08-master43'){ window.open(s.reportePdf.url,'_blank'); return; }
+      if(_reportePdfVigente(s,p)){ window.open(s.reportePdf.url,'_blank'); return; }
       var jsG=(window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
       if(!jsG){ toast('jsPDF no disponible','error'); return; }
       toast('Generando PDF…','');
       try{
         var imgsPdf=[]; try{ imgsPdf=await _gonioImgsParaPdf(s); }catch(_ip){ imgsPdf=[]; }   // V3 P2: página de registro visual
         if(currentPatient!==p || (p.biomecanica||[]).find(function(q){return q===s&&!q.eliminado;})!==s){toast('El expediente cambió. Vuelve a generar el PDF.','warning');return;}
-        var pg=BIO_construirPDF_gonio(s, p, jsG, imgsPdf), blg=pg.output('blob'), tg=Date.now();
+        var pg=BIO_construirPDF_gonio(s, p, jsG, imgsPdf), blg=pg.output('blob'), tg=Date.now(), _firmaGen=_reporteFirma(s,p);
         if(typeof fbStorage!=='undefined' && fbStorage){
           var sfg='goniometria_'+String(p.name||'paciente').replace(/[^\w]/g,'_')+'_'+tg+'.pdf', ptg='clinica/sinergia/'+p.id+'/biomecanica/'+tg+'_'+sfg, rfg=fbStorage.ref(ptg);
           await rfg.put(new File([blg],sfg,{type:'application/pdf'}),{contentType:'application/pdf'});
-          var ug=await rfg.getDownloadURL(); s.reportePdf={ url:ug, fbPath:ptg, fecha:fechaHoy(), generadoPor:usuarioActual(), diseno:'rev08-master43' };
+          var ug=await rfg.getDownloadURL();
+          var _ctxG=(currentPatient===p) && ((p.biomecanica||[]).find(function(q){return q===s&&!q.eliminado;})===s);   // REV08.1: identidad tras subida+URL
+          s.reportePdf=_reportePdfRef(s,p,ug,ptg,{diseno:'rev08-master43'},_firmaGen);
           if(typeof saveDB==='function'){ try{ await saveDB('pts',[p]); }catch(e){} }
-          if(typeof renderExpediente==='function') renderExpediente('biomecanica');
-          if(currentPatient===p && !s.eliminado) window.open(ug,'_blank'); toast('✅ PDF generado','success');
+          if(_ctxG && currentPatient===p){ if(typeof renderExpediente==='function') renderExpediente('biomecanica'); if(!s.eliminado) window.open(ug,'_blank'); toast('✅ PDF generado','success'); }
+          else { toast('PDF generado y guardado; el expediente cambió — ábrelo desde la ficha.','warning'); }
         } else { pg.save('goniometria_'+tg+'.pdf'); }
       }catch(e){ console.error('[BIO] PDF goniometría',e); toast('❌ No se pudo generar el PDF: '+(e.message||''),'error'); }
       return;
@@ -6773,18 +6852,18 @@
     toast('Generando PDF…','');
     try{
       var pdf=BIO_construirPDF(s, p, jsPDFCtor);
-      var blob=pdf.output('blob'); var ts=Date.now();
+      var blob=pdf.output('blob'); var ts=Date.now(), _firmaGen=_reporteFirma(s,p);
       if(typeof fbStorage!=='undefined' && fbStorage){
         var safe='rom_'+String(p.name||'paciente').replace(/[^\w]/g,'_')+'_'+ts+'.pdf';
         var path='clinica/sinergia/'+p.id+'/biomecanica/'+ts+'_'+safe;
         var ref=fbStorage.ref(path);
         await ref.put(new File([blob],safe,{type:'application/pdf'}),{contentType:'application/pdf'});
         var url=await ref.getDownloadURL();
-        s.reportePdf={ url:url, fbPath:path, fecha:fechaHoy(), generadoPor:usuarioActual() };
+        var _ctxR=(currentPatient===p) && ((p.biomecanica||[]).find(function(q){return q===s&&!q.eliminado;})===s);   // REV08.1: identidad tras subida+URL
+        s.reportePdf=_reportePdfRef(s,p,url,path,null,_firmaGen);
         if(typeof saveDB==='function'){ try{ await saveDB('pts',[p]); }catch(e){} }
-        if(typeof renderExpediente==='function') renderExpediente('biomecanica');
-        window.open(url,'_blank');
-        toast('✅ PDF generado','success');
+        if(_ctxR && currentPatient===p){ if(typeof renderExpediente==='function') renderExpediente('biomecanica'); if(!s.eliminado) window.open(url,'_blank'); toast('✅ PDF generado','success'); }
+        else { toast('PDF generado y guardado; el expediente cambió — ábrelo desde la ficha.','warning'); }
       } else { pdf.save('rom_'+ts+'.pdf'); }
     }catch(e){ console.error('[BIO] PDF error',e); toast('❌ No se pudo generar el PDF: '+(e.message||''),'error'); }
   }
@@ -7203,6 +7282,7 @@
   window.abrirMedidorBiomecanico = abrirMedidorBiomecanico;
   window.BIO_renderPestana = renderPestana;
   window.BIO_pdf = BIO_pdf;
+  window.BIO_verPdf = BIO_verPdf;   // REV08.1: botón "Ver PDF" de tarjetas — verifica vigencia (no bypass)
   window.BIO_pdfResumen= BIO_pdfResumen;
   window.BIO_eliminar = BIO_eliminar;
   window.BIO_reconstruccion = BIO_reconstruccion;
@@ -7273,6 +7353,8 @@
     subirImagenesGonio:_subirImagenesGonio, evidenciaEstado:_bioEvidenciaEstado,
     evidenciaReintentar:BIO_evidenciaReintentar, dataURLaBlob:_bioDataURLaBlob,
     devId:_bioDevId, peorEstado:_bioPeorEstado, tokenROM:_gonioTokenROM,   // REV02
+    // REV08.1: hooks de prueba de la VIGENCIA del PDF (firma de contenido + reúso).
+    reporteFirma:_reporteFirma, reportePdfVigente:_reportePdfVigente, reportePdfRef:_reportePdfRef, hashStr:_bioHashStr,
     // REV07: hooks de presentación de reportes (sin red; para pruebas/preview).
     fichaCanvas:_bioFichaCanvas, tarjetaGonio:tarjetaGonioHTML, rptImgDe:_rptImgDe,
     construirPDFgonio:BIO_construirPDF_gonio, construirPDFcomparativo:BIO_construirPDF_comparativo,
