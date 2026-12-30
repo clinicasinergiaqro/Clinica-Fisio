@@ -1,0 +1,31 @@
+# P-1 · Seguimiento de fase — MANIFIESTO REV.01 (estado tras aplicar SEGUIMIENTO_REV01.patch)
+# El manifiesto original SHA256SUMS.txt se conserva como historia del candidato P-1 base.
+# Base: PR #760, head previo 49a27a2 ; rama claude/p1-puente-rehab-piloto ; solo demos/p1-piloto.
+# sha256 del contenido de cada archivo en su estado REV.01.
+#
+# --- NÚCLEO SIN CAMBIO (byte-idéntico al candidato P-1 base; NO lo toca el parche) ---
+7dd76bb18a1f30c0dac4b381596547771b860f3cc410ef9ebde458df37767520  catalogo-p1.json
+2ed39dcfba849435db9dee3a5ae9960c39d85ab6ba9367edd77f5b7d0c48b31d  catalogo-p1.js
+b5dc33ee96499e091d5c834696757d29eb8b79c3baeb9780e857820abcf00b3f  motor-p1.js
+d74b3ee5e6f79ac251486c19fd36e812d8fc4689ff3276046a374df5dfcd0937  build_catalog.py
+c1706aa5f8ddc6811cda1a92f9b26ce8e48c6f2e23ac2c52fda9d5a9efdb3aa3  test-p1.js
+8eb83f5dd33c56e6461c09aec4faea343fc48b6afbaf886a8313ee51dc5c9d26  test-integridad.js
+d6454f5d10f185b1d0859447ade04b32804b09be33a3a146ae69d4d39a1d5289  test-ui.py
+6f5b69adaab444e8cb4877186141249d6c8f44913dec78eaad5393ebc4692cae  test-ui-extendido.py
+#
+# --- MODIFICADOS por el parche (su sha256 YA NO coincide con SHA256SUMS.txt) ---
+0fdf9125a40daa13f3d04b2d28c7cb707b398876c4dc06386267a6ea88a26a06  app-p1.js
+7cc59b312797641c05f5488286044aca1678a9bd984a926c83c2d607baf3efc5  preview-p1.html
+9520c32ec291c2464b36cfae22b4295210260c2babcd787dbaca66e868e097c5  test-dom-sintetico.js
+d12820259ddfba8bfa4d03e24e5da43d41741051db53f958434d6a0d17ab85c4  preview-portatil.html
+#
+# --- NUEVOS en REV.01 ---
+b1dec71d333d44ff676d38fd8f804ede81641dc98522746a5472381acba26a9d  seguimiento-p1.js
+4f02a18772ec1c57b05d74326e802afa7045cfe844c36a47cd7f28eefca3ba87  test-seguimiento.js
+a502ae94d10e1ca861cd3a32ade9bc3105340b08000549b09534457a14a0173e  test-dom-seguimiento.js
+709111e3231555bba973733e9b7e3b8cbaf0ff5a3165516669f5ec0b2e74d6c4  test-ui-seguimiento.py
+5c81fec760f933df89ac899aa3cb3ab805cc13546f44a05dbe1f896ca197c945  SEGUIMIENTO_REV01.md
+#
+# Fuentes baseline usadas por test-p1.js (blobs git en origin/main; NO viven en demos/p1-piloto):
+#   docs/biblioteca_rehab_ortopedia.md  git-blob 1336475b8b4f162c501d90a468110de33580ac58
+#   protocolos.json                     git-blob 25d5ebc43b05c7158275822f0a6c49ab553a9359

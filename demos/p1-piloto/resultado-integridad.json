@@ -1,0 +1,8 @@
+{
+  "checks": 4,
+  "sha256": "7dd76bb18a1f30c0dac4b381596547771b860f3cc410ef9ebde458df37767520",
+  "original": true,
+  "changed": false,
+  "missingCrypto": false,
+  "deepFrozen": true
+}
