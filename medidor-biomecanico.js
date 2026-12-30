@@ -2077,10 +2077,25 @@
       var gg=BIO.accG;
       if(gg && gg.peak!=null && BIO._peakFrameCanvas){
         BIO._estaticoHandsNext = (BIO._peakHandsLm!=null) ? BIO._peakHandsLm : undefined;   // manos del cuadro-pico, congeladas con él
+        BIO._estaticoSinDeteccion=false;
         _mostrarGonioEstatico(BIO._peakFrameCanvas, BIO._peakFrameLm, 'video');
       } else {
-        toast('No se detectó la articulación con claridad en el video. Grábalo de PERFIL, con la zona y buena luz en cuadro, o usa una foto.','warning');
-        mostrarVista('bio-vista-inicio'); pintarGonioInicio();
+        // F3-P0#2: sin detección en el video → NO descartar. Si hay un cuadro decodificado (el último
+        // enviado a la pose), se muestra para MEDICIÓN MANUAL (3 puntos) conservando articulación/lado/
+        // tipo de ROM; la fuente (video + sourceId) ya quedó registrada. Si ni siquiera hubo un cuadro
+        // legible, se mantiene el aviso honesto (no hay imagen que mostrar).
+        var cuadroManual=null; try{ cuadroManual = BIO._vidFrameSent ? _canvasDeImagen(BIO._vidFrameSent) : null; }catch(_cm){ cuadroManual=null; }
+        if(cuadroManual){
+          BIO._estaticoHandsNext=undefined; BIO._estaticoHandsMetaNext=undefined; BIO._estaticoSinDeteccion=true;
+          _mostrarGonioEstatico(cuadroManual, null, 'video');
+          try{ BIO_gonioAjustar(); }catch(_a){}
+          var estMV=document.getElementById('bio-estado');
+          if(estMV) estMV.textContent='No se detectó la articulación en el video — coloca los 3 puntos a mano sobre un cuadro representativo y toca "Usar estos puntos". También puedes usar "Revisar puntos anatómicos" (V4).';
+          toast('No se detectó la articulación en el video. Mide a mano: arrastra los 3 puntos sobre la articulación y toca "Usar estos puntos".','warning');
+        } else {
+          toast('No se pudo leer ningún cuadro del video (prueba otro archivo, grábalo de PERFIL con buena luz, o usa una foto).','warning');
+          mostrarVista('bio-vista-inicio'); pintarGonioInicio();
+        }
       }
     } else {
       var artic=finalizarMedidas(BIO.acc);
@@ -3775,10 +3790,20 @@
       // (REV02 P2) flujo móvil: identidad visible → qué medir (+tipo de ROM) → cómo capturar; con la
       // guía breve de colocación de ESA articulación (posición del paciente y de la cámara).
       var _eSelG=null; try{ var _k=BIO.accG.sel.key; for(var _gi=0;_gi<GONIO_CAT.length;_gi++){ if(GONIO_CAT[_gi].key===_k){ _eSelG=GONIO_CAT[_gi]; break; } } }catch(_eg){}
+      var _selG=BIO.accG.sel;
+      // F3#5: ECO VISIBLE de la selección ANTES de capturar — el análisis SIEMPRE mide lo que aquí se
+      // indica (no auto-elige por visibilidad). Así no se presenta, p.ej., una cadera cuando el objetivo
+      // es un codo: el fisio ve exactamente qué va a medir antes de elegir la fuente.
+      var _echo='<div class="bio-gsel-echo" aria-live="polite" style="font-weight:800;color:var(--navy,#142a42);background:#eef3f8;border-radius:8px;padding:7px 10px;margin:6px 0">Vas a medir: '
+        + esc(_selG.grupo+' · '+_selG.mov+' · '+(_selG.lado==='izq'?'Izquierdo':'Derecho')+(_selG.tipoRom?(' · ROM '+_selG.tipoRom):''))+'</div>';
+      // F3#5: puente HOMBRO/CUELLO → ROM de brazos (el goniómetro NO los mide) para no adivinar la herramienta.
+      var _hombro='<div class="bio-gsel-hint" style="margin-top:4px">El goniómetro mide <b>cadera, rodilla, tobillo, codo y muñeca</b>. Para <b>hombro</b> o <b>cuello</b> usa <b onclick="abrirMedidorBiomecanico(\'rom\')" style="color:#0d47a1;cursor:pointer;text-decoration:underline" role="button" tabindex="0">ROM de brazos</b>.</div>';
       selBox.innerHTML = _bioIdPacHTML()
         + '<div class="bio-gsel-hint">1) Confirma el expediente · 2) elige qué medir · 3) captura (foto, video, en vivo o manual).</div>'
         + _gonioSelectorHTML(BIO.accG)
-        + ((_eSelG && _eSelG.guia) ? '<div class="bio-guia">Colocación: '+esc(_eSelG.guia)+'</div>' : '');
+        + _echo
+        + ((_eSelG && _eSelG.guia) ? '<div class="bio-guia">Colocación: '+esc(_eSelG.guia)+'</div>' : '')
+        + _hombro;
     }
     try{   // REV02 P2: entradas con nombre de ACCIÓN móvil (tomar/grabar/galería/manual)
       var _bc=document.getElementById('bio-go-cam');  if(_bc) _bc.textContent='🎥 Grabar / medir en vivo';
@@ -4364,7 +4389,25 @@
     // Solo necesita la articulación en cuadro (cadera-rodilla-tobillo), NO el cuerpo completo.
     var det = await _detectarPoseRot(img);
     try{URL.revokeObjectURL(url);}catch(_r){}
-    if(!det){ toast('No se detectó el cuerpo en la foto. Que la articulación (p.ej. cadera-rodilla-tobillo) se vea de PERFIL, completa en cuadro y con buena luz.','warning'); mostrarVista('bio-vista-inicio'); pintarGonioInicio(); return; }
+    if(!det){
+      // F3-P0#2 (REV03): MediaPipe no detectó el cuerpo → NO descartar la foto ni volver al inicio.
+      // Se CONSERVA la foto (y su fuente/sourceId ya registrados con _bioNuevaFuente) y se muestra de
+      // inmediato para MEDICIÓN MANUAL: el fisio coloca los 3 puntos anatómicos (proximal·vértice·distal)
+      // sobre la articulación SIN repetir la importación, conservando articulación / lado / tipo de ROM.
+      // La herramienta V4 sigue disponible (botón "Revisar puntos anatómicos"). Antes aquí se perdía todo.
+      var baseManual=_canvasDeImagen(img);   // rot 0 (no se pudo inferir orientación); el fisio puede acercar/ajustar
+      BIO._fotoHD = { img: img, rot: 0 };
+      BIO._estaticoHandsNext=undefined; BIO._estaticoHandsMetaNext=undefined;
+      BIO._estaticoSinDeteccion=true;        // marca: entró por el fallback sin pose (solo medición manual)
+      if(fill) fill.style.width='100%';
+      _mostrarGonioEstatico(baseManual, null, 'foto');   // lm=null → sin medida automática; el fisio pone los puntos
+      try{ BIO_gonioAjustar(); }catch(_a){}               // abre el ajuste manual con 3 puntos sembrados al centro
+      var estM=document.getElementById('bio-estado');
+      if(estM) estM.textContent='No se detectó el cuerpo automáticamente — coloca los 3 puntos a mano sobre la articulación y toca "Usar estos puntos". También puedes usar "Revisar puntos anatómicos" (V4).';
+      toast('No se detectó el cuerpo. Mide a mano: arrastra los 3 puntos (proximal · vértice · distal) sobre la articulación y toca "Usar estos puntos".','warning');
+      return;
+    }
+    BIO._estaticoSinDeteccion=false;
     // P2: conserva la FOTO ORIGINAL decodificada + su orientación ganadora para exportar la anotada en
     // alta resolución (hasta 2000 px) desde las MISMAS coordenadas — el análisis sigue al tope de 1000.
     BIO._fotoHD = { img: img, rot: (det.rot||0) };
@@ -4843,6 +4886,7 @@
       try{
         if(BIO.modo==='estatico'){ pintarGonioCtrl(); _recalcEstatico(); }   // re-render + recomputar la tupla del cuadro (clase V3.2: _gonioSelDefault resetea el pico)
         else if(BIO.modo==='camara'){ pintarGonioCtrl(); }
+        else { pintarGonioInicio(); }   // F3#5: en la pantalla de inicio refresca el eco "Vas a medir …"
       }catch(_tr){}
       return;
     }
@@ -6074,6 +6118,37 @@
   // Extrae de una sesión las filas comparables {k,etq,num,disp} según su tipo.
   // dir: sentido clínico de MEJORA para colorear el Δ. 'up' = más es mejor (ROM, flexión), 'down' = menos
   // es mejor (valgo, inclinación, déficit), '' = neutro (no se colorea, solo muestra el cambio).
+  // ── F3-P0#4 (REV03): CONTRATO DE COMPARABILIDAD compartido por pantalla (_cmpTablaHTML) y PDF
+  // (_cmpVeredicto) → la misma decisión en ambas superficies, sin divergencia. Dos niveles:
+  //   • BLOQUEO DURO ("No directamente comparables"): condiciones clínicamente incompatibles.
+  //   • NO DETERMINADA (Δ descriptivo, SIN color de mejoría): falta un metadato INDISPENSABLE para
+  //     afirmar equivalencia (tipo de ROM activo/pasivo, o plano confirmado) — p.ej. una medición con
+  //     ROM activo y la otra sin tipo registrado, o una con plano confirmado y la otra no, o ambas
+  //     (modernas) sin tipo de ROM. Un par 100% LEGADO (sin ningún metadato en ninguna) conserva el
+  //     contrato previo (ausencia SIMÉTRICA) para no romper la lectura de expedientes antiguos.
+  function _cmpBloqueado(ca,cb){
+    if(!ca||!cb) return null;
+    var mot=[];
+    if(ca.protocolo!==cb.protocolo && (ca.protocolo||cb.protocolo)) mot.push('protocolo distinto');
+    if(ca.tipoRom&&cb.tipoRom&&ca.tipoRom!==cb.tipoRom) mot.push('ROM '+ca.tipoRom+' vs '+cb.tipoRom);
+    if(ca.fuente&&cb.fuente&&ca.fuente!==cb.fuente) mot.push('fuente '+ca.fuente+' vs '+cb.fuente);
+    if(ca.planoConfirmado&&cb.planoConfirmado&&ca.plano&&cb.plano&&ca.plano!==cb.plano) mot.push('plano '+ca.plano+' vs '+cb.plano);
+    if(ca.posicion||cb.posicion) mot.push('posición mostrada sin tope confirmado');
+    if(ca.requiereRevision||cb.requiereRevision) mot.push('pendiente de revisión');
+    return mot.length?mot:null;
+  }
+  function _cmpIndeterminado(ca,cb){
+    if(!ca||!cb) return null;
+    var moderno=!!(ca.metaOk||cb.metaOk);   // al menos una medición moderna; par 100% legado = contrato previo
+    var mot=[];
+    if(ca.metaOk!==cb.metaOk) mot.push('una medición sin protocolo/condiciones registradas');
+    if(moderno){
+      if((!!ca.tipoRom)!==(!!cb.tipoRom)) mot.push('tipo de ROM registrado solo en una medición');
+      else if(!ca.tipoRom&&!cb.tipoRom) mot.push('tipo de ROM (activo/pasivo) no registrado');
+      if((ca.planoConfirmado===true)!==(cb.planoConfirmado===true)) mot.push('plano confirmado solo en una medición');
+    }
+    return mot.length?mot:null;
+  }
   function _cmpExtraer(s){
     var out=[], med=Array.isArray(s.medidas)?s.medidas:[];
     if(s.tipo==='goniometria'){
@@ -6086,7 +6161,10 @@
             // REV01 P0.04: tipo de ROM (activo/pasivo) entra a la matriz; medición legada sin metadatos
             // de condición queda marcada (su Δ se muestra DESCRIPTIVO, sin color de mejoría).
             tipoRom:(m.traza&&m.traza.tipoRom)||null,
-            metaOk:!!(m.traza && (m.traza.extremoRango!=null || m.traza.protocolo || m.traza.fuente || m.traza.tipoRom)) } }); });
+            // F3-P0#4 (REV03): el PLANO entra a la matriz. Un plano confirmado en una medición y NO en la
+            // otra (o planos distintos) rompe la comparabilidad; ambas sin confirmar es simétrico (no gatea).
+            plano:(m.traza&&m.traza.plano)||null, planoConfirmado:!!(m.traza&&m.traza.planoConfirmado),
+            metaOk:!!(m.traza && (m.traza.extremoRango!=null || m.traza.protocolo || m.traza.fuente || m.traza.tipoRom || m.traza.planoConfirmado)) } }); });
     } else if(s.tipo==='sentadilla'){
       var L={ fppa_izq:'Valgo FPPA Izq', fppa_der:'Valgo FPPA Der', mkd_izq:'Desplaz. medial Izq', mkd_der:'Desplaz. medial Der', sep_rodillas:'Separación rodillas', tronco_lateral:'Tronco lateral', sacro_descenso:'Descenso del sacro' };
       var Ds={ fppa_izq:'down', fppa_der:'down', mkd_izq:'down', mkd_der:'down', tronco_lateral:'down' };   // menos valgo/inclinación = mejor
@@ -6156,32 +6234,18 @@
         var signed=(a&&a.signed)||(b&&b.signed);
         var cruzaSigno = signed && a.num!==0 && b.num!==0 && ((a.num>0)!==(b.num>0));   // FPPA: cruce valgo(+)↔varo(−) NO es mejora directa
         var ca=a.comparabilidad, cb=b.comparabilidad;
-        var noComparable=!!(ca&&cb&&(ca.posicion||cb.posicion||ca.requiereRevision||cb.requiereRevision||
-          (ca.protocolo!==cb.protocolo&&(ca.protocolo||cb.protocolo))||
-          (ca.tipoRom&&cb.tipoRom&&ca.tipoRom!==cb.tipoRom)||
-          (ca.fuente&&cb.fuente&&ca.fuente!==cb.fuente)));
-        // REV01 P0.04: UNA medición registró protocolo/condiciones y la OTRA no (legado asimétrico) →
-        // el Δ se muestra DESCRIPTIVO (gris, sin color de mejoría): "comparabilidad no determinada".
-        // Ausencia SIMÉTRICA (ambas antiguas, mismo pipeline) conserva el comportamiento previo,
-        // acotado por la leyenda del pie (contrato pre-existente de las suites del comparador).
-        var metaIncompleta=!!(ca&&cb&&(ca.metaOk!==cb.metaOk));
+        // F3-P0#4: MISMO contrato que el PDF (_cmpVeredicto) vía helpers compartidos.
+        var bloq=_cmpBloqueado(ca,cb);
+        var indet=bloq?null:_cmpIndeterminado(ca,cb);
         // (REV02 P1.04) La CONDICIÓN de cada Δ se muestra VISIBLE junto al número (los tooltips de
         // hover no existen en el celular); el title se conserva solo como refuerzo de escritorio.
         var cond=function(txt){ return '<div class="cmp-cond">'+txt+'</div>'; };
-        if(noComparable){
-          var motivos=[];
-          if(ca&&cb){
-            if(ca.protocolo!==cb.protocolo&&(ca.protocolo||cb.protocolo)) motivos.push('protocolo distinto');
-            if(ca.tipoRom&&cb.tipoRom&&ca.tipoRom!==cb.tipoRom) motivos.push('ROM '+ca.tipoRom+' vs '+cb.tipoRom);
-            if(ca.fuente&&cb.fuente&&ca.fuente!==cb.fuente) motivos.push('fuente '+ca.fuente+' vs '+cb.fuente);
-            if(ca.posicion||cb.posicion) motivos.push('posición mostrada sin tope confirmado');
-            if(ca.requiereRevision||cb.requiereRevision) motivos.push('pendiente de revisión');
-          }
-          dcell='<span class="cmp-eq" title="Protocolos, tipo de ROM (activo/pasivo), fuente, revisión o extremo de ROM no equivalentes">No directamente comparables</span>'
-              + cond(motivos.length?esc(motivos.join(' · ')):'condiciones no equivalentes');
-        } else if(metaIncompleta){
-          dcell='<span class="cmp-eq" title="Comparabilidad no determinada: una de las mediciones es antigua y no registró protocolo/condiciones. Δ solo descriptivo.">'+sg+d+' ·</span>'
-              + cond('Comparabilidad no determinada: una medición sin protocolo/condiciones registradas; Δ solo descriptivo');
+        if(bloq){
+          dcell='<span class="cmp-eq" title="Protocolos, tipo de ROM (activo/pasivo), fuente, plano, revisión o extremo de ROM no equivalentes">No directamente comparables</span>'
+              + cond(esc(bloq.join(' · ')));
+        } else if(indet){
+          dcell='<span class="cmp-eq" title="Comparabilidad no determinada: falta un metadato indispensable (tipo de ROM o plano confirmado). Δ solo descriptivo.">'+sg+d+' ·</span>'
+              + cond('Comparabilidad no determinada: '+esc(indet.join(' · '))+'; Δ solo descriptivo');
         } else if(cruzaSigno){
           dcell='<span class="cmp-eq" title="Cruzó de valgo a varo (o viceversa): revisar, no es una mejora directa">'+sg+d+' ⚠︎</span>'
               + cond('Cruce valgo↔varo: revisar; no es una mejora directa');
@@ -6205,7 +6269,7 @@
     var bannerVer = (avA&&avB&&avA!==avB)
       ? '<div style="background:#FEF3C7;border:1px solid #FCD34D;color:#92400E;font-size:11px;padding:6px 9px;border-radius:8px;margin-bottom:8px">⚠️ Versiones de algoritmo distintas (A: '+esc(avA)+' · B: '+esc(avB)+'): la comparación puede no ser directa.</div>'
       : '';
-    var pie = '<div style="color:#9BA3B5;font-size:11px;margin-top:8px">Δ es DESCRIPTIVO: compara mediciones del mismo movimiento/lado en condiciones equivalentes y no demuestra por sí solo mejoría clínica (cribado 2D, no validado contra goniómetro físico; estimación angular 2D pendiente de validación clínica formal). Gris = dentro del margen estimado, cruce de signo (valgo↔varo) o comparabilidad no determinada. Una fila queda bloqueada cuando el protocolo, el tipo de ROM (activo/pasivo), la fuente, la revisión o el extremo de ROM no son equivalentes.</div>';
+    var pie = '<div style="color:#9BA3B5;font-size:11px;margin-top:8px">Δ es DESCRIPTIVO: compara mediciones del mismo movimiento/lado en condiciones equivalentes y no demuestra por sí solo mejoría clínica (cribado 2D, no validado contra goniómetro físico; estimación angular 2D pendiente de validación clínica formal). Gris = dentro del margen estimado, cruce de signo (valgo↔varo) o comparabilidad no determinada (falta tipo de ROM o plano confirmado en una de las dos). Una fila queda bloqueada cuando el protocolo, el tipo de ROM (activo/pasivo), la fuente, el plano, la revisión o el extremo de ROM no son equivalentes.</div>';
     return bannerVer + '<table class="cmp-tbl"><thead><tr><th>Movimiento</th><th class="n">Antes</th><th class="n">Después</th><th class="n">Δ</th></tr></thead><tbody>'+filas+'</tbody></table>' + pie;
   }
   // REV04 apartado 17-C: reporte COMPARATIVO (antes/después) en PDF. Reutiliza _cmpExtraer y el MISMO
@@ -6216,20 +6280,12 @@
     if(!a||!b||a.num==null||b.num==null) return { disp:null, txt:'—', comp:'Falta una de las dos mediciones' };
     var d=Math.round((b.num-a.num)*10)/10, sg=d>0?'+':'';
     var ca=a.comparabilidad, cb=b.comparabilidad;
-    var noComp=!!(ca&&cb&&(ca.posicion||cb.posicion||ca.requiereRevision||cb.requiereRevision||
-      (ca.protocolo!==cb.protocolo&&(ca.protocolo||cb.protocolo))||
-      (ca.tipoRom&&cb.tipoRom&&ca.tipoRom!==cb.tipoRom)||
-      (ca.fuente&&cb.fuente&&ca.fuente!==cb.fuente)));
-    var metaInc=!!(ca&&cb&&(ca.metaOk!==cb.metaOk));
+    // F3-P0#4: MISMO contrato que la pantalla (_cmpTablaHTML) vía helpers compartidos.
+    var bloq=_cmpBloqueado(ca,cb);
+    var indet=bloq?null:_cmpIndeterminado(ca,cb);
     var mg=(b.margen!=null)?b.margen:((a.margen!=null)?a.margen:5);
-    if(noComp){ var mot=[]; if(ca&&cb){
-        if(ca.protocolo!==cb.protocolo&&(ca.protocolo||cb.protocolo)) mot.push('protocolo distinto');
-        if(ca.tipoRom&&cb.tipoRom&&ca.tipoRom!==cb.tipoRom) mot.push('ROM '+ca.tipoRom+' vs '+cb.tipoRom);
-        if(ca.fuente&&cb.fuente&&ca.fuente!==cb.fuente) mot.push('fuente '+ca.fuente+' vs '+cb.fuente);
-        if(ca.posicion||cb.posicion) mot.push('posición sin tope confirmado');
-        if(ca.requiereRevision||cb.requiereRevision) mot.push('pendiente de revisión'); }
-      return { disp:(sg+d), txt:'No comparable', comp:(mot.join(' · ')||'condiciones no equivalentes') }; }
-    if(metaInc) return { disp:(sg+d), txt:(sg+d), comp:'comparabilidad no determinada (una medición sin protocolo/condiciones)' };
+    if(bloq){ return { disp:(sg+d), txt:'No comparable', comp:(bloq.join(' · ')||'condiciones no equivalentes') }; }
+    if(indet) return { disp:(sg+d), txt:(sg+d), comp:'comparabilidad no determinada ('+indet.join(' · ')+')' };
     if(d===0) return { disp:'0', txt:'0', comp:'sin cambio' };
     if(Math.abs(d)<mg) return { disp:(sg+d), txt:(sg+d), comp:'dentro del margen estimado ±'+mg+'°; puede ser ruido' };
     return { disp:(sg+d), txt:((sg+d)+(d>0?' (sube)':' (baja)')), comp:'Cambio registrado en condiciones equivalentes; por sí solo no demuestra mejoría clínica' };
@@ -7190,6 +7246,42 @@
     try{ if(typeof window!=='undefined' && typeof window._syncBiomecanicaFS==='function'){ await window._syncBiomecanicaFS(p); } }catch(_s){}
     return okSave;
   }
+  // F3-P0#3 (REV03): CONSERVACIÓN INTEGRAL del ORIGINAL en V4. Antes la fuente se registraba
+  // 'no-conservado' (solo la imagen anotada sobrevivía). Ahora, cuando el cuadro vino por transferencia
+  // V3→V4, el ARCHIVO CRUDO original sigue en BIO._fuentesSesion (del medidor) → se conserva reutilizando
+  // EXACTAMENTE la plomería REV06: staging durable ANTES de la red (_bioStagingOriginal), subida a ruta
+  // ESTABLE por sourceId (idempotente, sin duplicar), y si falla la red queda 'pendiente-subida' con
+  // origKey+dev para que _bioReintentarFuentes lo suba solo. Una importación DIRECTA dentro de V4 deja el
+  // original en el iframe aislado (sandbox sin same-origin) → el host no puede conservarlo: se declara
+  // HONESTAMENTE 'no-conservado-sin-original-en-host' (no un 'no-conservado' que oculte pérdida).
+  async function _v4ConservarFuente(p, origen, hayAnotada){
+    var tipo=(origen && origen.source==='video')?'video':'foto';
+    var fuente={ sourceId:(origen&&origen.sourceId)||null, tipo:tipo, nombre:(origen&&origen.nombre)||'Cuadro transferido',
+                 estado:'no-conservado', evidenciaCuadro:!!hayAnotada,
+                 frameId:(origen&&origen.frameId!=null)?origen.frameId:null, tSeg:(origen&&origen.mediaTime!=null)?origen.mediaTime:null };
+    var orig=null;
+    try{ (BIO._fuentesSesion||[]).forEach(function(f){ if(f && origen && f.sourceId===origen.sourceId) orig=f; }); }catch(_f){}
+    var file=orig && orig._archivo;
+    var usable=file && (typeof file.arrayBuffer==='function' || typeof file.slice==='function');
+    if(!usable){
+      fuente.estado='no-conservado-sin-original-en-host';
+      fuente.motivo='original importado dentro de V4 (sandbox aislado); el host conserva la imagen anotada y los puntos, no el archivo crudo';
+      return fuente;
+    }
+    var mime=String(file.type||(tipo==='video'?'video/mp4':'image/jpeg'));
+    var sf={ sourceId:origen.sourceId, tipo:tipo, _file:file, mime:mime, ext:_bioExtOriginal(mime) };
+    var stg=await _bioStagingOriginal(p, sf);   // copia cruda durable en IDB ANTES de la red (REV06)
+    var up=null;
+    try{
+      if(tipo==='foto') up=await _bioSubirFotoFuente(p, sf, null);
+      else up=await _subirVideoSesion(p, {fuente:'v4'}, null, 'gonio', { blob:file, file:file, mime:mime, ext:sf.ext, sourceId:origen.sourceId });
+    }catch(_u){ up=null; }
+    if(up){ fuente.estado='sincronizada'; fuente.url=up.url; fuente.fbPath=up.fbPath; if(up.hash) fuente.hash=up.hash;
+            if(stg&&stg.ok) _bioBorrarStaging(stg.key); }   // original YA en Storage → libera la copia durable
+    else if(stg&&stg.ok){ fuente.estado='pendiente-subida'; fuente.origKey=stg.key; fuente.dev=_bioDevId(); }   // reintento idempotente
+    else { fuente.estado='error-subida'; fuente.sinOriginalDurable=true; }
+    return fuente;
+  }
   async function _v4Guardar(){
     var rec=BIO._v4Cola && BIO._v4Cola[0]; if(!rec) return;
     var p=(typeof currentPatient!=='undefined')?currentPatient:null;
@@ -7264,10 +7356,21 @@
       medidas:[med], hallazgos:_gonioHallazgos([med]), cita:GONIO_CITA,
       calidad:{ nMedidas:1, origen:'biomecanica-v4', requierenRevision:0 }, imagenes:imgs, video:null, reportePdf:null, eliminado:false };
     if(rec._v4Origen && rec._v4Origen.sourceId){
-      sesion.fuentes=[{sourceId:rec._v4Origen.sourceId,tipo:rec._v4Origen.source==='video'?'video':'foto',
-        nombre:rec._v4Origen.nombre||'Cuadro transferido',estado:'no-conservado',
-        evidenciaCuadro:imgs.length>0,frameId:rec._v4Origen.frameId,tSeg:rec._v4Origen.mediaTime}];
-      // Se ha conservado, si existe, la evidencia ANOTADA de V4, no el archivo original.
+      // F3-P0#3: conservación INTEGRAL del archivo original crudo (transferencia V3→V4), reutilizando el
+      // staging/journal/reintento de REV06; estado REAL de sincronización. El paciente pudo cambiar durante
+      // la subida del original → re-verifica el sello antes de dar por buena la sesión.
+      var _fteV4;
+      try{ _fteV4=await _v4ConservarFuente(p, rec._v4Origen, imgs.length>0); }
+      catch(_cf){ _fteV4={sourceId:rec._v4Origen.sourceId,tipo:rec._v4Origen.source==='video'?'video':'foto',nombre:rec._v4Origen.nombre||'Cuadro transferido',estado:'error-subida',evidenciaCuadro:imgs.length>0,frameId:rec._v4Origen.frameId,tSeg:rec._v4Origen.mediaTime}; }
+      var _curF=(typeof currentPatient!=='undefined')?currentPatient:null;
+      if(!_curF || String(_curF.id)!==rec._v4PacienteId || BIO._v4Cola[0]!==rec){
+        if(btn){ btn.disabled=false; btn.textContent='Guardar al expediente'; }
+        toast('El expediente cambió durante la conservación del original. No se guardó la medición; vuelve al paciente original.','warning'); return;
+      }
+      sesion.fuentes=[_fteV4];
+      if(_fteV4.tipo==='video' && _fteV4.estado==='sincronizada' && _fteV4.url){
+        sesion.video={ url:_fteV4.url, fbPath:_fteV4.fbPath||null, hash:_fteV4.hash||null, fuente:'v4', estado:'sincronizada', sourceId:_fteV4.sourceId };
+      }
     }
     if(!imgs.length) sesion.sinImagenAutorizada=true;                      // P0.02: el confirm de arriba fue la autorización expresa
     sesion.evidenciaEstado=_bioEvidenciaEstado(sesion);                    // P0.02: estado explícito de la evidencia
