@@ -1,0 +1,53 @@
+"use strict";
+const A=require("node:assert/strict"),path=require("node:path"),baseDir=process.env.P1_BASE_DIR?path.resolve(process.env.P1_BASE_DIR):__dirname,M=require(path.join(baseDir,"motor-p1.js")),T=require(path.join(baseDir,"seguimiento-p1.js")),cat=require(path.join(baseDir,"catalogo-p1.json")),R=require("./registro-p1");
+let n=0,seq=0;const ck=(v,msg)=>{A.ok(v,msg);n++};const same=(a,b,msg)=>{A.deepEqual(a,b,msg);n++};
+const synthetic=(r,p)=>({synthetic:true,caseId:"DEMO-01",routeId:r.id,phaseId:p.id,side:"derecha",adult:"si",scopeConfirmed:"si",redFlags:"no",conflicting:"no",restrictionsConfirmed:"si",restrictions:"SIMULACIÓN: límites del caso ficticio consignados.",phaseConfirmed:"si",criteriaEvidence:"SIMULACIÓN: criterios revisados manualmente.",sourceAcknowledged:"si",goal:"SIMULACIÓN: autonomía funcional.",surgeryDate:"2026-12-01",procedure:"SIMULACIÓN: "+r.scope,wound:"estable",loadOrder:"SIMULACIÓN: orden de carga revisada.",romOrder:"SIMULACIÓN: orden de ROM revisada.",braceOrder:"SIMULACIÓN: ayuda consignada.",approach:M.approaches[0],tissues:"SIMULACIÓN: tejidos confirmados.",graft:M.grafts[0],graftDetails:"SIMULACIÓN: fijación confirmada.",pattern:M.patterns[0],meniscus:"medial",location:"SIMULACIÓN: localización documentada.",gtps:"compatible",irritability:"SIMULACIÓN: tolerancia revisada."});
+
+const goodRecord={criteria:"consignado",response:"compatible",restrictions:"compatible",alarm:"no",evidence:"SIMULACIÓN: evidencia ficticia consignada."};
+const demoWriter="FISIO-DEMO-01",reader="LECTOR-DEMO-01";
+const registry=R.createRegistry(cat,M,T,()=>"2026-12-28T23:30:00.000Z");
+const make=(id,phase)=>M.createDraft(cat,{...synthetic(cat.routes.find(r=>r.id===id.routeId),phase),caseId:id.caseId,episodeId:id.episodeId,side:id.side});
+const push=(k,kind,revision,extra={},who=demoWriter)=>registry.append(k,{subject:k,eventId:"DEMO-EVT-"+(++seq),expectedRevision:revision,kind,...extra},who);
+const note="SIMULACIÓN: decisión clínica ficticia documentada.";
+const base={caseId:"DEMO-01",episodeId:"DEMO-EP-01",side:"derecha"};
+for(const r of cat.routes){
+ const k={...base,routeId:r.id}, p=r.phases[1], next=r.phases[2], d=make(k,p), dnext=make(k,next);
+ same(registry.view(k,reader).position,null);
+ ck(!push(k,"registrar_fase",0,{draft:d,note},reader).ok,"reader cannot write");
+ ck(!push(k,"registrar_fase",0,{draft:make({...k,episodeId:"DEMO-EP-02"},p),note}).ok,"cross-episode");
+ ck(!push(k,"registrar_fase",0,{draft:d,note,subject:{...k,side:"izquierda"}}).ok,"stale subject");
+ const a=push(k,"registrar_fase",0,{draft:d,note});ck(a.ok);same(a.registry.revision,1);same(registry.view(k,reader).position,2);same(registry.view(k,reader).phases[0].status,"SIN_CONSTANCIA");
+ ck(!push(k,"registrar_fase",1,{draft:d,note}).ok);
+ ck(!push(k,"reevaluar",0,{draft:d,record:goodRecord}).ok,"stale edit");
+ ck(!push(k,"cambiar_fase",1,{draft:dnext,previousDraft:d,note,confirm:true}).ok,"not evaluated");
+ const partial=push(k,"reevaluar",1,{draft:d,record:{...goodRecord,criteria:"parcial"}});ck(partial.ok);same(partial.registry.current.assessment.status,"MANTENER_REEVALUAR");
+ ck(!push(k,"cambiar_fase",2,{draft:dnext,previousDraft:d,note,confirm:true}).ok,"partial cannot advance");
+ const rev=push(k,"reevaluar",2,{draft:d,record:goodRecord});ck(rev.ok);same(rev.registry.current.phaseId,p.id);same(rev.registry.current.assessment.status,"CONSIDERAR_REEVALUACION_SIGUIENTE");
+ const editGoal=make(k,p);editGoal.context.goal="SIMULACIÓN: revisión cambió";
+ ck(!push(k,"cambiar_fase",3,{draft:dnext,previousDraft:editGoal,note,confirm:true}).ok,"stale assessment");
+ ck(!push(k,"cambiar_fase",3,{draft:make(k,r.phases[3]),previousDraft:d,note,confirm:true}).ok,"skip blocked");
+ ck(!push(k,"cambiar_fase",3,{draft:dnext,previousDraft:d,note,confirm:false}).ok,"explicit");
+ const changed=push(k,"cambiar_fase",3,{draft:dnext,previousDraft:d,note,confirm:true});ck(changed.ok);same(changed.registry.current.phaseId,next.id);
+ same(registry.view(k,reader).phases[1].status,"DOCUMENTADA_PREVIAMENTE_DEMO");
+ // alarm immediately holds, no evidence needed; no routine/amend until explicit new context
+ const alarm=push(k,"reevaluar",4,{draft:dnext,record:{...goodRecord,alarm:"si",evidence:""}});ck(alarm.ok);same(alarm.registry.current.status,"BLOQUEADO");
+ ck(!push(k,"reevaluar",5,{draft:dnext,record:goodRecord}).ok);
+ ck(!push(k,"cambiar_fase",5,{draft:d,previousDraft:dnext,note,confirm:true}).ok);
+ ck(!push(k,"revalorar_bloqueo",5,{draft:d,note,confirm:true}).ok);
+ const released=push(k,"revalorar_bloqueo",5,{draft:dnext,note,confirm:true});ck(released.ok);same(released.registry.current.assessment,null);
+ const back=push(k,"cambiar_fase",6,{draft:d,note,confirm:true});ck(back.ok);same(back.event.direction,"retroceso");same(registry.view(k,reader).position,2);
+ const conflict=push(k,"bloquear",7,{reason:"RESTRICCIONES_CONFLICTIVAS",phaseId:p.id,note});ck(conflict.ok);same(conflict.registry.current.status,"BLOQUEADO");
+ const data=registry.read(k,reader).registry;data.events.length=0;data.current.phaseId="altered";same(registry.read(k,reader).registry.events.length,8);same(registry.read(k,reader).registry.current.phaseId,p.id);
+ const other={...k,caseId:"DEMO-02"};same(registry.view(other,reader).position,null);
+ const othEp={...k,episodeId:"DEMO-EP-02"};same(registry.view(othEp,reader).position,null);
+ const otherSide={...k,side:"izquierda"};same(registry.view(otherSide,reader).position,null);
+ const initial=push(other,"registrar_fase",0,{draft:make(other,r.phases.at(-1)),note});ck(initial.ok);
+ const lastDraft=make(other,r.phases.at(-1));
+ const lastRev=push(other,"reevaluar",1,{draft:lastDraft,record:goodRecord});ck(lastRev.ok);same(lastRev.registry.current.assessment.status,"CONSIDERAR_REVISION_CIERRE");same(lastRev.registry.current.phaseId,r.phases.at(-1).id);
+ const duplicate=registry.append(other,{subject:other,eventId:lastRev.event.eventId,expectedRevision:2,kind:"reevaluar",draft:lastDraft,record:goodRecord},demoWriter);same(duplicate.code,"DUPLICATE");
+}
+ck(!registry.read({...base,routeId:"constructor"},reader).ok);
+ck(!registry.read({...base,routeId:cat.routes[0].id,caseId:"real-patient"},reader).ok);
+ck(!registry.read({...base,routeId:cat.routes[0].id},"intruso").ok);
+ck(!R.createRegistry(cat,M,T).view({...base,routeId:cat.routes[0].id},reader).current,"new store has no persistence");
+console.log(JSON.stringify({checks:n,routes:6,events:seq,mode:"synthetic only; no network or real persistence"},null,2));

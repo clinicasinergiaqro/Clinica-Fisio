@@ -1,0 +1,1 @@
+{"checks":49,"routes":6,"result":"PASS","mode":"real emulator — ledger integrity, direct-deny, idempotency, CAS, malformed, limit-50, isolation"}

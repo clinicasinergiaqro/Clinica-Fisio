@@ -1,0 +1,5 @@
+{
+  "checks": 30,
+  "result": "PASS",
+  "mode": "actual candidate HTML script VM DOM double using actual context service; not browser/emulator"
+}

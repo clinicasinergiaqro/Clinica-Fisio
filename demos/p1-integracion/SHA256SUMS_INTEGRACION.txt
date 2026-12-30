@@ -1,0 +1,29 @@
+# P-1 · Integración al expediente (apartado Protocolo) — MANIFIESTO
+# Candidato AISLADO sobre main vigente (a99112b, v1-2026-12-28g). Rama claude/p1-integracion-expediente.
+# demos/p1-integracion está en el ignore de Firebase Hosting → NO se sirve en producción.
+# sha256 del contenido de cada archivo.
+#
+# --- NÚCLEO P-1 byte-idéntico (del piloto REV.01; verificado contra sus hashes) ---
+7dd76bb18a1f30c0dac4b381596547771b860f3cc410ef9ebde458df37767520  catalogo-p1.json
+b5dc33ee96499e091d5c834696757d29eb8b79c3baeb9780e857820abcf00b3f  motor-p1.js
+b1dec71d333d44ff676d38fd8f804ede81641dc98522746a5472381acba26a9d  seguimiento-p1.js
+#
+# --- CONTRATO LONGITUDINAL de ChatGPT (del paquete, hashes del ZIP verificados) ---
+41374bb4e26590c204e5163b7409354738fd4515f4c2d7a822dcaa1c0f2955f1  registro-p1.js
+594bf609f51bca2737eea58e2a6fb6707a021bdecb4d2135c683a72edb591e49  test-registro-p1.js
+8b7e49317d76fb9eb164d2b5171d62fc084efdd193660e175f9bfe68d9a4b15b  resultado-registro.json
+#
+# --- CANDIDATO de integración (nuevo, Code) ---
+910c47401be2284f6cd91aac231d751629197dd811c43207b29132084d14b672  app-registro.js
+6da427f73e475aaf795b9247f7f09d928eeb1e7b1228728fe85879c0f9eda524  build_portatil.py
+cd903a82e5e3828b9f99793b389e5b057a26289101979c4c7d697f0f355a1b9d  estilo-base.css
+79cfbf52bd7b592cd62f357c284b2c38cfd43974573470d4537f321bb84dc208  seguimiento-p1.html
+18caa62d1cb818985c7bf8329dbfd7409a6f20a374c4ddf44e22555865bb22d4  test-ui-registro.py
+9c00fb42b8e1befbd53c465082f9a92cc4d4614a55ab05148f979c0193f230c2  test-regresion-index.py
+#
+# --- PRODUCCIÓN (hook mínimo gated; única modificación fuera de demos/) ---
+# index.html  git-blob 59022bdeef17a8e3f79404b58b3e05cb107428a2  (+42/−1 vs main a99112b)
+#
+# Fuentes baseline del catálogo (blobs git en origin/main, para los tests del piloto):
+#   docs/biblioteca_rehab_ortopedia.md  git-blob 1336475b8b4f162c501d90a468110de33580ac58
+#   protocolos.json                     git-blob 25d5ebc43b05c7158275822f0a6c49ab553a9359

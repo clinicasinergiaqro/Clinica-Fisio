@@ -1,0 +1,8 @@
+# Dependencias y artefactos del laboratorio (NO se commitean; el lock SÍ).
+node_modules/
+*.png
+*.log
+.firebase/
+# El repo raíz ignora package*.json (sitio estático); aquí el lock SÍ se versiona (carpeta ignorada por Hosting).
+!package.json
+!package-lock.json

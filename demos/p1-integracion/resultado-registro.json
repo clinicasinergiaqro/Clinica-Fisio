@@ -1,0 +1,6 @@
+{
+  "checks": 274,
+  "routes": 6,
+  "events": 138,
+  "mode": "synthetic only; no network or real persistence"
+}

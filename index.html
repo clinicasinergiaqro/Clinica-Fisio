@@ -30204,7 +30204,52 @@ function renderProtocolo(){
   var faseId = s.fase || (pr && pr.fases[0] && pr.fases[0].id) || '';
   var autoNote = (s._auto && pr) ? '<div class="proto-autonote">✨ Protocolo <b>sugerido</b> según el diagnóstico del expediente. Puedes cambiarlo o la fase arriba, y <b>💾 Guardar plan</b> para dejarlo en el expediente.</div>' : '';
   var body = pr ? _protoGenerarHTML(p, pr, faseId) : _protoEstadoHTML(p, s.proto!==undefined);
-  cont.innerHTML = _soapSeguridadHTML(p) + '<div class="proto-wrap">' + _protoSelectorHTML(p, pr, faseId) + _protoAccionesHTML(p, pr, faseId) + autoNote + body + '</div>';
+  cont.innerHTML = _p1SeguimientoEntradaHTML() + _soapSeguridadHTML(p) + '<div class="proto-wrap">' + _protoSelectorHTML(p, pr, faseId) + _protoAccionesHTML(p, pr, faseId) + autoNote + body + '</div>';
+}
+// ── P-1 Seguimiento de rehabilitación — ENTRADA AISLADA DE PRUEBA (candidato, no publicado) ──
+// Entrada independiente dentro del apartado Protocolo. SOLO aparece en modo prueba (flag) y
+// abre un candidato 100% SINTÉTICO en iframe sandbox de ORIGEN NULO: no recibe currentPatient,
+// nombre, PHI, tokens ni storage; su HTML vive bajo demos/ (ignorado por Hosting) → inerte en
+// producción. No toca el flujo "Protocolo" actual, ni planTto/_protoSel/saveDB. Reversible.
+function _p1SeguimientoDemoActivo(){
+  // El flag solo es de prueba en loopback; ni URL ni storage lo habilitan en otro host.
+  try{ if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname)) return false; }catch(_){ return false; }
+  try{ if(localStorage.getItem('p1_seguimiento_demo')==='1') return true; }catch(_){}
+  try{ return /[?&]p1demo=1(?:&|$)/.test(location.search); }catch(_){ return false; }
+}
+function _p1SeguimientoEntradaHTML(){
+  if(!_p1SeguimientoDemoActivo()) return '';
+  return '<div class="notice" style="margin:0 0 10px;border:1px solid #C9A84C;background:#FBF6E7;color:#1B3A6B;border-radius:10px;padding:11px 14px">'
+    + '<strong>🔬 Seguimiento de rehabilitación P-1</strong> — candidato aislado de prueba. '
+    + 'Expedientes ficticios; <b>no</b> modifica el expediente real, no guarda ni prescribe.'
+    + ' <button type="button" onclick="_abrirSeguimientoP1Demo()" style="margin-top:8px;min-height:38px;padding:8px 14px;border-radius:9px;border:1px solid #1B3A6B;background:#1B3A6B;color:#fff;font-weight:700;cursor:pointer">Abrir seguimiento (prueba)</button>'
+    + '</div>';
+}
+function _abrirSeguimientoP1Demo(){
+  if(!_p1SeguimientoDemoActivo()) return;
+  try{
+    var dlg=document.getElementById('p1-seg-dialog');
+    if(!dlg){
+      dlg=document.createElement('dialog'); dlg.id='p1-seg-dialog';
+      dlg.style.cssText='width:min(96vw,1040px);height:92vh;max-width:none;max-height:none;padding:0;border:none;border-radius:12px;overflow:hidden';
+      var bar=document.createElement('div'); bar.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:#1B3A6B;color:#fff;font-weight:700';
+      var ttl=document.createElement('span'); ttl.textContent='🔬 Seguimiento de rehabilitación P-1 · candidato aislado (prueba)';
+      var x=document.createElement('button'); x.type='button'; x.textContent='Cerrar'; x.style.cssText='min-height:34px;padding:6px 12px;border-radius:8px;border:1px solid #fff;background:transparent;color:#fff;font-weight:700;cursor:pointer';
+      x.onclick=function(){ try{dlg.close();}catch(_){} };
+      bar.appendChild(ttl); bar.appendChild(x);
+      var fr=document.createElement('iframe'); fr.id='p1-seg-frame'; fr.title='Seguimiento de rehabilitación P-1';
+      // sandbox SIN allow-same-origin → ORIGEN NULO; sin PHI, sin tokens, sin acceso al DOM del padre.
+      fr.setAttribute('sandbox','allow-scripts');
+      fr.setAttribute('referrerpolicy','no-referrer');
+      fr.style.cssText='width:100%;height:calc(92vh - 50px);border:none;background:#f3f6f8';
+      fr.src='./demos/p1-integracion/seguimiento-p1.html?emb=1&po='+encodeURIComponent(location.origin);
+      dlg.appendChild(bar); dlg.appendChild(fr);
+      document.body.appendChild(dlg);
+      // El hijo (origen nulo) solo puede pedir cerrar; validamos por referencia de la ventana del iframe.
+      window.addEventListener('message', function(ev){ if(ev.origin==='null' && ev.source===fr.contentWindow && ev.data==='p1-close'){ try{dlg.close();}catch(_){} } });
+    }
+    if(typeof dlg.showModal==='function') dlg.showModal(); else dlg.setAttribute('open','');
+  }catch(e){ try{ showToast('No se pudo abrir el candidato de prueba'); }catch(_){ } }
 }
 // Lee el plan guardado del expediente (activo o migrado): p.planTto.protocolo = {id,fase,fechaGuardado,guardadoPor}.
 function _protoPlanGuardado(p){

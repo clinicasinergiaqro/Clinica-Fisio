@@ -1,0 +1,328 @@
+<!doctype html><html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Seguimiento de rehabilitación P-1 · candidato integrado</title>
+<style>
+ :root{--navy:#1B3A6B;--gold:#C9A84C;--ink:#1f2937;--mut:#64748b;--line:#e2e8f0;--bg:#f3f6f8;--ok:#15803d;--warn:#b45309;--bad:#b91c1c}
+ *{box-sizing:border-box}html,body{margin:0}body{font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);padding:14px;max-width:860px;margin:0 auto}
+ h1{font-size:17px;margin:0 0 2px;color:var(--navy)}.sub{color:var(--mut);font-size:12.5px;margin:0 0 12px}
+ .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin:0 0 12px}
+ .card h2{font-size:13px;margin:0 0 9px;color:var(--navy);letter-spacing:.02em;text-transform:uppercase}
+ label{display:block;font-size:12px;color:var(--mut);margin:7px 0 3px}
+ select,input{width:100%;min-height:40px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff}
+ button{min-height:42px;padding:9px 15px;border-radius:10px;border:1px solid var(--navy);background:var(--navy);color:#fff;font-weight:700;cursor:pointer;font:inherit}
+ button.sec{background:#fff;color:var(--navy)}button.warn{background:#fff;color:var(--bad);border-color:var(--bad)}
+ button[disabled]{opacity:.42;cursor:not-allowed}
+ .row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}.row>*{flex:1 1 150px}.row>.btnw{flex:0 0 auto}
+ .grid3{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+ .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--navy);background:#f8fafc}
+ .state{border-radius:9px;padding:9px 11px;font-size:13px;font-weight:600;margin:9px 0 0}
+ .s-idle{background:#f1f5f9;color:var(--mut)}.s-busy{background:#fff7ed;color:var(--warn)}.s-ok{background:#ecfdf5;color:var(--ok)}.s-bad{background:#fef2f2;color:var(--bad)}
+ .block{background:#fef2f2;border:1px solid #fecaca;color:var(--bad);border-radius:10px;padding:10px 12px;font-weight:700;margin:9px 0 0}
+ .hist{max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:9px;background:#fbfdff}
+ .ev{padding:8px 10px;border-bottom:1px solid var(--line);font-size:12.5px}.ev:last-child{border-bottom:none}
+ .ev b{color:var(--navy)}.ev .m{color:var(--mut);font-size:11px}
+ .ph{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line);font-size:12.5px}.ph:last-child{border:none}
+ .ph .st{font-size:11px;font-weight:700;color:var(--mut)}.ph.cur .st{color:var(--navy)}
+ .muted{color:var(--mut);font-size:12px}.hid{display:none}
+ .note{font-size:11.5px;color:var(--mut);margin-top:6px}
+ textarea{width:100%;min-height:70px;padding:8px;border:1px solid var(--line);border-radius:9px;font:inherit;color:var(--ink);background:#fff;resize:vertical}
+ .s-warn{background:#fff7ed;color:var(--warn)} .field-wide{grid-column:1/-1} .form-grid{grid-template-columns:repeat(2,minmax(0,1fr));display:grid;gap:6px 10px}
+ @media(max-width:520px){.form-grid,.grid3{grid-template-columns:1fr}body{padding:10px}}
+ @media(prefers-color-scheme:dark){:root{--navy:#a8c2e9;--gold:#d8b65d;--ink:#e8eef7;--mut:#adbcd2;--line:#384c63;--bg:#131b28;--ok:#88dfaa;--warn:#f8ca79;--bad:#ffaaa9}.card,select,input,textarea,button.sec,.hist,.pill{background:#1c293a;color:var(--ink)} button{background:#385983;border-color:#6c92c2;color:#fff}.state,.block{background:#243146;border-color:var(--line)}.s-bad,.block{background:#422632}.s-ok{background:#243e32}.s-busy,.s-warn{background:#443822}}
+</style></head><body>
+<h1>🔬 Seguimiento de rehabilitación P-1</h1>
+<p class="sub">Candidato integrado · expedientes <b>sintéticos</b>. Registro explícito de contexto y evidencia; no prescribe ni publica dosis.</p>
+
+<div class="card" id="c-sesion">
+ <h2>1 · Sesión del profesional</h2>
+ <div class="row">
+  <div><label>Perfil (demostración)</label>
+   <select id="uid">
+    <option value="p1c-fisio-a">Fisioterapeuta A (escribe)</option>
+    <option value="p1c-fisio-b">Fisioterapeuta B (escribe)</option>
+    <option value="p1c-super">Supervisor (sin grant por defecto)</option>
+    <option value="p1c-lector">Lector (solo lectura)</option>
+   </select></div>
+  <div class="btnw"><label>&nbsp;</label><button id="b-signin">Iniciar sesión</button></div>
+  <div class="btnw"><label>&nbsp;</label><button id="b-signout" class="sec hid">Salir</button></div>
+ </div>
+ <div id="who" class="muted"></div>
+</div>
+
+<div class="card hid" id="c-epi">
+ <h2>2 · Expediente y episodio</h2>
+ <div class="row">
+  <div><label>Expediente sintético</label>
+   <select id="pat">
+    <option value="p-demo-0001">Activo · p-demo-0001</option>
+    <option value="mig_pac_demo0001">Migrado · mig_pac_demo0001</option>
+    <option value="p-demo-carrera">Activo · p-demo-carrera</option>
+   </select></div>
+  <div><label>Lado</label><select id="side"><option value="derecha">Derecho</option><option value="izquierda">Izquierdo</option></select></div>
+  <div><label>Ruta de rehabilitación</label>
+   <select id="route">
+    <option value="rehab.tka.primaria">Prótesis de rodilla (TKA)</option>
+    <option value="rehab.tha.primaria">Prótesis de cadera (THA)</option>
+    <option value="rehab.lca.menisco.reparacion">LCA + menisco (reparación)</option>
+    <option value="rehab.menisco.meniscectomia">Menisco (meniscectomía)</option>
+    <option value="rehab.menisco.reparacion">Menisco (reparación)</option>
+    <option value="rehab.gtps.conservador">GTPS conservador (no ratificada)</option>
+   </select></div>
+ </div>
+ <div class="row" style="margin-top:6px">
+  <div class="btnw"><button id="b-open">Abrir / crear episodio</button></div>
+  <div class="btnw"><button id="b-refresh" class="sec">Mis episodios</button></div><div class="btnw"><button id="b-reload" class="sec" disabled>Recargar / conciliar</button></div>
+ </div>
+ <div id="epi-list" class="muted" style="margin-top:8px"></div>
+ <div id="epi-head" class="hid" style="margin-top:9px">
+  <div><span class="pill" id="epi-id"></span> <span class="pill" id="epi-state"></span> <span class="pill" id="epi-side"></span></div>
+  <div class="note">El identificador del episodio es inmutable y opaco; no migra ni altera los motivos clínicos existentes.</div>
+  <div style="margin-top:8px"><button id="b-archive" class="warn sec">Archivar episodio</button></div>
+ </div>
+</div>
+
+<div class="card hid" id="c-fase">
+ <h2>3 · Fase actual, restricciones y bloqueos</h2>
+ <div id="fase-now" class="muted">—</div>
+ <div id="block" class="block hid"></div>
+ <div style="margin-top:9px"><div class="muted" style="margin-bottom:4px">Fases de la ruta</div><div class="hist" id="phases"></div></div>
+</div>
+
+<div class="card hid" id="c-acc">
+ <h2>4 · Acciones de seguimiento</h2>
+ <div id="acc-help" class="muted"></div>
+ <div class="row" id="acc-btns" style="margin-top:8px"></div>
+ <div id="form-reev" class="hid" style="margin-top:10px">
+  <h3 id="form-title">Contexto y evidencia</h3>
+  <div id="phase-choice" class="hid"><label for="phase-target">Fase que se registra</label><select id="phase-target"><option value="">Selecciona la fase</option></select></div>
+  <p class="muted">Confirma lo documentado en esta consulta. Los campos no evaluados no se interpretan como normales.</p>
+  <button id="b-copy-context" class="sec hid" type="button">Reutilizar datos documentados (reconfirmar)</button>
+  <div id="context-fields" class="form-grid"></div>
+  <div id="reev-record" class="hid">
+   <div class="grid3" style="margin-top:6px">
+    <div><label>Criterios de salida</label><select id="r-crit"><option value="no_evaluado">No evaluado</option><option value="parcial">Parcial</option><option value="no_cumple">No cumple</option><option value="consignado">Consignado</option></select></div>
+    <div><label>Respuesta a la carga / tratamiento</label><select id="r-resp"><option value="no_evaluado">No evaluado</option><option value="compatible">Compatible</option><option value="incompatible">Incompatible</option></select></div>
+    <div><label>Restricciones</label><select id="r-rest"><option value="no_evaluado">No evaluado</option><option value="compatible">Compatible</option><option value="incompatible">Incompatible</option></select></div>
+    <div><label>Alarma / banderas rojas</label><select id="r-alarm"><option value="no_evaluado">No evaluado</option><option value="no">No</option><option value="si">Sí</option></select></div>
+   </div>
+  </div>
+  <label for="r-evidence">Evidencia / motivo clínico documentado (obligatorio salvo bloqueo de seguridad)</label>
+  <textarea id="r-evidence" maxlength="600" placeholder="Consigna hallazgos, criterios pendientes y motivo de tu decisión; no uses datos reales en este candidato."></textarea>
+  <label id="confirm-row" style="display:flex;align-items:center;gap:7px"><input id="r-confirm" style="width:20px;min-height:20px" type="checkbox"> Confirmo explícitamente esta decisión documentada.</label>
+  <div class="row" style="margin-top:8px"><div class="btnw"><button id="b-reev-do">Guardar registro</button></div><div class="btnw"><button id="b-reev-cancel" class="sec">Cancelar</button></div></div>
+ </div>
+</div>
+
+<div class="card hid" id="c-hist">
+ <h2>5 · Historial del episodio</h2>
+ <div class="muted" id="hist-meta"></div>
+ <div class="hist" id="hist" style="margin-top:7px"></div>
+ <div class="row" style="margin-top:7px"><div class="btnw"><button id="b-prev" class="sec">◀ Anteriores</button></div><div class="btnw"><button id="b-next" class="sec">Siguientes ▶</button></div></div>
+</div>
+
+<div id="save" class="state s-idle">Sin estado confirmado del servidor.</div>
+<p class="note">Candidato de laboratorio. Persistencia y permisos validados contra emulador; identidad/ACL por identity-gate. Reversible y sin efecto en producción.</p>
+
+<script>
+'use strict';
+(function(){
+ const $=id=>document.getElementById(id), clone=x=>JSON.parse(JSON.stringify(x));
+ const subjectKeys=['patientId','episodeId','side','routeId'];
+ const key=s=>s?JSON.stringify(subjectKeys.map(k=>s[k])):'';
+ const equalSubject=(a,b)=>!!a&&!!b&&key(a)===key(b);
+ const pending=new Map(),alarmHolds=new Set();
+ let state={token:null,uid:null,subject:null,view:null,permissions:null,actor:null,episodeState:null,page:{after:0,limit:12},busy:false,ready:false};
+ let epoch=0,ctrl=null,form=null;
+ const scope=()=>JSON.stringify([state.uid,key(state.subject)]);
+ const status=(c,m)=>{$('save').className='state '+c;$('save').textContent=m;};
+ const labels={registrar_fase:'Registro de fase',reevaluar:'Reevaluación',bloquear:'Bloqueo de seguridad',revalorar_bloqueo:'Revaloración de bloqueo',cambiar_fase:'Cambio de fase'};
+ const routeName=r=>({'rehab.tka.primaria':'TKA primaria','rehab.tha.primaria':'THA primaria','rehab.lca.menisco.reparacion':'LCA + reparación meniscal','rehab.menisco.meniscectomia':'Meniscectomía parcial','rehab.menisco.reparacion':'Reparación meniscal','rehab.gtps.conservador':'GTPS conservador'})[r]||'Ruta no reconocida';
+ const sideName=s=>s==='derecha'?'Derecho':s==='izquierda'?'Izquierdo':'Sin lado';
+ const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
+ const appendButton=(root,txt,fn,cls='sec')=>{const b=el('button',txt,cls);b.type='button';b.onclick=fn;root.appendChild(b);return b;};
+ const mark=()=>{epoch++;if(ctrl)ctrl.abort();ctrl=null;state.busy=false;};
+ function clearForm(){form=null;$('form-reev').classList.add('hid');$('context-fields').replaceChildren();$('r-evidence').value='';$('r-confirm').checked=false;['r-crit','r-resp','r-rest','r-alarm'].forEach(id=>$(id).value='no_evaluado');}
+ function clearView(){state.ready=false;state.view=null;state.permissions=null;state.actor=null;state.episodeState=null;clearForm();render();}
+ async function rpc(url,body){
+  const gen=epoch,c=new AbortController();ctrl=c;
+  try{
+   const headers={'content-type':'application/json'};if(state.token)headers.authorization='Bearer '+state.token;
+   const r=await fetch(url,{method:'POST',headers,body:JSON.stringify(body),signal:c.signal,cache:'no-store'});
+   let b;try{b=await r.json()}catch(_){}
+   return gen===epoch?{status:r.status,body:b}:{stale:true};
+  }catch(_){return gen===epoch?{netfail:true}:{stale:true};}
+  finally{if(ctrl===c)ctrl=null;}
+ }
+ function logout(){mark();state={token:null,uid:null,subject:null,view:null,permissions:null,actor:null,episodeState:null,page:{after:0,limit:12},busy:false,ready:false};clearForm();$('epi-list').replaceChildren();$('who').textContent='';render();status('s-idle','Sesión cerrada.');}
+ async function signin(){
+  if(state.busy)return;logout();const uid=$('uid').value;state.busy=true;render();status('s-busy','Iniciando sesión…');
+  const r=await rpc('/lab/signin',{uid});if(r.stale)return;state.busy=false;
+  if(r.status!==200||!r.body?.token||r.body.uid!==uid){render();status('s-bad','No se pudo iniciar sesión.');return}
+  state.token=r.body.token;state.uid=uid;$('who').textContent='Sesión de prueba: '+uid;render();await listEpisodes();
+ }
+ async function listEpisodes(){
+  if(!state.token||state.busy)return;state.busy=true;render();const r=await rpc('/p1/episodes',{});if(r.stale)return;state.busy=false;
+  const list=$('epi-list');list.replaceChildren();
+  if(r.status!==200||!r.body?.ok){status('s-bad','No se confirmaron los episodios autorizados.');render();return}
+  for(const e of r.body.episodes||[]){appendButton(list,routeName(e.subject.routeId)+' · '+sideName(e.subject.side)+' · '+e.subject.episodeId.slice(0,12)+'… · '+(e.state==='archived'?'Archivado':'Abierto'),()=>open(e.subject));}
+  if(!list.children.length)list.appendChild(el('span','Sin episodios autorizados.','muted'));render();
+ }
+ async function open(subject){
+  if(!state.token||state.busy)return;
+  mark();state.subject=clone(subject);state.page={after:0,limit:12};clearView();await load(false);
+ }
+ async function create(){
+  if(!state.token||state.busy)return;const req={patientId:$('pat').value,side:$('side').value,routeId:$('route').value,explicitConfirm:true};
+  if(!window.confirm('¿Abrir un episodio independiente para esta ruta y lado? No modifica la historia clínica.'))return;
+  mark();state.subject=null;clearView();state.busy=true;render();const r=await rpc('/p1/propose',{request:req});if(r.stale)return;state.busy=false;
+  if(r.status===200&&r.body?.ok){await open(r.body.subject);return}
+  status('s-warn',r.status===409?'Ya existe un episodio. Selecciónalo en Mis episodios.':'No se confirmó la creación.');render();await listEpisodes();
+ }
+ function accepted(v){return v?.ok===true&&equalSubject(v.identity,state.subject)&&Number.isSafeInteger(v.revision)&&v.revision>=0&&Array.isArray(v.events)&&Array.isArray(v.phases)&&v.phases.length>0;}
+ function matching(e,c){return e.eventId===c.eventId&&e.revision===c.expectedRevision+1&&e.phaseId===c.phaseId&&e.kind===c.kind&&e.actor?.uid===state.actor?.uid;}
+ async function load(retry=false){
+  if(!state.token||!state.subject||state.busy)return;const c=pending.get(scope());const page=c?{after:c.expectedRevision,limit:1}:state.page;
+  state.busy=true;clearView();status('s-busy','Recargando…');
+  const r=await rpc('/p1/read',{subject:state.subject,page});if(r.stale)return;state.busy=false;
+  if(r.status===401){logout();status('s-bad','Sesión vencida. Vuelve a iniciarla.');return}
+  if(r.status!==200||!accepted(r.body?.view)||!r.body?.permissions||!r.body?.actor){status('s-bad',r.status===403?'Sin permiso.':'No se confirmó el estado. Recarga.');render();return}
+  state.view=r.body.view;state.permissions=r.body.permissions;state.actor=r.body.actor;state.episodeState=r.body.episodeState;state.ready=true;
+  if(state.view.current?.status==='BLOQUEADO')alarmHolds.delete(key(state.subject));
+  if(c&&state.view.events.some(e=>matching(e,c))){pending.delete(scope());status('s-ok','Guardado y confirmado por el laboratorio.');}
+  else if(c&&state.view.revision!==c.expectedRevision){pending.delete(scope());status('s-warn','La revisión cambió; reevalúa antes de volver a registrar.');}
+  else if(c&&retry&&state.permissions.write===true){return transmit(c)}
+  else if(c){status('s-warn','Guardado no confirmado. Recarga para conciliar el mismo evento.');}
+  else status('s-ok','Estado confirmado por el laboratorio.');
+  if(alarmHolds.has(key(state.subject)))status('s-bad','Alarma o conflicto no confirmado en servidor. El avance sigue bloqueado.');
+  render();
+ }
+ function available(){
+  const a=new Set(),v=state.view;
+  if(!state.ready||state.busy||!v||state.permissions?.write!==true||state.episodeState!=='open')return a;
+  if(alarmHolds.has(key(state.subject))){if(v.current&&v.current.status!=='BLOQUEADO'){a.add('alarm');a.add('conflict')}return a}
+  if(pending.has(scope()))return a;
+  if(!v.current){a.add('registrar');return a}
+  if(v.current.status==='BLOQUEADO'){a.add('revalorar');return a}
+  a.add('reevaluar');a.add('alarm');a.add('conflict');
+  if(v.current.assessment?.status==='CONSIDERAR_REEVALUACION_SIGUIENTE'&&v.current.lastAssessmentActor===state.actor?.uid&&v.position<v.totalPhases)a.add('avanzar');
+  return a;
+ }
+ const common=[['adult','Adulto elegible',['si','no','no_evaluado']],['scopeConfirmed','Variante / procedimiento confirmado',['si','no','no_evaluado']],['redFlags','Señales de alarma',['no','si','no_evaluado']],['conflicting','Restricciones o procedimientos conflictivos',['no','si','no_evaluado']],['restrictionsConfirmed','Restricciones vigentes confirmadas',['si','no','no_evaluado']],['restrictions','Restricciones específicas (documentadas)'],['phaseConfirmed','Criterios de entrada de fase confirmados',['si','no','no_evaluado']],['criteriaEvidence','Evidencia de criterios de entrada'],['sourceAcknowledged','Fuente y límites revisados',['si','no','no_evaluado']],['goal','Objetivo funcional individual']];
+ const surgery=[['surgeryDate','Fecha quirúrgica','date'],['procedure','Procedimiento según informe'],['wound','Estado de herida y complicaciones',['estable','no_estable','no_evaluado']],['loadOrder','Orden de carga'],['romOrder','Orden de ROM'],['braceOrder','Ayudas / órtesis documentadas']];
+ const meniscus=[['meniscus','Menisco',['medial','lateral','ambos']],['location','Localización documentada']];
+ const pattern=[['pattern','Patrón de reparación',['Vertical longitudinal estable','Vertical compleja / horizontal','Radial completa / raíz','Ramp / rampa']]];
+ function fields(route){
+  const f=route==='rehab.gtps.conservador'?[...common,['gtps','Categoría conservadora confirmada',['compatible','no_compatible','no_evaluado']],['irritability','Irritabilidad y tolerancia']]:[...common,...surgery];
+  if(route==='rehab.tha.primaria')f.push(['approach','Abordaje documentado',['Posterior / posterolateral','Anterior directo','Anterolateral / lateral directo']],['tissues','Tejidos / precauciones documentados']);
+  if(route==='rehab.lca.menisco.reparacion')f.push(['graft','Injerto',['Rotuliano (BPTB)','Cuadricipital (QT)','Isquiotibiales (HT)','Combinado / aloinjerto']],['graftDetails','Fijación y procedimientos asociados'],...pattern,...meniscus);
+  if(route==='rehab.menisco.reparacion')f.push(...pattern,...meniscus);
+  if(route==='rehab.menisco.meniscectomia')f.push(...meniscus);
+  return f;
+ }
+ function showForm(kind){
+  if(!available().has(kind))return;clearForm();const v=state.view,cur=v.current;
+  form={kind,subject:clone(state.subject),revision:v.revision,prior:cur?.documentedContext?clone(cur.documentedContext):null,phaseId:kind==='avanzar'?v.phases[v.position]?.id:cur?.phaseId};
+  $('form-title').textContent=kind==='registrar'?'Registrar fase':kind==='avanzar'?'Considerar siguiente fase':kind==='revalorar'?'Nueva valoración del bloqueo':'Reevaluación de fase';
+  const choice=$('phase-target');choice.replaceChildren(el('option','Selecciona la fase'));choice.options[0].value='';
+  for(const p of v.phases){const o=el('option',p.name);o.value=p.id;choice.appendChild(o)}
+  $('phase-choice').classList.toggle('hid',kind!=='registrar');
+  $('reev-record').classList.toggle('hid',!['reevaluar','revalorar'].includes(kind));
+  $('confirm-row').classList.toggle('hid',kind==='reevaluar');
+  $('b-copy-context').classList.toggle('hid',!form.prior);
+  const root=$('context-fields');root.replaceChildren();
+  for(const [id,l,opts] of fields(state.subject.routeId)){
+   const wrap=el('div'),label=el('label',l);label.htmlFor='ctx-'+id;let input;
+   if(Array.isArray(opts)){input=el('select');const blank=el('option','Sin confirmar');blank.value='';input.appendChild(blank);for(const x of opts){const o=el('option',x.replaceAll('_',' '));o.value=x;input.appendChild(o)}}
+   else if(opts==='date'){input=el('input');input.type='date';}
+   else {input=el('textarea');input.maxLength=600;wrap.className='field-wide'}
+   input.id='ctx-'+id;wrap.append(label,input);root.appendChild(wrap);
+  }
+  $('form-reev').classList.remove('hid');
+  $('ctx-redFlags').onchange=()=>{if($('ctx-redFlags').value==='si')immediateHold('ALARMA')};
+  $('ctx-conflicting').onchange=()=>{if($('ctx-conflicting').value==='si')immediateHold('RESTRICCIONES_CONFLICTIVAS')};
+ }
+ function immediateHold(reason){
+  if(!state.view?.current){status('s-bad','Alarma o conflicto reportado. No registres una fase; revisa seguridad clínica.');return}
+  if(state.view.current.status==='BLOQUEADO'){status('s-bad','El trayecto permanece bloqueado. No puede liberarse.');return}
+  alarmHolds.add(key(state.subject));const evidence=$('r-evidence').value;submit('bloquear',{phaseId:state.view.current.phaseId,reason,evidence});
+ }
+ function extract(){
+  const context={};for(const [id] of fields(state.subject.routeId))context[id]=$('ctx-'+id).value;
+  return context;
+ }
+ $('b-copy-context').onclick=()=>{
+  if(!form?.prior)return;
+  // Reuse only explicit documented data. Reconfirm current safety, phase & criteria, not prechecked.
+  const reconfirm=new Set(['adult','scopeConfirmed','redFlags','conflicting','restrictionsConfirmed','phaseConfirmed','criteriaEvidence','sourceAcknowledged','wound','irritability']);
+  for(const [id] of fields(state.subject.routeId))if(!reconfirm.has(id)&&typeof form.prior[id]==='string')$('ctx-'+id).value=form.prior[id];
+  status('s-warn','Datos previos copiados. Confirma la vigencia y documenta los hallazgos actuales.');
+ };
+ $('r-alarm').onchange=()=>{if($('r-alarm').value==='si')immediateHold('ALARMA')};
+ $('r-rest').onchange=()=>{if($('r-rest').value==='incompatible')immediateHold('RESTRICCIONES_CONFLICTIVAS')};
+ $('b-reev-cancel').onclick=clearForm;
+ $('b-reev-do').onclick=()=>{
+  if(!form||!equalSubject(form.subject,state.subject)||form.revision!==state.view?.revision||!available().has(form.kind))return;
+  const phaseId=form.kind==='registrar'?$('phase-target').value:form.phaseId,context=extract(),note=$('r-evidence').value,confirm=$('r-confirm').checked;
+  if(!phaseId||!note.trim()){status('s-bad','Selecciona fase y documenta evidencia/motivo.');return}
+  if(form.kind==='registrar')return submit('registrar_fase',{phaseId,context,note,confirm});
+  if(form.kind==='avanzar')return submit('cambiar_fase',{phaseId,context,priorContext:form.prior,note,confirm});
+  const record={criteria:$('r-crit').value,response:$('r-resp').value,restrictions:$('r-rest').value,alarm:$('r-alarm').value,evidence:note};
+  return submit(form.kind==='revalorar'?'revalorar_bloqueo':'reevaluar',{phaseId,context,record,...(form.kind==='revalorar'?{confirm}:{})});
+ };
+ async function submit(kind,extra){
+  if(!state.ready||state.busy||!state.view||state.permissions?.write!==true)return;
+  const cmd={subject:clone(state.subject),eventId:'DEMO-EVT-'+crypto.randomUUID().toUpperCase(),expectedRevision:state.view.revision,kind,...extra};
+  if(kind==='bloquear')alarmHolds.add(key(state.subject));
+  pending.set(scope(),cmd);return transmit(cmd);
+ }
+ async function transmit(cmd){
+  if(state.busy||!state.token||!equalSubject(cmd.subject,state.subject))return;
+  state.busy=true;clearView();status('s-busy','Guardando…');
+  const r=await rpc('/p1/append',{command:cmd});if(r.stale)return;state.busy=false;
+  if(r.status===200&&r.body?.ok){await load(false);return}
+  if(r.status===401){logout();status('s-bad','Sesión vencida. Guardado no confirmado.');return}
+  // Definitive validation error: no commit accepted. Re-read before further actions.
+  if(r.status===422||r.status===400){pending.delete(scope());status('s-warn','Registro rechazado: '+(r.body?.code||'datos incompletos')+'. Recarga antes de continuar.');}
+  else status('s-bad',r.status===403?'Sin permiso.':'Guardado no confirmado. Recarga para conciliar.');
+  render();
+ }
+ async function archive(){
+  if(!state.ready||state.busy||state.permissions?.archive!==true||pending.has(scope())||alarmHolds.has(key(state.subject)))return;
+  const note=window.prompt('Motivo de archivo administrativo (no equivale a alta clínica).');if(!note||note.trim().length<8)return;
+  state.busy=true;clearView();const r=await rpc('/p1/archive',{subject:state.subject,confirm:true,note});if(r.stale)return;state.busy=false;
+  if(r.status===200&&r.body?.ok){await load(false);return}
+  status('s-warn','Archivo no confirmado: '+(r.body?.code||'recarga'));render();
+ }
+ function render(){
+  const v=state.view,cur=v?.current,has=!!state.subject,token=!!state.token;
+  $('c-epi').classList.toggle('hid',!token);$('b-signout').classList.toggle('hid',!token);
+  $('b-signin').disabled=state.busy||token;$('uid').disabled=state.busy||token;
+  ['c-fase','c-acc','c-hist','epi-head'].forEach(id=>$(id).classList.toggle('hid',!has));
+  $('b-open').disabled=state.busy;$('b-refresh').disabled=state.busy;$('b-reload').disabled=state.busy||!has;
+  $('b-archive').disabled=state.busy||!state.ready||state.permissions?.archive!==true||pending.has(scope())||alarmHolds.has(key(state.subject));
+  $('epi-id').textContent=has?'Episodio '+state.subject.episodeId.slice(0,14)+'…':'';
+  $('epi-side').textContent=has?sideName(state.subject.side)+' · '+routeName(state.subject.routeId):'';
+  $('epi-state').textContent=state.episodeState==='archived'?'Archivado':state.episodeState==='open'?'Abierto':'Sin confirmar';
+  $('fase-now').textContent=v?(cur?'Fase '+v.position+' de '+v.totalPhases+' · '+(v.phases[v.position-1]?.name||''):'Sin fase registrada'):'Estado no confirmado';
+  $('block').classList.toggle('hid',cur?.status!=='BLOQUEADO'&&!alarmHolds.has(key(state.subject)));
+  $('block').textContent=cur?.status==='BLOQUEADO'?'Trayecto bloqueado. Requiere nueva valoración explícita.':'Alarma/conflicto no confirmado. No avanzar.';
+  const phase=$('phases');phase.replaceChildren();for(const p of v?.phases||[]){const z=el('div',undefined,'ph '+(p.id===cur?.phaseId?'cur':''));z.append(el('span',p.name),el('span',({FASE_ACTUAL_DEMO:'Actual registrada',BLOQUEADA_DEMO:'Bloqueada',DOCUMENTADA_PREVIAMENTE_DEMO:'Documentada previamente',SIN_CONSTANCIA:'Sin constancia'})[p.status]||'Sin constancia','st'));phase.append(z)}
+  const cmds=$('acc-btns');cmds.replaceChildren();const can=available();
+  const names={registrar:'Registrar fase',reevaluar:'Reevaluar fase actual',revalorar:'Revalorar bloqueo',avanzar:'Considerar siguiente fase',alarm:'Registrar alarma',conflict:'Registrar conflicto de restricciones'};
+  for(const k of can)appendButton(cmds,names[k],()=>k==='alarm'?immediateHold('ALARMA'):k==='conflict'?immediateHold('RESTRICCIONES_CONFLICTIVAS'):showForm(k),k==='alarm'||k==='conflict'?'warn sec':'sec');
+  $('acc-help').textContent=!v?'Recarga el estado confirmado antes de actuar.':state.permissions?.write!==true?'Solo consulta: sin permisos o aprobación vigente.':'No hay avance, alta ni dosis automáticas.';
+  if(cur?.documentedContext?.restrictions)$('acc-help').append(el('p','Restricciones registradas: '+cur.documentedContext.restrictions,'muted'));
+  const hist=$('hist');hist.replaceChildren();for(const e of v?.events||[]){const x=el('div',undefined,'ev');x.append(el('b','#'+e.revision+' · '+(labels[e.kind]||e.kind)),el('div',(e.actor?.uid||'')+' · '+(e.date||''),'m'));if(e.evidence)x.append(el('div',e.evidence));if(e.assessment?.record)x.append(el('div',Object.entries(e.assessment.record).filter(([k])=>k!=='evidence').map(([k,z])=>k+': '+z).join(' · '),'m'));hist.append(x)}
+  $('hist-meta').textContent=v?'Revisión '+v.revision+' · '+v.eventsTotal+' evento(s)':'';
+  $('b-prev').disabled=state.busy||!state.ready||!v||v.page.after<=0;
+  $('b-next').disabled=state.busy||!state.ready||!v?.page.hasMore;
+ }
+ $('b-signin').onclick=signin;$('b-signout').onclick=logout;$('b-open').onclick=create;$('b-refresh').onclick=listEpisodes;$('b-reload').onclick=()=>load(true);$('b-archive').onclick=archive;
+ $('b-prev').onclick=()=>{if(state.ready&&state.view){state.page.after=Math.max(0,state.view.page.after-state.page.limit);load(false)}};
+ $('b-next').onclick=()=>{if(state.ready&&state.view?.page.hasMore){state.page.after=state.view.page.nextAfter;load(false)}};
+ ['pat','side','route'].forEach(id=>$(id).onchange=()=>{if(state.token){mark();state.subject=null;clearView();status('s-idle','Selección cambiada. Abre un episodio de nuevo.')}});
+ render();window.__P1_CONTEXT_READY=true;
+})();
+</script>
+</body></html>

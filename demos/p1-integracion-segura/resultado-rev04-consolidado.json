@@ -1,0 +1,18 @@
+{
+  "revision": "REV.04",
+  "base": "3a6fa2c (REV.03)",
+  "fecha": "2026-12-29",
+  "suites": {
+    "paquete_REV04": {"identity_gate": 47, "ui_failclosed": 23, "proxy_boundary": 8},
+    "integrado_emulador": {"checks": 97, "mode": "real Auth+Firestore emulator; identity-gate ACL server-side; motor congelado por adaptador; ledger sin tope 50"},
+    "candidato_navegable_chromium": {"checks": 22, "pageerrors": 0, "capturas": 10},
+    "regresion_REV03": {"servicio": 454, "emulador_real": 140, "emulador_extra": 49},
+    "regresion_REV02": {"registro": 274, "seguridad_ui": 27, "hook": 22}
+  },
+  "total_checks": 963,
+  "result": "PASS",
+  "nucleo_congelado_byte_identico": true,
+  "index_html_sin_cambios": true,
+  "webkit": "no disponible en el entorno (no ejecutado)",
+  "pruebas_fisicas": "no ejecutadas (declaradas pendientes)"
+}

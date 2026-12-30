@@ -1,0 +1,5 @@
+{
+  "checks": 20,
+  "result": "PASS",
+  "mode": "Chromium actual + explicit service memory harness; no Auth/Firestore emulator"
+}

@@ -1,0 +1,6 @@
+{
+  "checks": 454,
+  "routes": 6,
+  "mode": "memory transactional double + loopback HTTP with auth double; NOT FIRESTORE EMULATOR",
+  "result": "PASS"
+}

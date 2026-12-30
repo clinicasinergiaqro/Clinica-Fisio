@@ -1,0 +1,105 @@
+{
+  "cierre": "P-1 — cierre clínico funcional (seguimiento por fase)",
+  "fecha": "2026-12-29",
+  "rama": "claude/p1-integracion-expediente",
+  "base": "8e16c89",
+  "verificacion_nueva": {
+    "contexto_p1": 336,
+    "fronteras": 29,
+    "ui_vm": 30,
+    "contexto_ui_chromium_memoria": 20,
+    "emulador_real_§3_ACL": 34,
+    "emulador_lectura_51ev_ms": 187,
+    "chromium_servidor_§5": 21,
+    "hallazgos_rev04_reproducidos": {
+      "registroSinContexto": true,
+      "reevaluacionSinEvidencia": true,
+      "avancePorOtroActor": true
+    }
+  },
+  "regresion": {
+    "identity_gate": 47,
+    "servicio_p1": 454,
+    "ui_failclosed": 23,
+    "proxy_boundary": 8,
+    "registro": 274,
+    "registro_ui_seguridad": 27,
+    "hook": 22,
+    "emulador_real_rev03": 140,
+    "emulador_extra_rev03": 49,
+    "integrado_emulador_rev04": 97,
+    "total": 1141
+  },
+  "escala": {
+    "modo": "EN MEMORIA (CPU del motor congelado); sin emulador ni red; 1 ruta (TKA), 1 línea temporal",
+    "medido": [
+      {
+        "eventos": 10,
+        "lectura_apertura_ms": 33.88,
+        "lectura_ultima_pagina_ms": 34.19,
+        "escritura_marginal_evento_us": 36890,
+        "crecer_desde_cero_ms": 207,
+        "pagina_devuelta": 10,
+        "hay_mas": false,
+        "total_en_servidor": 10
+      },
+      {
+        "eventos": 25,
+        "lectura_apertura_ms": 80.69,
+        "lectura_ultima_pagina_ms": 64.79,
+        "escritura_marginal_evento_us": 84496,
+        "crecer_desde_cero_ms": 913,
+        "pagina_devuelta": 12,
+        "hay_mas": true,
+        "total_en_servidor": 25
+      },
+      {
+        "eventos": 50,
+        "lectura_apertura_ms": 95.97,
+        "lectura_ultima_pagina_ms": 102.56,
+        "escritura_marginal_evento_us": 106891,
+        "crecer_desde_cero_ms": 1788,
+        "pagina_devuelta": 12,
+        "hay_mas": true,
+        "total_en_servidor": 50
+      },
+      {
+        "eventos": 75,
+        "lectura_apertura_ms": 143.59,
+        "lectura_ultima_pagina_ms": 144.77,
+        "escritura_marginal_evento_us": 148189,
+        "crecer_desde_cero_ms": 3199,
+        "pagina_devuelta": 12,
+        "hay_mas": true,
+        "total_en_servidor": 75
+      }
+    ],
+    "lectura_ms_por_evento": 2.025,
+    "proyeccion_lectura_apertura_ms": {
+      "51": 103,
+      "250": 506,
+      "1000": 2025
+    },
+    "proyeccion_base": "La lectura es O(n) (un recorrido del ledger; medido lineal en 10/25/50/75 eventos, R²≈1). Proyección = 2.025 ms/evento × N. 250 y 1000 PROYECTADOS, no medidos a término.",
+    "escritura_a_escala": "Crecer a 250/1000 por la vía de append es O(n²) (cada append re-reproduce el prefijo). A 1000 ≈ varios minutos → NO ejecutado a término (SIGTERM). Es el límite de escala documentado.",
+    "memoria_rss_mb": 95.3,
+    "memoria_heapUsed_mb": 20.9,
+    "nota_paginacion": "La página de eventos (after/limit) es paginación de SALIDA/VISUAL: readView reproduce SIEMPRE el ledger completo (readLedger lee evs.orderBy(__name__) sin límite) y luego corta la página. Por eso lectura_apertura_ms ≈ lectura_ultima_pagina_ms (ambas pagan el replay completo). NO es paginación real.",
+    "nota_escritura": "El registry interno es incremental; el servicio transaccional re-reproduce para integridad (fail-closed). Producción a gran escala: checkpoint/snapshot versionado (sin truncar historia). Para P-1 (seguimiento de fases, pocas decenas de eventos por episodio) el costo es aceptable; el límite O(n²) aplica solo a historiales muy largos.",
+    "resultado": "PASS"
+  },
+  "conteo": {
+    "verificacion_nueva_total": 470,
+    "nota": "336+29+30+20+34+21; otras suites re-verifican subconjuntos por otros transportes; sumar archivos de resultado sobre-cuenta la misma garantía (ver INFORME §4.4)"
+  },
+  "aceptacion": "0 registros/avances sin contexto/evidencia/autorización · 0 falsos positivos · 0 cruces de identidad · 0 bypass de bloqueo · 0 autoavances · 0 regresiones núcleo · 6 rutas/36 fases/344 elementos · fuerza 0–10",
+  "no_ejecutado": [
+    "Safari/WebKit",
+    "dispositivos físicos",
+    "ACL/persistencia de producción",
+    "ratificación clínica humana",
+    "escala 1000 por append (O(n²), no a término)"
+  ],
+  "artifact": "https://claude.ai/artifact/H9cHqiSDgHpEJBefwu2jtw (owner-only)",
+  "commit_cierre": "(ver git log de la rama; commit único sobre base 8e16c89)"
+}
