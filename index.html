@@ -1849,7 +1849,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-26b';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-28g';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -2536,6 +2536,7 @@ body.modo-oscuro .bib-pdfbtn{background:#2E4A7A}
       <div class="topbar-title" id="bib-title">📋 Protocolos</div>
     </div>
   </div>
+  <div style="padding:10px 14px 0"><button type="button" data-sin-exp="all" style="width:100%;text-align:left;padding:12px 14px;border:1px solid #C9A84C;border-radius:12px;background:#EEF2FA;color:#1B3A6B;font-weight:700;font-size:15px;cursor:pointer">📖 Exploración clínica — cómo se realiza cada prueba</button></div>
   <div class="content" id="content-biblioteca"></div>
 </div>
 
@@ -3768,12 +3769,15 @@ function _borradorStripPaciente(p){
 // unos segundos de tecleo quedan sin respaldar. Snapshot de TODOS los campos del formulario → el dato
 // tecleado nunca vive solo en el equipo. El id (window._altaPid) es estable desde que abre el alta.
 var _borradorAltaTimer=null;
-function _borradorAltaAutoguardar(){
+// [ANTI-PÉRDIDA 2026-12-28] Construye y ENVÍA el respaldo del alta al servidor AHORA (sin debounce).
+// Se llama desde el autoguardado (debounced) y desde el volcado de pagehide/visibilitychange (inmediato,
+// keepalive sobrevive el cierre) → el ÚLTIMO estado tecleado/tocado llega al servidor aunque iOS mate la
+// página de golpe (antes se perdían los últimos ~3.5 s de captura si el cierre caía dentro del debounce).
+function _borradorAltaConstruirYEnviar(){
   try{
     if(window._nuevoEditPid) return;                       // SOLO altas nuevas (no ediciones)
     var id=window._altaPid; if(!id) return;
-    clearTimeout(_borradorAltaTimer);
-    _borradorAltaTimer=setTimeout(function(){
+    {
       try{
         var cont=document.getElementById('content-nuevo'); if(!cont) return;
         var snap={ _borrador:true, ts:Date.now(), campos:{} };
@@ -3813,7 +3817,15 @@ function _borradorAltaAutoguardar(){
         var js=JSON.stringify(snap); if(js.length>44000) js='';   // demasiado grande (raro): marca el rastro sin JSON
         _borradorAltaServidor(id, nombre, ter, js, 'escribiendo');
       }catch(_){}
-    }, 3500);
+    }
+  }catch(_){}
+}
+function _borradorAltaAutoguardar(){
+  try{
+    if(window._nuevoEditPid) return;                       // SOLO altas nuevas (no ediciones)
+    if(!window._altaPid) return;
+    clearTimeout(_borradorAltaTimer);
+    _borradorAltaTimer=setTimeout(_borradorAltaConstruirYEnviar, 3500);   // debounce ~3.5s
   }catch(_){}
 }
 // ── RESPALDO DESDE LA PRIMERA LETRA — borrador COMPLETO de la NOTA SOAP a la nube ───────────────
@@ -3860,6 +3872,18 @@ function _programarBorradorNotaServidor(rowId, pid, name, ter, dataObj){
         _borradorNotaServidor(a.rowId, a.pid, a.name, a.ter, '', js, 'escribiendo');
       }catch(_){}
     }, 4500);
+  }catch(_){}
+}
+// [ANTI-PÉRDIDA 2026-12-28] Envía el respaldo de la nota/valoración al servidor AHORA (sin debounce),
+// para el volcado de pagehide/visibilitychange: el último estado de la nota llega al servidor aunque iOS
+// mate la página dentro del debounce de 4.5 s. keepalive sobrevive el cierre.
+function _borradorNotaEnviarAhora(){
+  try{
+    clearTimeout(_borradorNotaSrvTimer);
+    var a=_borradorNotaSrvArgs; if(!a) return;
+    var js=''; try{ js=JSON.stringify(_borradorNotaStrip(a.data)); }catch(_){}
+    if(js.length>44000) js='';
+    _borradorNotaServidor(a.rowId, a.pid, a.name, a.ter, '', js, 'escribiendo');
   }catch(_){}
 }
 // [RESPALDO biomecánica] rastro de servidor de UNA medición biomecánica (fire-and-forget, keepalive).
@@ -4862,7 +4886,13 @@ async function drenarColaHistDoc(){
     try{ localStorage.setItem('COLA_SYNC_HIST_DOC', JSON.stringify(restantes)); }catch(e){}
     if(fallidos.length){
       _persistirFallidosHistDoc(fallidos);
-      try{ showToastCritico_('⚠️ '+fallidos.length+' cambio(s) de expediente histórico NO se pudieron guardar (conflicto/permiso). Guardados para revisión — avisa al administrador.'); }catch(_){}
+      // Un CONFLICTO de recencia (la nube tiene una versión más nueva) NO es pérdida ni "rendida": es el
+      // anti-pisado. No asustar con "mándale a soporte"; dirigir al resolvedor ⚖️. Solo si hay un fallo REAL
+      // (permiso/permanente, no conflicto) se usa el aviso fuerte.
+      var _soloConf = fallidos.every(function(it){ return _esConflictoHistDoc(it && it.error); });
+      try{ showToastCritico_(_soloConf
+        ? ('⚠️ '+fallidos.length+' expediente(s) por revisar — otro equipo los guardó después; tu cambio quedó en espera para no borrar lo más nuevo (nada se perdió). Abre 🔎 → ⚖️ Revisar conflictos.')
+        : ('⚠️ '+fallidos.length+' cambio(s) de expediente histórico NO se pudieron guardar (conflicto/permiso). Guardados para revisión — avisa al administrador.')); }catch(_){}
     }
     if(restantes.length) console.warn('[hist-doc]', restantes.length, 'cambios de expediente histórico aún sin sincronizar');
   } finally { _DRENANDO_HIST_DOC = false; }
@@ -5004,6 +5034,113 @@ async function _autoSanarFallidosHistDoc(){
       console.warn('[hist-doc self-heal] limpiados', limpiados, '· recuperados(estudios)', rescatados, '· conservados', quedan.length);
     }
   } finally { _SANANDO_FALL_HIST_DOC=false; }
+}
+
+// ── RESOLVER DE CONFLICTOS de recencia del DOC de expediente ─────────────────────────────────────────
+// Un "conflicto: el doc cambió después de encolarse" NO es pérdida: la nube tiene una versión MÁS NUEVA del
+// expediente (otro equipo lo guardó DESPUÉS de que ESTE encoló su cambio). El guard anti-pisado
+// (drenarColaHistDoc) se niega a sobrescribir lo nuevo con lo viejo → conserva el cambio en espera y lo marca
+// para revisión. Hoy un fisio NO podía limpiarlo (Rescatar/Reconectar excluyen conflictos a propósito) → se
+// veía "🔴 1 rendida / mándale a soporte" y asustaba (caso Camila/Ximena, expediente duplicado). Aquí: muestra
+// campo por campo lo TUYO (en espera) vs lo de la NUBE y deja elegir —quedarte con la nube (descartar lo tuyo)
+// o subir lo tuyo (reemplazar la nube)— con la info a la vista. Toca SOLO las colas de ESTE dispositivo; cero
+// backend; nunca auto-decide. La "1" de un iPad SOLO se limpia con código que corra en ese iPad (el servidor
+// no alcanza su localStorage) → por eso este botón vive en la app.
+function _esConflictoHistDoc(err){ return /conflicto|cambi[oó]\s+despu[eé]s\s+de\s+encolarse/i.test(String(err||'')); }
+function _conflictosHistDoc(){
+  try{ var f=JSON.parse(localStorage.getItem('COLA_SYNC_HIST_DOC_FALLIDOS')||'[]');
+    return (Array.isArray(f)?f:[]).filter(function(it){ return it && it.pid && _esConflictoHistDoc(it.error||it.ultimoError); });
+  }catch(_){ return []; }
+}
+function _claveConflicto(it){ try{ return String(it.pid||'')+'|'+String(it.ts||'')+'|'+String(it.falladoEn||'')+'|'+Object.keys(it.campos||{}).sort().join(','); }catch(_){ return String((it&&it.pid)||''); } }
+function _stableConf(v){ if(v===null||typeof v!=='object') return JSON.stringify(v===undefined?null:v); if(Array.isArray(v)) return '['+v.map(_stableConf).join(',')+']'; return '{'+Object.keys(v).sort().map(function(k){ return JSON.stringify(k)+':'+_stableConf(v[k]); }).join(',')+'}'; }
+function _previewCampo(v){
+  try{
+    if(v===null||v===undefined) return '(vacío)';
+    if(typeof v==='string'){ var s=v.trim(); return s?escapeHTML(s.slice(0,220)):'(vacío)'; }
+    if(typeof v==='number'||typeof v==='boolean') return escapeHTML(String(v));
+    if(Array.isArray(v)) return escapeHTML(v.length+' elemento(s)');
+    var parts=[]; Object.keys(v).forEach(function(k){ var x=v[k]; if(typeof x==='string'&&x.trim()) parts.push(k+': '+x.trim()); else if(typeof x==='number'||typeof x==='boolean') parts.push(k+': '+x); });
+    var out=parts.join(' · '); return out?escapeHTML(out.slice(0,260)):escapeHTML(_stableConf(v).slice(0,200));
+  }catch(_){ return '(?)'; }
+}
+async function _abrirResolverConflictos(){
+  var prev=document.querySelector('[data-resolverconf]'); if(prev) prev.remove();
+  var ov=document.createElement('div'); ov.setAttribute('data-resolverconf','1');
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100003;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:28px 12px';
+  ov.onclick=function(e){ if(e.target===ov) ov.remove(); };
+  var box=document.createElement('div'); box.style.cssText='background:#fff;border-radius:16px;width:100%;max-width:640px;padding:18px';
+  box.innerHTML='<div style="font-size:12px;color:var(--gray-400)">⏳ Leyendo la nube…</div>';
+  ov.appendChild(box); document.body.appendChild(ov);
+  await _pintarResolverConflictos(box);
+}
+async function _pintarResolverConflictos(box){
+  var head='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><div style="font-size:16px;font-weight:800;color:var(--navy)">⚖️ Revisar conflictos de expediente</div><button onclick="var o=this.closest(\'[data-resolverconf]\');if(o)o.remove()" style="background:none;border:none;font-size:22px;color:var(--gray-400);cursor:pointer">×</button></div>'
+    +'<div style="font-size:11.5px;color:var(--gray-500);margin-bottom:12px">Otro equipo guardó estos expedientes <b>después</b> que tú. Tu cambio quedó en espera para <b>no borrar lo más nuevo</b>. Nada se perdió. Con la info a la vista, elige quedarte con lo de la nube o subir lo tuyo.</div>';
+  var items=_conflictosHistDoc();
+  if(!items.length){ box.innerHTML=head+'<div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:10px;padding:12px;font-size:13px;color:#065F46;font-weight:700">✅ No hay conflictos por revisar en este dispositivo.</div>'; try{ actualizarIndicadorSync(); }catch(_){} return; }
+  var ok=false; try{ ok=await FST_init(); }catch(_){}
+  if(!ok||!window._fstDb){ box.innerHTML=head+'<div style="background:#FEF2F2;border:1px solid #FCA5A5;border-radius:10px;padding:12px;font-size:13px;color:#7C2D12">Sin conexión a la nube — conéctate (WiFi/datos) y vuelve a abrir esto para comparar.</div>'; return; }
+  var cards='';
+  for(var i=0;i<items.length;i++){
+    var it=items[i], pid=it.pid, nombre=_nombrePacPorId(pid)||('id '+String(pid).slice(0,8)), clave=_claveConflicto(it);
+    var d=null; try{ var snap=await _conTimeout(window._fstDb.collection('pacientes').doc(pid).get(),7000); d=(snap&&snap.exists&&snap.data())||null; }catch(_){}
+    var _BOOK={fechaActualizacion:1,ultimoUsuario:1,updatedAt:1,fechaUltimaModificacion:1,ultimaModificacion:1,fecha:1,ultimaEdicion:1,soap:1,sesiones:1,numSesionEpisodioActual:1,numEpisodio:1,historialCambios:1};
+    var campos=it.campos||{}, difs='';
+    if(d){
+      Object.keys(campos).forEach(function(k){
+        if(_BOOK[k]) return;
+        if(_stableConf(d[k])===_stableConf(campos[k])) return;   // igual → no es diferencia
+        difs+='<div style="margin-top:8px;border-top:1px dashed #E2E8F2;padding-top:7px"><div style="font-size:11px;font-weight:800;color:var(--navy);text-transform:capitalize">'+escapeHTML(k)+'</div>'
+          +'<div style="font-size:11.5px;color:#065F46;margin-top:2px"><b>Tuyo (en espera):</b> '+_previewCampo(campos[k])+'</div>'
+          +'<div style="font-size:11.5px;color:#92400E;margin-top:2px"><b>En la nube'+(d.ultimoUsuario?(' (de '+escapeHTML(String(d.ultimoUsuario))+')'):'')+':</b> '+_previewCampo(d[k])+'</div></div>';
+      });
+    }
+    if(!d) difs='<div style="font-size:11.5px;color:#7C2D12;margin-top:6px">⚠️ No se pudo leer la nube ahora. Reintenta más tarde; no decidas a ciegas.</div>';
+    else if(!difs) difs='<div style="font-size:11.5px;color:var(--gray-500);margin-top:6px">La nube ya tiene lo mismo que tu cambio (solo difería la fecha/sello). Es seguro quedarte con la nube.</div>';
+    var _ca=escapeHTML(JSON.stringify(clave));
+    cards+='<div style="border:1px solid var(--gray-200);border-left:4px solid #B45309;border-radius:12px;padding:12px;margin-bottom:11px">'
+      +'<div style="font-weight:800;color:var(--navy);font-size:14px">'+escapeHTML(nombre)+'</div>'
+      +difs
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:11px">'
+      +'<button onclick="_resolverConflictoNube('+_ca+')" style="font-size:12.5px;font-weight:800;border:none;border-radius:9px;padding:9px 14px;cursor:pointer;font-family:inherit;background:#2E7D52;color:#fff">✓ Quedarme con la nube (descartar lo mío)</button>'
+      +(d?('<button onclick="_resolverConflictoMio('+_ca+')" style="font-size:12.5px;font-weight:800;border:none;border-radius:9px;padding:9px 14px;cursor:pointer;font-family:inherit;background:#EEF1F6;color:var(--navy)">↑ Subir lo mío (reemplaza la nube)</button>'):'')
+      +'</div></div>';
+  }
+  box.innerHTML=head+cards;
+}
+function _quitarConflictoPorClave(clave){
+  var f=[]; try{ f=JSON.parse(localStorage.getItem('COLA_SYNC_HIST_DOC_FALLIDOS')||'[]'); if(!Array.isArray(f)) f=[]; }catch(_){ f=[]; }
+  var quitado=null, quedan=[];
+  for(var i=0;i<f.length;i++){ if(quitado===null && _esConflictoHistDoc(f[i]&&(f[i].error||f[i].ultimoError)) && _claveConflicto(f[i])===clave){ quitado=f[i]; } else quedan.push(f[i]); }
+  try{ localStorage.setItem('COLA_SYNC_HIST_DOC_FALLIDOS', JSON.stringify(quedan)); }catch(_){}
+  return quitado;
+}
+function _resolverConflictoNube(clave){
+  var it=_conflictosHistDoc().filter(function(x){ return _claveConflicto(x)===clave; })[0];
+  var nombre=it?(_nombrePacPorId(it.pid)||'este expediente'):'este expediente';
+  if(!window.confirm('Vas a DESCARTAR tu cambio en espera de "'+nombre+'".\n\nSe queda la versión que YA está en la nube (la más nueva). Esto NO borra nada de la nube.\n\n¿Seguro?')) return;
+  _quitarConflictoPorClave(clave);
+  try{ actualizarIndicadorSync(); }catch(_){}
+  try{ showToast('Listo — te quedaste con la versión de la nube','success'); }catch(_){}
+  var box=document.querySelector('[data-resolverconf] > div'); if(box) _pintarResolverConflictos(box);
+}
+async function _resolverConflictoMio(clave){
+  var it=_conflictosHistDoc().filter(function(x){ return _claveConflicto(x)===clave; })[0];
+  if(!it){ try{ showToast('Ese conflicto ya no está','info'); }catch(_){} return; }
+  var nombre=_nombrePacPorId(it.pid)||'este expediente';
+  if(!window.confirm('Vas a SUBIR tu versión de "'+nombre+'" y REEMPLAZAR lo que hay ahora en la nube.\n\nSolo hazlo si TU cambio es el bueno (el otro equipo verá el tuyo). ¿Seguro?')) return;
+  if(!_quitarConflictoPorClave(clave)){ try{ showToast('Ese conflicto ya no está','info'); }catch(_){} return; }
+  try{
+    var q=JSON.parse(localStorage.getItem('COLA_SYNC_HIST_DOC')||'[]'); if(!Array.isArray(q)) q=[];
+    var nuevo={ pid:it.pid, campos:it.campos, ts:Date.now(), intentos:0 };   // ts fresco → supera el guard de recencia → se escribe
+    if(it.tipo) nuevo.tipo=it.tipo;
+    q.push(nuevo); localStorage.setItem('COLA_SYNC_HIST_DOC', JSON.stringify(q));
+  }catch(_){}
+  try{ showToast('Subiendo tu versión…','info'); }catch(_){}
+  try{ if(typeof drenarColaHistDoc==='function') await drenarColaHistDoc(); }catch(_){}
+  try{ actualizarIndicadorSync(); }catch(_){}
+  var box=document.querySelector('[data-resolverconf] > div'); if(box) _pintarResolverConflictos(box);
 }
 
 // ── SELF-HEAL de FALLIDOS de NOTAS e "inasistencias" (mismo "N sin sincronizar" clavado, pero para las
@@ -5309,8 +5446,13 @@ async function _mostrarSaludSyncEquipo(){
       var vv=_esVieja(v), st=_esStale(v);
       // Sin respaldo = lo MÁS grave (expediente que puede perderse del todo) → rojo fuerte. Versión vieja
       // también va rojo (equipo SIN candados), aunque sus colas estén vacías → no es "al día" de verdad.
-      var color= sr>0?'#7C2D12':((tf>0||vv)?'#B91C1C':(tp>0?'#B45309':(st?'#4B5563':'#2E7D52')));
-      var estado= sr>0?('🆘 '+sr+' SIN RESPALDO'+((tf+tp)>0?(' · +'+(tf+tp)+' sin subir'):'')) : (tf>0?('🔴 '+tf+' rendida'+(tf!==1?'s':'')+(tp>0?(' · '+tp+' pend.'):'')) : (tp>0?('🟠 '+tp+' pendiente'+(tp!==1?'s':'')):(vv?'🔴 versión vieja':(st?'⚫ no reporta':'🟢 al día'))));
+      // ¿Todos los fallidos de este equipo son CONFLICTOS de recencia? (dato a salvo en la nube, anti-pisado)
+      // → NO pintar rojo "rendida": pintar ámbar "por revisar" y dirigir al resolvedor ⚖️ (caso Camila/Ximena).
+      var _muF=(Array.isArray(v.muestras)?v.muestras:[]), _confN=0, _otherFail=0;
+      _muF.forEach(function(m){ if(m&&/fallid/i.test(String(m.q||''))){ if(_esConflictoHistDoc(m.e)) _confN++; else _otherFail++; } });
+      var _soloConf = tf>0 && sr===0 && _otherFail===0 && _confN>0 && !vv;
+      var color= sr>0?'#7C2D12':(_soloConf?'#B45309':((tf>0||vv)?'#B91C1C':(tp>0?'#B45309':(st?'#4B5563':'#2E7D52'))));
+      var estado= sr>0?('🆘 '+sr+' SIN RESPALDO'+((tf+tp)>0?(' · +'+(tf+tp)+' sin subir'):'')) : (_soloConf?('⚠️ '+tf+' por revisar'+(tp>0?(' · '+tp+' pend.'):'')) : (tf>0?('🔴 '+tf+' rendida'+(tf!==1?'s':'')+(tp>0?(' · '+tp+' pend.'):'')) : (tp>0?('🟠 '+tp+' pendiente'+(tp!==1?'s':'')):(vv?'🔴 versión vieja':(st?'⚫ no reporta':'🟢 al día')))));
       var badges=(vv?'<span style="background:#B91C1C;color:#fff;border-radius:6px;padding:1px 6px;font-size:9.5px;font-weight:800;margin-left:6px">⚠️ VERSIÓN VIEJA</span>':'')+(st?'<span style="background:#4B5563;color:#fff;border-radius:6px;padding:1px 6px;font-size:9.5px;font-weight:800;margin-left:6px">⚫ NO REPORTA</span>':'');
       var mu=(Array.isArray(v.muestras)?v.muestras:[]);
       var srMu=(Array.isArray(v.sinRespaldoMuestras)?v.sinRespaldoMuestras:[]);
@@ -5323,7 +5465,7 @@ async function _mostrarSaludSyncEquipo(){
         +listaSR
         +lista
         +avisoVieja
-        +((tp+tf)>0?'<div style="font-size:11px;color:var(--gray-500);margin-top:7px">→ Que esta persona abra <b>🔍 Revisión de este dispositivo</b> → <b>🔧 Reconectar y subir</b>.</div>':'')
+        +((tp+tf)>0?('<div style="font-size:11px;color:var(--gray-500);margin-top:7px">→ Que esta persona abra <b>🔍 Revisión de este dispositivo</b> → '+(_soloConf?'<b>⚖️ Revisar conflictos</b> (no se perdió nada; decide quedarse con la nube o subir lo suyo)':'<b>🔧 Reconectar y subir</b>')+'.</div>'):'')
         +'</div>';
     }).join('');
     box.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><div style="font-size:16px;font-weight:800;color:var(--navy)">🛰️ Salud de sincronización del equipo</div><button onclick="var o=this.closest(\'[data-saludsync]\');if(o)o.remove()" style="background:none;border:none;font-size:22px;color:var(--gray-400);cursor:pointer">×</button></div>'
@@ -5397,16 +5539,23 @@ async function _refrescarAlertaSaludEquipos(forzar){
     var _verStr=function(v){ return String((v&&v.versionApp)||'').replace('sinergia-shell-',''); };
     var refVer=''; try{ if(_reVer.test(String(window.APP_VERSION||''))) refVer=String(window.APP_VERSION); }catch(_){}
     devs.forEach(function(v){ var s=_verStr(v); if(_reVer.test(s) && s>refVer) refVer=s; });
-    var nVieja=0, nSR=0, nFall=0, _ahoraA=Date.now(), _ACT=14*24*60*60*1000;
+    var nVieja=0, nSR=0, nFall=0, nConf=0, _ahoraA=Date.now(), _ACT=14*24*60*60*1000;
     devs.forEach(function(v){
       // solo equipos ACTIVOS (reportaron en los últimos 14 días): uno reemplazado/abandonado no alarma.
       if((_ahoraA-_saludTsMs(v.updatedAt))>_ACT) return;
       if(_saludEsVieja(_verStr(v), refVer)) nVieja++;   // vieja = +7 días atrás (no por 1 día)
       if((v.sinRespaldo||0)>0) nSR++;
-      if((v.totalFall||0)>0) nFall++;
+      if((v.totalFall||0)>0){
+        // ¿Todos los fallidos de este equipo son CONFLICTOS de recencia? (dato a salvo en la nube, anti-pisado)
+        // → NO cuenta como "rendida" roja; cuenta en nConf (⚖️ por revisar). Mismo criterio que el tablero.
+        var _mu=(Array.isArray(v.muestras)?v.muestras:[]), _cN=0, _oF=0;
+        _mu.forEach(function(m){ if(m&&/fallid/i.test(String(m.q||''))){ if(_esConflictoHistDoc(m.e)) _cN++; else _oF++; } });
+        if((v.sinRespaldo||0)===0 && _oF===0 && _cN>0) nConf++;   // conflicto-solo → por revisar (no rendida)
+        else nFall++;                                             // fallo real (o no confirmable) → rendida
+      }
     });
     var prev=_saludAlertaCache?JSON.stringify(_saludAlertaCache):'';
-    _saludAlertaCache={ nVieja:nVieja, nSR:nSR, nFall:nFall, total:devs.length };
+    _saludAlertaCache={ nVieja:nVieja, nSR:nSR, nFall:nFall, nConf:nConf, total:devs.length };
     // Si cambió el conteo y estamos en Agenda, repintar para que el banner aparezca/desaparezca (1 sola vez:
     // el re-render re-llama throttled → retorna sin cambiar caché → no hay recursión).
     if(prev!==JSON.stringify(_saludAlertaCache)){
@@ -5466,22 +5615,42 @@ function actualizarIndicadorSync(){
   const sinNet = !navigator.onLine;
   const n = _totalPendientesSync();
   const nf = _totalFallidosSync();   // [GRUPO-A #5] fallidos permanentes: el ✅ ya no los ignora
+  // [(A) CONFLICTO ≠ "SIN SINCRONIZAR"] Un conflicto de recencia NO es pérdida: o es un FANTASMA que la nube
+  // YA tiene (el self-heal lo barre solo) o necesita TU decisión (⚖️). Se separa del aviso rojo "sin
+  // sincronizar" para que el equipo deje de ver el susto por algo que se resuelve solo (caso Camila/Dafne).
+  const nConf = (typeof _conflictosHistDoc==='function') ? _conflictosHistDoc().length : 0;
+  const nfReal = Math.max(0, nf - nConf);
   if(n===0 && nf===0 && !sinNet){
     el.className = 'sync-indicator ok';
     el.textContent = '✅ Todo sincronizado';
     el.style.display = 'block';
+    el.onclick=null; el.style.cursor='';
     try{ var _av=document.getElementById('aviso-sesion-exp'); if(_av) _av.remove(); }catch(_){}   // sesión recuperada + cola vacía → quitar el aviso de reconexión
     try{ clearTimeout(window._avisoSesionTimer); }catch(_){}
     clearTimeout(window._syncHideTimer);
     window._syncHideTimer = setTimeout(()=>{ if(_totalPendientesSync()===0 && _totalFallidosSync()===0 && navigator.onLine) el.style.display='none'; }, 4000);
     return;
   }
-  // [GRUPO-A #5] Sin pendientes vivos pero con FALLIDOS: avisar en vez de afirmar "todo bien".
-  // Visible TAMBIÉN offline (los fallidos no dependen de la red) y apunta al panel real: la lupa 🔎
-  // de la barra superior ("Revisión de este dispositivo"), que ya lista y reencola fallidos.
-  if(n===0 && nf>0){
+  // Solo CONFLICTOS de recencia (sin pendientes vivos ni fallos REALES): aviso CALMADO (ámbar) que abre el
+  // resolvedor ⚖️ al tocar, NO el rojo "sin sincronizar — toca 🔎". Además dispara el barrido de fantasmas
+  // (throttle 8s; el self-heal tiene su propio guard de reentrada) para que un conflicto que la nube YA tiene
+  // se limpie SOLO en segundos en vez de esperar al latido. Nada se perdió nunca.
+  if(n===0 && nfReal===0 && nConf>0){
+    if(!sinNet){ try{ var _nw=Date.now(); if(_nw-(window._sweepConfUltimo||0)>8000){ window._sweepConfUltimo=_nw; if(typeof _autoSanarFallidosHistDoc==='function') _autoSanarFallidosHistDoc(); } }catch(_){} }
     el.className = 'sync-indicator pend';
-    el.textContent = (sinNet?'📴 ':'⚠️ ')+nf+' cambio'+(nf!==1?'s':'')+' sin sincronizar — toca 🔎 arriba';
+    el.textContent = '⚖️ '+nConf+' por revisar (nada se perdió) — toca aquí';
+    el.style.display = 'block';
+    el.style.cursor = 'pointer';
+    el.onclick = function(){ try{ _abrirResolverConflictos(); }catch(_){} };
+    return;
+  }
+  el.onclick=null; el.style.cursor='';
+  // [GRUPO-A #5] Sin pendientes vivos pero con FALLIDOS REALES (permiso/permanente, NO conflicto): avisar en
+  // vez de afirmar "todo bien". Visible TAMBIÉN offline (los fallidos no dependen de la red) y apunta al panel
+  // real: la lupa 🔎 de la barra superior ("Revisión de este dispositivo"), que ya lista y reencola fallidos.
+  if(n===0 && nfReal>0){
+    el.className = 'sync-indicator pend';
+    el.textContent = (sinNet?'📴 ':'⚠️ ')+nfReal+' cambio'+(nfReal!==1?'s':'')+' sin sincronizar — toca 🔎 arriba';
     el.style.display = 'block';
     return;
   }
@@ -7773,6 +7942,7 @@ window.addEventListener('focus', function(){ _fstResumeHook('focus'); });
 // en cuanto el usuario termina (guarda / deja de escribir) o al tocar "Actualizar ahora". SIN
 // bloqueo por versión: nunca dejar la clínica sin poder trabajar.
 let _swUpdatePendiente = false;
+let _swPendienteDesde = 0;   // [ESCALACIÓN 2026-12-28] ms desde que se confirmó la versión nueva pendiente
 let _swRecargando = false;
 // [FIX-AUTOUPDATE p5] Discriminador primera-instalación vs actualización por ESTADO de caches,
 // no por navigator.serviceWorker.controller (que en iOS PWA standalone puede ser null tras
@@ -7960,9 +8130,11 @@ try{ setInterval(function(){ if(document.visibilityState==='hidden') return; try
 function _flushBorradoresActivos(){
   try{
     var scr=(document.querySelector('.screen.active')||{}).id||'';
-    if(scr==='screen-soap'){ if(typeof guardarBorradorSoap==='function') guardarBorradorSoap(); }
-    else if(scr==='screen-nuevo'){ if(typeof guardarBorradorNuevo==='function') guardarBorradorNuevo(); }
-    else if(scr==='screen-editar-valoracion'){ if(typeof guardarBorradorValoracion==='function') guardarBorradorValoracion(); }
+    // [ANTI-PÉRDIDA 2026-12-28] Además del volcado LOCAL, forzar el respaldo al SERVIDOR AHORA (sin esperar
+    // el debounce) → el último estado llega a la nube aunque iOS mate la página de golpe (keepalive).
+    if(scr==='screen-soap'){ if(typeof guardarBorradorSoap==='function') guardarBorradorSoap(); try{ _borradorNotaEnviarAhora(); }catch(_){} }
+    else if(scr==='screen-nuevo'){ if(typeof guardarBorradorNuevo==='function') guardarBorradorNuevo(); try{ _borradorAltaConstruirYEnviar(); }catch(_){} }
+    else if(scr==='screen-editar-valoracion'){ if(typeof guardarBorradorValoracion==='function') guardarBorradorValoracion(); try{ _borradorNotaEnviarAhora(); }catch(_){} }
     else if(scr==='screen-nuevo-ejercicio'){ if(typeof guardarBorradorEjercicio==='function') guardarBorradorEjercicio(); }
     else if(scr==='screen-consent'){ if(typeof guardarBorradorConsent==='function') guardarBorradorConsent(); }
   }catch(_){}
@@ -7974,6 +8146,67 @@ try{
   window.addEventListener('pagehide', _flushBorradoresActivos);
   window.addEventListener('freeze', _flushBorradoresActivos); // Page Lifecycle API (Chromium)
 }catch(_fl){}
+
+// [ANTI-PÉRDIDA 2026-12-28 · investigación web] 2 refuerzos de RAÍZ contra el desalojo de almacenamiento de iOS:
+// (1) PEDIR ALMACENAMIENTO PERSISTENTE — navigator.storage.persist() le dice al navegador que NO borre el
+//     almacenamiento del sitio bajo presión de cuota. En PWA instalada (iOS 17+) se concede SIN prompt; NO
+//     invocarlo es una causa COMÚN de desalojo. Se re-pide hasta que lo concede (el heurístico mejora con el
+//     uso). Offline-safe; no bloquea nada. Fuente: WebKit storage policy + prácticas PWA.
+// (2) AVISAR INSTALAR LA PWA — las apps del INICIO (home screen) están EXENTAS del borrado a 7 días de iOS;
+//     una PESTAÑA de Safari NO (pierde datos tras ~7 días sin abrirla). Si corren en pestaña (iOS), avisar.
+function _pedirAlmacenamientoPersistente(){
+  try{
+    if(window._storagePersistente) return;
+    if(!navigator.storage || !navigator.storage.persist) return;
+    Promise.resolve(navigator.storage.persisted ? navigator.storage.persisted() : false).then(function(ya){
+      if(ya){ window._storagePersistente=true; return; }
+      return navigator.storage.persist().then(function(ok){ if(ok) window._storagePersistente=true; });
+    }).catch(function(){});
+  }catch(_){}
+}
+function _appInstaladaPWA(){
+  try{ return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone===true; }catch(_){ return false; }
+}
+function _esDispositivoIOS(){
+  try{ var ua=navigator.userAgent||''; return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints||0)>1); }catch(_){ return false; }
+}
+function _esAndroid(){
+  try{ return /Android/.test(navigator.userAgent||''); }catch(_){ return false; }
+}
+// [ANTI-PÉRDIDA 2026-12-28e] Aviso de instalar EN TODAS las plataformas móviles cuando corre en PESTAÑA (no instalada):
+//  · iOS en Safari → riesgo REAL (iOS borra el almacenamiento a los ~7 días) → banner ROJO urgente.
+//  · Android en Chrome → riesgo MENOR (Android no borra por tiempo, solo bajo presión de disco; persist() ya se pidió)
+//    → banner ÁMBAR, recomienda instalar sin afirmar un borrado a 7 días (que en Android NO existe).
+//  · Escritorio → cuota enorme, sin timer, + respaldo al servidor → sin banner (no molestar una pestaña de compu).
+// En TODAS, el respaldo al servidor (_flushBorradoresActivos) + persist() ya protegen; instalar es el blindaje extra.
+function _avisarInstalarPWA(){
+  try{
+    if(_appInstaladaPWA()) return;                               // ya instalada en el inicio → sin riesgo
+    var ios=_esDispositivoIOS(), android=_esAndroid();
+    if(!ios && !android) return;                                 // escritorio → sin banner
+    if(document.getElementById('aviso-instalar-pwa')) return;
+    try{ if(sessionStorage.getItem('sinergia_aviso_pwa_cerrado')==='1') return; }catch(_){}
+    var b=document.createElement('div');
+    b.id='aviso-instalar-pwa';
+    var bg, msg;
+    if(ios){
+      bg='#7a1f1f';
+      msg='⚠️ <b>Abre Sinergia desde el ícono del inicio</b>, no en Safari. En pestaña de Safari, iOS puede <b>borrar tus datos a los 7 días</b>. Toca <b>Compartir ⬆️ → “Agregar a inicio”</b> y abre siempre desde ese ícono.';
+    } else {
+      bg='#8a5a12';
+      msg='📲 <b>Instala Sinergia en tu pantalla de inicio</b> para mayor seguridad de tus datos. En Chrome: menú <b>⋮ → “Instalar app” / “Agregar a pantalla principal”</b>, y ábrela siempre desde ese ícono.';
+    }
+    b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99990;background:'+bg+';color:#fff;border-radius:12px;padding:12px 40px 12px 14px;font-size:13px;line-height:1.5;box-shadow:0 6px 22px rgba(0,0,0,.35)';
+    b.innerHTML=msg
+      +'<span onclick="try{sessionStorage.setItem(\'sinergia_aviso_pwa_cerrado\',\'1\')}catch(_){}; var e=document.getElementById(\'aviso-instalar-pwa\'); if(e) e.remove();" style="position:absolute;top:8px;right:10px;font-weight:800;font-size:18px;cursor:pointer">✕</span>';
+    document.body.appendChild(b);
+  }catch(_){}
+}
+try{
+  _pedirAlmacenamientoPersistente();
+  window.addEventListener('load', function(){ setTimeout(_pedirAlmacenamientoPersistente, 1500); setTimeout(_avisarInstalarPWA, 2500); });
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') _pedirAlmacenamientoPersistente(); });
+}catch(_pp){}
 
 // Recarga ROBUSTA y CONSCIENTE DE LA RED para aplicar una versión nueva.
 // Problema real: en datos móviles (ruteo AT&T/IPv6 degradado) la petición a GitHub Pages se CUELGA;
@@ -8102,14 +8335,21 @@ function mostrarBannerActualizacion(){
 
 // Aplica la actualización pendiente: recarga si es seguro (y online); si no, asegura el banner.
 function aplicarActualizacionSiSegura(){
-  if(_swRecargando || !_swUpdatePendiente) return;
+  if(_swRecargando || !_swUpdatePendiente){ _swPendienteDesde = 0; return; }
   if(!navigator.onLine){ mostrarBannerActualizacion(); return; } // offline no traería la nueva versión
+  if(!_swPendienteDesde) _swPendienteDesde = Date.now();   // [ESCALACIÓN] desde cuándo lleva la versión nueva sin aplicarse
   // Path AUTOMÁTICO: además de esSeguroRecargar(), exige que NO haya nada en las colas de sync. Las
   // colas son durables (localStorage sobrevive a la recarga), así que esto NO es por pérdida de dato
   // —el flag en-vuelo ya cubre eso— sino por prudencia: si algo aún no cruzó, se espera al drenado.
   // El botón "Actualizar ahora" (abajo) NO aplica este extra: el usuario puede forzar (colas durables).
   var _colasVacias = (typeof _totalPendientesSync!=='function') || (_totalPendientesSync()===0);
-  if(esSeguroRecargar() && _colasVacias && (_pantallaDePasoParaAutoReload() || _inactivoParaAutoUpdate())){
+  // [ESCALACIÓN 2026-12-28] Un PENDIENTE genuino que NUNCA drena (sesión muerta, red caída de fondo) dejaba
+  // al equipo clavado en versión vieja PARA SIEMPRE (solo banner, que hay que tocar). Tras ~8 min con la
+  // versión nueva confirmada y sin aplicarse, se recarga IGUAL: las colas son DURABLES (sobreviven la recarga
+  // y re-drenan después — el botón manual "Actualizar ahora" ya lo hace así). Las guardas de DATOS y de
+  // PANTALLA no cambian (esSeguroRecargar + paso/inactivo) → jamás a mitad de nota ni de navegación activa.
+  var _pendMucho = _swPendienteDesde && (Date.now() - _swPendienteDesde >= 480000);   // 8 min
+  if(esSeguroRecargar() && (_colasVacias || _pendMucho) && (_pantallaDePasoParaAutoReload() || _inactivoParaAutoUpdate())){
     // [FIX-AUTOUPDATE p3] la recarga automática pasa por el freno anti-bucle (misma firma → banner).
     // [FIX-AUTOUPDATE p1] las guardas clínicas de arriba quedan EXACTAMENTE iguales: jamás se llega
     // aquí con nota a medio escribir, operación en vuelo, foco en textarea o colas con pendientes.
@@ -8399,17 +8639,21 @@ function renderAgenda(){
     if(typeof esSupervisorUI==='function' && esSupervisorUI()){
       try{ if(typeof _refrescarAlertaSaludEquipos==='function') _refrescarAlertaSaludEquipos(); }catch(_){}
       var _sa=window._saludAlertaCache;
-      if(_sa && ((_sa.nVieja||0)+(_sa.nSR||0)+(_sa.nFall||0))>0){
+      var _saConf=(_sa&&_sa.nConf)||0;
+      if(_sa && ((_sa.nVieja||0)+(_sa.nSR||0)+(_sa.nFall||0)+_saConf)>0){
         var _saP=[];
         if(_sa.nSR>0) _saP.push('🆘 '+_sa.nSR+' sin respaldo');
         if(_sa.nFall>0) _saP.push('🔴 '+_sa.nFall+' con datos sin subir');
+        if(_saConf>0) _saP.push('⚖️ '+_saConf+' por revisar (nada se perdió)');
         if(_sa.nVieja>0) _saP.push('🔴 '+_sa.nVieja+' en versión vieja');
+        // Rojo SOLO para lo grave (sin respaldo / rendido real). Conflicto-solo y versión vieja = ámbar.
         var _saGrave=((_sa.nSR||0)+(_sa.nFall||0))>0;
         var _saBg=_saGrave?'linear-gradient(135deg,#FDECEC,#FBD9D9)':'linear-gradient(135deg,#FFF4E5,#FFE8CC)';
         var _saBd=_saGrave?'#E99':'#F5C77E', _saCol=_saGrave?'#B02020':'#8A5A00';
+        var _saTit=_saGrave?'Salud de equipos: hay que revisar':'Salud de equipos: por revisar';
         html+='<div onclick="try{_mostrarSaludSyncEquipo();}catch(_){}" style="margin-bottom:12px;padding:14px 16px;border-radius:16px;background:'+_saBg+';border:1.5px solid '+_saBd+';cursor:pointer;display:flex;align-items:center;gap:13px;box-shadow:0 2px 10px rgba(120,80,20,.12)">'
           +'<div style="font-size:28px;line-height:1">🛰️</div>'
-          +'<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:800;color:'+_saCol+';letter-spacing:-.01em">Salud de equipos: hay que revisar</div>'
+          +'<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:800;color:'+_saCol+';letter-spacing:-.01em">'+_saTit+'</div>'
           +'<div style="font-size:12.5px;color:'+_saCol+';margin-top:1px;font-weight:600">'+_saP.join(' · ')+' — toca para ver el tablero →</div></div>'
           +'<svg width="18" height="18" fill="none" stroke="'+_saCol+'" stroke-width="2.5" viewBox="0 0 24 24" style="flex-shrink:0"><polyline points="9 18 15 12 9 6"/></svg></div>';
       } else if(_sa && (_sa.total||0)>0){
@@ -12095,6 +12339,7 @@ function _detHTMLAcciones(hayHallazgos){
   var html = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">'
     +'<button id="det-forzar-update" onclick="_detForzarUpdate()" style="font-size:13px;font-weight:800;border:none;border-radius:10px;padding:9px 16px;cursor:pointer;font-family:inherit;background:var(--navy);color:#fff">🔄 Forzar actualización</button>'
     +'<button id="det-reconectar" onclick="_detReconectarYSubir()" style="font-size:13px;font-weight:800;border:none;border-radius:10px;padding:9px 16px;cursor:pointer;font-family:inherit;background:#B45309;color:#fff">🔧 Reconectar y subir</button>'
+    +((function(){ try{ var _nc=(typeof _conflictosHistDoc==='function')?_conflictosHistDoc().length:0; return _nc>0?('<button id="det-resolver-conf" onclick="_abrirResolverConflictos()" style="font-size:13px;font-weight:800;border:none;border-radius:10px;padding:9px 16px;cursor:pointer;font-family:inherit;background:#B45309;color:#fff">⚖️ Revisar conflictos ('+_nc+')</button>'):''; }catch(e){ return ''; } })())
     +'<button id="det-diag-escritura" onclick="_diagnosticoEscritura()" style="font-size:13px;font-weight:800;border:none;border-radius:10px;padding:9px 16px;cursor:pointer;font-family:inherit;background:#EEF1F6;color:var(--navy)">🩺 Diagnóstico de escritura</button>'
     +'<button id="det-rescatar" onclick="_detRescatar()" style="font-size:13px;font-weight:800;border:none;border-radius:10px;padding:9px 16px;cursor:pointer;font-family:inherit;background:'+(hayHallazgos?'#B91C1C':'#EEF1F6')+';color:'+(hayHallazgos?'#fff':'var(--gray-500)')+'">☁️ Rescatar (subir lo pendiente)</button>'
     +((function(){ try{ var _a=JSON.parse(localStorage.getItem('COLA_SYNC_HIST_FALLIDOS')||'[]'); return Array.isArray(_a)&&_a.some(function(it){ return it && it.tipo==='nueva'; }); }catch(e){ return false; } })()?('<button id="det-limpia-hist" onclick="_detLimpiarHistFallidos()" style="font-size:13px;font-weight:800;border:none;border-radius:10px;padding:9px 16px;cursor:pointer;font-family:inherit;background:#EEF1F6;color:var(--gray-500)">🔁 Verificar histórico en nube</button>'):'')
@@ -12643,7 +12888,15 @@ async function _detReconectarYSubir(){
     set('🔧 Reconectar y subir', false);
     try{ actualizarIndicadorSync(); }catch(_e){}
     if(totalRest===0){ try{ if(typeof showToastCritico_==='function') showToastCritico_('✅ ¡Todo subido! 0 pendientes. Ya puedes cerrar esto.'); else showToast('✅ Todo subido — 0 pendientes','success'); }catch(_){} }
-    else { try{ if(typeof showToastCritico_==='function') showToastCritico_('Subieron algunas. Faltan '+totalRest+(motivo?(' · motivo: '+motivo.slice(0,110)):'')+' — mándale esta captura a soporte'); else showToast('Faltan '+totalRest+(motivo?(' · '+motivo.slice(0,90)):''),'warning'); }catch(_){} }
+    else {
+      // Si lo ÚNICO que queda son CONFLICTOS de recencia (dato a salvo en la nube), NO asustar con "mándale a
+      // soporte": dirigir al resolvedor ⚖️. Solo si hay un fallo REAL (no conflicto) se usa el aviso de soporte.
+      var _nConf=0; try{ _nConf=_conflictosHistDoc().length; }catch(_){}
+      if(_nConf>0 && (totalRest - _nConf) <= 0){
+        try{ if(typeof showToastCritico_==='function') showToastCritico_('⚠️ '+_nConf+' expediente(s) por revisar — otro equipo los guardó después. No se perdió nada. Abre 🔎 → ⚖️ Revisar conflictos para decidir.'); else showToast(_nConf+' por revisar — abre ⚖️ Revisar conflictos','warning'); }catch(_){}
+      } else {
+        try{ if(typeof showToastCritico_==='function') showToastCritico_('Subieron algunas. Faltan '+totalRest+(motivo?(' · motivo: '+motivo.slice(0,110)):'')+' — mándale esta captura a soporte'); else showToast('Faltan '+totalRest+(motivo?(' · '+motivo.slice(0,90)):''),'warning'); }catch(_){} }
+    }
   }catch(e){ set('🔧 Reconectar y subir', false); try{ showToast('Error: '+((e&&e.message)||''),'error'); }catch(_){} }
 }
 // Refresco con señal: siempre da feedback al tocar (aunque la lista no cambie) y recalcula candidatos.
@@ -24860,6 +25113,7 @@ function _vcapBodyPrb(S){ if(S.estado!=='real'){ return S.estado==='noeval'?_vca
   var z=_vcapSecZona('prb'), cat=_vcapCat(z);
   var html=_vcapZonaBar('prb')+_vcapAddedList('prb');
   var b=S.build;
+  html+='<button type="button" class="vcap-chip" data-sin-exp="'+((b&&b.name!=='Otra')?'actual':'all')+'" style="margin:2px 0 10px;background:#EEF2FA;border:1px solid #C9A84C;color:#1B3A6B;font-weight:700">📖 '+((b&&b.name!=='Otra')?'Cómo se realiza esta prueba':'Consultar cómo se realizan las pruebas')+'</button>';
   if(b){ var motLbl=b.res==='No realizada'?'Motivo (por qué no se realizó)':'Respuesta observada (opcional)';
     html+='<div class="vcap-builder"><button type="button" class="vcap-chip" style="margin-bottom:6px" onclick="_vcapBack(\'prb\')">‹ Volver</button>'+
       '<div class="vcap-bn">🧪 '+(b.name==='Otra'?'Otra prueba':_vcapHt(b.name))+'<span class="vcap-breg">'+_vcapHt(_vcapZS(b.zona))+'</span></div>'+
@@ -26149,6 +26403,9 @@ function renderNuevoPaciente(){
       window._forzarDermaAlEditar=false; window._focoMSKAlEditar=false;
     } else {
       cargarBorradorNuevoSiExiste();
+      // [MASTER-SENIOR 2026-12-28] Si el equipo trae versión vieja, avisar ANTES con pasos claros (banner).
+      // best-effort, offline-safe: _altaVersionVieja() devuelve false si no puede confirmar → no molesta.
+      try{ _altaVersionVieja().then(function(_vj){ if(_vj){ try{ _altaUpdBanner(); }catch(_){} } }).catch(function(){}); }catch(_){}
       // ALTA DERMATOFUNCIONAL: abre el apartado 🧴 activado, oculta la exploración MSK y avisa el modo.
       // (Solo en CREAR, no en edición. El paciente queda marcado como dermato al guardar con el toggle ON.)
       if(window._nuevoModoDerma){
@@ -26671,6 +26928,54 @@ function _altaFaltaBanner(falta){
   }catch(_){}
 }
 function _altaFaltaBannerClear(){ try{ var b=document.getElementById('alta-falta-banner'); if(b) b.remove(); }catch(_){} }
+// [MASTER-SENIOR 2026-12-28] Banner NO destructivo cuando se recupera un borrador: el borrador YA se
+// restauró solo (nada que perder); aquí solo se avisa y se ofrece "Empezar de cero" como acción aparte.
+function _altaBorradorBanner(fecha){
+  try{
+    var cont=document.getElementById('content-nuevo'); if(!cont) return;
+    var b=document.getElementById('alta-borrador-banner'); if(b) b.remove();
+    var html='<div id="alta-borrador-banner" style="background:#EEF3FB;border:1px solid #cfe0f3;border-left:4px solid #1B3A6B;border-radius:11px;padding:11px 13px;margin:0 0 10px">'
+      +'<div style="font-weight:750;color:#14305c;font-size:14px">📝 Recuperamos tu borrador</div>'
+      +'<div style="font-size:12.5px;color:#39506e;line-height:1.5;margin-top:3px">Seguías llenando este expediente'+(fecha?(' (última edición: '+escapeHTML(String(fecha))+')'):'')+'. Continúa donde te quedaste — <b>no se perdió nada.</b></div>'
+      +'<button type="button" onclick="_altaBorradorEmpezarDeCero()" style="margin-top:8px;background:#fff;border:1px solid #c6d2e2;color:#44566f;font-weight:650;font-size:12.5px;padding:7px 12px;border-radius:9px;cursor:pointer">🗑 Empezar de cero (paciente nuevo en blanco)</button>'
+      +'</div>';
+    cont.insertAdjacentHTML('afterbegin', html);
+  }catch(_){}
+}
+function _altaBorradorBannerClear(){ try{ var b=document.getElementById('alta-borrador-banner'); if(b) b.remove(); }catch(_){} }
+function _altaBorradorEmpezarDeCero(){
+  try{
+    if(!confirm('¿Seguro que quieres BORRAR lo que llevabas en este borrador y empezar un paciente NUEVO en blanco?\n\nEsto no se puede deshacer.')) return;
+    try{ descartarBorradorNuevo(); }catch(_){}
+    window._nuevoEditPid=null; window._nuevoModoDerma=false; window._medCondVals={};
+    try{ _altaBorradorBannerClear(); }catch(_){}
+    try{ renderNuevoPaciente(); }catch(_){}   // re-render en blanco (ya no hay borrador → queda limpio)
+  }catch(_){}
+}
+// [MASTER-SENIOR 2026-12-28] Banner proactivo: si el equipo trae una versión VIEJA, avisa ANTES (con pasos
+// claros) que primero hay que actualizar. Reusa _altaVersionVieja() + la recarga segura que ya existen.
+function _altaUpdBanner(){
+  try{
+    var cont=document.getElementById('content-nuevo'); if(!cont) return;
+    if(document.getElementById('alta-upd-banner')) return;
+    var html='<div id="alta-upd-banner" style="background:#FFF4DE;border:2px solid #E6A93B;border-radius:13px;padding:13px 14px;margin:0 0 11px">'
+      +'<div style="display:flex;gap:8px;align-items:flex-start"><div style="font-size:19px">🔄</div><div style="font-size:15px;font-weight:800;color:#7a4e00;line-height:1.25">Primero actualiza la app en este equipo</div></div>'
+      +'<div style="font-size:12.8px;color:#5c4718;line-height:1.5;margin:8px 0 10px">Tu borrador quedó guardado — <b>no se pierde nada.</b> Esta tableta tiene una versión vieja; sigue estos pasos:</div>'
+      +'<ol style="margin:0 0 11px 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:12.6px;color:#4a3a14;line-height:1.45">'
+      +'<li><b style="color:#1B3A6B">1.</b> Toca <b>Actualizar ahora</b>. La app se recarga sola (unos segundos).</li>'
+      +'<li><b style="color:#1B3A6B">2.</b> Al volver, entra otra vez a <b>Nuevo paciente</b>: tu borrador aparece solo.</li>'
+      +'<li><b style="color:#1B3A6B">3.</b> Complétalo y toca <b>Crear expediente</b>.</li>'
+      +'</ol>'
+      +'<button type="button" onclick="_altaUpdAhora()" style="display:block;width:100%;text-align:center;background:#1B3A6B;color:#fff;font-weight:800;font-size:15px;padding:12px;border-radius:11px;border:none;border-bottom:3px solid #C9A84C;cursor:pointer">🔄 Actualizar ahora</button>'
+      +'<div style="font-size:11.5px;color:#8a6a24;text-align:center;margin-top:8px">¿No cambia después de actualizar? Cierra la app por completo y vuelve a abrirla.</div>'
+      +'</div>';
+    cont.insertAdjacentHTML('afterbegin', html);
+  }catch(_){}
+}
+function _altaUpdAhora(){
+  try{ if(typeof guardarBorradorNuevo==='function') guardarBorradorNuevo(); }catch(_){}   // asegura el borrador antes de recargar
+  try{ if(typeof _recargarConShellLimpio==='function') _recargarConShellLimpio(true); else location.reload(); }catch(_){ try{ location.reload(); }catch(__){} }
+}
 async function guardarNuevoPaciente(){
   // [ESTUDIO-ALTA-NO-SE-PIERDE] No crear el expediente mientras un estudio sigue subiendo: si no,
   // window._altaEstudios todavía no lo contiene y el alta se guardaría sin él (carrera de tiempos).
@@ -26792,7 +27097,7 @@ async function guardarNuevoPaciente(){
   // valor del campo (queda aceptado:false si no se marca). REACTIVAR cuando el aviso esté aprobado:
   // restaurar el bloque `if(!aceptaDatos){ showToast(...); return; }` que vivía aquí.
   const aceptaDatos = !!document.getElementById('n-consent-datos')?.checked;
-  limpiarDirty(); try{ _altaFaltaBannerClear(); }catch(_){} // pasó todas las validaciones: el expediente se creará
+  limpiarDirty(); try{ _altaFaltaBannerClear(); _altaBorradorBannerClear(); var _ub=document.getElementById('alta-upd-banner'); if(_ub)_ub.remove(); }catch(_){} // pasó todas las validaciones: el expediente se creará
   // M3: Detección de duplicados por nombre (no aplica al editar)
   if(!window._nuevoEditPid){
     const similares=buscarPacientesSimilares(nombre);
@@ -28576,11 +28881,15 @@ async function cargarBorradorNuevoSiExiste(){
     // Si el bueno vino de IDB (localStorage vacío/evictado), re-sembrar localStorage para el flush síncrono.
     if(draft===dIDB){ try{ localStorage.setItem(DRAFT_NUEVO, JSON.stringify(draft)); }catch(_){} }
     var fecha=new Date(draft.updatedAt||Date.now()).toLocaleString('es-MX');
-    if(confirm('Hay un borrador de nuevo paciente sin guardar.\n\nÚltima edición: '+fecha+'\n\n¿Deseas recuperarlo?')){
-      aplicarBorradorNuevo(draft.data); if(typeof updateSegSummary==='function')updateSegSummary(); showToast('Borrador recuperado','success');
-    } else {
-      if(confirm('¿Deseas descartar este borrador?')){ try{localStorage.removeItem(DRAFT_NUEVO);}catch(_){} try{ if(typeof idbSet==='function') idbSet('__draft__'+DRAFT_NUEVO, ''); }catch(_){} showToast('Borrador descartado','warning'); }
-    }
+    // [MASTER-SENIOR 2026-12-28] AUTO-RECUPERAR: el borrador SIEMPRE se restaura, sin depender de que el
+    // fisio adivine el botón de un confirm. ANTES un "Cancelar → ¿descartar? Aceptar" por error BORRABA sus
+    // datos (los fisios no sabían que había que tocar "Aceptar" para recuperar → se perdía el expediente).
+    // Ahora: se restaura solo + banner informativo; DESCARTAR es una acción aparte, deliberada y clara
+    // ("Empezar de cero"). Imposible perder el borrador por tocar mal un botón.
+    aplicarBorradorNuevo(draft.data);
+    if(typeof updateSegSummary==='function')updateSegSummary();
+    try{ _altaBorradorBanner(fecha); }catch(_){}
+    try{ showToast('📝 Recuperamos tu borrador','success'); }catch(_){}
   }catch(e){ console.warn('cargar borrador nuevo:',e); }
 }
 
@@ -36046,6 +36355,55 @@ function _qaSide(sec){var h=window._HC||{};return _vcapSecZona(sec)===h.zona?({i
 function _qaPrbDup(name,line){var cur=_vcapGet('prb'),n=_qaNorm(name);if(!n||!_qaNorm(cur).includes(n))return true;if((_VCAP_EST.prb||[]).some(function(x){return _qaNorm(x.texto)===_qaNorm(line)})){showToast('La prueba ya está registrada con esos datos','warning');return false;}return confirm('Ya hay texto sobre '+name+'. ¿Es un registro distinto (lado, resultado o procedencia)? Si es el mismo, cancela para evitar duplicarlo.');}
 (function(){function refresh(){if(!document.getElementById('qa-preview'))return;try{actualizarProgresoLlenado_();_qaPreview(false);updateSegSummary();}catch(e){console.warn('QA refresh',e.message);}}
 ['input','change','click'].forEach(function(ev){document.addEventListener(ev,function(e){if(e.target.closest&&e.target.closest('#content-nuevo'))setTimeout(refresh,0);},true);});
+})();
+</script>
+<script>
+/* === Lector de EXPLORACIÓN CLÍNICA (educativo, AISLAMIENTO REAL) ===
+   Abre la ficha en un <dialog> + <iframe sandbox="allow-scripts"> (SIN allow-same-origin → ORIGEN NULO).
+   El visor NO puede leer NADA del padre (ni DOM, ni _VCAP/_VCAP_EST, ni _vcapPrbAdd, ni Firebase, ni
+   storage, ni expediente): el aislamiento es estructural (sandbox), no solo por convención. El catálogo
+   (fuente única exploracion_clinica.json) y la consulta viajan SOLO por postMessage. Consultar una ficha
+   JAMÁS escribe, registra, diagnostica ni modifica la valoración. Al cerrar devuelve el foco. */
+(function(){
+  var _catP=null; // catálogo cargado UNA sola vez (fuente única)
+  function getCat(){ if(!_catP)_catP=fetch('./exploracion_clinica.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();}).catch(function(err){_catP=null;throw err;}); return _catP; }
+  document.addEventListener('click',function(e){
+    var t=(e.target&&e.target.closest)?e.target.closest('[data-sin-exp]'):null; if(!t)return;
+    e.preventDefault();
+    var qobj=null;
+    if(t.getAttribute('data-sin-exp')==='actual'){
+      try{ var b=(window._VCAP&&_VCAP.prb)?_VCAP.prb.build:null;
+        if(b&&b.name&&b.name!=='Otra'){ qobj={z:b.zona||'',g:b.categoria||'prueba',n:b.name}; }
+      }catch(_){}
+    }
+    var dlg=document.createElement('dialog');
+    dlg.setAttribute('aria-label','Exploración clínica');
+    dlg.style.cssText='padding:0;border:0;border-radius:16px;width:min(96vw,1080px);height:92dvh;max-width:96vw;max-height:92dvh;background:#fff;overflow:hidden';
+    var bar=document.createElement('div'); bar.style.cssText='display:flex;justify-content:flex-end;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;background:#112F66';
+    var x=document.createElement('button'); x.type='button'; x.textContent='Cerrar guía';
+    x.style.cssText='background:#C9A84C;color:#112F66;border:0;border-radius:10px;padding:9px 16px;font:700 15px system-ui;cursor:pointer';
+    var fr=document.createElement('iframe'); fr.title='Exploración clínica';
+    // ORIGEN NULO (sin allow-same-origin) → el visor no accede al DOM/_VCAP/Firebase/storage/expediente del padre.
+    // allow-popups + allow-popups-to-escape-sandbox: SOLO para que los enlaces de fuentes (target=_blank,
+    // rel=noopener) abran en una pestaña externa normal; NO dan acceso a la app principal (eso requeriría
+    // allow-same-origin, que NO se concede).
+    fr.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
+    fr.style.cssText='display:block;width:100%;height:calc(100% - 46px);border:0';
+    var sent=false;
+    function sendData(){ if(sent)return; sent=true;
+      getCat().then(function(cat){ try{ fr.contentWindow.postMessage({t:'sin-exp-data',catalog:cat,q:qobj},'*'); }catch(_){} })
+              .catch(function(err){ sent=false; try{ fr.contentWindow.postMessage({t:'sin-exp-data',error:(err&&err.message)||'red'},'*'); }catch(_){} }); }
+    var onMsg=function(ev){ if(ev.source!==fr.contentWindow)return; var m=ev.data;
+      if(m==='sin-exp-close'||(m&&m.t==='sin-exp-close')){ dlg.close(); return; }
+      if(m&&m.t==='sin-exp-ready'){ sendData(); } };
+    window.addEventListener('message',onMsg);
+    fr.addEventListener('load',function(){ setTimeout(sendData,80); }); // respaldo si el ping 'ready' se perdió
+    x.onclick=function(){dlg.close();};
+    dlg.onclose=function(){ window.removeEventListener('message',onMsg); dlg.remove(); try{t.focus({preventScroll:true});}catch(_){} };
+    bar.appendChild(x); dlg.appendChild(bar); dlg.appendChild(fr); document.body.appendChild(dlg);
+    fr.src='./exploracion.html?emb=1&po='+encodeURIComponent(location.origin); // po = origen esperado del padre (validación postMessage); la consulta va por postMessage, no en la URL
+    dlg.showModal(); x.focus();
+  });
 })();
 </script>
 <script src="medidor-biomecanico.js"></script>
