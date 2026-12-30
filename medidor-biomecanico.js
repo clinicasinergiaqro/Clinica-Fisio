@@ -6312,7 +6312,10 @@
       if(a&&b&&a.num!=null&&b.num!=null&&Number.isFinite(a.num)&&Number.isFinite(b.num)&&v.txt!=='No comparable')yes.push(it);else no.push(it);});
     function etq(it){return String((it.a&&it.a.etq)||(it.b&&it.b.etq)||it.k).replace(/\bIzq\b/g,/Rodilla|Cadera|Muñeca/.test((it.a&&it.a.etq)||(it.b&&it.b.etq)||'')?'izquierda':'izquierdo').replace(/\bDer\b/g,/Rodilla|Cadera|Muñeca/.test((it.a&&it.a.etq)||(it.b&&it.b.etq)||'')?'derecha':'derecho');}
     function tipo(a){return a&&a.comparabilidad&&a.comparabilidad.tipoRom||'';}
-    function display(a){return a&&a.disp!=null?String(a.disp):'—';}
+    // F3#8: el NÚMERO GRANDE del comparativo muestra solo el grado (sin el matiz entre paréntesis, que
+    // desbordaba/empalmaba a 27px); el matiz ("posición mostrada; tope sin confirmar", revisión pendiente,
+    // etc.) sigue visible debajo vía conf()/el estado de comparabilidad. Mismo criterio que _rptGradoCorto.
+    function display(a){return a&&a.disp!=null?String(a.disp).replace(/\s*\([^)]*\)/g,'').trim():'—';}
     function conf(reg,s){
       if(!reg)return 'Sin medición';
       var matches=((s&&s.medidas)||[]).filter(function(m){return m&&
