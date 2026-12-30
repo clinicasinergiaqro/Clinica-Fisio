@@ -6727,35 +6727,34 @@
   }
   // Serializa SOLO los datos clínicos que el reporte imprime (sobre-capturar es seguro: a lo más regenera;
   // sub-capturar es el bug). Lee lo que exista en cada tipo de sesión (gonio/sentadilla/marcha/rom).
+  // REV08.2: JSON canónico (no concatenaciones ambiguas, no redondear grados).
+  // Solo proyección de datos impresos y metadatos de asociación. No guardar la proyección,
+  // ni incluir datos binarios ni reportePdf (el propio puntero nunca invalida su huella).
   function _reporteFirma(s,p){
     try{
       if(!s) return '';
-      var parts=[];
-      parts.push('tipo:'+String(s.tipo||''));
-      parts.push('fecha:'+String(s.fecha||''));
-      parts.push('nombre:'+String((p&&p.name)||''));
-      parts.push('obs:'+String(s.observaciones||''));
-      parts.push('hall:'+((s.hallazgos||[]).join('|')));
-      parts.push('sinImg:'+(s.sinImagenAutorizada?'1':'0'));
-      parts.push('vid:'+String((s.video&&s.video.url)||'')+'|'+String(s.videoEstado||'')+'|'+((s.video&&s.video.reusado)?'r':''));
-      var med=(s.medidas||[]).map(function(m){
-        if(!m) return '';
-        var tr=m.traza||{};
-        var g=(m.grado!=null)?Math.round(Number(m.grado)*10)/10:(m.media!=null?Math.round(Number(m.media)*100)/100:(m.valor!=null?m.valor:''));
-        return [m.key||m.movimiento||'', m.lado||'', g, m.media!=null?m.media:'', m.extremo!=null?m.extremo:'', m.extremoRango!=null?m.extremoRango:'',
-                m.unidad||'', (m.confiable===false?'0':(m.confiable===true?'1':'')), m.estadoAnatomico||m.estado||'', m.revision||'', m.grupo||'', m.mov||'',
-                tr.fuente||'', tr.tipoRom||'', tr.plano||'', (tr.planoConfirmado===false?'pf0':(tr.planoConfirmado===true?'pf1':'')), tr.cuadro||'', tr.revision||''].join('|');
+      var fields=['id','tipo','fecha','horaCreacion','terapeuta','plano','fuente','duracionSeg',
+        'observaciones','hallazgos','sinImagenAutorizada','medidas','articulaciones','calidad',
+        'calibracion','porRep','vistas','trayectorias','videoEstado'];
+      var data={ version:'rev08.2', paciente:{id:p&&p.id,name:p&&p.name,age:p&&p.age,sexo:p&&p.sexo} };
+      fields.forEach(function(k){if(s[k]!==undefined)data[k]=s[k];});
+      data.imagenes=(s.imagenes||[]).map(function(im){
+        if(!im)return null;
+        var o={}; ['key','etq','url','urlOrig','estado','estadoOrig','estadoAnot','grado','sourceId','frameId','tSeg'].forEach(function(k){if(im[k]!==undefined)o[k]=im[k];});return o;
       });
-      parts.push('med:'+med.join(';'));
-      var img=(s.imagenes||[]).map(function(im){ if(!im) return '';
-        return [im.etq||'', im.url||'', im.urlOrig||'', im.estado||'', im.estadoOrig||'', im.estadoAnot||'', (im.grado!=null?Math.round(Number(im.grado)):'')].join('|'); });
-      parts.push('img:'+img.join(';'));
-      var fts=(s.fuentes||[]).map(function(f){ if(!f) return '';
-        return [f.tipo||'', f.nombre||'', f.estado||'', f.url||''].join('|'); });
-      parts.push('fuentes:'+fts.join(';'));
-      if(s.tipo==='goniometria') parts.push('design:rev08-master43');
-      return _bioHashStr(parts.join('\n'));
-    }catch(e){ return ''; }
+      data.fuentes=(s.fuentes||[]).map(function(f){
+        return f?{tipo:f.tipo,nombre:f.nombre,estado:f.estado,url:f.url,sourceId:f.sourceId}:null;
+      });
+      data.video=s.video?{url:s.video.url,reusado:s.video.reusado}:null;
+      if(s.tipo==='goniometria')data.diseno='rev08-master43';
+      var serial=JSON.stringify(data,function(k,v){
+        if(v&&typeof v==='object'&&!Array.isArray(v)){
+          var o=Object.create(null);Object.keys(v).sort().forEach(function(key){o[key]=v[key];});return o;
+        }
+        return v;
+      });
+      return 'r82:'+_bioHashStr(serial);
+    }catch(e){return '';}
   }
   // Vigente = hay url + firma sellada que COINCIDE con la firma del contenido actual. Sin firma (reportes
   // viejos / REV07) o firma distinta ⇒ NO vigente ⇒ se regenera. Gonio exige además el diseño rev08 (un PDF
@@ -6791,14 +6790,15 @@
     var jsG=(window.jspdf&&window.jspdf.jsPDF)||window.jsPDF;
     if(!s||!jsG){toast('Resumen PDF no disponible','warning');return;}
     toast('Generando resumen…','');
-    try{var imgs=await _gonioImgsParaPdf(s);
+    try{var firmaInicio=_reporteFirma(s,p), imgs=await _gonioImgsParaPdf(s);
+      if(!firmaInicio || firmaInicio!==_reporteFirma(s,p)){toast('Los datos cambiaron. Vuelve a generar el resumen.','warning');return;}
       if(currentPatient!==p || (p.biomecanica||[]).find(function(q){return q===s&&!q.eliminado;})!==s){toast('El expediente cambió. Vuelve a generar el resumen.','warning');return;}
       BIO_construirPDF_gonio(s,p,jsG,imgs,{resumen:true}).save('goniometria_resumen_'+Date.now()+'.pdf');}
     catch(e){toast('No se pudo exportar el resumen PDF','error');}
   }
   async function BIO_pdf(sid){
     var p=(typeof currentPatient!=='undefined')?currentPatient:null; if(!p) return;
-    var s=(p.biomecanica||[]).find(function(x){return x.id===sid;}); if(!s) return;
+    var s=(p.biomecanica||[]).find(function(x){return x&&!x.eliminado&&x.id===sid;}); if(!s) return;
     if(s.tipo==='sentadilla'){
       if(_reportePdfVigente(s,p)){ window.open(s.reportePdf.url,'_blank'); return; }
       var jsC=(window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
@@ -6830,23 +6830,29 @@
       if(!jsG){ toast('jsPDF no disponible','error'); return; }
       toast('Generando PDF…','');
       try{
-        var imgsPdf=[]; try{ imgsPdf=await _gonioImgsParaPdf(s); }catch(_ip){ imgsPdf=[]; }   // V3 P2: página de registro visual
-        if(currentPatient!==p || (p.biomecanica||[]).find(function(q){return q===s&&!q.eliminado;})!==s){toast('El expediente cambió. Vuelve a generar el PDF.','warning');return;}
+        var firmaInicio=_reporteFirma(s,p), uidInicio=_bioUid(), imgsPdf=[]; try{ imgsPdf=await _gonioImgsParaPdf(s); }catch(_ip){ imgsPdf=[]; }   // V3 P2: página de registro visual
+        if(currentPatient!==p || (p.biomecanica||[]).find(function(q){return q===s&&!q.eliminado;})!==s || uidInicio!==_bioUid()){toast('El expediente cambió. Vuelve a generar el PDF.','warning');return;}
+        if(!firmaInicio || firmaInicio!==_reporteFirma(s,p)){toast('Los datos cambiaron durante la recuperación de evidencia. Vuelve a generar el PDF.','warning');return;}
         var pg=BIO_construirPDF_gonio(s, p, jsG, imgsPdf), blg=pg.output('blob'), tg=Date.now(), _firmaGen=_reporteFirma(s,p);
         if(typeof fbStorage!=='undefined' && fbStorage){
           var sfg='goniometria_'+String(p.name||'paciente').replace(/[^\w]/g,'_')+'_'+tg+'.pdf', ptg='clinica/sinergia/'+p.id+'/biomecanica/'+tg+'_'+sfg, rfg=fbStorage.ref(ptg);
           await rfg.put(new File([blg],sfg,{type:'application/pdf'}),{contentType:'application/pdf'});
           var ug=await rfg.getDownloadURL();
-          var _ctxG=(currentPatient===p) && ((p.biomecanica||[]).find(function(q){return q===s&&!q.eliminado;})===s);   // REV08.1: identidad tras subida+URL
+          if(uidInicio!==_bioUid() || (p.biomecanica||[]).find(function(q){return q===s&&!q.eliminado;})!==s){toast('Cambió la sesión o el usuario; no se vinculó el PDF.','warning');return;}
+          var _ctxG=(currentPatient===p);
           s.reportePdf=_reportePdfRef(s,p,ug,ptg,{diseno:'rev08-master43'},_firmaGen);
           if(typeof saveDB==='function'){ try{ await saveDB('pts',[p]); }catch(e){} }
-          if(_ctxG && currentPatient===p){ if(typeof renderExpediente==='function') renderExpediente('biomecanica'); if(!s.eliminado) window.open(ug,'_blank'); toast('✅ PDF generado','success'); }
+          if(_ctxG && currentPatient===p && uidInicio===_bioUid() && (p.biomecanica||[]).find(function(q){return q===s&&!q.eliminado;})===s){
+            if(typeof renderExpediente==='function') renderExpediente('biomecanica');
+            if(_reportePdfVigente(s,p) && s.reportePdf.url===ug){window.open(ug,'_blank');toast('✅ PDF generado','success');}
+            else toast('Los datos cambiaron mientras se generaba el PDF. Vuelve a generarlo; no se abrió la versión anterior.','warning');
+          }
           else { toast('PDF generado y guardado; el expediente cambió — ábrelo desde la ficha.','warning'); }
         } else { pg.save('goniometria_'+tg+'.pdf'); }
       }catch(e){ console.error('[BIO] PDF goniometría',e); toast('❌ No se pudo generar el PDF: '+(e.message||''),'error'); }
       return;
     }
-    if(s.reportePdf && s.reportePdf.url){ window.open(s.reportePdf.url,'_blank'); return; }
+    if(_reportePdfVigente(s,p)){ window.open(s.reportePdf.url,'_blank'); return; }
     var jsPDFCtor=(window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
     if(!jsPDFCtor){ toast('jsPDF no disponible','error'); return; }
     toast('Generando PDF…','');
