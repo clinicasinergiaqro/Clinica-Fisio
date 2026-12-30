@@ -16,15 +16,20 @@ const defs={
  'elbow-extension':['Eje longitudinal del húmero','Centro articular del codo','Eje longitudinal del antebrazo'],
  'elbow-hyperextension':['Eje longitudinal del húmero','Centro articular del codo','Eje longitudinal del antebrazo'],
  'wrist-flexion':['Eje central del antebrazo (cúbito en vista lateral)','Centro articular de la muñeca','Eje metacarpiano elegido'],
- 'wrist-extension':['Eje central del antebrazo (cúbito en vista lateral)','Centro articular de la muñeca','Eje metacarpiano elegido']
+ 'wrist-extension':['Eje central del antebrazo (cúbito en vista lateral)','Centro articular de la muñeca','Eje metacarpiano elegido'],
+ // REV-F2: rodilla manual (fotos parciales de miembro inferior; Pose no detecta el cuerpo → el fisio coloca los ejes).
+ 'knee-flexion':['Eje longitudinal del muslo (hacia la cadera)','Centro articular de la rodilla','Eje longitudinal de la pierna (hacia el tobillo)'],
+ 'knee-extension':['Eje longitudinal del muslo (hacia la cadera)','Centro articular de la rodilla','Eje longitudinal de la pierna (hacia el tobillo)'],
+ 'knee-hyperextension':['Eje longitudinal del muslo (hacia la cadera)','Centro articular de la rodilla','Eje longitudinal de la pierna (hacia el tobillo)']
 };
 const isWrist=()=>S.movement.startsWith('wrist');
+const isKnee=()=>S.movement.startsWith('knee');
 function protocols(){ const sel=$('protocol'),p=S.protocol;
  if(isWrist()){sel.innerHTML='<option value="proxy-3mcp-manual">Muñeca · proxy 3.er metacarpiano</option><option value="lateral-5mcp-manual">Muñeca · aproximación lateral 5.º MCP</option>';S.protocol=p.startsWith('2d')?'proxy-3mcp-manual':p;}
- else{sel.innerHTML='<option value="2d-ejes-manuales">Codo · ejes manuales de imagen</option>';S.protocol='2d-ejes-manuales';}
+ else{sel.innerHTML='<option value="2d-ejes-manuales">'+(isKnee()?'Rodilla · ejes manuales de imagen':'Codo · ejes manuales de imagen')+'</option>';S.protocol='2d-ejes-manuales';}
  sel.value=S.protocol;
  defs[S.movement].forEach((s,i)=>$('name'+keys[i]).textContent=s);
- $('directionWrap').hidden=S.movement!=='elbow-hyperextension';
+ $('directionWrap').hidden=!(S.movement==='elbow-hyperextension'||S.movement==='knee-hyperextension');
 }
 const filename=(s)=>String(s).replace(/[^a-z0-9_-]+/gi,'_').slice(0,65);
 function download(filename,blob){const link=document.createElement('a'),url=URL.createObjectURL(blob);link.href=url;link.download=filename;document.body.appendChild(link);link.click();setTimeout(()=>{URL.revokeObjectURL(url);link.remove();},1200);}

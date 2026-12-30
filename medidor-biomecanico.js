@@ -6909,7 +6909,10 @@
   var V4_MOTORES_NUEVOS=['sinergia-fotogonio-4.1.0'];
   var V4_MOTORES_LEGADO=['sinergia-fotogonio-4.0.0'];
   var _V4_MOV={ 'elbow-flexion':'cod_flex', 'elbow-extension':'cod_ext', 'elbow-hyperextension':'cod_hext',
-                'wrist-flexion':'mun_flex', 'wrist-extension':'mun_ext' };
+                'wrist-flexion':'mun_flex', 'wrist-extension':'mun_ext',
+                // REV-F2: rodilla MANUAL (puntos colocados por el fisio) → claves rod_* ya existentes en GONIO_CAT.
+                // Habilita medir fotos parciales de miembro inferior donde Pose no detecta el cuerpo.
+                'knee-flexion':'rod_flex', 'knee-extension':'rod_ext', 'knee-hyperextension':'rod_hext' };
   function _v4CargarWidget(){
     return new Promise(function(res,rej){
       if(window.SinergiaV4Bridge){ res(); return; }
@@ -7057,7 +7060,7 @@
     if(!rec.selection.protocol || typeof rec.selection.protocol!=='string')return {ok:false,reason:'PROTOCOLO_AUSENTE'};
     var protocolos=esMuneca?['proxy-3mcp-manual','lateral-5mcp-manual']:['2d-ejes-manuales'];
     if(protocolos.indexOf(rec.selection.protocol)<0)return {ok:false,reason:'PROTOCOLO_INCOMPATIBLE'};
-    if(rec.selection.movement==='elbow-hyperextension' && rec.evidence.directionConfirmed!==true)
+    if((rec.selection.movement==='elbow-hyperextension'||rec.selection.movement==='knee-hyperextension') && rec.evidence.directionConfirmed!==true)
       return {ok:false,reason:'HIPEREXTENSION_NO_CONFIRMADA'};
     return {ok:true,angulo:calculated};
   }

@@ -35,13 +35,13 @@
    if(!(W>0 && H>0)) return {...r,ok:false,reason:'INVALID_IMAGE',quality:'unmeasurable',warnings:['INVALID_IMAGE']};
    const w=[];
    if(Object.values(r.vertices).some(p=>p.x<0||p.x>W||p.y<0||p.y>H)) w.push('POINT_OUT_OF_IMAGE');
-   const k=opts.movement?.startsWith('wrist')?'wrist':'elbow';
+   const k=opts.movement?.startsWith('wrist')?'wrist':opts.movement?.startsWith('knee')?'knee':'elbow';
    if(r.proximalLen<0.075*Math.min(W,H)) w.push('PROXIMAL_AXIS_SHORT');
-   if(r.distalLen<((k==='wrist')?0.045:0.065)*Math.min(W,H)) w.push('DISTAL_AXIS_SHORT');
+   if(r.distalLen<((k==='wrist')?0.045:0.065)*Math.min(W,H)) w.push('DISTAL_AXIS_SHORT');  // rodilla usa el umbral de segmento largo (como codo)
    if(opts.auto && !opts.manualReviewed) w.push('AUTOMATIC_NOT_ANATOMICAL_CERTIFICATION');
    if(!opts.maxConfirmed) w.push('POSITION_ONLY_MAX_NOT_CONFIRMED');
    if(opts.planeConfirmed===false) w.push('OUT_OF_PLANE');
-   if(opts.movement==='elbow-hyperextension' && !opts.directionConfirmed) w.push('HYPEREXTENSION_DIRECTION_UNCONFIRMED');
+   if((opts.movement==='elbow-hyperextension'||opts.movement==='knee-hyperextension') && !opts.directionConfirmed) w.push('HYPEREXTENSION_DIRECTION_UNCONFIRMED');
    return {...r, quality:w.length?'review':'manual-reviewed', warnings:w};
  }
  function interpret(raw,movement, directionConfirmed){
@@ -51,6 +51,11 @@
    if(movement==='elbow-hyperextension') return directionConfirmed ? {name:'Hiperextensión de codo',degrees:raw.angle} : null;
    if(movement==='wrist-flexion') return {name:'Flexión de muñeca',degrees:raw.angle};
    if(movement==='wrist-extension') return {name:'Extensión de muñeca',degrees:raw.angle};
+   // REV-F2: rodilla manual (cadera-rodilla-tobillo). Habilita medir fotos parciales de miembro inferior
+   // cuando Pose no detecta el cuerpo; el fisio coloca A/B/C a mano. Misma geometría, sin certificar anatomía.
+   if(movement==='knee-flexion') return {name:'Flexión de rodilla',degrees:raw.angle};
+   if(movement==='knee-extension') return {name:'Déficit de extensión de rodilla',degrees:raw.angle};
+   if(movement==='knee-hyperextension') return directionConfirmed ? {name:'Hiperextensión de rodilla (genu recurvatum)',degrees:raw.angle} : null;
    return null;
  }
  // Las etiquetas y el arco proceden de esta MISMA geometría; nada se ajusta sólo para dibujar.
@@ -90,6 +95,15 @@
    const right=side==='derecho'||side==='der';const idx=right?{S:12,E:14,W:16}:{S:11,E:13,W:15};
    function toPx(q){if(!q)return null;if(q.px)return isPoint(q.px)?copyPoint(q.px):null;if(!isPoint(q))return null;return {x:q.x*frameW,y:q.y*frameH};}
    function pAt(i){const q=pose[i];if(!q||(q.visibility!=null&&q.visibility<.5))return null;return toPx(q);}
+   // REV-F2: rodilla (cadera-rodilla-tobillo). Propuesta cuando Pose ve el miembro inferior completo;
+   // en fotos PARCIALES (sólo pierna) Pose falla y el fisio mide a mano. Nunca certifica anatomía.
+   if(movement&&movement.startsWith('knee')){
+     if(!['knee-flexion','knee-extension','knee-hyperextension'].includes(movement))return {ok:false,reason:'UNSUPPORTED_MOVEMENT'};
+     const ki=right?{P:24,J:26,D:28}:{P:23,J:25,D:27};
+     const hip=pAt(ki.P),knee=pAt(ki.J),ankle=pAt(ki.D);
+     if(!hip||!knee||!ankle)return {ok:false,reason:'POSE_LANDMARK_MISSING'};
+     return {ok:true,method:'pose-proposal',points:{A:hip,B:knee,C:ankle},anatomyCertified:false,requiresManualReview:true};
+   }
    const shoulder=pAt(idx.S),elbow=pAt(idx.E),wrist=pAt(idx.W);
    if(!shoulder||!elbow||!wrist)return {ok:false,reason:'POSE_LANDMARK_MISSING'};
    if(movement?.startsWith('elbow'))return {ok:true,method:'pose-proposal',points:{A:shoulder,B:elbow,C:wrist},anatomyCertified:false,requiresManualReview:true};
