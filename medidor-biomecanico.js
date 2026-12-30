@@ -3275,6 +3275,10 @@
   // VE, no el rango máximo del paciente → no se compara contra cortes clínicos. Medidas viejas (sin el
   // campo) y tomas dinámicas ('pico-dinamico') conservan el comportamiento de siempre.
   function _gonioSinExtremo(m){ return !!(m && m.traza && m.traza.extremoRango==='sin confirmar'); }
+  // (REV-F2) SOLO para el número GRANDE de las tarjetas/insignias del PDF: el grado sin los paréntesis de
+  // matiz largos ("(posición mostrada; tope sin confirmar)", "(supera techo)", "(revisar)") que desbordan
+  // la tarjeta. El matiz NO se pierde: sigue en el chip de estado, la línea de Captura y las observaciones.
+  function _rptGradoCorto(m){ return _gonioFmtGrado(m).replace(/\s*\([^)]*\)/g,'').trim(); }
   function _gonioAlerta(m){
     if(!m || m.grado==null) return false;
     if(_gonioSuperaTecho(m)) return true;             // V3: por encima del techo fisiológico → alerta siempre
@@ -5853,7 +5857,7 @@
         y=need(y,rh+8);
         row.forEach(function(m,j){
           var x=M+j*(cw+gap);_rptBox(doc,x,y,cw,rh,RPT_CARD,RPT_LINE,11);
-          _rptText(doc,_gonioFmtGrado(m).replace(' (completa)',''),x+13,y+34,29,RPT_NAVY,true);
+          _rptText(doc,_rptGradoCorto(m),x+13,y+34,29,RPT_NAVY,true);
           var z=_rptWrap(doc,_rptRegion(m),x+13,y+53,cw-26,10,RPT_INK,true,12);
           z=_rptWrap(doc,m.mov+' · '+_rptTipoRom(m).replace(/^ROM /,'')+' · '+_rptFuente(m).toLowerCase(),x+13,z+2,cw-26,8.5,RPT_MUT,false,12);
           var st=_rptEstado(m);_rptChip(doc,x+13,Math.max(y+76,z-1),st.txt,st.kind,cw-26);
@@ -5865,11 +5869,11 @@
         y=need(y,275);y=section(y+11,'Evidencia principal');
         if(im){
           var pw=C*.552, ph=217.5, fx=M+pw+15,fw=W-M-fx;
-          if(photo(im,M,y,pw,ph,_gonioFmtGrado(hm).replace(' (completa)',''))){
+          if(photo(im,M,y,pw,ph,_rptGradoCorto(hm))){
             _rptBox(doc,fx,y,fw,ph,RPT_CARD,RPT_LINE,10);
             var z=_rptWrap(doc,_rptRegion(hm),fx+14,y+23,fw-28,13,RPT_NAVY,true,15);
             z=_rptWrap(doc,hm.mov+' '+_rptTipoRom(hm).replace(/^ROM /,''),fx+14,z+3,fw-28,10,RPT_MUT,false,13);
-            z+=25;_rptText(doc,_gonioFmtGrado(hm).replace(' (completa)',''),fx+14,z,32,RPT_NAVY,true);
+            z+=25;_rptText(doc,_rptGradoCorto(hm),fx+14,z,32,RPT_NAVY,true);
             var st=_rptEstado(hm);z+=13+_rptChip(doc,fx+14,z+13,st.txt,st.kind,fw-28);
             z+=18;_rptText(doc,'Tipo de captura',fx+14,z,8.1,RPT_MUT,true);
             z=_rptWrap(doc,_rptCaptura(hm),fx+14,z+16,fw-28,10.5,RPT_INK,true,12);
@@ -5897,7 +5901,7 @@
         var im=_rptImgDe(m,imgs,med);if(im)used.add(im);
         _rptBox(doc,M,y,C,67,RPT_CARD,RPT_LINE,10);
         _rptText(doc,_rptTipoRom(m).toUpperCase(),M+13,y+21,9,RPT_VERDE,true);
-        _rptText(doc,_gonioFmtGrado(m).replace(' (completa)',''),M+13,y+52,28,RPT_NAVY,true);
+        _rptText(doc,_rptGradoCorto(m),M+13,y+52,28,RPT_NAVY,true);
         _rptText(doc,'Captura',M+133,y+21,9,RPT_MUT,true);
         var z=_rptWrap(doc,_rptFuente(m)+' · '+_rptCaptura(m),M+133,y+38,C-305,10,RPT_INK,true,12);
         if(z+3<y+67)_rptText(doc,_rptPlano(m,s),M+133,z+2,9,RPT_MUT,false);
@@ -5905,7 +5909,7 @@
         y+=90;_rptText(doc,im?'Imagen anotada':'Evidencia visual',M,y,12,RPT_NAVY,true);y+=12;
         if(im){
           var ph=Math.min(C*.75,L-y-42);
-          if(photo(im,M,y,C,ph,_gonioFmtGrado(m).replace(' (completa)',''))){
+          if(photo(im,M,y,C,ph,_rptGradoCorto(m))){
             y+=ph+15;y=_rptWrap(doc,'Imagen anotada guardada · '+_rptPlano(m,s)+' · '+_rptFuente(m),M,y,C,8.2,RPT_MUT,false,11);
             var tr=m.traza||{};var det=[tr.frameId!=null?'Cuadro: '+tr.frameId:'',Number.isFinite(tr.tSeg)?'Tiempo: '+tr.tSeg+' s':'',tr.protocolo?'Protocolo: '+tr.protocolo:''].filter(Boolean).join(' · ');
             if(det)y=_rptWrap(doc,det,M,y+5,C,8.2,RPT_MUT,false,11);
