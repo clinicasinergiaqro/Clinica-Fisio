@@ -94,6 +94,12 @@ def main():
         if fecha_busca:
             hit=[s for s in soaps if str(s.get('fecha'))==fecha_busca]
             print(f"\n  >> {fecha_busca}: {'TIENE NOTA ('+str(len(hit))+')' if hit else 'SIN NOTA'}")
+            for i,s in enumerate(hit):
+                print(f"     nota#{i+1} autoria:")
+                for k in ("terapeuta","atendidoPor","registradoPor","creadoPor",
+                          "modificadoPor","fechaHoraISO","horaCreacion","horaModificacion",
+                          "updatedAt","createdAt","id","num","origen"):
+                    if k in s: print(f"        {k} = {s.get(k)}")
 
 if __name__=="__main__":
     main()
