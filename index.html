@@ -1849,7 +1849,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-30a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2026-12-31a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -30942,186 +30942,6 @@ function enviarEjerciciosWhatsAppClinica(url){
   window.open(wa, '_blank'); // URL externa de WhatsApp — window.open es correcto aquí
 }
 
-// ══════════════════════════════════════════════════════════════════════════════════════════════
-// SELECTOR DE DESTINATARIO para enviar ejercicios por WhatsApp (pedido de Carlos 2026-12-30)
-// Antes el botón "📲 Enviar por WhatsApp" abría WhatsApp al número FIJO de la clínica (reenvío a
-// mano). Ahora abre un SELECTOR: el número del EXPEDIENTE (por defecto) + los contactos GUARDADOS de
-// ese paciente (hijo/mamá/…) + un espacio para escribir uno nuevo que QUEDA GUARDADO para la próxima
-// (y opcionalmente como preferido). Al enviar abre WhatsApp DIRECTO al número elegido (1 toque, desde
-// cualquier equipo), con el mensaje + link ya listos. Sigue SIN API (wa.me). Los contactos viven en
-// consentimientoWhatsApp.contactos — sub-campo de un objeto YA permitido en Sheet y Firestore (pLimpio
-// L3468 + outCl L4107 + hidratación L6208) → CERO backend, CERO reglas (el camposHist:['consentimiento-
-// WhatsApp'] escribe solo ese objeto; la regla pacienteClinicoUpdateOK ya whitelistea la CLAVE, no la
-// subestructura). El número con el que se confirman las CITAS (p.telefono) NO se toca aquí: esto solo
-// elige a quién mandar los EJERCICIOS. Caso de uso: la mamá confirma citas, pero los ejercicios van al
-// número del hijo y queda guardado.
-var _waEnvioSt=null;
-function _waFmtTel(e164){
-  try{ var d=String(e164||'').replace(/^52/,''); if(d.length!==10) return String(e164||''); return d.slice(0,3)+' '+d.slice(3,6)+' '+d.slice(6); }catch(_){ return String(e164||''); }
-}
-function _waEscTxt(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-function _waEnsureContactos(p){
-  if(!p.consentimientoWhatsApp || typeof p.consentimientoWhatsApp!=='object'){
-    p.consentimientoWhatsApp={aceptado:false,fecha:null,hora:null,telefono:'',aceptaRecordatorios:false,aceptaEjercicios:false,observaciones:''};
-  }
-  if(!Array.isArray(p.consentimientoWhatsApp.contactos)) p.consentimientoWhatsApp.contactos=[];
-  return p.consentimientoWhatsApp.contactos;
-}
-// Lista de destinatarios posibles: SIEMPRE el del expediente primero, luego los guardados.
-function _waContactosLista(p){
-  var out=[];
-  var telExp=(p&&p.telefono)||'';
-  var nExp=_normalizarTelWA(telExp);
-  out.push({ id:'__exp__', esExpediente:true, label:'Paciente (expediente)', tel:telExp, e164:nExp.e164, valido:nExp.valido, preferido:false });
-  var cw=(p&&p.consentimientoWhatsApp)||{};
-  var cs=Array.isArray(cw.contactos)?cw.contactos:[];
-  cs.forEach(function(c){ if(!c||!c.tel) return; var n=_normalizarTelWA(c.tel);
-    out.push({ id:c.id, esExpediente:false, label:c.label||'Otro contacto', tel:c.tel, e164:n.e164, valido:n.valido, preferido:!!c.preferido }); });
-  return out;
-}
-// Destinatario por defecto: el contacto marcado "preferido"; si no, el del expediente (si es válido);
-// si el expediente no sirve, el primer contacto guardado válido.
-function _waDefaultId(p){
-  var cw=(p&&p.consentimientoWhatsApp)||{}, cs=Array.isArray(cw.contactos)?cw.contactos:[];
-  var pref=cs.find(function(c){return c&&c.preferido;});
-  if(pref) return pref.id;
-  if(_normalizarTelWA((p&&p.telefono)||'').valido) return '__exp__';
-  var cv=cs.find(function(c){ return c&&_normalizarTelWA(c.tel).valido; });
-  return cv?cv.id:'__exp__';
-}
-// Persiste los contactos (sub-campo de consentimientoWhatsApp) — cero backend/reglas. Honesto si falla.
-async function _waPersistir(p){
-  try{ var res=await saveDB('pts',[p],{camposHist:['consentimientoWhatsApp']});
-    if(!(res&&res.ok)) showToast('⚠️ El número se guardó en este equipo; se sincronizará al reconectar.','warning');
-    return !!(res&&res.ok);
-  }catch(_){ showToast('⚠️ El número se guardó en este equipo; se sincronizará al reconectar.','warning'); return false; }
-}
-// Resuelve el paciente del modal (guarda contra cambio de paciente a mitad del flujo async).
-function _waPac(){ var st=_waEnvioSt; return (st && typeof currentPatient!=='undefined' && currentPatient && currentPatient.id===st.pid) ? currentPatient : null; }
-
-async function _abrirSelectorEnvioEjercicios(){
-  var p=currentPatient; if(!p) return;
-  var ejs=Array.isArray(p.ejercicios)?p.ejercicios:[];
-  var ejsCasa=ejs.filter(function(e){ return e && !_ejEliminado(e) && (e.estado||'activo')==='activo' && e.paraCasa!==false && e.privado!==true; });
-  if(!ejsCasa.length){ showToast('No hay ejercicios marcados como "Tarea para casa". Marca al menos uno antes de enviar.','warning'); return; }
-  if(!p.ejerciciosToken){ p.ejerciciosToken=generateToken(); p.ejerciciosLinkActivo=true; }
-  if(p.ejerciciosLinkActivo===false){ showToast('El link está desactivado. Actívalo primero (🔓).','warning'); return; }
-  showToast('⏳ Preparando link…','');
-  // Sincroniza token+ejercicios ACTUALES y valida que el link resuelve (nunca roto ni viejo) — igual que el envío de siempre.
-  try{ await saveDB('pts',[p],{camposHist:['ejercicios','ejerciciosToken','ejerciciosLinkActivo']}); }catch(e){}
-  var v=await _validarLinkEjercicios(p.ejerciciosToken);
-  if(!v.ok && v.code===403){ showToast('El link está desactivado. Actívalo primero.','warning'); return; }
-  if(!v.ok && v.code===404){
-    try{ await saveDB('pts',[p],{camposHist:['ejercicios','ejerciciosToken','ejerciciosLinkActivo']}); }catch(e){}
-    v=await _validarLinkEjercicios(p.ejerciciosToken);
-    if(!v.ok && v.code===404){ showToast('⚠️ El link aún no sincroniza con la nube. Espera unos segundos y reintenta (revisa conexión).','warning'); return; }
-  }
-  var link=_rutinaLink(p.ejerciciosToken);
-  var nombre=(p.name||'').split(' ').slice(0,2).join(' ');
-  var msg='Hola '+nombre+', te compartimos el programa de ejercicios diseñado para ti por tu equipo de Clínica Sinergia. '
-    +'Te pedimos realizarlo respetando la dosificación indicada en cada ejercicio para obtener el mejor resultado. '
-    +'Recuerda que una molestia leve puede ser parte normal del proceso, como te explicamos en tu sesión; si sientes un dolor fuerte o que va en aumento, suspende el ejercicio y avísanos. '
-    +'Si te queda alguna duda, con gusto la aclaramos en tu próxima sesión. '
-    +'Tu rutina: '+link;
-  _waEnvioSt={ pid:p.id, msg:msg, sel:_waDefaultId(p) };
-  _waAbrirModal();
-}
-function _waAbrirModal(){
-  var ov=document.getElementById('wa-envio-ov'); if(ov) ov.remove();
-  ov=document.createElement('div'); ov.id='wa-envio-ov';
-  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px';
-  ov.onclick=function(e){ if(e.target===ov) _waCerrarEnvio(); };
-  var box=document.createElement('div'); box.id='wa-envio-box';
-  box.style.cssText='background:#fff;border-radius:16px;padding:18px;max-width:460px;width:100%;max-height:88vh;overflow:auto';
-  ov.appendChild(box); document.body.appendChild(ov);
-  _waRenderEnvio();
-}
-function _waCerrarEnvio(){ var ov=document.getElementById('wa-envio-ov'); if(ov) ov.remove(); }
-function _waRenderEnvio(){
-  var box=document.getElementById('wa-envio-box'); if(!box) return;
-  var st=_waEnvioSt, p=_waPac(); if(!p){ _waCerrarEnvio(); return; }
-  var lista=_waContactosLista(p);
-  var rows=lista.map(function(c){
-    var checked=(st.sel===c.id && c.valido)?' checked':'';
-    var pref=c.preferido?' <span style="color:#C9A84C" title="Preferido">★</span>':'';
-    var inval=c.valido?'':' <span style="color:#C0392B;font-size:11px">(sin número válido)</span>';
-    var acc='';
-    if(!c.esExpediente){
-      acc='<button type="button" onclick="_waPreferir(\''+c.id+'\')" title="Dejar como preferido" style="background:none;border:none;cursor:pointer;font-size:16px;padding:2px 4px">'+(c.preferido?'★':'☆')+'</button>'
-        +'<button type="button" onclick="_waBorrarContacto(\''+c.id+'\')" title="Borrar número guardado" style="background:none;border:none;cursor:pointer;font-size:14px;padding:2px 4px">🗑</button>';
-    }
-    return '<label style="display:flex;align-items:center;gap:9px;padding:9px 8px;border-bottom:1px solid #F0F1EE;cursor:pointer">'
-      +'<input type="radio" name="wa-dest" value="'+c.id+'"'+checked+(c.valido?'':' disabled')+' onchange="_waSelEnvio(\''+c.id+'\')" style="width:17px;height:17px;flex:none">'
-      +'<div style="flex:1;min-width:0"><div style="font-weight:700;color:#1B3A6B;font-size:13px">'+_waEscTxt(c.label)+pref+'</div>'
-      +'<div style="font-size:12px;color:#64748b">'+(c.valido?_waFmtTel(c.e164):(_waEscTxt(c.tel)||'sin número'))+inval+'</div></div>'
-      +'<div style="display:flex;gap:2px;flex:none">'+acc+'</div></label>';
-  }).join('');
-  box.innerHTML=
-    '<div style="font-size:16px;font-weight:800;color:#1B3A6B;margin-bottom:3px">📲 Enviar ejercicios por WhatsApp</div>'
-    +'<div style="font-size:12px;color:#64748b;margin-bottom:12px">Elige a qué número enviar. El del expediente viene por defecto; puedes guardar otros (hijo, mamá…) para la próxima. El número con el que confirmas las citas no se toca.</div>'
-    +'<div style="border:1px solid #E2E4E0;border-radius:10px;overflow:hidden;margin-bottom:12px">'+rows+'</div>'
-    +'<details style="margin-bottom:12px"><summary style="cursor:pointer;font-size:13px;font-weight:700;color:#1B3A6B;padding:4px 0">➕ Otro número</summary>'
-    +'<div style="padding:8px 2px;display:flex;flex-direction:column;gap:8px">'
-    +'<input id="wa-nuevo-label" placeholder="Etiqueta (Hijo, Mamá, Esposo…)" autocomplete="off" style="padding:9px;border:1px solid #E2E4E0;border-radius:8px;font-size:13px;font-family:inherit">'
-    +'<input id="wa-nuevo-tel" type="tel" inputmode="tel" placeholder="Número (10 dígitos)" autocomplete="off" style="padding:9px;border:1px solid #E2E4E0;border-radius:8px;font-size:13px;font-family:inherit">'
-    +'<label style="font-size:12px;color:#334155;display:flex;align-items:center;gap:7px"><input type="checkbox" id="wa-nuevo-pref" style="width:16px;height:16px"> Dejar este como preferido para la próxima</label>'
-    +'<button type="button" onclick="_waGuardarNuevo()" style="background:#1B3A6B;color:#fff;border:none;border-radius:9px;padding:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">💾 Guardar número</button>'
-    +'</div></details>'
-    +'<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">'
-    +'<button type="button" onclick="_waCopiarMsg()" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">📋 Copiar</button>'
-    +'<button type="button" onclick="_waCerrarEnvio()" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">Cerrar</button>'
-    +'<button type="button" onclick="_waEnviarSel()" style="background:#25D366;color:#fff;border:none;border-radius:10px;padding:10px 20px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit">📲 Enviar</button>'
-    +'</div>';
-}
-function _waSelEnvio(id){ if(_waEnvioSt) _waEnvioSt.sel=id; }
-function _waCopiarMsg(){ var st=_waEnvioSt; if(!st) return; _intentarCopiar(st.msg).then(function(ok){ if(ok) showToast('✅ Mensaje copiado','success'); else _modalCopiarTexto(st.msg); }); }
-async function _waPreferir(id){
-  var p=_waPac(); if(!p) return;
-  var cs=_waEnsureContactos(p); cs.forEach(function(c){ c.preferido=(c.id===id); });
-  if(_waEnvioSt) _waEnvioSt.sel=id;
-  _waRenderEnvio();
-  await _waPersistir(p);
-}
-async function _waBorrarContacto(id){
-  var p=_waPac(); if(!p) return;
-  if(!confirm('¿Borrar este número guardado del paciente?')) return;
-  var cs=_waEnsureContactos(p);
-  p.consentimientoWhatsApp.contactos=cs.filter(function(c){ return c.id!==id; });
-  if(_waEnvioSt && _waEnvioSt.sel===id) _waEnvioSt.sel=_waDefaultId(p);
-  _waRenderEnvio();
-  await _waPersistir(p);
-}
-async function _waGuardarNuevo(){
-  var p=_waPac(); if(!p) return;
-  var label=((document.getElementById('wa-nuevo-label')||{}).value||'').trim();
-  var tel=(document.getElementById('wa-nuevo-tel')||{}).value||'';
-  var pref=!!((document.getElementById('wa-nuevo-pref')||{}).checked);
-  var n=_normalizarTelWA(tel);
-  if(!n.valido){ showToast('Número inválido — escribe 10 dígitos.','error'); return; }
-  var cs=_waEnsureContactos(p);
-  var ex=cs.find(function(c){ return _normalizarTelWA(c.tel).e164===n.e164; });
-  var id;
-  if(ex){ if(label) ex.label=label; id=ex.id; }   // dedup por número: no duplica, actualiza la etiqueta
-  else { id='wac_'+Date.now()+'_'+Math.random().toString(36).slice(2,6); cs.push({id:id,label:label||'Otro contacto',tel:n.e164.slice(2),preferido:false,creado:(typeof todayFmt==='function'?todayFmt():'')}); }
-  if(pref) cs.forEach(function(c){ c.preferido=(c.id===id); });
-  if(_waEnvioSt) _waEnvioSt.sel=id;
-  _waRenderEnvio();
-  await _waPersistir(p);
-  showToast('✅ Número guardado','success');
-}
-function _waEnviarSel(){
-  var st=_waEnvioSt; if(!st) return;
-  var p=_waPac(); if(!p){ _waCerrarEnvio(); return; }
-  var lista=_waContactosLista(p);
-  var sel=lista.find(function(c){ return c.id===st.sel; }) || lista.find(function(c){ return c.valido; });
-  if(!sel || !sel.valido){ showToast('Ese número no es válido. Elige otro o escribe uno de 10 dígitos en "Otro número".','error'); return; }
-  _intentarCopiar(st.msg);   // respaldo best-effort (por si WhatsApp no toma el texto)
-  var waUrl='https://wa.me/'+sel.e164+'?text='+encodeURIComponent(st.msg);
-  _waCerrarEnvio();
-  var w=window.open(waUrl,'_blank'); if(!w){ location.href=waUrl; }   // iOS PWA: window.open puede bloquearse → fallback
-  showToast('✅ WhatsApp abierto'+(sel.esExpediente?'':' — '+_waEscTxt(sel.label)),'success');
-}
-
 // TOMBSTONE de ejercicios (2026-12-02): el backend FUSIONA ejercicios por id (mergeArraysPorId_, anti-clobber)
 // → un splice NUNCA se quita (el item sigue en el Sheet y REAPARECE). Al borrar se MARCA eliminado (no se
 // quita del array): el merge lo conserva por updatedAt nuevo, y aquí/en el link del paciente se oculta.
@@ -31148,7 +30968,7 @@ function renderEjercicios(){
       <div class="link-url">${linkUrl}</div>
       <div class="link-btns">
         <button class="btn-copy" onclick="copyLink('${linkUrl}')">📋 Copiar link</button>
-        <button class="btn-wa" onclick="_abrirSelectorEnvioEjercicios()"${(!activo||!ejs.length)?' disabled title="Link desactivado o sin ejercicios" style="opacity:.45;cursor:not-allowed"':''}>📲 Enviar por WhatsApp</button>
+        <button class="btn-wa" onclick="enviarEjerciciosWhatsAppClinica('${linkUrl}')"${(!activo||!ejs.length)?' disabled title="Link desactivado o sin ejercicios" style="opacity:.45;cursor:not-allowed"':''}>📲 Enviar por WhatsApp</button>
         <button class="btn-copy" onclick="verComoPaciente()" style="background:#E8F5E9;color:var(--green);border:1px solid var(--green)">👀 Ver como paciente</button>
         <button class="btn-toggle-link" onclick="toggleLink()">${activo?'🔒 Desactivar':'🔓 Activar'}</button>
       </div>
