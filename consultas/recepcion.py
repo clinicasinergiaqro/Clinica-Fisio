@@ -48,12 +48,16 @@ def main():
     print(f"coincidencias de nombre: {nombres}")
     print(f"registros: {len(reg)}")
     pag=0; suma=0.0; ses638=0.0
+    porNombre={}
     for f in reg:
         tp=up(f.get("TIPO DE PAGO")); c=num(f.get("COSTO ($)"))
         pagada = tp in PAGO_OK and c>0
         if pagada: pag+=1; suma+=c; ses638+=c/638.0
-        print(f"  {f.get('FECHA'):<11} | pago={str(f.get('TIPO DE PAGO') or ''):<16} | ${f.get('COSTO ($)')!s:<6} | fact={str(f.get('FACTURA') or ''):<3} | {str(f.get('ASISTIÓ') or ''):<12} | {f.get('TERAPEUTA')}")
+        pac=str(f.get('PACIENTE') or '')
+        porNombre[pac]=porNombre.get(pac,0)+1
+        print(f"  {f.get('FECHA'):<11} | {pac:<28} | pago={str(f.get('TIPO DE PAGO') or ''):<16} | ${f.get('COSTO ($)')!s:<6} | fact={str(f.get('FACTURA') or ''):<3} | {str(f.get('ASISTIÓ') or ''):<12} | {f.get('TERAPEUTA')}")
     print(f"  -> cobros con monto: {pag} | suma ${suma:,.0f} | equivalente a {ses638:.2f} sesiones de $638")
+    print(f"  -> filas por nombre exacto: {porNombre}")
 
     print("\n----- PAQUETES Y ABONOS -----")
     p = call({"action":"claudeRecepcion","sub":"leer","hoja":"PAQUETES Y ABONOS","limite":500})
