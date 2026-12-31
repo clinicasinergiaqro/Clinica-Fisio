@@ -3847,11 +3847,17 @@
       capBox.innerHTML = _gonioCapsHTML(BIO.accG)
         + ((BIO.videoCola && BIO.videoCola.length) ? '<button class="bio-gtool" style="width:100%;margin-top:10px;background:#0d47a1;border-color:#0d47a1;color:#fff" onclick="BIO_colaSiguiente()">Siguiente archivo ('+BIO.videoCola.length+' en cola)</button>' : '')
         + (arr.length ? '<button class="bio-gfin-btn" style="width:100%;margin-top:10px" onclick="BIO_gonioFinish()">Guardar al expediente ('+arr.length+')</button>' : '')
-        // V4: herramienta de REVISIÓN manual (foto + 3 puntos colocados por el fisioterapeuta). Al
+        // V4: herramienta de REVISIÓN manual (foto/video + 3 puntos colocados por el fisioterapeuta). Al
         // capturar allí, aparece la pantalla de confirmación y SOLO entonces se guarda al expediente.
+        // F3.2 #4 — El recorrido PRIMARIO de V4 es la IMPORTACIÓN GESTIONADA POR EL HOST
+        // (BIO_v4ImportarParaRevisar): el archivo se elige aquí, el ORIGINAL crudo se conserva (journal+IDB)
+        // ANTES de transferir el cuadro al visor, y el iframe queda aislado. El fisio no tiene que conocer
+        // diferencias técnicas V3/V4. "Abrir V4 vacío" queda como opción secundaria (importar dentro del
+        // visor NO conserva el original — lo advierte el guardado).
         + '<div style="margin-top:12px;border-top:1px solid var(--gray-200);padding-top:10px">'
-        +   '<button class="bio-gtool" style="width:100%;min-height:44px" onclick="BIO_v4Abrir()">Revisión anatómica V4 (colocación manual de puntos)</button>'
-        +   '<div class="bio-gsel-hint" style="margin-top:6px">Sube una foto y coloca tú los 3 puntos (proximal · centro articular · distal); nada se guarda sin tu confirmación.</div>'
+        +   '<button class="bio-gfin-btn" id="bio-v4-importar" style="width:100%;min-height:48px;background:var(--navy,#142a42);color:#fff" onclick="BIO_v4ImportarParaRevisar()">📐 Revisar en V4 (sube foto o video y coloca los puntos)</button>'
+        +   '<div class="bio-gsel-hint" style="margin-top:6px">Sube una foto o video; tú colocas los 3 puntos (proximal · centro articular · distal) sobre la imagen. El archivo original se conserva en el expediente y nada se guarda sin tu confirmación.</div>'
+        +   '<button class="bio-gtool" style="width:100%;min-height:40px;margin-top:8px;opacity:.9" onclick="BIO_v4Abrir()">Abrir V4 vacío (importar dentro del visor)</button>'
         + '</div>';
     }
   }
@@ -4600,12 +4606,18 @@
       }
       if(!sigueReintento()) return false;
       // Storage confirmó → se escribe url+estado y se pide el ACK CLÍNICO; la copia durable sigue intacta.
-      subidas.forEach(function(u){ u.f.estado='sincronizada'; u.f.url=u.url; u.f.fbPath=u.path; delete u.f.errorOriginal; delete u.f.notaOriginal; });
+      // F3.2 #3 — el video SIGUE a su fuente también en el reintento: con Storage confirmado se escribe
+      // provisional (pendiente del ACK clínico de abajo), y si el ACK falla vuelve a 'pendiente-subida'.
+      subidas.forEach(function(u){ u.f.estado='sincronizada'; u.f.url=u.url; u.f.fbPath=u.path; delete u.f.errorOriginal; delete u.f.notaOriginal;
+        if(u.s && u.s.video && u.f.sourceId!=null && String(u.s.video.sourceId)===String(u.f.sourceId)){
+          u.s.video={ url:u.url, fbPath:u.path, hash:(u.f.hash||u.s.video.hash||null), fuente:(u.s.video.fuente||'v4'), estado:'sincronizada', sourceId:u.f.sourceId }; } });
       try{ p.fechaActualizacion=fechaHoy(); p.ultimoUsuario=usuarioActual(); }catch(_f){}
       var ack=false;
       try{ if(typeof saveDB==='function'){ var res=await saveDB('pts',[p]); ack=!!(res && res.ok===true && Number(res.guardados)>0); } }catch(_sv){ ack=false; }
       if(!ack){
-        subidas.forEach(function(u){ u.f.estado='pendiente-subida'; delete u.f.url; delete u.f.fbPath; });   // sin ACK no hay 'sincronizada' ni se borra la única copia
+        subidas.forEach(function(u){ u.f.estado='pendiente-subida'; delete u.f.url; delete u.f.fbPath;   // sin ACK no hay 'sincronizada' ni se borra la única copia
+          if(u.s && u.s.video && u.f.sourceId!=null && String(u.s.video.sourceId)===String(u.f.sourceId)){   // F3.2 #3: el video vuelve a pendiente con su fuente
+            u.s.video={ fbPath:(u.s.video.fbPath||null), hash:(u.s.video.hash||null), fuente:(u.s.video.fuente||'v4'), estado:'pendiente-subida', sourceId:u.f.sourceId }; } });
         if(sid) toast('El original subió a Storage pero el expediente NO confirmó el guardado; se conserva la copia local y se reintentará','warning');
         return false;
       }
@@ -6183,7 +6195,10 @@
     var f=[];
     if(!c.tipoRom) f.push('tipo de ROM (activo/pasivo) no registrado');
     if(!c.extremoConfirmado) f.push('extremo de ROM / condiciones sin confirmar');
-    if(c.plano && c.planoConfirmado!==true) f.push('plano registrado sin confirmar');
+    // F3.2 #5: plano NO confirmado. Gatea cuando el protocolo lo REQUIERE (goniometría 2D, requierePlano)
+    // aunque el plano esté completamente ausente, o cuando SÍ se registró un plano pero sin confirmar
+    // (V4 4.0.x legado). La ausencia completa del plano no demuestra equivalencia cuando el protocolo lo pide.
+    if((c.requierePlano || c.plano) && c.planoConfirmado!==true) f.push('plano no confirmado');
     return f;
   }
   function _cmpIndeterminado(ca,cb){
@@ -6208,8 +6223,15 @@
             // F3-P0#4 (REV03): el PLANO entra a la matriz. Un plano confirmado en una medición y NO en la
             // otra (o planos distintos) rompe la comparabilidad; ambas sin confirmar es simétrico (no gatea).
             plano:(m.traza&&m.traza.plano)||null, planoConfirmado:!!(m.traza&&m.traza.planoConfirmado),
-            // F3.1 P0#5: extremo de ROM CONFIRMADO (positivo). 'sin confirmar' y AUSENTE son ambos "no confirmado".
-            extremoConfirmado:!!(m.traza && m.traza.extremoRango==='confirmado'),
+            // F3.2 #5: la goniometría es un ÁNGULO PLANAR 2D → su protocolo SIEMPRE requiere un plano. Un
+            // ángulo 2D sin plano confirmado (cámara/V3 nunca lo confirma; V4 4.0.x legado tampoco) no puede
+            // afirmar equivalencia clínica confirmada: _cmpDocFaltante lo marca y su Δ queda descriptivo.
+            requierePlano:true,
+            // F3.2 #5: extremo de ROM CONFIRMADO (positivo). Se reconocen los literales que EMITE REALMENTE el
+            // módulo: 'confirmado' (V4) y 'confirmado-fisio' (cámara/V3 cuando el fisio confirmó el tope). Un
+            // 'sin confirmar', 'pico-dinamico' o AUSENTE son todos "no confirmado". (El bug previo solo aceptaba
+            // 'confirmado', así que una medición de cámara confirmada por el fisio nunca se reconocía.)
+            extremoConfirmado:!!(m.traza && (m.traza.extremoRango==='confirmado' || m.traza.extremoRango==='confirmado-fisio')),
             metaOk:!!(m.traza && (m.traza.extremoRango!=null || m.traza.protocolo || m.traza.fuente || m.traza.tipoRom || m.traza.planoConfirmado)) } }); });
     } else if(s.tipo==='sentadilla'){
       var L={ fppa_izq:'Valgo FPPA Izq', fppa_der:'Valgo FPPA Der', mkd_izq:'Desplaz. medial Izq', mkd_der:'Desplaz. medial Der', sep_rodillas:'Separación rodillas', tronco_lateral:'Tronco lateral', sacro_descenso:'Descenso del sacro' };
@@ -7132,23 +7154,42 @@
     v.onseeked=function(){ try{ var cap=2000, s=Math.min(1,cap/Math.max(v.videoWidth||1,v.videoHeight||1)); var c=document.createElement('canvas'); c.width=Math.max(1,Math.round((v.videoWidth||1)*s)); c.height=Math.max(1,Math.round((v.videoHeight||1)*s)); c.getContext('2d').drawImage(v,0,0,c.width,c.height); fin(c); }catch(_){ fin(null); } };
     v.onerror=function(){ fin(null); }; setTimeout(function(){ fin(null); }, 9000); v.src=url; }); }
   async function _v4ImportarArchivo(p, file){
+    // F3.2 P0#1 — AISLAMIENTO ENTRE EXPEDIENTES. Antes la identidad clínica se leía con BIO_v4Abrir() DESPUÉS
+    // de los await (staging + decodificación): si el fisio cambiaba de paciente mientras se decodificaba,
+    // la apertura se sellaba al paciente NUEVO y el raster del paciente ANTERIOR se enviaba a su visor. Ahora
+    // se CONGELA uid/expediente/apertura-del-medidor/selección/sourceId ANTES del primer await, se RE-VERIFICA
+    // tras CADA operación asíncrona y antes de abrir o enviar al visor, y la apertura V4 debe ser del MISMO
+    // expediente congelado. Si algo cambió → aborta SIN enviar; el original ya quedó staged durable (sin pérdida).
+    if(!p || p.id==null){ toast('Abre primero el expediente del paciente','error'); return; }
     if(_bioSelloRoto()){ toast('El expediente activo cambió; abre el expediente original.','error'); return; }
+    var _pid=String(p.id), _uid=_bioUid(), _sello=_bioSello;   // identidad congelada antes del primer await
+    function _mismo(){ var cur=(typeof currentPatient!=='undefined')?currentPatient:null;
+      return !!(cur && String(cur.id)===_pid && _bioUid()===_uid && _bioSello===_sello && !_bioSelloRoto()); }
     var esVideo=/^video\//.test(String(file.type||'')); var tipo=esVideo?'video':'foto';
+    var g=BIO.accG||{}, sel=Object.assign({}, g.sel||{});   // selección clínica (operación) congelada
+    var mov=null; for(var mk in _V4_MOV){ if(_V4_MOV[mk]===sel.key){ mov=mk; break; } }
     var sid=_bioNuevaFuente(tipo, file);   // el HOST conserva el objeto File original (no enumerable)
-    try{ await _bioStagingOriginal(p, { sourceId:sid, tipo:tipo, _file:file, mime:file.type, ext:_bioExtOriginal(file.type) }); }catch(_s){}   // durable de inmediato
+    // F3.2 #4 — VERIFICAR que el journal ACEPTE el archivo antes de afirmar que se conservó. _bioStagingOriginal
+    // devuelve {ok} y solo con ok real la copia cruda quedó durable en IDB (cuota/entorno pueden impedirlo).
+    var stg=null; try{ stg=await _bioStagingOriginal(p, { sourceId:sid, tipo:tipo, _file:file, mime:file.type, ext:_bioExtOriginal(file.type) }); }catch(_s){ stg=null; }
+    var _conserv=!!(stg && stg.ok);
+    var _txtConserv=_conserv ? ' el original quedó conservado en su expediente,' : ' (no se pudo conservar el original en este equipo)';
+    if(!_mismo()){ toast('El expediente cambió durante la importación;'+_txtConserv+' nada se transfirió.','warning'); return; }
     var cv=null; try{ cv= esVideo ? await _v4CuadroDeVideo(file) : await _v4CuadroDeImagen(file); }catch(_d){ cv=null; }
-    if(!cv){ toast('No se pudo leer el archivo para revisarlo en V4 (el original quedó conservado en este equipo).','warning'); return; }
+    if(!_mismo()){ toast('El expediente cambió durante la importación;'+_txtConserv+' nada se transfirió.','warning'); return; }
+    if(!cv){ toast(_conserv ? 'No se pudo leer el archivo para revisarlo en V4 (el original quedó conservado en este equipo).' : 'No se pudo leer el archivo para revisarlo en V4, NI conservar el original en este equipo. Intenta de nuevo.','warning'); return; }
     var dataURL=null; try{ dataURL=cv.toDataURL('image/jpeg',0.9); if(dataURL && dataURL.length>3300000) dataURL=cv.toDataURL('image/jpeg',0.72); }catch(_t){}
     if(!dataURL || dataURL.length>3500000){ toast('El cuadro es demasiado grande para la revisión en V4.','error'); return; }
-    var g=BIO.accG||{}, sel=g.sel||{}; var mov=null; for(var mk in _V4_MOV){ if(_V4_MOV[mk]===sel.key){ mov=mk; break; } }
     var meta={ movement:mov, side:(sel.lado==='izq'?'izquierdo':'derecho'), source:(esVideo?'video':'photo'),
                mediaTime:null, nombre:(file.name||'Importación para V4'), sourceId:sid, tipoRom:(sel.tipoRom||null) };
-    var pr=BIO_v4Abrir(); var ap=BIO._v4Apertura; if(!ap || !pr) return;
+    if(!_mismo()){ toast('El expediente cambió; nada se transfirió a V4.','warning'); return; }
+    var pr=BIO_v4Abrir(); var ap=BIO._v4Apertura;
+    if(!ap || !pr || ap.pid!==_pid) return;   // la apertura V4 DEBE ser del MISMO expediente congelado
     meta.transferId=ap.nonce;
     ap.transfer={ id:meta.transferId, sourceId:sid, nombre:meta.nombre, source:meta.source, frameId:null, mediaTime:null, width:cv.width, height:cv.height };
     if(pr && pr.then){ return pr.then(function(abierto){
       var cur=(typeof currentPatient!=='undefined')?currentPatient:null;
-      if(!abierto || BIO._v4Apertura!==ap || !cur || String(cur.id)!==ap.pid || _bioSelloRoto()) return false;
+      if(!abierto || BIO._v4Apertura!==ap || ap.pid!==_pid || !cur || String(cur.id)!==_pid || !_mismo()) return false;
       try{ window.SinergiaV4Bridge.send({ type:'SINERGIA_V4_LOAD_PROPOSAL', frameDataURL:dataURL, deteccion:null, meta:meta }); }catch(_s){}
     }); }
   }
@@ -7334,18 +7375,27 @@
     if(!Array.isArray(p.historialCambios)) p.historialCambios=[];
     p.historialCambios.push({ usuario:usuarioActual(), seccion:'biomecanica', fecha:sesion.fecha+' '+sesion.horaCreacion, accion:'Goniometría revisada (V4)', antes:'', despues:'Goniometría revisada (V4)' });
     p.fechaActualizacion=fechaHoy(); p.ultimoUsuario=usuarioActual();
-    // F3.1 P0#4 — ACK CLÍNICO VERIFICABLE: no basta res.ok; exige guardados>0 (regla caso-Dulce). La copia
-    // durable del original (journal IDB) SOLO se libera tras ese ACK; si falla, la fuente vuelve a
+    // F3.2 P0#2 — ACK CLÍNICO ESTRICTO: no basta res.ok; exige CONFIRMACIÓN POSITIVA de escritura
+    // Number(res.guardados)>0 (regla caso-Dulce). Un {ok:true} AMBIGUO (sin guardados) NO se acepta y NO
+    // libera el journal — el contrato real de saveDB SIEMPRE devuelve guardados numérico ({ok:true,guardados}),
+    // así que una respuesta sin él es ambigua y el original debe conservarse. La copia durable (journal IDB)
+    // SOLO se libera tras este ACK; si falla, ambiguo o cambia la identidad, la fuente vuelve a
     // 'pendiente-subida' con su journal intacto → recuperable tras recarga por _bioReintentarFuentes.
     var okSave=false, res=null;
-    try{ res=(typeof saveDB==='function') ? await saveDB('pts',[p]) : { ok:false }; okSave=!!(res && res.ok===true && (res.guardados==null || Number(res.guardados)>0)); }catch(_e){ okSave=false; res=null; }
+    try{ res=(typeof saveDB==='function') ? await saveDB('pts',[p]) : { ok:false }; okSave=!!(res && res.ok===true && Number(res.guardados)>0); }catch(_e){ okSave=false; res=null; }
     var fuentesPend=(Array.isArray(sesion.fuentes)?sesion.fuentes:[]).filter(function(f){ return f && f._pendienteAckClinico && f.origKey; });
     if(okSave){
       sesion._estadoSync='sincronizada'; sesion._estadoSyncFecha=new Date().toISOString();
       for(var ri=0; ri<fuentesPend.length; ri++){ try{ await _bioBorrarStaging(fuentesPend[ri].origKey); }catch(_b){} delete fuentesPend[ri]._pendienteAckClinico; }   // Storage ✓ + clínico ✓ → recién ahora se vacía el journal
     } else {
       sesion._estadoSync='local';
-      fuentesPend.forEach(function(f){ f.estado='pendiente-subida'; delete f.url; delete f.fbPath; delete f._pendienteAckClinico; });   // sin ACK: conserva journal, recuperable
+      fuentesPend.forEach(function(f){ f.estado='pendiente-subida'; delete f.url; delete f.fbPath; delete f._pendienteAckClinico;   // sin ACK: conserva journal, recuperable
+        // F3.2 #3 — el VIDEO sigue el MISMO estado que su fuente: sin ACK clínico NO es 'sincronizada' ni
+        // ofrece reproducción no confirmada. (Antes la fuente caía a 'pendiente-subida' pero sesion.video
+        // seguía 'sincronizada' con url → mostraba disponibilidad no confirmada.) Mismo sourceId = misma pieza.
+        if(sesion.video && f.sourceId!=null && String(sesion.video.sourceId)===String(f.sourceId)){
+          sesion.video={ fbPath:(sesion.video.fbPath||f.fbPath||null), hash:(sesion.video.hash||f.hash||null), fuente:(sesion.video.fuente||'v4'), estado:'pendiente-subida', sourceId:f.sourceId }; }
+      });
       try{ sesion.evidenciaEstado=_bioEvidenciaEstado(sesion); }catch(_ee){}
     }
     try{ if(typeof window!=='undefined' && typeof window._syncBiomecanicaFS==='function'){ await window._syncBiomecanicaFS(p); } }catch(_s){}

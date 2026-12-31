@@ -224,7 +224,10 @@ const medida=(o={})=>({ key:'cod_flex',grupo:'Codo',mov:'Flexión',lado:'der',gr
       assert.match(h,/No directamente comparables/); assert.doesNotMatch(h,/cmp-up/);
     });
     await chk('P0.04 mismo tipo de ROM no bloquea', ()=>{
-      const h=cmp(medida({grado:90,traza:{extremoRango:'confirmado',tipoRom:'activo'}}), medida({grado:110,traza:{extremoRango:'confirmado',tipoRom:'activo'}}));
+      // F3.2 #5 (contrato endurecido): para COLOREAR, la goniometría (ángulo planar 2D) exige además plano
+      // confirmado; por eso las fixtures plenamente documentadas llevan plano:'sagital-2d'+planoConfirmado:true.
+      // La intención del caso ("mismo tipo de ROM NO bloquea") sigue en doesNotMatch(/No directamente comparables/).
+      const h=cmp(medida({grado:90,traza:{extremoRango:'confirmado',tipoRom:'activo',plano:'sagital-2d',planoConfirmado:true}}), medida({grado:110,traza:{extremoRango:'confirmado',tipoRom:'activo',plano:'sagital-2d',planoConfirmado:true}}));
       assert.doesNotMatch(h,/No directamente comparables/); assert.match(h,/cmp-up/);
     });
     await chk('P0.04 medición LEGADA sin metadatos → Δ descriptivo gris, no verde/rojo', ()=>{

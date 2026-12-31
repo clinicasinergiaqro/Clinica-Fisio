@@ -13,9 +13,11 @@ function env(){
   return {cx,A:cx.window.audit};
 }
 function medida(tipoRom, grado, opt){ opt=opt||{};
+  // F3.2 #5 (contrato endurecido): para que un Δ de goniometría colore/muestre dirección "(sube)" AMBAS
+  // mediciones deben estar plenamente documentadas, incluido el plano confirmado (la goniometría 2D lo exige).
   return {key:opt.key||'cod_flex',grupo:opt.grupo||'Codo',mov:opt.mov||'Flexión',lado:opt.lado||'der',grado,ref:145,lim:130,normTxt:'0–145°',
     estadoAnatomico:(opt.estado||'revisada-fisio'),margen:5,
-    traza:{fuente:(opt.fuente||'foto'),tipoRom,extremoRango:'confirmado',sourceId:(opt.src||'s')}};
+    traza:{fuente:(opt.fuente||'foto'),tipoRom,extremoRango:'confirmado',plano:'sagital-2d',planoConfirmado:true,sourceId:(opt.src||'s')}};
 }
 function fakePdf(texts, pages){
   return function(){ pages.n=1;
