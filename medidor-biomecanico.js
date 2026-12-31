@@ -983,6 +983,22 @@
     }catch(_d){ _frSoltar(fr); return Promise.resolve(); }
     var ctxF={ fr:fr, gen:(BIO.gen||0), frameId:(++BIO._frSeq||(BIO._frSeq=1)), t:(mediaT!=null?mediaT:null),
                adq:Date.now(), w:dw, h:dh, rot:rot, handsSent:false, handsLm:undefined, handsListo:false };
+    // F3.1 P0#2 — RECUPERACIÓN SIN DETECCIÓN: conserva el ÚLTIMO cuadro VÁLIDO del PROPIO flujo del
+    // goniómetro (raster ya compuesto: fix HEVC/iOS por canvas 2D + orientación de origen) en UN solo
+    // canvas reutilizable (presupuesto de memoria iOS/Android — no acumula cuadros), atado a
+    // sourceId+frameId+tiempo+orientación+generación. Solo la pasada de orientación de ORIGEN (rot===0)
+    // para que el cuadro a medir a mano quede como se grabó; nunca se reutiliza un cuadro de otro
+    // archivo/expediente (el guard por sourceId en el fallback lo verifica). Reemplaza la vía rota que
+    // leía BIO._vidFrameSent (propiedad de la rama de análisis que el goniómetro NO usa).
+    if(rot===0){
+      try{
+        var _lc=BIO._gonioLastCv || (BIO._gonioLastCv=document.createElement('canvas'));
+        if(_lc.width!==dw||_lc.height!==dh){ _lc.width=dw; _lc.height=dh; }
+        _lc.getContext('2d').drawImage(cv,0,0);
+        BIO._gonioLastFrame={ sourceId:(BIO._fuenteActual&&BIO._fuenteActual.sourceId)||null, frameId:ctxF.frameId,
+                              t:ctxF.t, rot:0, gen:ctxF.gen, w:dw, h:dh, adq:ctxF.adq };
+      }catch(_lf){}
+    }
     if(mandarHands){
       ctxF.handsSent=true;
       // (V3.2 P0-02) UNA inferencia en vuelo por instancia, con identidad de JOB: el .then/.catch de
@@ -1613,6 +1629,7 @@
     BIO._handsLm=null; BIO._handsSending=false; BIO._estaticoHandsLm=undefined; BIO._estaticoHandsNext=undefined; BIO._estaticoHandsRun=false; BIO._peakHandsLm=null; BIO._peakGonioR=null; BIO._estaticoR=null;   // estado de HANDS (muñeca); el modelo cargado se conserva para reuso
     BIO._handsMeta=null; BIO._estaticoHandsMeta=null; BIO._estaticoHandsMetaNext=undefined;   // (P0) provenance de handedness
     BIO._munProto='3mcp'; BIO._extOk=false; BIO._anatOn=false;   // (P0) protocolo de muñeca, tope de rango y panel anatómico
+    BIO._gonioLastFrame=null; BIO._estaticoSrcManual=null;   // F3.1 P0#2: cuadro de recuperación manual (no cruza mediciones)
     BIO.facing='environment';           // cada medición arranca con la cámara TRASERA
     detenerGrabadorVideo(); BIO.pendingVideo=null; BIO.videoCola=[];
     BIO._fuentesSesion=null; BIO._fuenteActual=null;   // REV02 P1.01
@@ -1963,7 +1980,7 @@
 
     if(BIO.tipoMedicion==='sent'){ BIO.accS=nuevoAccSent(); }
     else if(BIO.tipoMedicion==='marcha'){ BIO.accM=nuevoAccMarcha(); }
-    else if(BIO.tipoMedicion==='gonio'){ if(!BIO.accG) BIO.accG=nuevoAccGonio(); _gonioSelDefault(BIO.accG); BIO.accG.peak=null; BIO.accG.run=0; BIO._peakFrameCanvas=null; BIO._peakFrameLm=null; BIO._peakTSeg=null; BIO._gonioRot=0; BIO._peakHandsLm=null; BIO._peakGonioR=null; BIO._vidDur=dur; BIO._vidCands=[]; BIO._peakRot=0; BIO._peakFrameId=null; BIO._peakAdq=null; _ensureHandsSiMuneca(); }
+    else if(BIO.tipoMedicion==='gonio'){ if(!BIO.accG) BIO.accG=nuevoAccGonio(); _gonioSelDefault(BIO.accG); BIO.accG.peak=null; BIO.accG.run=0; BIO._peakFrameCanvas=null; BIO._peakFrameLm=null; BIO._peakTSeg=null; BIO._gonioRot=0; BIO._peakHandsLm=null; BIO._peakGonioR=null; BIO._vidDur=dur; BIO._vidCands=[]; BIO._peakRot=0; BIO._peakFrameId=null; BIO._peakAdq=null; BIO._gonioLastFrame=null; BIO._estaticoSrcManual=null; _ensureHandsSiMuneca(); }
     else { BIO.acc = nuevoAcumulador(); }
     BIO.framesTotales=0; BIO.framesDescartados=0;   // O4: reinicia descartes al empezar el análisis de video
     BIO.procesandoVideo=true; BIO.cancelVideo=false;
@@ -2084,9 +2101,22 @@
         // enviado a la pose), se muestra para MEDICIÓN MANUAL (3 puntos) conservando articulación/lado/
         // tipo de ROM; la fuente (video + sourceId) ya quedó registrada. Si ni siquiera hubo un cuadro
         // legible, se mantiene el aviso honesto (no hay imagen que mostrar).
-        var cuadroManual=null; try{ cuadroManual = BIO._vidFrameSent ? _canvasDeImagen(BIO._vidFrameSent) : null; }catch(_cm){ cuadroManual=null; }
+        // F3.1 P0#2: el cuadro manual sale del PROPIO flujo del goniómetro (BIO._gonioLastFrame + _gonioLastCv),
+        // no de _vidFrameSent (que pertenece a la rama de análisis que el goniómetro no usa → por eso salía
+        // "No se pudo leer ningún cuadro"). Guard por sourceId: nunca se muestra un cuadro de otro archivo.
+        var cuadroManual=null, _lf=BIO._gonioLastFrame, _srcAct=(BIO._fuenteActual&&BIO._fuenteActual.sourceId)||null;
+        try{
+          if(_lf && BIO._gonioLastCv && _lf.sourceId===_srcAct && BIO._gonioLastCv.width>0){
+            cuadroManual=document.createElement('canvas'); cuadroManual.width=BIO._gonioLastCv.width; cuadroManual.height=BIO._gonioLastCv.height;
+            cuadroManual.getContext('2d').drawImage(BIO._gonioLastCv,0,0);
+          }
+        }catch(_cm){ cuadroManual=null; }
         if(cuadroManual){
           BIO._estaticoHandsNext=undefined; BIO._estaticoHandsMetaNext=undefined; BIO._estaticoSinDeteccion=true;
+          // la fuente/cuadro del flujo gonio viaja al estático (sourceId/frameId/tiempo/orientación) para que
+          // la captura manual y la transferencia a V4 queden trazadas y NUNCA se etiqueten como pico automático.
+          BIO._estaticoSrcManual={ sourceId:_lf.sourceId, frameId:_lf.frameId, tSeg:_lf.t, rot:_lf.rot||0, cuadro:'manual-sin-deteccion' };
+          BIO._estaticoTipoCuadroNext='manual-sin-deteccion';   // NO 'pico': no hubo detección automática
           _mostrarGonioEstatico(cuadroManual, null, 'video');
           try{ BIO_gonioAjustar(); }catch(_a){}
           var estMV=document.getElementById('bio-estado');
@@ -5075,8 +5105,10 @@
       tup={ base:BIO._estaticoBase, lm:BIO._estaticoLm, r:(BIO._estaticoR||null), val:g.peak, ar:(_ANG_AR||1),
             adq:(BIO._estaticoAdq!=null?BIO._estaticoAdq:null),
             fuente:(BIO._estaticoFuente||'estatico'),
-            tSeg:(BIO._estaticoFuente==='video' && BIO._peakTSeg!=null) ? Math.round(BIO._peakTSeg*10)/10 : null,
-            frameId:(BIO._estaticoFuente==='video' && BIO._peakFrameId!=null) ? BIO._peakFrameId : null,
+            // F3.1 P0#2: sin pico automático (recuperación manual de video) el tiempo/frameId salen del
+            // cuadro del PROPIO flujo gonio (BIO._estaticoSrcManual), nunca del pico (que es null aquí).
+            tSeg:(BIO._estaticoFuente==='video') ? ((BIO._peakTSeg!=null) ? Math.round(BIO._peakTSeg*10)/10 : ((BIO._estaticoSrcManual&&BIO._estaticoSrcManual.tSeg!=null)?Math.round(BIO._estaticoSrcManual.tSeg*10)/10:null)) : null,
+            frameId:(BIO._estaticoFuente==='video') ? ((BIO._peakFrameId!=null) ? BIO._peakFrameId : ((BIO._estaticoSrcManual&&BIO._estaticoSrcManual.frameId!=null)?BIO._estaticoSrcManual.frameId:null)) : null,
             cual:(BIO._estaticoFuente==='video') ? (BIO._estaticoTipoCuadro||'pico') : null,
             // Detección automática anterior a la edición manual: PRESERVAR por separado.
             deteccionOriginal:(BIO._estaticoR ? JSON.parse(JSON.stringify(BIO._estaticoR)) : null),
@@ -6137,17 +6169,29 @@
     if(ca.requiereRevision||cb.requiereRevision) mot.push('pendiente de revisión');
     return mot.length?mot:null;
   }
+  // F3.1 P0#5 — La AUSENCIA SIMÉTRICA de metadatos NO demuestra equivalencia clínica. Para que un Δ reciba
+  // color interpretativo (verde/rojo = mejora/empeora), AMBAS mediciones deben tener documentado, cada una:
+  //  · tipo de ROM (activo/pasivo) — un ROM activo y uno pasivo no son el mismo gesto;
+  //  · extremo de ROM / condiciones CONFIRMADO (no "posición mostrada", no ausente);
+  //  · plano confirmado SI el plano quedó registrado (registro V4 legado 4.0.x = plano registrado sin confirmar).
+  // Si falta en una O EN AMBAS → Δ DESCRIPTIVO (gris, con el número), nunca equivalencia con color. Se mantiene
+  // la LECTURA íntegra del histórico (los grados y el Δ se muestran igual), pero sin veredicto de mejoría.
+  // El fisioterapeuta nunca tiene que adivinar si dos mediciones son comparables. El bloqueo duro
+  // (_cmpBloqueado: protocolo/tipoRom/fuente/plano DISTINTOS, extremo 'sin confirmar', revisión) tiene prioridad.
+  function _cmpDocFaltante(c){
+    if(!c) return ['sin metadatos de comparabilidad'];
+    var f=[];
+    if(!c.tipoRom) f.push('tipo de ROM (activo/pasivo) no registrado');
+    if(!c.extremoConfirmado) f.push('extremo de ROM / condiciones sin confirmar');
+    if(c.plano && c.planoConfirmado!==true) f.push('plano registrado sin confirmar');
+    return f;
+  }
   function _cmpIndeterminado(ca,cb){
     if(!ca||!cb) return null;
-    var moderno=!!(ca.metaOk||cb.metaOk);   // al menos una medición moderna; par 100% legado = contrato previo
-    var mot=[];
-    if(ca.metaOk!==cb.metaOk) mot.push('una medición sin protocolo/condiciones registradas');
-    if(moderno){
-      if((!!ca.tipoRom)!==(!!cb.tipoRom)) mot.push('tipo de ROM registrado solo en una medición');
-      else if(!ca.tipoRom&&!cb.tipoRom) mot.push('tipo de ROM (activo/pasivo) no registrado');
-      if((ca.planoConfirmado===true)!==(cb.planoConfirmado===true)) mot.push('plano confirmado solo en una medición');
-    }
-    return mot.length?mot:null;
+    var fa=_cmpDocFaltante(ca), fb=_cmpDocFaltante(cb);
+    if(!fa.length && !fb.length) return null;   // ambas plenamente documentadas → comparables (puede colorear)
+    var set={}; fa.concat(fb).forEach(function(r){ set[r]=1; });
+    return Object.keys(set);
   }
   function _cmpExtraer(s){
     var out=[], med=Array.isArray(s.medidas)?s.medidas:[];
@@ -6164,6 +6208,8 @@
             // F3-P0#4 (REV03): el PLANO entra a la matriz. Un plano confirmado en una medición y NO en la
             // otra (o planos distintos) rompe la comparabilidad; ambas sin confirmar es simétrico (no gatea).
             plano:(m.traza&&m.traza.plano)||null, planoConfirmado:!!(m.traza&&m.traza.planoConfirmado),
+            // F3.1 P0#5: extremo de ROM CONFIRMADO (positivo). 'sin confirmar' y AUSENTE son ambos "no confirmado".
+            extremoConfirmado:!!(m.traza && m.traza.extremoRango==='confirmado'),
             metaOk:!!(m.traza && (m.traza.extremoRango!=null || m.traza.protocolo || m.traza.fuente || m.traza.tipoRom || m.traza.planoConfirmado)) } }); });
     } else if(s.tipo==='sentadilla'){
       var L={ fppa_izq:'Valgo FPPA Izq', fppa_der:'Valgo FPPA Der', mkd_izq:'Desplaz. medial Izq', mkd_der:'Desplaz. medial Der', sep_rodillas:'Separación rodillas', tronco_lateral:'Tronco lateral', sacro_descenso:'Descenso del sacro' };
@@ -6269,7 +6315,7 @@
     var bannerVer = (avA&&avB&&avA!==avB)
       ? '<div style="background:#FEF3C7;border:1px solid #FCD34D;color:#92400E;font-size:11px;padding:6px 9px;border-radius:8px;margin-bottom:8px">⚠️ Versiones de algoritmo distintas (A: '+esc(avA)+' · B: '+esc(avB)+'): la comparación puede no ser directa.</div>'
       : '';
-    var pie = '<div style="color:#9BA3B5;font-size:11px;margin-top:8px">Δ es DESCRIPTIVO: compara mediciones del mismo movimiento/lado en condiciones equivalentes y no demuestra por sí solo mejoría clínica (cribado 2D, no validado contra goniómetro físico; estimación angular 2D pendiente de validación clínica formal). Gris = dentro del margen estimado, cruce de signo (valgo↔varo) o comparabilidad no determinada (falta tipo de ROM o plano confirmado en una de las dos). Una fila queda bloqueada cuando el protocolo, el tipo de ROM (activo/pasivo), la fuente, el plano, la revisión o el extremo de ROM no son equivalentes.</div>';
+    var pie = '<div style="color:#9BA3B5;font-size:11px;margin-top:8px">Δ es DESCRIPTIVO: compara mediciones del mismo movimiento/lado en condiciones equivalentes y no demuestra por sí solo mejoría clínica (cribado 2D, no validado contra goniómetro físico; estimación angular 2D pendiente de validación clínica formal). El color (verde/rojo) solo aparece cuando AMBAS mediciones tienen documentado el tipo de ROM (activo/pasivo), el extremo de ROM confirmado y el plano confirmado si quedó registrado; si falta cualquiera de esos datos en una o en ambas (incluidas mediciones antiguas sin metadatos), el Δ queda gris y "no determinado" — la ausencia de datos no demuestra equivalencia. Gris también = dentro del margen estimado o cruce de signo (valgo↔varo). Una fila queda bloqueada cuando el protocolo, el tipo de ROM (activo/pasivo), la fuente, el plano, la revisión o el extremo de ROM no son equivalentes.</div>';
     return bannerVer + '<table class="cmp-tbl"><thead><tr><th>Movimiento</th><th class="n">Antes</th><th class="n">Después</th><th class="n">Δ</th></tr></thead><tbody>'+filas+'</tbody></table>' + pie;
   }
   // REV04 apartado 17-C: reporte COMPARATIVO (antes/después) en PDF. Reutiliza _cmpExtraer y el MISMO
@@ -7048,9 +7094,12 @@
     }catch(_d){ det=null; }
     var g=BIO.accG||{}, sel=g.sel||{};
     var mov=null; for(var mk in _V4_MOV){ if(_V4_MOV[mk]===sel.key){ mov=mk; break; } }
+    // F3.1 P0#2: con recuperación manual de video (sin pico), el tiempo/frameId del cuadro salen del
+    // propio flujo gonio (BIO._estaticoSrcManual) para que V4 reciba la procedencia real del cuadro.
+    var _sm=BIO._estaticoSrcManual||null;
     var meta={ movement:mov, side:(sel.lado==='izq'?'izquierdo':'derecho'),
                source:(BIO._estaticoFuente==='video'?'video':'photo'),
-               mediaTime:(BIO._peakTSeg!=null?BIO._peakTSeg:null),
+               mediaTime:(BIO._peakTSeg!=null?BIO._peakTSeg:((_sm&&_sm.tSeg!=null)?_sm.tSeg:null)),
                nombre:((BIO._fuenteActual&&BIO._fuenteActual.nombre)||'Cuadro del medidor'),
                sourceId:((BIO._fuenteActual&&BIO._fuenteActual.sourceId)||null),
                tipoRom:(sel.tipoRom||null) };
@@ -7060,7 +7109,7 @@
     // El host conserva el vínculo del cuadro, sin confiar en un sourceId inventado por el iframe.
     meta.transferId=ap.nonce;
     ap.transfer={ id:meta.transferId, sourceId:meta.sourceId, nombre:meta.nombre, source:meta.source,
-      frameId:(meta.source==='video'&&BIO._peakFrameId!=null)?BIO._peakFrameId:null,
+      frameId:(meta.source==='video') ? ((BIO._peakFrameId!=null)?BIO._peakFrameId:((_sm&&_sm.frameId!=null)?_sm.frameId:null)) : null,
       mediaTime:meta.mediaTime, width:cv.width, height:cv.height };
     if(pr && pr.then){ return pr.then(function(abierto){
       var cur=(typeof currentPatient!=='undefined')?currentPatient:null;
@@ -7068,6 +7117,47 @@
       // el send se ENCOLA en el widget hasta el onload del iframe; aquí el contenedor ya existe
       try{ window.SinergiaV4Bridge.send({ type:'SINERGIA_V4_LOAD_PROPOSAL', frameDataURL:dataURL, deteccion:det, meta:meta }); }catch(_s){}
     }); }
+  }
+  // F3.1 P0#3 — IMPORTACIÓN GESTIONADA POR EL HOST para revisar en V4. El archivo (foto o video) se elige
+  // en el HOST (no dentro del iframe), de modo que el ORIGINAL crudo queda en BIO._fuentesSesion y se stagea
+  // durable (journal+IDB, REV06) ANTES de transferir un cuadro al visor V4. El iframe sigue AISLADO (sandbox
+  // sin allow-same-origin): solo recibe un dataURL por postMessage; nunca ve el archivo. Al regresar la
+  // medición revisada, _v4ConservarFuente encuentra el original por sourceId y lo conserva transaccionalmente.
+  function _v4CuadroDeImagen(file){ return new Promise(function(resolve){ var url=URL.createObjectURL(file); var img=new Image();
+    img.onload=function(){ try{ var cap=2000, s=Math.min(1,cap/Math.max(img.naturalWidth||1,img.naturalHeight||1)); var c=document.createElement('canvas'); c.width=Math.max(1,Math.round((img.naturalWidth||1)*s)); c.height=Math.max(1,Math.round((img.naturalHeight||1)*s)); c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url); resolve(c); }catch(_e){ URL.revokeObjectURL(url); resolve(null); } };
+    img.onerror=function(){ URL.revokeObjectURL(url); resolve(null); }; img.src=url; }); }
+  function _v4CuadroDeVideo(file){ return new Promise(function(resolve){ var url=URL.createObjectURL(file); var v=document.createElement('video'); v.muted=true; v.playsInline=true; var done=false;
+    function fin(cv){ if(done) return; done=true; try{ URL.revokeObjectURL(url); }catch(_){} resolve(cv); }
+    v.onloadeddata=function(){ try{ v.currentTime=Math.min(0.1,(isFinite(v.duration)&&v.duration>0?v.duration:1)/2); }catch(_){ fin(null); } };
+    v.onseeked=function(){ try{ var cap=2000, s=Math.min(1,cap/Math.max(v.videoWidth||1,v.videoHeight||1)); var c=document.createElement('canvas'); c.width=Math.max(1,Math.round((v.videoWidth||1)*s)); c.height=Math.max(1,Math.round((v.videoHeight||1)*s)); c.getContext('2d').drawImage(v,0,0,c.width,c.height); fin(c); }catch(_){ fin(null); } };
+    v.onerror=function(){ fin(null); }; setTimeout(function(){ fin(null); }, 9000); v.src=url; }); }
+  async function _v4ImportarArchivo(p, file){
+    if(_bioSelloRoto()){ toast('El expediente activo cambió; abre el expediente original.','error'); return; }
+    var esVideo=/^video\//.test(String(file.type||'')); var tipo=esVideo?'video':'foto';
+    var sid=_bioNuevaFuente(tipo, file);   // el HOST conserva el objeto File original (no enumerable)
+    try{ await _bioStagingOriginal(p, { sourceId:sid, tipo:tipo, _file:file, mime:file.type, ext:_bioExtOriginal(file.type) }); }catch(_s){}   // durable de inmediato
+    var cv=null; try{ cv= esVideo ? await _v4CuadroDeVideo(file) : await _v4CuadroDeImagen(file); }catch(_d){ cv=null; }
+    if(!cv){ toast('No se pudo leer el archivo para revisarlo en V4 (el original quedó conservado en este equipo).','warning'); return; }
+    var dataURL=null; try{ dataURL=cv.toDataURL('image/jpeg',0.9); if(dataURL && dataURL.length>3300000) dataURL=cv.toDataURL('image/jpeg',0.72); }catch(_t){}
+    if(!dataURL || dataURL.length>3500000){ toast('El cuadro es demasiado grande para la revisión en V4.','error'); return; }
+    var g=BIO.accG||{}, sel=g.sel||{}; var mov=null; for(var mk in _V4_MOV){ if(_V4_MOV[mk]===sel.key){ mov=mk; break; } }
+    var meta={ movement:mov, side:(sel.lado==='izq'?'izquierdo':'derecho'), source:(esVideo?'video':'photo'),
+               mediaTime:null, nombre:(file.name||'Importación para V4'), sourceId:sid, tipoRom:(sel.tipoRom||null) };
+    var pr=BIO_v4Abrir(); var ap=BIO._v4Apertura; if(!ap || !pr) return;
+    meta.transferId=ap.nonce;
+    ap.transfer={ id:meta.transferId, sourceId:sid, nombre:meta.nombre, source:meta.source, frameId:null, mediaTime:null, width:cv.width, height:cv.height };
+    if(pr && pr.then){ return pr.then(function(abierto){
+      var cur=(typeof currentPatient!=='undefined')?currentPatient:null;
+      if(!abierto || BIO._v4Apertura!==ap || !cur || String(cur.id)!==ap.pid || _bioSelloRoto()) return false;
+      try{ window.SinergiaV4Bridge.send({ type:'SINERGIA_V4_LOAD_PROPOSAL', frameDataURL:dataURL, deteccion:null, meta:meta }); }catch(_s){}
+    }); }
+  }
+  function BIO_v4ImportarParaRevisar(){
+    var p=(typeof currentPatient!=='undefined')?currentPatient:null;
+    if(!p || p.id==null){ toast('Abre primero el expediente del paciente','error'); return; }
+    var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*,video/*';
+    inp.onchange=function(){ var file=inp.files && inp.files[0]; if(file) _v4ImportarArchivo(p, file); };
+    inp.click();
   }
   // Recepción de una medición REVISADA en V4. Cola simple: cada captura del fisio en V4 llega aquí y
   // se muestra UNA pantalla de confirmación a la vez; nada se guarda sin tocar "Guardar al expediente".
@@ -7244,8 +7334,20 @@
     if(!Array.isArray(p.historialCambios)) p.historialCambios=[];
     p.historialCambios.push({ usuario:usuarioActual(), seccion:'biomecanica', fecha:sesion.fecha+' '+sesion.horaCreacion, accion:'Goniometría revisada (V4)', antes:'', despues:'Goniometría revisada (V4)' });
     p.fechaActualizacion=fechaHoy(); p.ultimoUsuario=usuarioActual();
-    var okSave=false;
-    try{ var res=(typeof saveDB==='function') ? await saveDB('pts',[p]) : { ok:false }; okSave=!!(res && res.ok); }catch(_e){ okSave=false; }
+    // F3.1 P0#4 — ACK CLÍNICO VERIFICABLE: no basta res.ok; exige guardados>0 (regla caso-Dulce). La copia
+    // durable del original (journal IDB) SOLO se libera tras ese ACK; si falla, la fuente vuelve a
+    // 'pendiente-subida' con su journal intacto → recuperable tras recarga por _bioReintentarFuentes.
+    var okSave=false, res=null;
+    try{ res=(typeof saveDB==='function') ? await saveDB('pts',[p]) : { ok:false }; okSave=!!(res && res.ok===true && (res.guardados==null || Number(res.guardados)>0)); }catch(_e){ okSave=false; res=null; }
+    var fuentesPend=(Array.isArray(sesion.fuentes)?sesion.fuentes:[]).filter(function(f){ return f && f._pendienteAckClinico && f.origKey; });
+    if(okSave){
+      sesion._estadoSync='sincronizada'; sesion._estadoSyncFecha=new Date().toISOString();
+      for(var ri=0; ri<fuentesPend.length; ri++){ try{ await _bioBorrarStaging(fuentesPend[ri].origKey); }catch(_b){} delete fuentesPend[ri]._pendienteAckClinico; }   // Storage ✓ + clínico ✓ → recién ahora se vacía el journal
+    } else {
+      sesion._estadoSync='local';
+      fuentesPend.forEach(function(f){ f.estado='pendiente-subida'; delete f.url; delete f.fbPath; delete f._pendienteAckClinico; });   // sin ACK: conserva journal, recuperable
+      try{ sesion.evidenciaEstado=_bioEvidenciaEstado(sesion); }catch(_ee){}
+    }
     try{ if(typeof window!=='undefined' && typeof window._syncBiomecanicaFS==='function'){ await window._syncBiomecanicaFS(p); } }catch(_s){}
     return okSave;
   }
@@ -7267,7 +7369,7 @@
     var file=orig && orig._archivo;
     var usable=file && (typeof file.arrayBuffer==='function' || typeof file.slice==='function');
     if(!usable){
-      fuente.estado='no-conservado-sin-original-en-host';
+      fuente.estado='no-conservado-sin-original-en-host'; fuente.sinOriginalDurable=true;
       fuente.motivo='original importado dentro de V4 (sandbox aislado); el host conserva la imagen anotada y los puntos, no el archivo crudo';
       return fuente;
     }
@@ -7279,8 +7381,13 @@
       if(tipo==='foto') up=await _bioSubirFotoFuente(p, sf, null);
       else up=await _subirVideoSesion(p, {fuente:'v4'}, null, 'gonio', { blob:file, file:file, mime:mime, ext:sf.ext, sourceId:origen.sourceId });
     }catch(_u){ up=null; }
+    // F3.1 P0#4 — TRANSACCIONAL: con Storage confirmado se escribe url+estado PERO la copia durable NO se
+    // libera aquí (eso era el defecto: se borraba el journal al ACK de Storage, antes del ACK CLÍNICO).
+    // origKey+dev se conservan y _v4Persistir libera el staging SOLO tras el saveDB verificado (ok+guardados>0);
+    // si el guardado clínico falla, el original queda recuperable (journal intacto) y la fuente vuelve a
+    // 'pendiente-subida'. Misma disciplina exacta que _bioReintentarFuentes (REV06).
     if(up){ fuente.estado='sincronizada'; fuente.url=up.url; fuente.fbPath=up.fbPath; if(up.hash) fuente.hash=up.hash;
-            if(stg&&stg.ok) _bioBorrarStaging(stg.key); }   // original YA en Storage → libera la copia durable
+            if(stg&&stg.ok){ fuente.origKey=stg.key; fuente.dev=_bioDevId(); fuente._pendienteAckClinico=true; } }   // journal se libera en _v4Persistir tras ACK clínico
     else if(stg&&stg.ok){ fuente.estado='pendiente-subida'; fuente.origKey=stg.key; fuente.dev=_bioDevId(); }   // reintento idempotente
     else { fuente.estado='error-subida'; fuente.sinOriginalDurable=true; }
     return fuente;
@@ -7358,22 +7465,40 @@
       terapeuta:usuarioActual(), convencion:'clinica', plano:'sagital',
       medidas:[med], hallazgos:_gonioHallazgos([med]), cita:GONIO_CITA,
       calidad:{ nMedidas:1, origen:'biomecanica-v4', requierenRevision:0 }, imagenes:imgs, video:null, reportePdf:null, eliminado:false };
+    // F3.1 P0#3 — la sesión V4 SIEMPRE lleva `fuentes` (antes solo cuando había transferencia V3→V4; una
+    // importación directa quedaba SIN la propiedad). Con transferencia host→V4 el ARCHIVO ORIGINAL crudo
+    // se conserva (journal+IDB+Storage, transaccional). Una importación hecha DENTRO del visor V4 deja el
+    // original en el iframe aislado (sandbox sin same-origin): el host no lo tiene → se declara HONESTO
+    // 'no-conservado-sin-original-en-host' y se exige confirmación del profesional (no se finaliza en
+    // silencio una sesión sin original durable). La vía recomendada para conservar es importar desde el
+    // medidor con "Importar para revisar en V4" (BIO_v4ImportarParaRevisar), que registra el original en
+    // el host ANTES de transferir el cuadro.
+    var _fteV4;
     if(rec._v4Origen && rec._v4Origen.sourceId){
-      // F3-P0#3: conservación INTEGRAL del archivo original crudo (transferencia V3→V4), reutilizando el
-      // staging/journal/reintento de REV06; estado REAL de sincronización. El paciente pudo cambiar durante
-      // la subida del original → re-verifica el sello antes de dar por buena la sesión.
-      var _fteV4;
       try{ _fteV4=await _v4ConservarFuente(p, rec._v4Origen, imgs.length>0); }
-      catch(_cf){ _fteV4={sourceId:rec._v4Origen.sourceId,tipo:rec._v4Origen.source==='video'?'video':'foto',nombre:rec._v4Origen.nombre||'Cuadro transferido',estado:'error-subida',evidenciaCuadro:imgs.length>0,frameId:rec._v4Origen.frameId,tSeg:rec._v4Origen.mediaTime}; }
+      catch(_cf){ _fteV4={sourceId:rec._v4Origen.sourceId,tipo:rec._v4Origen.source==='video'?'video':'foto',nombre:rec._v4Origen.nombre||'Cuadro transferido',estado:'error-subida',evidenciaCuadro:imgs.length>0,sinOriginalDurable:true,frameId:rec._v4Origen.frameId,tSeg:rec._v4Origen.mediaTime}; }
       var _curF=(typeof currentPatient!=='undefined')?currentPatient:null;
       if(!_curF || String(_curF.id)!==rec._v4PacienteId || BIO._v4Cola[0]!==rec){
         if(btn){ btn.disabled=false; btn.textContent='Guardar al expediente'; }
         toast('El expediente cambió durante la conservación del original. No se guardó la medición; vuelve al paciente original.','warning'); return;
       }
-      sesion.fuentes=[_fteV4];
-      if(_fteV4.tipo==='video' && _fteV4.estado==='sincronizada' && _fteV4.url){
-        sesion.video={ url:_fteV4.url, fbPath:_fteV4.fbPath||null, hash:_fteV4.hash||null, fuente:'v4', estado:'sincronizada', sourceId:_fteV4.sourceId };
+    } else {
+      // Importación directa dentro de V4: el host no tiene el archivo crudo (iframe aislado).
+      _fteV4={ sourceId:null, tipo:(rec.source==='video'?'video':'foto'), nombre:'Importación directa en V4',
+               estado:'no-conservado-sin-original-en-host', evidenciaCuadro:imgs.length>0, sinOriginalDurable:true,
+               motivo:'archivo importado dentro del visor V4 (sandbox aislado); para conservar el original usa "Importar para revisar en V4" desde el medidor' };
+    }
+    sesion.fuentes=[_fteV4];
+    if(_fteV4.tipo==='video' && _fteV4.estado==='sincronizada' && _fteV4.url){
+      sesion.video={ url:_fteV4.url, fbPath:_fteV4.fbPath||null, hash:_fteV4.hash||null, fuente:'v4', estado:'sincronizada', sourceId:_fteV4.sourceId };
+    }
+    // No finalizar una sesión sin original durable NI sincronización confirmada, salvo autorización expresa.
+    if(_fteV4.estado!=='sincronizada' && _fteV4.estado!=='pendiente-subida'){
+      if(!_confirmar('El archivo ORIGINAL de esta medición V4 no se pudo conservar de forma durable ('+(_fteV4.motivo||'importación dentro del visor V4')+').\n\nQuedarán la imagen anotada y los puntos, pero NO el archivo original.\n\n¿Guardar de todos modos? (se registrará explícitamente como "sin original conservado")')){
+        if(btn){ btn.disabled=false; btn.textContent='Guardar al expediente'; }
+        return;
       }
+      sesion.sinOriginalAutorizado=true;
     }
     if(!imgs.length) sesion.sinImagenAutorizada=true;                      // P0.02: el confirm de arriba fue la autorización expresa
     sesion.evidenciaEstado=_bioEvidenciaEstado(sesion);                    // P0.02: estado explícito de la evidencia
@@ -7397,6 +7522,7 @@
   window.BIO_v4Abrir = BIO_v4Abrir;
   window.BIO_v4ExportarPar = BIO_v4ExportarPar;
   window.BIO_v4RevisarActual = BIO_v4RevisarActual;   // REV02 P1.03: transferencia interna sin descargas
+  window.BIO_v4ImportarParaRevisar = BIO_v4ImportarParaRevisar;   // F3.1 P0#3: importación gestionada por el host (conserva el original)
 
   window.abrirMedidorBiomecanico = abrirMedidorBiomecanico;
   window.BIO_renderPestana = renderPestana;

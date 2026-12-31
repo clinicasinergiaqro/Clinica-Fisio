@@ -102,7 +102,12 @@ function pose(map){ var a=[]; for(var i=0;i<33;i++) a[i]=L(0.5,0.5,0); for(var k
 
 // ── D) Dirección clínica del comparador (H7) ─────────────────────────────────
 function sesGonio(key, lado, grupo, mov, grado, flags){
-  var m = { key:key, lado:lado, grupo:grupo, mov:mov, grado:grado };
+  var m = { key:key, lado:lado, grupo:grupo, mov:mov, grado:grado,
+    // F3.1 P0#5: el Δ solo recibe color si AMBAS mediciones están plenamente documentadas (tipo de ROM +
+    // extremo confirmado + plano confirmado). Estas pruebas verifican la DIRECCIÓN del color (mejora/empeora),
+    // así que las mediciones se declaran documentadas; el gate de "comparabilidad no determinada" se prueba
+    // aparte en rev-f3-comparabilidad.test.cjs.
+    traza:{ tipoRom:'activo', extremoRango:'confirmado', plano:'sagital-2d', planoConfirmado:true } };
   if(flags){ for(var k in flags) m[k]=flags[k]; }
   return { tipo:'goniometria', medidas:[m] };
 }
