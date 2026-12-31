@@ -6548,6 +6548,11 @@
   }
   // Construye el REPORTE PDF (función pura, sin subir): encabezado de clínica, tarjeta de paciente,
   // tabla con referencia normal y barra ROM, nota de interpretación y pie. Devuelve el doc jsPDF.
+  // F4.1 P0: honestidad del PDF de ROM de brazos, al nivel del goniómetro y del PDF de sentadilla.
+  // Una medición marcada confiable:false NUNCA se pinta en verde (verde = confianza) — va en gris con
+  // "baja conf." y SIN barra confiada. Sesiones viejas (confiable undefined) conservan el verde (compat).
+  // Pura, para pruebas.
+  function _romPdfConf(d){ return !(d && d.confiable===false); }
   function BIO_construirPDF(s, p, jsPDFCtor){
     jsPDFCtor = jsPDFCtor || (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
     var doc=new jsPDFCtor({unit:'pt', format:'letter'});
@@ -6622,14 +6627,20 @@
     filas.forEach(function(r,i){
       if(i%2===1){ doc.setFillColor(245,247,250); doc.rect(M,y,W-2*M,rowH,'F'); }
       var cx=_pdfCampos(r.d);
+      var confOk=_romPdfConf(r.d);           // F4.1 P0: false → gris + "baja conf.", sin barra confiada
       if(r.primero){ doc.setFont('helvetica','bold'); doc.setTextColor(45,51,68); doc.text(r.etq, cMov, y+15); doc.setFont('helvetica','normal'); }
       doc.setTextColor(GRIS[0],GRIS[1],GRIS[2]); doc.text(r.lado, cLado, y+15);
-      doc.setFont('helvetica','bold'); doc.setTextColor(VERDE[0],VERDE[1],VERDE[2]); doc.text(cx.rom, cRom, y+15); doc.setFont('helvetica','normal');
+      var romCol = confOk ? VERDE : GRIS;
+      doc.setFont('helvetica','bold'); doc.setTextColor(romCol[0],romCol[1],romCol[2]); doc.text(cx.rom, cRom, y+15); doc.setFont('helvetica','normal');
       doc.setTextColor(45,51,68); doc.text(cx.mejor, cMejor, y+15);
       doc.setTextColor(GRIS[0],GRIS[1],GRIS[2]); doc.text(cx.reps, cReps, y+15);
       var ref=_refNormal(r.grupo,r.movn);
       doc.text(ref?('0–'+ref+'°'):'—', cRef, y+15);
-      if(ref && cx.rango!=null){
+      if(!confOk && r.d && r.d.media!=null){
+        // No se dibuja barra de confianza para un valor no fiable; se declara en su lugar.
+        doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(180,83,9);
+        doc.text('baja conf.', cBar, y+14); doc.setFontSize(9.5); doc.setFont('helvetica','normal');
+      } else if(confOk && ref && cx.rango!=null){
         var frac=Math.max(0,Math.min(1,cx.rango/ref));
         doc.setFillColor(230,233,239); doc.roundedRect(cBar,y+7,barW,8,3,3,'F');
         var c = frac>=0.8?VERDE : frac>=0.5?GOLD : [192,57,43];
@@ -6640,12 +6651,14 @@
     });
     y+=16;
     // Nota de interpretación
-    doc.setFillColor(254,243,199); doc.setDrawColor(240,214,120); doc.roundedRect(M,y,W-2*M,66,6,6,'FD');
-    doc.setTextColor(120,90,20); doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.text('Nota de interpretación', M+12, y+16);
+    doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
+    var nota='ROM = media de los picos de cada repetición; ± indica la consistencia entre repeticiones (menor = más fiable). Estimación angular 2D pendiente de validación clínica formal — no sustituye la goniometría manual ni certifica precisión. Orientación de planos: abducción, codo y cuello caen en el plano de la cámara (más estables); flexión y extensión de hombro quedan fuera de plano vistos de frente, por lo que conviene captarlos de PERFIL. Las diferencias entre sesiones pequeñas (del orden de pocos grados) pueden ser ruido. Una medición marcada en gris (sin barra de referencia) no debe interpretarse como un valor fiable.';
+    var notaL=doc.splitTextToSize(nota, W-2*M-24), notaH=24+notaL.length*11;
+    doc.setFillColor(254,243,199); doc.setDrawColor(240,214,120); doc.roundedRect(M,y,W-2*M,notaH,6,6,'FD');
+    doc.setTextColor(120,90,20); doc.setFont('helvetica','bold'); doc.text('Nota de interpretación', M+12, y+16);
     doc.setFont('helvetica','normal'); doc.setTextColor(90,74,30);
-    var nota='ROM = media de los picos de cada repetición; ± indica la consistencia entre repeticiones (menor = más fiable). Estimado por pose con una sola cámara. Margen honesto: abducción, codo y cuello (en el plano de la cámara) ±5°; flexión y extensión de hombro (fuera del plano de frente) ±10° — para finura, capturar de PERFIL. Diferencias entre sesiones menores a ~8° pueden ser ruido. Cribado y seguimiento; no sustituye la goniometría manual.';
-    doc.text(doc.splitTextToSize(nota, W-2*M-24), M+12, y+30);
-    y+=72;
+    doc.text(notaL, M+12, y+30);
+    y+=notaH+6;
     // Referencias clínicas (fuentes reales)
     doc.setFont('helvetica','italic'); doc.setFontSize(6.8); doc.setTextColor(150,158,181);
     var refsR='Referencias: hombro flexión y abducción 0–180°, codo 0–145° (AAOS; Norkin & White, Measurement of Joint Motion, F.A. Davis, 5.ª ed., 2016; Neumann, Kinesiology of the Musculoskeletal System, Elsevier, 3.ª ed., 2017). Lateralización cervical 0–45° por lado (AAOS; Norkin & White, 2016; normas por edad con CROM: Youdas et al., Physical Therapy 1992;72(11):770–780).';
@@ -7639,7 +7652,7 @@
     setExtOk:function(b){ BIO._extOk=!!b; }, sinExtremo:_gonioSinExtremo,
     setHandsMeta:function(m){ BIO._handsMeta=m||null; },
     cadenciaDudosa:_cadenciaDudosa, gonioFmtGrado:_gonioFmtGrado, gonioAlerta:_gonioAlerta,
-    gonioFueraRango:_gonioFueraRango, romConfiable:_romConfiable,
+    gonioFueraRango:_gonioFueraRango, romConfiable:_romConfiable, romPdfConf:_romPdfConf,
     scoreVisGonio:_scoreVisGonio, contarVisGonio:_contarVisGonio,
     GONIO_CAT:GONIO_CAT, ALGO_VER:BIO_ALGO_VER,
     // REV01 P0.01: hooks SOLO de prueba del sello de identidad clínica.
