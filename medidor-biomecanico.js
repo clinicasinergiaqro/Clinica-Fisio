@@ -1778,7 +1778,7 @@
     { id:'Sentadilla', etq:'Sentadilla', motor:'sent', movs:[ { id:'Valgo dinámico', etq:'Valgo dinámico (FPPA) y descenso', funcional:true } ], guia:'De FRENTE, cuerpo completo, 3 a 5 sentadillas.' },
     { id:'Marcha',  etq:'Marcha',  motor:'marcha', movs:[ { id:'Marcha sagital', etq:'Tiempos, cadencia y ángulos sagitales', funcional:true } ], guia:'De PERFIL, 2–3 pasadas cruzando el cuadro o caminadora.' }
   ];
-  var UNI_SEL={ region:'Hombro', mov:'Abducción', lado:'der', tipoRom:'', avanzado:false };
+  var UNI_SEL={ region:'Hombro', mov:'Abducción', lado:'', tipoRom:'', avanzado:false };   // F4.3 §3: lado SIN preseleccionar (decisión de riesgo del fisio; evita medir el lado equivocado)
   function _uniRegion(){ for(var i=0;i<UNI_REGIONES.length;i++){ if(UNI_REGIONES[i].id===UNI_SEL.region) return UNI_REGIONES[i]; } return UNI_REGIONES[0]; }
   function _uniMov(){ var r=_uniRegion(); for(var i=0;i<r.movs.length;i++){ if(r.movs[i].id===UNI_SEL.mov) return r.movs[i]; } return r.movs[0]; }
   function _uniMotor(){ var m=_uniMov(); return (m&&m.motor)||_uniRegion().motor; }
@@ -1810,7 +1810,7 @@
   }
   function _uniEcoTxt(){
     var m=_uniMov(), r=_uniRegion();
-    var lado=(r.motor==='sent'||r.motor==='marcha')?'':(UNI_SEL.lado==='ambos'?' · ambos lados':(UNI_SEL.lado==='izq'?' · Izquierdo':' · Derecho'));
+    var lado=(r.motor==='sent'||r.motor==='marcha')?'':(UNI_SEL.lado==='ambos'?' · ambos lados':(UNI_SEL.lado==='izq'?' · Izquierdo':(UNI_SEL.lado==='der'?' · Derecho':' · (elige lado)')));   // F4.3 §3
     return r.etq+' · '+(m?m.id:'')+lado+(UNI_SEL.tipoRom?(' · ROM '+UNI_SEL.tipoRom):'');
   }
   // Si el motor cambió por FUERA de la entrada unificada (botones del modo avanzado, apertura directa
@@ -1855,12 +1855,13 @@
           + chips([{id:'',etq:'No especificado'},{id:'activo',etq:'Activo'},{id:'pasivo',etq:'Pasivo'}],UNI_SEL.tipoRom,'tiporom')+'</div>')
       + (noMed ? '' : '<div class="bio-uni-echo" aria-live="polite">Vas a medir: <b>'+esc(_uniEcoTxt())+'</b></div>')
       + (guia ? '<div class="bio-guia">Colocación: '+esc(guia)+'</div>' : '')
-      + (noMed ? '' :
+      + (noMed ? '' : (motor==='gonio' && !(UNI_SEL.lado==='izq'||UNI_SEL.lado==='der') ?
+          '<div class="bio-uni-nm">👉 Elige el lado (Derecho o Izquierdo) para continuar. El goniómetro mide un lado por captura y no se preselecciona, para no medir el lado equivocado.</div>' :
           '<div class="bio-uni-step"><span class="bio-uni-n">'+(sinLado?4:5)+'</span>¿Cómo?</div>'
           + '<button class="bio-modo-btn bio-modo-cam bio-uni-go" onclick="BIO_uniFuente(\'galeria\')">🖼️ Elegir de la galería<small>'+(motor==='gonio'?'foto(s) o video(s)':'video(s)')+'</small></button>'
           + '<button class="bio-modo-btn bio-modo-foto bio-uni-go" onclick="BIO_uniFuente(\'tomar\')">📸 Tomar '+(motor==='gonio'?'foto':'video')+' ahora<small>cámara del teléfono</small></button>'
           + '<button class="bio-modo-btn bio-modo-vid bio-uni-go" onclick="BIO_uniFuente(\'vivo\')">🎥 Análisis en vivo<small>medición con la cámara abierta</small></button>'
-          + (motor==='gonio' ? '<button class="bio-gtool bio-uni-v4" onclick="BIO_v4ImportarParaRevisar()">📐 Colocar los puntos a mano (revisión V4)</button>' : ''))
+          + (motor==='gonio' ? '<button class="bio-gtool bio-uni-v4" onclick="BIO_v4ImportarParaRevisar()">📐 Colocar los puntos a mano (revisión V4)</button>' : '')))
       + (cola ? '<button class="bio-gtool" style="width:100%;margin-top:8px;background:#0d47a1;border-color:#0d47a1;color:#fff" onclick="BIO_colaSiguiente()">Siguiente archivo ('+cola+' en cola)</button>' : '')
       + (capsG ? '<button class="bio-gfin-btn" style="width:100%;margin-top:8px" onclick="BIO_gonioFinish()">Guardar al expediente ('+capsG+' medición'+(capsG===1?'':'es')+')</button>' : '')
       + '<button type="button" class="bio-uni-adv-t" onclick="BIO_uniSel(\'avanzado\')">'+(UNI_SEL.avanzado?'Ocultar modo avanzado':'Modo avanzado (herramientas por motor)')+'</button>';
@@ -1870,6 +1871,7 @@
     if(_bioSelloRoto()){ toast('🛑 El expediente activo cambió. Reabre el medidor desde el expediente del paciente.','error'); return; }
     _uniAplicarMotores();
     var motor=_uniMotor();
+    if(motor==='gonio' && !(UNI_SEL.lado==='izq'||UNI_SEL.lado==='der')){ toast('Elige el lado (Derecho o Izquierdo) antes de continuar','warning'); return; }   // F4.3 §3: sin lado no se captura en goniómetro
     if(f==='vivo'){ iniciarCamara(); return; }
     if(f==='galeria'){ var inp=document.getElementById('bio-file-uni'); if(inp){ inp.accept=(motor==='gonio')?'image/*,video/*':'video/*'; inp.click(); } return; }
     if(f==='tomar'){
