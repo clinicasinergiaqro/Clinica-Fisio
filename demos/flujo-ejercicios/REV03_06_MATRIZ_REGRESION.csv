@@ -1,0 +1,26 @@
+ID,Area,Que verifica,Harness / Prueba,Tipo,Resultado
+R03-01,P0 REV03,_exSubirUna restaura el contrato COMPLETO de media (type/name/size/mediaId/provider),REV03_CHATGPT_REGRESIONES.cjs,Extraccion de funcion,PASS
+R03-02,P0 REV03,No borrar journal ni liberar blobs hasta confirmar persistencia durable (saveDB ok/encolado),REV03_CHATGPT_REGRESIONES.cjs,Extraccion de funcion,PASS
+R03-03,P0 REV03,Dueno por fila: solo materializa lo del paciente activo; B no entra a A,REV03_CHATGPT_REGRESIONES.cjs,Extraccion de funcion,PASS
+R03-04,P0 REV03,APPEND solo si el dosificador abierto es del mismo paciente,REV03_CHATGPT_REGRESIONES.cjs,Extraccion de funcion,PASS
+R03-05,P0 REV03,Recuperacion revalida paciente tras el await; no abre videos de A en contexto B,REV03_CHATGPT_REGRESIONES.cjs,Extraccion de funcion,PASS
+R03-06,P1 REV03,Finalizar parcial abre el envio de la lista lista; pendientes recuperables; sin envio automatico,REV03_CHATGPT_REGRESIONES.cjs,Extraccion de funcion,PASS
+R03-07,P1 REV03,Cancelar terminal: no reintenta tras cancelar; staging descartado; reintentar/eliminar aparte,REV03_CHATGPT_REGRESIONES.cjs,Extraccion de funcion,PASS
+R03-08,P0 REV03,_exJournalPut devuelve el resultado de la transaccion IndexedDB (promesa),REV03_CHATGPT_REGRESIONES.cjs,Extraccion de funcion,PASS
+R03-09,P0 REV03,Idempotencia: repetir opId/nid no duplica el ejercicio materializado,REV03_CHATGPT_REGRESIONES.cjs,Extraccion de funcion,PASS
+JORNADA,Jornada REV03,20 pacientes (1/4/10) consecutivos: 0 cruces, 0 duplicados, 0 perdida silenciosa; rutina con media.type,rev03_jornada.cjs,Navegador (stub),PASS 13/13
+BORDE,Jornada REV03,Traslape A-B-A, doble pulsacion, camara cancelada, internet caido+reintento, storage lleno, cierre/recuperacion, envio parcial,rev03_jornada.cjs,Navegador (stub),PASS
+WA1-WA5,WhatsApp REV03,Cambio de paciente/pendientes/doble envio/aislamiento _waPac/stale no envian como verificado,rev03_whatsapp.cjs,Extraccion de funcion,PASS 5/5
+R02-01a08,Regresion ChatGPT REV02,Los 8 checks de la reauditoria anterior siguen verdes,REV02_CHATGPT_REGRESIONES.cjs,Extraccion de funcion,PASS 8/8
+EX1-EX8,Express REV02,Staging durable IDB, cola limitada %, grabar otro APPEND, cancelar, reintento, recuperacion, finalizar, publicacion,rev02_express.cjs,Navegador (stub),PASS 25/25
+AI1-AI5,Aislamiento REV02,Transferencias traslapadas A-B, recuperacion real A-B-A, fallos simultaneos,rev02_aislamiento.cjs,Navegador (stub),PASS 10/10
+P0-01a03,P0 REV01,Fuga de media/guardado sin media, casa-sin-dosis no publicable, editar conserva metadata,rev01_p0.cjs,Navegador (stub),PASS 16/16
+A04-A23,Aceptacion REV01,18 comprobaciones de aceptacion del flujo real,rev01_acept.cjs,Navegador (stub),PASS 18/18
+REC,Recorrido REV01,Subida de 10 videos dosificando mientras suben + reintento + guardia de paciente,recorrido.cjs,Navegador (stub),PASS 37/37
+REC-DOS,Dosificacion REV01,Atajos series/frecuencia + HSR + guardado parcial,recorrido_dosis.cjs,Navegador (stub),PASS 51/51
+DEMO,Demo REV01,Flujo demo autonomo + vista del paciente con exclusiones,pruebas/flujo.spec.cjs,Navegador (demo),PASS 64/64
+GUARD,Guardia SOAP,Grabar desde SOAP no contamina otra nota,pruebas/guard.test.cjs,Logica pura,PASS 6/6
+BK,Backend aislado REV03,Filtro de publicacion con parche excluye casa-sin-dosis/placeholder/marcador legado; conserva validos y media.type,backend/fixtures_publicacion.test.cjs,Fixtures Node,PASS 17/17
+SINTAXIS,Integridad,Bloques script inline validos (vm.Script) + node --check sw.js,vmcheck + node --check,Sintaxis,PASS 11/0
+ANTI-REPLICA,Integridad,index.html sin mecanismos de replica,pruebas/guard-sin-replica.test.js,Guard,PASS
+BENCH,Benchmark,T1-T7 + concurrencia 1/2/3; NAVEGADOR real vs SIMULADO vs FISICO-PENDIENTE,rev03_bench.cjs,Mixto (etiquetado),Generado REV03_03_BENCH.csv

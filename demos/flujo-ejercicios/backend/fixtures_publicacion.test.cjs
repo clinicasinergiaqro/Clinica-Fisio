@@ -30,6 +30,10 @@ const fx = [
   { n:'solo clínica (paraCasa:false)',    e:{estado:'activo', paraCasa:false, dosis:''},                       publica:false },
   { n:'privado',                          e:{estado:'activo', privado:true, paraCasa:true, dosis:'3×10'},      publica:false },
   { n:'no activo (pausado)',              e:{estado:'pausado', paraCasa:true, dosis:'3×10'},                   publica:false },
+  { n:'dosis ANTIGUA válida por componentes (series/reps, sin texto dosis)', e:{estado:'activo', paraCasa:true, dosis:'', series:'3', repeticiones:'15'}, publica:true },
+  { n:'dosis compuesta tiempo/frecuencia válida', e:{estado:'activo', paraCasa:true, dosis:'', tiempo:'45 seg', frecuencia:'diario'}, publica:true },
+  { n:'marcador estructurado en dosis "[pendiente]"', e:{estado:'activo', paraCasa:true, dosis:'[pendiente]'}, publica:false, legado:true },
+  { n:'proyección de video: casa con dosis y media con type', e:{estado:'activo', paraCasa:true, dosis:'3×12', media:{type:'video/mp4',url:'u'}}, publica:true },
 ];
 
 let PASS=0, FAIL=0, cambios=0;
