@@ -1311,6 +1311,21 @@
       '.bio-tipo-row{display:flex;gap:8px;width:100%;max-width:360px;flex-wrap:wrap}',
       '.bio-tipo-btn{flex:1 1 28%;min-width:92px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#9BA3B5;border-radius:12px;padding:11px 6px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}',
       '.bio-tipo-btn.on{background:#1d3b6e;color:#fff;border-color:#C9A84C}',
+      // ── F4.1 B3: entrada unificada mobile-first ──
+      '.bio-uni{width:100%;max-width:420px;text-align:left}',
+      '.bio-uni-step{display:flex;align-items:center;gap:8px;color:#fff;font-size:14.5px;font-weight:800;margin:12px 0 6px}',
+      '.bio-uni-step small{font-weight:600;color:#9BA3B5;font-size:11.5px}',
+      '.bio-uni-n{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#E7BB57;color:#10283D;font-size:12px;font-weight:900}',
+      '.bio-uni-row{display:flex;flex-wrap:wrap;gap:8px}',
+      '.bio-uni-chip{min-height:44px;padding:10px 14px;border-radius:12px;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#dfe6f2;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;flex:1 1 auto;text-align:center}',
+      '.bio-uni-chip.on{background:#1d3b6e;color:#fff;border-color:#E7BB57}',
+      '.bio-uni-chip.nm{opacity:.75;border-style:dashed}',
+      '.bio-uni-nm{background:rgba(232,201,106,.12);border:1px solid rgba(232,201,106,.4);color:#F0DFA8;border-radius:10px;padding:9px 12px;margin-top:8px;font-size:12.5px;line-height:1.45}',
+      '.bio-uni-echo{font-weight:800;color:#10283D;background:#eef3f8;border-radius:8px;padding:8px 10px;margin-top:10px;font-size:13.5px}',
+      '.bio-uni-go{flex-direction:column;gap:2px;margin-top:8px;max-width:none;padding:14px 16px;min-height:60px}',
+      '.bio-uni-go small{font-size:11.5px;font-weight:600;opacity:.85}',
+      '.bio-uni-v4{width:100%;min-height:46px;margin-top:8px;background:rgba(255,255,255,.08);color:#e6ebf5;border:1.5px solid rgba(255,255,255,.22);border-radius:12px;font-weight:800;font-family:inherit;cursor:pointer}',
+      '.bio-uni-adv-t{display:block;width:100%;margin-top:14px;background:none;border:none;color:#8FA1B8;font-size:12.5px;font-weight:700;text-decoration:underline;cursor:pointer;font-family:inherit;min-height:36px}',
       '.bio-canvas-wrap{position:relative;width:100%;flex:1;min-height:0;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}',
       '#bio-cam-src{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#000}',
       '#bio-canvas{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;display:block}',
@@ -1340,6 +1355,8 @@
       '.bio-tabla-res{width:100%;border-collapse:collapse;font-size:14px;background:rgba(255,255,255,.05);border-radius:12px;overflow:hidden}',
       '.bio-tabla-res th{background:rgba(255,255,255,.08);color:#9BA3B5;font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:8px;text-align:left}',
       '.bio-tabla-res td{padding:9px 8px;border-top:1px solid rgba(255,255,255,.08);font-variant-numeric:tabular-nums}',
+      '.bio-tabla-res tr.bio-rom-obj td{background:rgba(231,187,87,.12)}',
+      '.bio-tabla-res tr.bio-rom-obj td.g{color:#E7BB57}',
       '.bio-tabla-res td.g{font-weight:700}',
       // Goniómetro
       '.bio-gonio-live{text-align:center;padding:2px 0 6px}',
@@ -1475,6 +1492,12 @@
       '<div class="bio-top"><b>🦴 Medición biomecánica — ROM</b><button class="bio-x" id="bio-cerrar">×</button></div>'
       // Vista inicio: elección de modo
       + '<div class="bio-vista bio-inicio on" id="bio-vista-inicio">'
+      // F4.1 B3 — ENTRADA UNIFICADA (mobile-first): región → movimiento → lado → tipo de ROM → fuente.
+      // Los motores (goniómetro estático, ROM dinámico, sentadilla, marcha) se eligen por dentro.
+      +   '<div id="bio-uni" class="bio-uni"></div>'
+      +   '<input type="file" id="bio-file-uni" accept="image/*,video/*" multiple style="display:none">'
+      +   '<input type="file" id="bio-file-tomar-vid" accept="video/*" capture="environment" style="display:none">'
+      +   '<div id="bio-uni-adv" style="display:none;width:100%;max-width:400px">'
       +   '<div style="font-size:40px" id="bio-ini-icono">🦴</div>'
       +   '<div class="bio-tipo-row">'
       +     '<button class="bio-tipo-btn on" id="bio-tipo-rom">🦴 ROM</button>'
@@ -1495,6 +1518,7 @@
       +   '<input type="file" id="bio-file-foto" accept="image/*" multiple style="display:none">'
       +   '<input type="file" id="bio-file-tomar" accept="image/*" capture="environment" style="display:none">'
       +   '<div id="bio-gonio-caps" style="display:none;width:100%;max-width:400px;margin-top:2px"></div>'
+      +   '</div>'   // /bio-uni-adv
       + '</div>'
       // Vista cámara en vivo
       + '<div class="bio-vista" id="bio-vista-camara">'
@@ -1573,6 +1597,15 @@
       var files=Array.prototype.slice.call(ev.target.files||[]); ev.target.value='';
       if(files.length) _bioImportarLoteGonio(files);
     });
+    // F4.1 B3 — galería unificada (fotos y/o videos) y grabación directa: enruta al motor elegido.
+    document.getElementById('bio-file-uni').addEventListener('change', function(ev){
+      var files=Array.prototype.slice.call(ev.target.files||[]); ev.target.value='';
+      if(files.length) _uniImportar(files);
+    });
+    document.getElementById('bio-file-tomar-vid').addEventListener('change', function(ev){
+      var f=ev.target.files && ev.target.files[0]; ev.target.value='';
+      if(f) _uniImportar([f]);
+    });
     document.getElementById('bio-btn-rec').addEventListener('click', toggleGrabacion);
     document.getElementById('bio-btn-flip').addEventListener('click', voltearCamara);
     document.getElementById('bio-prog-cancel').addEventListener('click', function(){ BIO.cancelVideo=true; });
@@ -1589,6 +1622,7 @@
     ['bio-vista-inicio','bio-vista-camara','bio-vista-progreso','bio-vista-resumen','bio-vista-recon'].forEach(function(v){
       var el=document.getElementById(v); if(el) el.classList.toggle('on', v===id);
     });
+    if(id==='bio-vista-inicio'){ try{ _uniRender(); }catch(_u){} }   // F4.1 B3: refresca cola/capturas al volver al inicio
   }
 
   // ── Abrir / cerrar ─────────────────────────────────────────────────────────
@@ -1687,6 +1721,142 @@
     var gFoto=document.getElementById('bio-go-foto'); if(gFoto) gFoto.style.display=esG?'block':'none';
     var gTomar=document.getElementById('bio-go-tomar'); if(gTomar) gTomar.style.display=esG?'block':'none';   // REV02 P2
     if(esG) pintarGonioInicio();
+    try{ _uniRender(); }catch(_u){}   // F4.1 B3: la entrada unificada refleja el motor activo
+  }
+  // ══════════════════════════════════════════════════════════════════════════════════════════════
+  // F4.1 BLOQUE 3 — ENTRADA UNIFICADA (mobile-first). El fisioterapeuta elige QUÉ medir (región ·
+  // movimiento · lado · tipo de ROM) y CÓMO (galería PRIORITARIA · tomar foto/video · en vivo); la app
+  // elige el motor por dentro (goniómetro estático / ROM dinámico / sentadilla / marcha). Lo que el motor
+  // NO mide (rotaciones de hombro, alcances funcionales) se declara como tal: nunca se inventa un ángulo.
+  // ══════════════════════════════════════════════════════════════════════════════════════════════
+  var UNI_REGIONES=[
+    { id:'Hombro',  etq:'Hombro',  motor:'rom',   movs:[
+        { id:'Flexión',   etq:'Flexión (elevación al frente)', nota:'Vista de PERFIL recomendada: de frente queda fuera de plano (3D, menor confianza).' },
+        { id:'Extensión', etq:'Extensión (brazo hacia atrás)', nota:'Vista de PERFIL recomendada.' },
+        { id:'Abducción', etq:'Abducción (elevación lateral)', nota:'Vista de FRENTE, cuerpo completo.' },
+        { id:'Rotación interna/externa', etq:'Rotación interna / externa', noMedible:'La app NO mide rotaciones de hombro en 2D. Registra el alcance funcional (mano a la espalda / a la nuca) como observación, sin grados.' }
+      ], guia:'Paciente de pie, cuerpo completo en cuadro (hombros, codos y caderas visibles). 2–3 repeticiones lentas. Un video por movimiento: no encadenes movimientos distintos en el mismo clip.' },
+    { id:'Codo',    etq:'Codo',    motor:'gonio', movs:[
+        { id:'Flexión', etq:'Flexión', gKey:'cod_flex' }, { id:'Extensión', etq:'Extensión (déficit)', gKey:'cod_ext' }, { id:'Hiperextensión', etq:'Hiperextensión', gKey:'cod_hext' },
+        { id:'Flexo-extensión dinámica', etq:'Flexo-extensión dinámica (video de repeticiones)', motor:'rom', nota:'ROM dinámico: media de los máximos de cada repetición, con el cuadro de cada una.' }
+      ] },
+    { id:'Muñeca',  etq:'Muñeca',  motor:'gonio', movs:[ { id:'Flexión', etq:'Flexión', gKey:'mun_flex' }, { id:'Extensión', etq:'Extensión', gKey:'mun_ext' } ] },
+    { id:'Cadera',  etq:'Cadera',  motor:'gonio', movs:[ { id:'Flexión', etq:'Flexión', gKey:'cad_flex' }, { id:'Extensión', etq:'Extensión', gKey:'cad_ext' } ] },
+    { id:'Rodilla', etq:'Rodilla', motor:'gonio', movs:[ { id:'Flexión', etq:'Flexión', gKey:'rod_flex' }, { id:'Extensión', etq:'Extensión (déficit)', gKey:'rod_ext' }, { id:'Hiperextensión', etq:'Hiperextensión', gKey:'rod_hext' } ] },
+    { id:'Tobillo', etq:'Tobillo', motor:'gonio', movs:[ { id:'Dorsiflexión', etq:'Dorsiflexión', gKey:'tob_df' }, { id:'Plantiflexión', etq:'Plantiflexión', gKey:'tob_pf' } ] },
+    { id:'Cuello',  etq:'Cuello',  motor:'rom',   movs:[ { id:'Lateralización', etq:'Lateralización (inclinación)', nota:'Vista de FRENTE.' } ], guia:'De frente, hombros y cabeza en cuadro.' },
+    { id:'Sentadilla', etq:'Sentadilla', motor:'sent', movs:[ { id:'Valgo dinámico', etq:'Valgo dinámico (FPPA) y descenso', funcional:true } ], guia:'De FRENTE, cuerpo completo, 3 a 5 sentadillas.' },
+    { id:'Marcha',  etq:'Marcha',  motor:'marcha', movs:[ { id:'Marcha sagital', etq:'Tiempos, cadencia y ángulos sagitales', funcional:true } ], guia:'De PERFIL, 2–3 pasadas cruzando el cuadro o caminadora.' }
+  ];
+  var UNI_SEL={ region:'Hombro', mov:'Abducción', lado:'der', tipoRom:'', avanzado:false };
+  function _uniRegion(){ for(var i=0;i<UNI_REGIONES.length;i++){ if(UNI_REGIONES[i].id===UNI_SEL.region) return UNI_REGIONES[i]; } return UNI_REGIONES[0]; }
+  function _uniMov(){ var r=_uniRegion(); for(var i=0;i<r.movs.length;i++){ if(r.movs[i].id===UNI_SEL.mov) return r.movs[i]; } return r.movs[0]; }
+  function _uniMotor(){ var m=_uniMov(); return (m&&m.motor)||_uniRegion().motor; }
+  // Aplica la selección unificada a los motores (sin tocar su lógica): tipo de medición + selector del goniómetro + tipo de ROM.
+  function _uniAplicarMotores(){
+    var motor=_uniMotor(), m=_uniMov();
+    if(BIO.tipoMedicion!==motor){ BIO._uniAplicando=true; try{ aplicarTipoMedicion(motor); } finally { BIO._uniAplicando=false; } }
+    if(motor==='gonio' && m && m.gKey){
+      if(!BIO.accG) BIO.accG=nuevoAccGonio();
+      var g=BIO.accG; if(!g.sel) _gonioSelDefault(g);
+      if(UNI_SEL.lado==='ambos') UNI_SEL.lado='der';   // el goniómetro mide UN lado por captura
+      var cambio=(g.sel.grupo!==UNI_SEL.region || g.sel.mov!==m.id || g.sel.lado!==UNI_SEL.lado);
+      if(cambio){ _bumpGen(); g.sel.grupo=UNI_SEL.region; g.sel.mov=m.id; g.sel.lado=UNI_SEL.lado; _gonioSelDefault(g); BIO._ed=null; BIO._gxHyst=null; _ensureHandsSiMuneca(); }
+      g.sel.tipoRom=(UNI_SEL.tipoRom==='activo'||UNI_SEL.tipoRom==='pasivo')?UNI_SEL.tipoRom:null;
+      try{ pintarGonioInicio(); }catch(_pg){}
+    }
+    if(motor==='rom'){
+      BIO._romTipoRom=(UNI_SEL.tipoRom==='activo'||UNI_SEL.tipoRom==='pasivo')?UNI_SEL.tipoRom:null;
+      BIO._romObjetivo={ grupo:UNI_SEL.region, mov:(m?m.id:null), lado:UNI_SEL.lado };   // el ROM dinámico es bilateral: el objetivo solo RESALTA y se sella en la traza
+    } else { BIO._romObjetivo=null; }
+  }
+  function BIO_uniSel(kind, val){
+    if(kind==='region'){ UNI_SEL.region=val; UNI_SEL.mov=_uniRegion().movs[0].id; }
+    else if(kind==='mov'){ UNI_SEL.mov=val; }
+    else if(kind==='lado'){ UNI_SEL.lado=val; }
+    else if(kind==='tiporom'){ UNI_SEL.tipoRom=val||''; }
+    else if(kind==='avanzado'){ UNI_SEL.avanzado=!UNI_SEL.avanzado; }
+    _uniAplicarMotores(); _uniRender();
+  }
+  function _uniEcoTxt(){
+    var m=_uniMov(), r=_uniRegion();
+    var lado=(r.motor==='sent'||r.motor==='marcha')?'':(UNI_SEL.lado==='ambos'?' · ambos lados':(UNI_SEL.lado==='izq'?' · Izquierdo':' · Derecho'));
+    return r.etq+' · '+(m?m.id:'')+lado+(UNI_SEL.tipoRom?(' · ROM '+UNI_SEL.tipoRom):'');
+  }
+  // Si el motor cambió por FUERA de la entrada unificada (botones del modo avanzado, apertura directa
+  // desde el SOAP con 'gonio', selector del goniómetro), la selección unificada se realinea al motor.
+  function _uniSincronizarDesdeMotor(){
+    if(BIO._uniAplicando) return;
+    var t=BIO.tipoMedicion||'rom';
+    if(t==='gonio'){
+      var g=BIO.accG, s=g&&g.sel;
+      if(s && s.grupo){
+        var reg=null; for(var i=0;i<UNI_REGIONES.length;i++){ if(UNI_REGIONES[i].id===s.grupo) reg=UNI_REGIONES[i]; }
+        if(reg){ UNI_SEL.region=s.grupo; var ok=reg.movs.some(function(m){ return m.id===s.mov && m.gKey; }); UNI_SEL.mov= ok ? s.mov : reg.movs[0].id; }
+        if(s.lado==='izq'||s.lado==='der') UNI_SEL.lado=s.lado;
+        UNI_SEL.tipoRom=s.tipoRom||'';
+      } else if(_uniMotor()!=='gonio'){ UNI_SEL.region='Codo'; UNI_SEL.mov='Flexión'; }
+    } else if(_uniMotor()!==t){
+      UNI_SEL.region = (t==='sent') ? 'Sentadilla' : (t==='marcha' ? 'Marcha' : 'Hombro');
+      UNI_SEL.mov=_uniRegion().movs[0].id;
+      if(UNI_SEL.lado==='ambos' && t==='gonio') UNI_SEL.lado='der';
+    }
+  }
+  function _uniRender(){
+    var host=document.getElementById('bio-uni'); if(!host) return;
+    _uniSincronizarDesdeMotor();
+    var r=_uniRegion(), m=_uniMov(), motor=_uniMotor();
+    var adv=document.getElementById('bio-uni-adv'); if(adv) adv.style.display=UNI_SEL.avanzado?'block':'none';
+    var noMed=m&&m.noMedible, bilateral=(motor==='rom'||motor==='sent'||motor==='marcha'), sinLado=(motor==='sent'||motor==='marcha');
+    var chips=function(list,cur,kind){ return list.map(function(o){ return '<button type="button" class="bio-uni-chip'+(o.id===cur?' on':'')+(o.noMedible?' nm':'')+'" onclick="BIO_uniSel(\''+kind+'\',\''+esc(o.id)+'\')" aria-pressed="'+(o.id===cur)+'">'+esc(o.etq||o.id)+'</button>'; }).join(''); };
+    var gEntry=null; if(m&&m.gKey){ for(var gi=0;gi<GONIO_CAT.length;gi++){ if(GONIO_CAT[gi].key===m.gKey){ gEntry=GONIO_CAT[gi]; break; } } }
+    var guia=(gEntry&&gEntry.guia)||(m&&m.nota)||r.guia||'';
+    if(gEntry&&gEntry.guia&&m.nota) guia=gEntry.guia+' '+m.nota;
+    var cola=(BIO.videoCola&&BIO.videoCola.length)||0;
+    var capsG=(motor==='gonio'&&BIO.accG)?_gonioMedidasArr(BIO.accG).length:0;
+    host.innerHTML =
+      _bioIdPacHTML()
+      + '<div class="bio-uni-step"><span class="bio-uni-n">1</span>¿Qué región?</div><div class="bio-uni-row">'+chips(UNI_REGIONES,UNI_SEL.region,'region')+'</div>'
+      + '<div class="bio-uni-step"><span class="bio-uni-n">2</span>¿Qué movimiento?</div><div class="bio-uni-row">'+chips(r.movs,UNI_SEL.mov,'mov')+'</div>'
+      + (noMed ? '<div class="bio-uni-nm">⚠️ '+esc(noMed)+'</div>' : '')
+      + (sinLado ? '' : '<div class="bio-uni-step"><span class="bio-uni-n">3</span>Lado'+(bilateral?' <small>(el análisis dinámico mide ambos; el elegido se resalta)</small>':'')+'</div><div class="bio-uni-row">'
+          + chips([{id:'der',etq:'Derecho'},{id:'izq',etq:'Izquierdo'}].concat(bilateral?[{id:'ambos',etq:'Ambos'}]:[]),UNI_SEL.lado,'lado')+'</div>')
+      + (motor==='sent'||motor==='marcha' ? '' : '<div class="bio-uni-step"><span class="bio-uni-n">'+(sinLado?3:4)+'</span>Tipo de ROM</div><div class="bio-uni-row">'
+          + chips([{id:'',etq:'No especificado'},{id:'activo',etq:'Activo'},{id:'pasivo',etq:'Pasivo'}],UNI_SEL.tipoRom,'tiporom')+'</div>')
+      + (noMed ? '' : '<div class="bio-uni-echo" aria-live="polite">Vas a medir: <b>'+esc(_uniEcoTxt())+'</b></div>')
+      + (guia ? '<div class="bio-guia">Colocación: '+esc(guia)+'</div>' : '')
+      + (noMed ? '' :
+          '<div class="bio-uni-step"><span class="bio-uni-n">'+(sinLado?4:5)+'</span>¿Cómo?</div>'
+          + '<button class="bio-modo-btn bio-modo-cam bio-uni-go" onclick="BIO_uniFuente(\'galeria\')">🖼️ Elegir de la galería<small>'+(motor==='gonio'?'foto(s) o video(s)':'video(s)')+'</small></button>'
+          + '<button class="bio-modo-btn bio-modo-foto bio-uni-go" onclick="BIO_uniFuente(\'tomar\')">📸 Tomar '+(motor==='gonio'?'foto':'video')+' ahora<small>cámara del teléfono</small></button>'
+          + '<button class="bio-modo-btn bio-modo-vid bio-uni-go" onclick="BIO_uniFuente(\'vivo\')">🎥 Análisis en vivo<small>medición con la cámara abierta</small></button>'
+          + (motor==='gonio' ? '<button class="bio-gtool bio-uni-v4" onclick="BIO_v4ImportarParaRevisar()">📐 Colocar los puntos a mano (revisión V4)</button>' : ''))
+      + (cola ? '<button class="bio-gtool" style="width:100%;margin-top:8px;background:#0d47a1;border-color:#0d47a1;color:#fff" onclick="BIO_colaSiguiente()">Siguiente archivo ('+cola+' en cola)</button>' : '')
+      + (capsG ? '<button class="bio-gfin-btn" style="width:100%;margin-top:8px" onclick="BIO_gonioFinish()">Guardar al expediente ('+capsG+' medición'+(capsG===1?'':'es')+')</button>' : '')
+      + '<button type="button" class="bio-uni-adv-t" onclick="BIO_uniSel(\'avanzado\')">'+(UNI_SEL.avanzado?'Ocultar modo avanzado':'Modo avanzado (herramientas por motor)')+'</button>';
+  }
+  // Fuente elegida en la entrada unificada → abre el selector/cámara correspondiente al motor activo.
+  function BIO_uniFuente(f){
+    if(_bioSelloRoto()){ toast('🛑 El expediente activo cambió. Reabre el medidor desde el expediente del paciente.','error'); return; }
+    _uniAplicarMotores();
+    var motor=_uniMotor();
+    if(f==='vivo'){ iniciarCamara(); return; }
+    if(f==='galeria'){ var inp=document.getElementById('bio-file-uni'); if(inp){ inp.accept=(motor==='gonio')?'image/*,video/*':'video/*'; inp.click(); } return; }
+    if(f==='tomar'){
+      if(motor==='gonio'){ var it=document.getElementById('bio-file-tomar'); if(it) it.click(); }
+      else { var iv=document.getElementById('bio-file-tomar-vid'); if(iv) iv.click(); }
+    }
+  }
+  // Archivos de la entrada unificada → motor activo (goniómetro: fotos y videos; dinámicos: videos).
+  function _uniImportar(files){
+    var motor=_uniMotor();
+    if(motor==='gonio'){ _bioImportarLoteGonio(files); return; }
+    var vids=files.filter(function(f){ return /^video\//.test(String(f&&f.type||'')); });
+    if(vids.length!==files.length) toast('Para '+(_uniRegion().etq)+' se necesita VIDEO (las fotos se omitieron).','warning');
+    if(!vids.length) return;
+    BIO.videoCola=(vids.length>1)?vids.slice(1):[];
+    if(vids.length>1) toast('📹 '+vids.length+' videos en cola. Se analiza el 1º; al terminar pasa al siguiente.','info');
+    procesarVideo(vids[0]);
   }
   function _leerEstatura(){
     var el=document.getElementById('bio-estatura'); var v=el?parseFloat(el.value):NaN;
@@ -2258,13 +2428,17 @@
     BIO._romResumenRefrescar=function(){ _mostrarResumenRender(medidas, meta); };
     var fuenteTxt = meta.fuente==='camara' ? '📷 Cámara en vivo' : '📁 Video';
     var by = medidasPorKey(medidas);
+    var obj=BIO._romObjetivo||null;   // F4.1 B3: movimiento elegido en la entrada unificada (se resalta; todo lo medido se conserva)
     var filas = FILAS.map(function(f){
-      return '<tr><td class="g">'+f.etq+'</td><td>'+fmtRango(by[f.izq])+'</td><td>'+fmtRango(by[f.der])+'</td></tr>';
+      var esObj = obj && (by[f.izq]||by[f.der]) && ((by[f.izq]&&by[f.izq].grupo===obj.grupo&&by[f.izq].mov===obj.mov)||(by[f.der]&&by[f.der].grupo===obj.grupo&&by[f.der].mov===obj.mov));
+      return '<tr'+(esObj?' class="bio-rom-obj" title="Movimiento objetivo de esta medición"':'')+'><td class="g">'+(esObj?'★ ':'')+f.etq+'</td><td>'+fmtRango(by[f.izq])+'</td><td>'+fmtRango(by[f.der])+'</td></tr>';
     }).join('');
     var hayDato = (medidas||[]).some(function(x){ return x && x.min!==null; });
+    var objTxt = obj ? '<div style="color:#E9EEF5;font-size:13px;margin:6px 0 2px">Objetivo de esta medición: <b>'+esc(obj.grupo+' · '+obj.mov+(obj.lado==='ambos'?' · ambos lados':(obj.lado==='izq'?' · Izquierdo':' · Derecho')))+'</b>. El análisis dinámico mide ambos lados y todos los movimientos visibles; revisa que las repeticiones del objetivo sean las correctas antes de guardar.</div>' : '';
     cont.innerHTML =
       '<h3>Resumen de la medición</h3>'
       + '<div style="color:#9BA3B5;font-size:13px;margin-bottom:10px">'+fuenteTxt+' · '+meta.duracionSeg+' s · '+(meta.calidad.framesValidos||0)+' cuadros válidos · convención clínica (0° neutro)<br>ROM = <b style="color:#C9D2E8">media de los picos</b> de cada repetición · máx = mejor intento · ± = consistencia entre reps<br><span style="color:#E8C96A">Estimación 2D:</span> flexión/extensión de hombro quedan fuera de plano vistos de frente → para finura, captura de PERFIL. Estimación angular 2D pendiente de validación clínica formal; no sustituye la goniometría manual ni certifica precisión, ni infiere normalidad o mejoría. Verde = confianza favorable del algoritmo; gris = baja confianza o no determinada.</div>'
+      + objTxt
       + '<table class="bio-tabla-res"><thead><tr><th>Movimiento</th><th>Izquierda</th><th>Derecha</th></tr></thead><tbody>'+filas+'</tbody></table>'
       + (hayDato ? '' : ('<div style="color:#E8C96A;font-size:13px;margin-top:10px">⚠️ No se detectó tronco + brazos con suficiente visibilidad'+((meta.calidad.framesTotales!=null)?(' ('+meta.calidad.framesTotales+' cuadros leídos'+((meta.calidad.framesTotales||0)===0?'; el video no se reprodujo — tócalo para reproducir y reintenta':'')+')'):'')+'. Repite con hombros, codos y caderas en cuadro y buena luz.</div>'))
       + ((hayDato && (meta.calidad.framesValidos||0)<20) ? '<div style="color:#E8C96A;font-size:12px;margin-top:8px">⚠️ Pocos cuadros válidos ('+(meta.calidad.framesValidos||0)+'). La medición puede ser inestable: repite con el paciente más cerca, buena luz y movimientos algo más lentos.</div>' : '')
@@ -2850,7 +3024,10 @@
         m.traza={ algoVersion:BIO_ALGO_VER, metodo:(m.grupo==='Codo'?'pose-2d/3d':(m.grupo==='Hombro'&&m.mov!=='Abducción'?'pose-3d':'pose-2d')), plano:'frontal', planoConfirmado:false,
                   tipoRom:tipoRom, fuente:meta.fuente, sourceId:sourceId, tipoValor:(m.tipoValor||null), nRep:(m.reps||0),
                   evidencia:(BIO._romEv&&BIO._romEv[m.key]&&BIO._romEv[m.key].length)||0 };
-        if(m.manualMedia!=null) m.traza.manualMedia=m.manualMedia; });
+        if(m.manualMedia!=null) m.traza.manualMedia=m.manualMedia;
+        var ob=BIO._romObjetivo; if(ob && ob.grupo===m.grupo && ob.mov===m.mov && (ob.lado==='ambos' || (ob.lado==='izq'?'Izq':'Der')===m.lado)) m.traza.objetivo=true;   // F4.1 B3
+      });
+      if(BIO._romObjetivo) sesion.seleccion={ grupo:BIO._romObjetivo.grupo, mov:BIO._romObjetivo.mov, lado:BIO._romObjetivo.lado, tipoRom:tipoRom };
       // Evidencia por repetición (anotada + original) por la MISMA maquinaria del goniómetro (estados honestos).
       var pack=_romImgsParaSubir(), imagenes=[];
       if(pack.n){
@@ -8148,6 +8325,8 @@
   window.BIO_romVisor = BIO_romVisor; window.BIO_romVisorCerrar = BIO_romVisorCerrar; window.BIO_romVisorNav = BIO_romVisorNav;
   window.BIO_romVisorCuadro = BIO_romVisorCuadro; window.BIO_romVisorZoom = BIO_romVisorZoom; window.BIO_romUsarCuadro = BIO_romUsarCuadro;
   window.BIO_romAjustar = BIO_romAjustar; window.BIO_romAjusteUsar = BIO_romAjusteUsar; window.BIO_romAjusteCancelar = BIO_romAjusteCancelar; window.BIO_romAjusteQuitar = BIO_romAjusteQuitar;
+  // F4.1 B3 — entrada unificada
+  window.BIO_uniSel = BIO_uniSel; window.BIO_uniFuente = BIO_uniFuente;
   window.BIO_comparar = BIO_comparar;
   window.BIO_cmpSel = BIO_cmpSel;
   window.BIO_cmpCerrar = BIO_cmpCerrar;
@@ -8178,6 +8357,8 @@
     nuevoAcumulador:nuevoAcumulador, acumular:acumular, finalizarMedidas:finalizarMedidas, romPtsAnat:_romPtsAnat, romValorDesdePx:_romValorDesdePx,
     romRenderAnotada:_romRenderAnotada, romPrepararEvidencias:_romPrepararEvidencias, romImgsParaSubir:_romImgsParaSubir, romEvHTML:_romEvHTML,
     guardarSesion:guardarSesion, MEDIDAS:MEDIDAS, romMedida:_romMedida,
+    // F4.1 B3 — entrada unificada
+    UNI_REGIONES:UNI_REGIONES, uniSel:function(){ return UNI_SEL; }, uniMotor:_uniMotor, uniMov:_uniMov, uniAplicar:_uniAplicarMotores, uniImportar:_uniImportar, uniRender:_uniRender, aplicarTipoMedicion:aplicarTipoMedicion,
     scoreVisGonio:_scoreVisGonio, contarVisGonio:_contarVisGonio,
     GONIO_CAT:GONIO_CAT, ALGO_VER:BIO_ALGO_VER,
     // REV01 P0.01: hooks SOLO de prueba del sello de identidad clínica.
