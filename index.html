@@ -30912,13 +30912,16 @@ async function _validarLinkEjercicios(token){
 // [REV01 P1] Filtro de publicación TAL CUAL lo aplica el servidor getEjerciciosPublicos (estado activo /
 // no privado / paraCasa!==false). Sobre los objetos que devuelve el servidor (sin esos campos) todos pasan.
 function _ejServerPub(e){ return !!(e && (e.estado||'activo')==='activo' && e.privado!==true && e.paraCasa!==false); }
-// Firma de CONTENIDO de la rutina de casa: orden + "nombre|dosis|media.url". Igual firma desde el cliente
-// (lo que DEBE quedar publicado) y desde la respuesta del servidor (lo que realmente está) → comparables.
+// [REV02 R02-02/03] Firma de CONTENIDO de la rutina de casa, ESTRUCTURADA y sin colisiones de delimitadores
+// (JSON de la proyección visible: nombre, dosis, indicaciones, precauciones, media type/url/data-legacy,
+// fecha, terapeuta — en ORDEN). Igual proyección desde el cliente (lo que DEBE publicarse) y desde la
+// respuesta del servidor (lo que realmente está) → comparables. Detecta cambios de indicaciones/precauciones.
 function _firmaRutinaCasa(ejs){
-  return (Array.isArray(ejs)?ejs:[]).filter(_ejServerPub).map(function(e){
-    var u=(e.media&&e.media.url)||'';
-    return String(e.nombre||e.name||'').trim()+'|'+String(e.dosis||'').trim()+'|'+u;
-  }).join('\n');
+  return JSON.stringify((Array.isArray(ejs)?ejs:[]).filter(_ejServerPub).map(function(e){
+    var m=e.media||{};
+    var md=(typeof m.data==='string'&&m.data.indexOf('data:image/')===0)?m.data:'';
+    return {n:String(e.nombre||e.name||'').trim(), d:String(e.dosis||'').trim(), i:String(e.indicaciones||'').trim(), p:String(e.precauciones||'').trim(), mt:String(m.type||'').trim(), mu:String(m.url||'').trim(), md:md, f:String(e.fecha||'').trim(), t:String(e.terapeuta||'').trim()};
+  }));
 }
 async function enviarEjerciciosWhatsApp(){
   var p=currentPatient; if(!p) return;
@@ -30941,8 +30944,9 @@ async function enviarEjerciciosWhatsApp(){
     v=await _validarLinkEjercicios(p.ejerciciosToken);
     if(!v.ok && v.code===404){ showToast('⚠️ El link aún no sincroniza con la nube. Espera unos segundos y reintenta (revisa conexión).','warning'); return; }
   }
-  // (v.code==='neterr' → no bloqueamos por fallo de red del validador; el link ya se guardó)
-  // [REV01 P1] verificación de CONTENIDO: la nube debe tener la REVISIÓN actual, no solo resolver el token.
+  // [REV02 R02-08] La verificación de revisión DEBE resolver para abrir WhatsApp como rutina lista. Si NO
+  // resolvió (neterr/otros) o la nube no coincide, NO se abre WhatsApp: se copia el link marcado SIN
+  // verificar (acción deliberada del fisio), nunca se presenta como rutina verificada.
   if(v.ok){
     var _esper=_firmaRutinaCasa(p.ejercicios||[]);
     if(_firmaRutinaCasa(v.ejercicios||[])!==_esper){
@@ -30951,7 +30955,11 @@ async function enviarEjerciciosWhatsApp(){
       if(vv.ok && _firmaRutinaCasa(vv.ejercicios||[])!==_esper){
         showToast('⚠️ La rutina en la nube aún no coincide con la versión actual. Espera unos segundos y reintenta.','warning'); return;
       }
+      if(!vv.ok){ _intentarCopiar('(SIN VERIFICAR) '+_rutinaLink(p.ejerciciosToken)); showToast('⚠️ No se pudo verificar la rutina (conexión). NO se abrió WhatsApp; te copié el link SIN verificar.','warning'); return; }
     }
+  } else {
+    _intentarCopiar('(SIN VERIFICAR) '+_rutinaLink(p.ejerciciosToken));
+    showToast('⚠️ No se pudo verificar la rutina en la nube (conexión). NO se abrió WhatsApp. Te copié el link SIN verificar — revísalo antes de enviar.','warning'); return;
   }
   var link=_rutinaLink(p.ejerciciosToken);   // [LINK LIGERO] rutina.html (abre en datos móviles)
   var nombre=(p.name||'').split(' ').slice(0,2).join(' ');
@@ -31049,9 +31057,10 @@ async function _abrirSelectorEnvioEjercicios(){
   var p=currentPatient; if(!p) return;
   var ejs=Array.isArray(p.ejercicios)?p.ejercicios:[];
   var ejsCasa=ejs.filter(function(e){ return e && _ejPublicable(e); });   // [REV01 P0-02] excluye casa-sin-dosis
+  // [REV02 R02-01] ejercicios de casa SIN dosis (pendientes): no deben enviarse salvo decisión explícita.
+  var _pendN=ejs.filter(function(e){ return e && !_ejEliminado(e) && e.paraCasa!==false && e.privado!==true && _ejDosisPendiente(e); }).length;
   if(!ejsCasa.length){
-    var _pend=ejs.filter(function(e){ return e && !_ejEliminado(e) && e.paraCasa!==false && e.privado!==true && _ejDosisPendiente(e); }).length;
-    showToast(_pend? ('Hay '+_pend+' ejercicio(s) de casa SIN dosis — complétalos antes de enviar.') : 'No hay ejercicios marcados como "Tarea para casa". Marca al menos uno antes de enviar.','warning'); return;
+    showToast(_pendN? ('Hay '+_pendN+' ejercicio(s) de casa SIN dosis — complétalos antes de enviar.') : 'No hay ejercicios marcados como "Tarea para casa". Marca al menos uno antes de enviar.','warning'); return;
   }
   if(!p.ejerciciosToken){ p.ejerciciosToken=generateToken(); p.ejerciciosLinkActivo=true; }
   if(p.ejerciciosLinkActivo===false){ showToast('El link está desactivado. Actívalo primero (🔓).','warning'); return; }
@@ -31066,12 +31075,14 @@ async function _abrirSelectorEnvioEjercicios(){
   // solapada con que el fisio elige el número. Antes esto bloqueaba ~minutos por el saveDB del paciente
   // con videos; esos ejercicios ya se guardaron al dosificarlos, así que SOLO se re-sincroniza si el
   // link realmente no resuelve en la nube (se espera en _waEnviarSel antes de mandar).
-  _waEnvioSt={ pid:p.id, msg:msg, sel:_waDefaultId(p) };
+  _waEnvioSt={ pid:p.id, msg:msg, sel:_waDefaultId(p), pendN:_pendN, listosN:ejsCasa.length, parcialOk:(_pendN===0) };
   _waAbrirModal();
   var _tok=p.ejerciciosToken;
   var _firmaEsper=_firmaRutinaCasa(p.ejercicios||[]);   // [REV01 P1] revisión que DEBE quedar publicada en la nube
   window._waPrep=(async function(){
     try{
+      // [REV02 R02-01] hay pendientes (casa sin dosis) y el fisio NO confirmó el envío PARCIAL → no está listo.
+      if(_waEnvioSt && _waEnvioSt.pendN>0 && !_waEnvioSt.parcialOk) return {ok:false, code:'parcial'};
       var v=await _validarLinkEjercicios(_tok);
       if(!v.ok && v.code===403) return {ok:false, code:403};
       // [REV01 P1] verifica CONTENIDO, no solo que el token resuelva: si la nube ya tiene la revisión actual → ok.
@@ -31096,6 +31107,27 @@ function _waAbrirModal(){
   _waRenderEnvio();
 }
 function _waCerrarEnvio(){ var ov=document.getElementById('wa-envio-ov'); if(ov) ov.remove(); }
+// [REV02 R02-01] el fisio confirma (o no) el envío PARCIAL cuando hay ejercicios de casa sin dosis.
+// Al confirmar, re-verifica la revisión en la nube para no enviar con un prep "parcial" viejo.
+function _waTogglePartial(v){
+  if(!_waEnvioSt) return;
+  _waEnvioSt.parcialOk=!!v;
+  var p=_waPac(); if(!p) return;
+  var tok=p.ejerciciosToken, firmaEsper=_firmaRutinaCasa(p.ejercicios||[]);
+  window._waPrep=(async function(){
+    try{
+      if(_waEnvioSt && _waEnvioSt.pendN>0 && !_waEnvioSt.parcialOk) return {ok:false, code:'parcial'};
+      var vv=await _validarLinkEjercicios(tok);
+      if(!vv.ok && vv.code===403) return {ok:false, code:403};
+      if(vv.ok && _firmaRutinaCasa(vv.ejercicios)===firmaEsper) return {ok:true};
+      try{ await saveDB('pts',[p],{camposHist:['ejercicios','ejerciciosToken','ejerciciosLinkActivo']}); }catch(e){}
+      vv=await _validarLinkEjercicios(tok);
+      if(!vv.ok) return {ok:false, code:vv.code};
+      if(_firmaRutinaCasa(vv.ejercicios)===firmaEsper) return {ok:true};
+      return {ok:false, code:'stale'};
+    }catch(e){ return {ok:false, code:'neterr'}; }
+  })();
+}
 function _waRenderEnvio(){
   var box=document.getElementById('wa-envio-box'); if(!box) return;
   var st=_waEnvioSt, p=_waPac(); if(!p){ _waCerrarEnvio(); return; }
@@ -31118,6 +31150,11 @@ function _waRenderEnvio(){
   box.innerHTML=
     '<div style="font-size:16px;font-weight:800;color:#1B3A6B;margin-bottom:3px">📲 Enviar ejercicios por WhatsApp</div>'
     +'<div style="font-size:12px;color:#64748b;margin-bottom:12px">Elige a qué número enviar. El del expediente viene por defecto; puedes guardar otros (hijo, mamá…) para la próxima. El número con el que confirmas las citas no se toca.</div>'
+    +((st.pendN>0) ? ('<div style="background:#FEF3C7;border:1px solid #F59E0B;border-radius:10px;padding:10px;margin-bottom:12px">'
+        +'<div style="font-size:12.5px;font-weight:800;color:#B45309;margin-bottom:4px">⚠️ '+st.pendN+' ejercicio(s) de casa SIN dosis NO se enviarán.</div>'
+        +'<div style="font-size:11.5px;color:#92400E;margin-bottom:8px">Complétalos en Ejercicios, o confirma enviar SOLO los '+st.listosN+' listos.</div>'
+        +'<label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#1B3A6B;cursor:pointer"><input type="checkbox" id="wa-parcial"'+(st.parcialOk?' checked':'')+' onchange="_waTogglePartial(this.checked)" style="width:17px;height:17px;flex:none">Enviar solo los '+st.listosN+' listos ('+st.pendN+' sin dosis quedan fuera)</label>'
+      +'</div>') : '')
     +'<div style="border:1px solid #E2E4E0;border-radius:10px;overflow:hidden;margin-bottom:12px">'+rows+'</div>'
     +'<details style="margin-bottom:12px"><summary style="cursor:pointer;font-size:13px;font-weight:700;color:#1B3A6B;padding:4px 0">➕ Otro número</summary>'
     +'<div style="padding:8px 2px;display:flex;flex-direction:column;gap:8px">'
@@ -31170,6 +31207,11 @@ async function _waGuardarNuevo(){
 }
 async function _waEnviarSel(){
   var st=_waEnvioSt; if(!st) return;
+  if(window._waEnviando) return;   // [REV02 R02-06] idempotencia: un solo envío en vuelo (cerrar el modal NO basta)
+  // [REV02 R02-01] con pendientes (casa sin dosis), exigir confirmación EXPLÍCITA del envío parcial.
+  if(st.pendN>0 && !st.parcialOk){ showToast('Hay '+st.pendN+' de casa SIN dosis. Marca "Enviar solo los '+(st.listosN||'')+' listos" o complétalas.','warning'); return; }
+  window._waEnviando=true;
+  try{
   var p=_waPac(); if(!p){ _waCerrarEnvio(); return; }
   // FIX UX: si el fisio ESCRIBIÓ un número en "Otro número" y NO tocó "Guardar número",
   // usar ESE (antes se ignoraba y el envío se iba al default = número del expediente/paciente).
@@ -31223,6 +31265,7 @@ async function _waEnviarSel(){
     _intentarCopiar(_msg);
     showToast('⚠️ Error de conexión al enviar. Te copié el mensaje como respaldo.','error');
   }
+  } finally { window._waEnviando=false; }
 }
 
 // TOMBSTONE de ejercicios (2026-12-02): el backend FUSIONA ejercicios por id (mergeArraysPorId_, anti-clobber)
@@ -31240,6 +31283,15 @@ function renderEjercicios(){
 
   let html = '';
 
+  // [REV02 Express] banner de recuperación (se llena async desde el journal IndexedDB tras pintar).
+  html += '<div id="ex-recuperar-banner"></div>';
+
+  // [REV02 visual] El botón de WhatsApp indica si hay ejercicios de casa SIN dosis (no se enviarían) y
+  // cuántos SÍ están listos para enviar — así el fisio no manda pensando que va completo.
+  const _listosEnvio = ejs.filter(function(e){ return e && !_ejEliminado(e) && _ejEnRutina(e); }).length;
+  const _pendEnvio   = ejs.filter(function(e){ return e && !_ejEliminado(e) && e.paraCasa!==false && e.privado!==true && _ejDosisPendiente(e); }).length;
+  const _waLbl = '📲 Enviar por WhatsApp' + (_pendEnvio>0 ? (' ('+_pendEnvio+' por completar)') : (_listosEnvio>0 ? (' ('+_listosEnvio+')') : ''));
+
   // Link del paciente
   html += `<div class="section-card" style="margin-bottom:14px">
     <div class="section-title">🔗 Link para el paciente
@@ -31251,10 +31303,11 @@ function renderEjercicios(){
       <div class="link-url">${linkUrl}</div>
       <div class="link-btns">
         <button class="btn-copy" onclick="copyLink('${linkUrl}')">📋 Copiar link</button>
-        <button class="btn-wa" onclick="_abrirSelectorEnvioEjercicios()"${(!activo||!ejs.length)?' disabled title="Link desactivado o sin ejercicios" style="opacity:.45;cursor:not-allowed"':''}>📲 Enviar por WhatsApp</button>
+        <button class="btn-wa" onclick="_abrirSelectorEnvioEjercicios()"${(!activo||!ejs.length)?' disabled title="Link desactivado o sin ejercicios" style="opacity:.45;cursor:not-allowed"':''}>${_waLbl}</button>
         <button class="btn-copy" onclick="verComoPaciente()" style="background:#E8F5E9;color:var(--green);border:1px solid var(--green)">👀 Ver como paciente</button>
         <button class="btn-toggle-link" onclick="toggleLink()">${activo?'🔒 Desactivar':'🔓 Activar'}</button>
       </div>
+      ${_pendEnvio>0?`<div style="font-size:11.5px;color:#8A5E0C;margin-top:8px;line-height:1.4">⚠️ ${_pendEnvio} ejercicio${_pendEnvio!==1?'s':''} de casa sin dosis — no se enviará${_pendEnvio!==1?'n':''} hasta completarla${_pendEnvio!==1?'s':''}.</div>`:''}
     </div>
   </div>`;
 
@@ -31318,7 +31371,7 @@ function renderEjercicios(){
           <div style="font-size:20px">${isVideo?'🎥':isImg?'🖼️':'📝'}</div>
         </div>
         <div class="ejercicio-body">
-          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px">${_statusChip}${_ejDosisPendiente(ej)?_chip('⚠️ Falta dosis','#B45309','#FEF3C7'):''}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px">${_statusChip}</div>
           ${ej.media ? `<div class="ejercicio-media" onclick="verMediaEjercicio(${i})">
             ${!srcEj
               ? `<div style="padding:20px;text-align:center;color:#9BA3B5">Video no disponible</div>`
@@ -31351,13 +31404,23 @@ function renderEjercicios(){
               return '<div style="margin-bottom:8px"><button onclick="_toggleEjPrivado('+i+')" style="width:100%;padding:9px 12px;font-size:12px;font-weight:700;border-radius:12px;cursor:pointer;font-family:inherit;border:1.5px solid #B91C1C;background:#FEE2E2;color:#B91C1C;display:flex;align-items:center;justify-content:center;gap:6px">🔒 Privado (solo clínica) — el paciente NO lo ve · toca para hacerlo visible</button></div>';
             }
             var _pc=ej.paraCasa!==false;
-            return '<div style="margin-bottom:8px"><button onclick="_toggleEjParaCasa('+i+')" title="Toca para '+(_pc?'sacarlo de la rutina':'ponerlo en la rutina')+'" style="width:100%;padding:9px 12px;font-size:12.5px;font-weight:700;border-radius:12px;cursor:pointer;font-family:inherit;border:1.5px solid '+(_pc?'var(--green)':'#D0D5DD')+';background:'+(_pc?'#E8F5E9':'#F5F5F5')+';color:'+(_pc?'var(--green)':'var(--gray-600)')+';display:flex;align-items:center;justify-content:space-between;gap:8px">'
-              +'<span>'+(_pc?'📤 Se envía al paciente':'📚 En su biblioteca (visible, no es tarea)')+'</span>'
+            // [REV02 visual] El interruptor refleja la VERDAD de envío: casa CON dosis = verde "Se envía";
+            // casa SIN dosis (borrador) = ÁMBAR "pendiente de dosis, aún no se envía" (NO verde, sin "ON"
+            // engañoso); biblioteca = gris. Un solo indicador coherente con el chip de estado de arriba.
+            var _envia=(_pc && !_faltaDosis);
+            var _bdr=_envia?'var(--green)':(_pc?'#E7C66B':'#D0D5DD');
+            var _bg=_envia?'#E8F5E9':(_pc?'#FFF7E0':'#F5F5F5');
+            var _fg=_envia?'var(--green)':(_pc?'#8A5E0C':'var(--gray-600)');
+            var _lbl=_envia?'📤 Se envía al paciente':(_pc?'🏠 Para casa · falta dosis (aún no se envía)':'📚 En su biblioteca (visible, no es tarea)');
+            var _sw=_envia?'var(--green)':(_pc?'#E7C66B':'#C0C6D0');
+            return '<div style="margin-bottom:6px"><button onclick="_toggleEjParaCasa('+i+')" title="Toca para '+(_pc?'sacarlo de la rutina':'ponerlo en la rutina')+'" style="width:100%;padding:9px 12px;font-size:12.5px;font-weight:700;border-radius:12px;cursor:pointer;font-family:inherit;border:1.5px solid '+_bdr+';background:'+_bg+';color:'+_fg+';display:flex;align-items:center;justify-content:space-between;gap:8px">'
+              +'<span>'+_lbl+'</span>'
               +'<span style="display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;white-space:nowrap">'
-                +'<span style="opacity:.75">'+(_pc?'ON':'OFF')+'</span>'
-                +'<span style="width:40px;height:22px;border-radius:999px;background:'+(_pc?'var(--green)':'#C0C6D0')+';position:relative;display:inline-block;flex-shrink:0"><span style="position:absolute;top:2px;'+(_pc?'right:2px':'left:2px')+';width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)"></span></span>'
+                +'<span style="opacity:.75">'+(_envia?'ON':(_pc?'•':'OFF'))+'</span>'
+                +'<span style="width:40px;height:22px;border-radius:999px;background:'+_sw+';position:relative;display:inline-block;flex-shrink:0"><span style="position:absolute;top:2px;'+(_pc?'right:2px':'left:2px')+';width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)"></span></span>'
               +'</span>'
             +'</button></div>'
+            +(_pc&&_faltaDosis?'<div style="font-size:11px;color:#8A5E0C;margin:-2px 0 8px;line-height:1.35">Completa la dosis de casa para que se envíe al paciente.</div>':'')
             +'<div style="margin-bottom:8px"><button onclick="_toggleEjPrivado('+i+')" style="width:100%;padding:7px 12px;font-size:11.5px;font-weight:700;border-radius:12px;cursor:pointer;font-family:inherit;border:1px solid #E5B4B4;background:#fff;color:#B91C1C;display:flex;align-items:center;justify-content:center;gap:6px">🔒 Marcar privado (ocultar al paciente)</button></div>';
           })()}
 
@@ -31405,6 +31468,7 @@ function renderEjercicios(){
   }
 
   c.innerHTML = html;
+  try{ _exPintarBanner(); }catch(_){}   // [REV02 Express] recuperación de videos a medio guardar
 }
 // Ligado: desde la pestaña Ejercicios salta al expediente en la pestaña SOAP (el historial muestra la
 // nota de esa fecha). No abre una nota puntual (evita navegación frágil entre pantallas); lleva al
@@ -31653,7 +31717,7 @@ function renderNuevoEjercicioForm(){
         <span class="media-icon">🖼️</span>Galería
       </button>
     </div>
-    ${(currentEjercicio && currentEjercicio._editIdx!==undefined) ? '' : `<div style="padding:0 14px 4px"><button type="button" onclick="document.getElementById('ej-inp-multi').click()" style="width:100%;background:#EEF4FB;color:var(--navy);border:1.5px dashed var(--navy);border-radius:var(--radius);padding:11px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit">📥 Subir varios videos de un jalón</button><div style="font-size:11px;color:var(--gray-400);margin-top:4px;line-height:1.4">Elige varios de la galería: crea un ejercicio por cada uno (con el nombre del archivo). Luego editas nombre y dosis de cada uno.</div></div>`}
+    ${(currentEjercicio && currentEjercicio._editIdx!==undefined) ? '' : `<div style="padding:0 14px 4px"><button type="button" onclick="_exGrabarOtro()" style="width:100%;background:var(--navy);color:#fff;border:none;border-radius:var(--radius);padding:12px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;margin-bottom:8px">🎬 Modo Clínico Express · grabar y dosificar varios</button><button type="button" onclick="document.getElementById('ej-inp-multi').click()" style="width:100%;background:#EEF4FB;color:var(--navy);border:1.5px dashed var(--navy);border-radius:var(--radius);padding:11px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit">📥 Subir varios de la galería</button><div style="font-size:11px;color:var(--gray-400);margin-top:4px;line-height:1.4">Express: graba un clip, dosifica y “grabar siguiente” sin esperar a que suba — al final, “Finalizar y enviar”. Todo se respalda en este equipo aunque cierres la app.</div></div>`}
   </div>
 
   <div class="form-section">
@@ -31871,8 +31935,11 @@ async function subirMediaEjercicioAStorage(file, opts){
         task.on('state_changed',
           (snapshot)=>{
             if(settled) return;
+            // [REV02] Cancelación REAL en vuelo: si el llamador pide cancelar, aborta la tarea de Storage.
+            if(opts.shouldCancel){ try{ if(opts.shouldCancel()){ settled = true; fin(); try{ task.cancel(); }catch(_){} reject(new Error('CANCELADO')); return; } }catch(_){} }
             if(snapshot.bytesTransferred !== ultBytes){ ultBytes = snapshot.bytesTransferred; armar(); } // avanzó → re-armar
             const pct = snapshot.totalBytes ? Math.round((snapshot.bytesTransferred/snapshot.totalBytes)*100) : 0;
+            if(opts.onProgress){ try{ opts.onProgress(pct, snapshot.bytesTransferred, snapshot.totalBytes, intento); }catch(_){} }   // [REV02] % real por archivo (cola/express)
             if(prevEl) prevEl.innerHTML = '<div style="padding:12px;color:var(--gray-400)">☁️ Subiendo… '+pct+'%'+(intento>1?' (reintento '+intento+'/'+MAX_INTENTOS+')':'')+'</div>';
           },
           (err)=>{ if(settled) return; settled = true; fin(); reject(err); },
@@ -31915,13 +31982,16 @@ async function handleEjMedia(ev, tipo){
   // [REV01 P0-01] Deshabilitar AMBOS botones de guardar durante la subida + bandera programática:
   // no se puede guardar (ni "agregar otro") un ejercicio mientras su media sigue subiendo → evita
   // ejercicios sin media. Antes solo se deshabilitaba btn-guardar-ej; btn-guardar-ej-otro quedaba activo.
-  window._ejMediaSubiendo = true;
+  // [REV02 R02-04] CONTADOR de subidas en vuelo (no booleano): los botones siguen deshabilitados mientras
+  // quede CUALQUIER subida pendiente en este editor → no se guarda un ejercicio con otra media aún en vuelo.
+  window._ejMediaSubiendo = (window._ejMediaSubiendo||0) + 1;
   if(btnGuardar) btnGuardar.disabled = true;
   if(btnGuardarOtro) btnGuardarOtro.disabled = true;
   if(preview) preview.innerHTML = '<div style="padding:12px;color:var(--gray-400)">⏳ Subiendo archivo a la nube...</div>';
 
   const _pidEj = currentPatient && currentPatient.id;   // identidad al iniciar (la subida es async)
   const _seqEj = window._ejEditorSeq||0;                // [REV01 P0-01] editor vigente al iniciar la subida
+  const _selEj = (window._ejSelSeq=(window._ejSelSeq||0)+1);   // [REV02 R02-05] identidad de ESTA selección (la última gana)
   let _mediaEj = null;
   try{
     if(file.type.startsWith('video/')||file.type.startsWith('image/')){
@@ -31969,6 +32039,12 @@ async function handleEjMedia(ev, tipo){
       showToast('La media llegó tarde (ya abriste otro ejercicio) — no se adjuntó','warning');
       return;
     }
+    // [REV02 R02-05] Dentro del MISMO editor, una respuesta tardía de una selección ANTERIOR no debe
+    // sobrescribir la ÚLTIMA selección aceptada. Solo la selección más reciente gana.
+    if((window._ejSelSeq||0)!==_selEj){
+      showToast('Llegó una selección anterior — se conserva la última','warning');
+      return;
+    }
     tempEjMedia = _mediaEj;
     showToast('✅ Archivo subido correctamente','success');
     if(preview) preview.innerHTML = renderEjMediaPreview(tempEjMedia);
@@ -31981,9 +32057,13 @@ async function handleEjMedia(ev, tipo){
     tempEjMedia = null;
     if(preview) preview.innerHTML = '';
   } finally {
-    window._ejMediaSubiendo = false;
-    if(btnGuardar) btnGuardar.disabled = false;
-    if(btnGuardarOtro) btnGuardarOtro.disabled = false;
+    // [REV02 R02-04] decrementa el contador; solo re-habilita los botones cuando NINGUNA subida sigue en vuelo.
+    window._ejMediaSubiendo = Math.max(0,(window._ejMediaSubiendo||0)-1);
+    if(window._ejMediaSubiendo<=0){
+      window._ejMediaSubiendo = 0;
+      if(btnGuardar) btnGuardar.disabled = false;
+      if(btnGuardarOtro) btnGuardarOtro.disabled = false;
+    }
     ev.target.value = '';
   }
 }
@@ -32037,39 +32117,60 @@ async function _subirVariosEjercicios(ev){
   if(!validos.length){ showToast('No hay videos/fotos válidos para subir','error'); return; }
   // Una fila por archivo con blob local (preview instantáneo) + estado 'subiendo'. NO se tocan aún
   // currentPatient.ejercicios ni saveDB: eso ocurre al «Guardar todos».
+  var _base=(window._dbRows||[]).length;
   const rows = validos.map(function(f,idx){
-    const nid='ej'+Date.now()+'_'+idx+'_'+Math.floor(Math.random()*100000);
+    const nid='ej'+Date.now()+'_'+(_base+idx)+'_'+Math.floor(Math.random()*100000);
     try{ window._dbLocalBlobs[nid]=f; }catch(_){}
     const nombre=((f.name||'').replace(/\.[^.]+$/,'')||('Ejercicio '+todayFmt()));
-    return { nid:nid, nombre:nombre, estado:'subiendo', file:f, media:null,
-             dCasa:'', dHoy:'', indic:'', destino:'casa', ter:ter, pid:_pidEj, idx:idx };
+    return { nid:nid, opId:nid, nombre:nombre, estado:'encolado', file:f, media:null,
+             dCasa:'', dHoy:'', indic:'', destino:'casa', ter:ter, pid:_pidEj, idx:(_base+idx) };
   });
-  window._dbRows = rows;
-  // Abrir el dosificador YA (filas visibles y dosificables mientras suben).
-  _abrirDosisBloque(null, {modo:'subida'});
-  // Lanzar subidas en paralelo; cada una actualiza SU fila (sin re-render global → no pierde lo tecleado).
+  // [REV02 Express] Si el dosificador YA está abierto en modo subida (flujo "grabar siguiente"), APPEND
+  // (no reemplazar) para no perder lo tecleado; si no, reemplaza y abre.
+  var _abierto=(window._dbMode==='subida' && document.getElementById('dosis-bloque-overlay'));
+  if(_abierto){
+    window._dbRows=(window._dbRows||[]).concat(rows);
+    try{ _exReRenderFilas(); }catch(_){}
+  } else {
+    window._dbRows = rows;
+    _abrirDosisBloque(null, {modo:'subida'});
+  }
+  // Staging DURABLE de cada fila (IndexedDB) ANTES de subir → sobrevive recarga/cierre.
+  rows.forEach(function(r){ try{ _exJournalPut(r); }catch(_){} });
+  // Encolar las subidas (cola limitada, % real por archivo; cada una actualiza SU fila).
   rows.forEach(function(r){ _dbSubirFila(r); });
   if(fallo){ showToast(fallo+' archivo(s) omitido(s)','warning'); }
 }
 
-// Sube (o reintenta) UNA fila; actualiza solo su badge de estado en el DOM.
-function _dbSubirFila(r){
-  r.estado='subiendo'; _dbPintarEstadoFila(r.nid);
-  subirMediaEjercicioAStorage(r.file, {pid:r.pid, comprimir:false}).then(function(res){
-    r.media={ id:'media_'+Date.now()+'_'+r.idx, name:r.file.name, label:(r.file.name||'').replace(/\.[^.]+$/,''),
-              type:r.file.type, mimeType:r.file.type, sizeBytes:r.file.size, storageProvider:'firebase',
-              fbPath:res.fbPath, url:res.url, data:null };
-    r.estado='ok'; _dbPintarEstadoFila(r.nid);
-  }).catch(function(err){ console.warn('[subir-fila]', err&&err.message); r.estado='error'; _dbPintarEstadoFila(r.nid); });
-}
+// [REV02] Sube (o reintenta) UNA fila a través de la COLA LIMITADA (concurrencia medible) con staging
+// durable en IndexedDB + % real. La lógica de subida vive en _exSubirUna (módulo Express, más abajo).
+function _dbSubirFila(r){ try{ _exEncolar(r); }catch(_){ /* sin módulo Express: no-op seguro */ } }
 function _dbReintentarFila(nid){ var r=(window._dbRows||[]).find(function(x){return x.nid===nid;}); if(r){ _dbSubirFila(r); } }
 function _dbPintarEstadoFila(nid){
   var r=(window._dbRows||[]).find(function(x){return x.nid===nid;});
   var el=document.getElementById('db-estado-'+nid); if(!el) return;
   if(!r){ el.innerHTML=''; return; }
-  if(r.estado==='subiendo'){ el.innerHTML='<span style="color:var(--gray-400);font-size:12px">☁️ subiendo…</span>'; }
+  var cancelBtn=' <button type="button" onclick="_exCancelarFila(\''+escapeAttr_(nid)+'\')" title="Cancelar" style="background:none;border:none;color:var(--gray-400);font-size:12px;cursor:pointer;font-family:inherit">✕ cancelar</button>';
+  if(r.estado==='encolado'){ el.innerHTML='<span style="color:var(--gray-400);font-size:12px">⏳ en cola…</span>'+cancelBtn; }
+  else if(r.estado==='subiendo'){ el.innerHTML='<span style="color:var(--gray-400);font-size:12px">☁️ subiendo'+((r.pct!=null&&r.pct>0)?(' '+r.pct+'%'):'…')+'</span>'+cancelBtn; }
   else if(r.estado==='ok'){ el.innerHTML='<span style="color:#2E7D52;font-size:12px;font-weight:800">✅ subido</span>'; }
+  else if(r.estado==='cancelado'){ el.innerHTML='<span style="color:#C0392B;font-size:12px;font-weight:800">✕ cancelado</span> <button type="button" onclick="_dbReintentarFila(\''+escapeAttr_(nid)+'\')" style="background:#C0392B;color:#fff;border:none;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">🔄 Reintentar</button>'; }
   else { el.innerHTML='<span style="color:#C0392B;font-size:12px;font-weight:800">⚠️ no subió</span> <button type="button" onclick="_dbReintentarFila(\''+escapeAttr_(nid)+'\')" style="background:#C0392B;color:#fff;border:none;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">🔄 Reintentar</button>'; }
+  try{ _exActualizarResumen(); }catch(_){}
+}
+// [REV02 visual] Resumen listos/subiendo/en cola/error del dosificador (modo subida).
+function _exActualizarResumen(){
+  var el=document.getElementById('db-resumen'); if(!el) return;
+  var rows=(window._dbRows||[]);
+  var listos=0,sub=0,cola=0,err=0,canc=0;
+  rows.forEach(function(r){ if(r.estado==='ok')listos++; else if(r.estado==='subiendo')sub++; else if(r.estado==='encolado')cola++; else if(r.estado==='cancelado')canc++; else err++; });
+  var parts=[];
+  parts.push('<span style="color:#2E7D52">✅ '+listos+' listo'+(listos!==1?'s':'')+'</span>');
+  if(sub)  parts.push('<span style="color:var(--gray-500)">☁️ '+sub+' subiendo</span>');
+  if(cola) parts.push('<span style="color:var(--gray-400)">⏳ '+cola+' en cola</span>');
+  if(err)  parts.push('<span style="color:#C0392B">⚠️ '+err+' con error</span>');
+  if(canc) parts.push('<span style="color:#C0392B">✕ '+canc+' cancelado'+(canc!==1?'s':'')+'</span>');
+  el.innerHTML=parts.join(' · ');
 }
 
 // ── DOSIFICACIÓN EN BLOQUE ──────────────────────────────────────────────────────────────────
@@ -32295,7 +32396,7 @@ function _abrirDosisBloque(ids, opts){
   var inpCss='width:100%;box-sizing:border-box;font-size:14px;padding:8px 10px;border:1.5px solid var(--gray-200);border-radius:10px;font-family:inherit';
   var rowsHTML=rows.map(function(r){ return _dbRowHTML(r, inpCss); }).join('');
   var titulo=(modo==='subida')?('📥 Subiendo y dosificando · '+rows.length):('💊 Dosificación rápida · '+rows.length);
-  var sub=(modo==='subida')?'<div style="font-size:12px;color:var(--gray-400);margin:-4px 0 10px">Dosifica MIENTRAS suben. Cada fila avisa cuando terminó ✅ (o 🔄 reintenta).</div>':'';
+  var sub=(modo==='subida')?'<div style="font-size:12px;color:var(--gray-400);margin:-4px 0 6px">Dosifica MIENTRAS suben. Cada fila avisa cuando terminó ✅ (o 🔄 reintenta).</div><div id="db-resumen" style="font-size:12px;font-weight:800;margin:0 0 10px"></div>':'';
   ov.innerHTML='<div style="max-width:620px;margin:0 auto;background:white;border-radius:14px;padding:14px;padding-bottom:84px">'
     +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div style="font-size:17px;font-weight:800;color:var(--navy)">'+titulo+'</div><button onclick="_dbCerrar()" style="background:none;border:none;font-size:22px;color:var(--gray-400);cursor:pointer">×</button></div>'
     +sub
@@ -32312,8 +32413,10 @@ function _abrirDosisBloque(ids, opts){
       +'</div>'
       +'<div style="display:flex;gap:10px;justify-content:center;margin-top:7px"><button type="button" onclick="_dbMarcar(true)" style="background:none;border:none;color:var(--navy);font-size:12px;font-weight:700;cursor:pointer">Marcar todos</button><span style="color:var(--gray-200)">·</span><button type="button" onclick="_dbMarcar(false)" style="background:none;border:none;color:var(--gray-400);font-size:12px;font-weight:700;cursor:pointer">Desmarcar</button></div>'
     +'</div>'
-    +'<div>'+rowsHTML+'</div>'
-    +'<button type="button" onclick="_dbGuardarTodos()" style="width:100%;background:var(--green);color:white;border:none;border-radius:14px;padding:12px;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit;margin-top:4px">💾 Guardar todos ('+rows.length+')</button>'
+    +'<div id="db-rows">'+rowsHTML+'</div>'
+    +((modo==='subida') ? '<button type="button" onclick="_exGrabarOtro()" style="width:100%;background:#EEF4FB;color:var(--navy);border:1.5px dashed var(--navy);border-radius:14px;padding:11px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;margin-top:4px">📹 Grabar / subir otro</button>' : '')
+    +'<button type="button" onclick="_dbGuardarTodos()" style="width:100%;background:var(--green);color:white;border:none;border-radius:14px;padding:12px;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit;margin-top:8px">💾 '+((modo==='subida')?'Guardar y grabar siguiente':'Guardar todos')+' ('+rows.length+')</button>'
+    +((modo==='subida') ? '<button type="button" onclick="_exFinalizarYEnviar()" style="width:100%;background:#25D366;color:white;border:none;border-radius:14px;padding:11px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;margin-top:8px">✅ Finalizar y enviar rutina</button>' : '')
     +'<button type="button" onclick="_dbCerrar()" style="width:100%;background:white;border:1.5px solid var(--gray-200);color:var(--gray-600);border-radius:14px;padding:10px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:8px">Cerrar</button>'
     +'<div style="height:12px"></div></div>'
     // Barra FIJA para dosificar seleccionados sin bajar por toda la lista.
@@ -32401,7 +32504,7 @@ function _dbCerrar(force){
   var ov=document.getElementById('dosis-bloque-overlay'); if(ov) ov.remove();
   try{ if(window._dbBlobURLs){ Object.keys(window._dbBlobURLs).forEach(function(k){ try{ URL.revokeObjectURL(window._dbBlobURLs[k]); }catch(_){} }); window._dbBlobURLs={}; } }catch(_){}
   // En subida, cerrar sin guardar descarta las filas (currentPatient.ejercicios nunca se tocó).
-  if(window._dbMode==='subida'){ try{ _dbLiberarBlobs((window._dbRows||[]).map(function(r){return r.nid;})); }catch(_){} window._dbRows=[]; window._dbMode='existente'; }
+  if(window._dbMode==='subida'){ var _idsC=(window._dbRows||[]).map(function(r){return r.nid;}); var _pidC=((window._dbRows||[])[0]&&window._dbRows[0].pid)||(currentPatient&&currentPatient.id); try{ _dbLiberarBlobs(_idsC); }catch(_){} try{ _idsC.forEach(function(nid){ _exJournalDel(_pidC,nid); }); }catch(_){} window._dbRows=[]; window._dbMode='existente'; }
 }
 function _dbLiberarBlobs(ids){
   try{ if(window._dbLocalBlobs){ (ids||Object.keys(window._dbLocalBlobs)).forEach(function(id){ delete window._dbLocalBlobs[id]; }); } }catch(_){}
@@ -32422,7 +32525,7 @@ function _dbGuardarTodos(){
     if(f.indic) e.indicaciones=f.indic;
     e.paraCasa=(f.destino!=='clinica');
     // [REV01 P0-02] casa sin dosis → borrador no publicable; con dosis → promover si era borrador.
-    var _casaSinDosis=(e.paraCasa && !String(f.dCasa||'').trim());
+    var _casaSinDosis=(e.paraCasa && _ejDosisPendiente({dosis:f.dCasa}));   // [REV02 R02-07] vacía O marcador
     if(_casaSinDosis){ e.estado='borrador'; e.pendienteDosis=true; }
     else if(e.estado==='borrador'){ e.estado='activo'; e.pendienteDosis=false; }
     else if(e.pendienteDosis){ e.pendienteDosis=false; }
@@ -32468,7 +32571,7 @@ function _dbGuardarSubida(){
     // servidor getEjerciciosPublicos ni _ejEnRutina lo envían) + pendienteDosis:true para marcarlo en la
     // lista ("⚠️ falta dosis"). NO se pierde: se conserva y se completa luego. "Solo clínica" sin dosis
     // es normal (nunca se envía igual) → estado activo.
-    var _borrador=(_paraCasa && !_dCasa);
+    var _borrador=(_paraCasa && _ejDosisPendiente({dosis:_dCasa}));   // [REV02 R02-07] vacía O marcador ("Por definir")
     currentPatient.ejercicios.push({
       id:r.nid, nombre:nombre, name:nombre,
       objetivo:'Ejercicio terapéutico indicado en plan de rehabilitación',
@@ -32482,6 +32585,9 @@ function _dbGuardarSubida(){
   var idxP=patientsDB.findIndex(function(x){return x.id===currentPatient.id;}); if(idxP>=0) patientsDB[idxP]=currentPatient;
   try{ if(typeof window._FST_invalidarVistaPacientes==='function') window._FST_invalidarVistaPacientes(); }catch(_){}
   var ok=materializados.length;
+  // [REV02 Express] quitar del journal durable las ya materializadas; conservar las pendientes para reintento/recuperación.
+  try{ materializados.forEach(function(nid){ _exJournalDel(_pid,nid); }); }catch(_){}
+  try{ pendientes.forEach(function(r){ _exJournalPut(r); }); }catch(_){}
   // Dejar en _dbRows SOLO las pendientes (para que el fisio las reintente/termine).
   window._dbRows=pendientes;
   // OPTIMISTA: cerrar YA (el dato vive en currentPatient.ejercicios + patientsDB; saveDB sincroniza o
@@ -32506,6 +32612,185 @@ function _dbCerrarTrasGuardar(pendientes){
     try{ renderEjercicios(); }catch(_){}
   }
 }
+
+// ═══ MODO CLÍNICO EXPRESS [REV02] ═══════════════════════════════════════════════════════════════
+// Grabar → preview local → dosificar con chips → «Guardar y grabar siguiente» SIN esperar a Firebase →
+// «Finalizar y enviar». La INTENCIÓN (nombre, dosis casa+hoy, indicaciones, destino) y el Blob del video
+// viven DURABLEMENTE en IndexedDB (journal por paciente+opId; reusa el store `media`, sin bump de DB) →
+// sobreviven recarga/cierre/desalojo iOS. La subida corre en una COLA LIMITADA (concurrencia medible, %
+// real, cancelar, reintentar). NUNCA base64 de video en el documento del paciente (el binario va a Storage;
+// el journal guarda el Blob local). Todo es capa de captura: NO toca saveDB ni la ruta de guardado.
+window._exMaxConc = window._exMaxConc || 2;      // subidas simultáneas (cola limitada)
+window._exCola    = window._exCola    || [];     // filas esperando turno
+window._exActivas = window._exActivas || 0;      // subidas en vuelo
+window._exCancel  = window._exCancel  || {};     // nid → true (cancelación cooperativa/real)
+function _exSesion(){ return (window._exSesionId || (window._exSesionId = 'S'+Date.now())); }
+function _exKey(pid,nid){ return 'ex_stage_'+(pid||'_')+'_'+(nid||''); }
+// Journal durable: meta (sin base64) + Blob del archivo. Fire-and-forget.
+function _exJournalPut(r){
+  try{
+    if(!r || !r.pid || !r.nid) return;
+    var meta={ nid:r.nid, opId:r.opId||r.nid, nombre:r.nombre||'', dCasa:r.dCasa||'', dHoy:r.dHoy||'',
+               indic:r.indic||'', destino:r.destino||'casa', ter:r.ter||'', pid:r.pid, idx:r.idx||0,
+               estado:r.estado||'encolado', media:r.media||null, ses:_exSesion(), ts:Date.now(),
+               fileName:(r.file&&r.file.name)||'', fileType:(r.file&&r.file.type)||'' };
+    idbSet(_exKey(r.pid,r.nid), { meta:meta, blob:(r.file||null) });
+  }catch(_){}
+}
+function _exJournalDel(pid,nid){
+  try{
+    var key=_exKey(pid,nid);
+    initIDB().then(function(db){ if(!db) return; try{ var tx=db.transaction('media','readwrite'); tx.objectStore('media').delete(key); }catch(_){} });
+  }catch(_){}
+}
+async function _exJournalPend(pid){
+  // Filas del journal de ESTE paciente que NO terminaron (para recuperar al reabrir).
+  try{
+    var keys=await idbGetAllKeys(); var pref='ex_stage_'+(pid||'_')+'_'; var out=[];
+    for(var i=0;i<keys.length;i++){ var k=keys[i]; if(String(k).indexOf(pref)!==0) continue;
+      var rec=await idbGet(k); if(!rec || !rec.meta) continue; out.push(rec); }
+    return out;
+  }catch(_){ return []; }
+}
+// ── Cola limitada de subida ──
+function _exEncolar(r){
+  if(!r) return;
+  delete window._exCancel[r.nid];
+  r.estado='encolado'; r.pct=0;
+  try{ _exJournalPut(r); }catch(_){}
+  try{ _dbPintarEstadoFila(r.nid); }catch(_){}
+  window._exCola.push(r);
+  _exDrenar();
+}
+function _exDrenar(){
+  while(window._exActivas < window._exMaxConc && window._exCola.length){
+    var r=window._exCola.shift();
+    if(!r || r.estado==='ok') continue;
+    if(window._exCancel[r.nid]){ continue; }
+    window._exActivas++;
+    _exSubirUna(r);
+  }
+}
+async function _exSubirUna(r){
+  try{
+    r.estado='subiendo'; r.pct=(r.pct||0);
+    try{ _dbPintarEstadoFila(r.nid); }catch(_){}
+    var media=await subirMediaEjercicioAStorage(r.file, {
+      pid:r.pid,
+      shouldCancel:function(){ return !!window._exCancel[r.nid]; },
+      onProgress:function(pct){ if(window._exCancel[r.nid]) return; r.pct=pct; r.estado='subiendo'; try{ _dbPintarEstadoFila(r.nid); }catch(_){} }
+    });
+    if(window._exCancel[r.nid]){ r.estado='cancelado'; }
+    else { r.media=media; r.estado='ok'; r.pct=100; try{ _exJournalPut(r); }catch(_){} }
+  }catch(e){
+    r.estado = window._exCancel[r.nid] ? 'cancelado' : 'error';
+    try{ console.warn('[EXPRESS] subida falló', r.nid, e && e.message); }catch(_){}
+  } finally {
+    window._exActivas=Math.max(0, window._exActivas-1);
+    try{ _dbPintarEstadoFila(r.nid); }catch(_){}
+    _exDrenar();
+  }
+}
+function _exCancelarFila(nid){
+  window._exCancel[nid]=true;
+  window._exCola=(window._exCola||[]).filter(function(x){ return x.nid!==nid; });
+  var r=(window._dbRows||[]).find(function(x){ return x.nid===nid; });
+  if(r && r.estado!=='ok'){ r.estado='cancelado'; try{ _exJournalPut(r); }catch(_){} }
+  try{ _dbPintarEstadoFila(nid); }catch(_){}
+}
+// Re-render de las filas del dosificador abierto (flujo «grabar siguiente») preservando lo tecleado.
+function _exReRenderFilas(){
+  var cont=document.getElementById('db-rows'); if(!cont) return;
+  var rows=(window._dbRows||[]);
+  rows.forEach(function(r){ if(document.getElementById('db-nombre-'+r.nid)){ var f=_dbLeerFila(r.nid); r.nombre=f.nombre||r.nombre; r.dCasa=f.dCasa; r.dHoy=f.dHoy; r.indic=f.indic; r.destino=f.destino; try{ _exJournalPut(r); }catch(_){} } });
+  var inpCss='width:100%;box-sizing:border-box;font-size:14px;padding:8px 10px;border:1.5px solid var(--gray-200);border-radius:10px;font-family:inherit';
+  cont.innerHTML=rows.map(function(r){ return _dbRowHTML(r, inpCss); }).join('');
+  rows.forEach(function(r){ try{ _dbPintarEstadoFila(r.nid); }catch(_){} });
+  window._dbIds=rows.map(function(r){ return r.nid; });
+  try{ var b=document.querySelector('#dosis-bloque-overlay button[onclick="_dbGuardarTodos()"]'); if(b){ b.textContent='💾 Guardar y grabar siguiente ('+rows.length+')'; } }catch(_){}
+  try{ _dbActualizarContadorSel(); }catch(_){}
+}
+// Inputs ocultos (cámara / galería múltiple) que alimentan _subirVariosEjercicios(ev) SIN cerrar el modal.
+function _exAsegurarInputs(){
+  if(document.getElementById('ex-cam-inp')) return;
+  var mk=function(id,cap,mult){
+    var i=document.createElement('input'); i.type='file'; i.id=id; i.accept='video/*,image/*';
+    if(cap) i.setAttribute('capture','environment'); if(mult) i.multiple=true; i.style.display='none';
+    i.addEventListener('change', function(ev){ try{ _subirVariosEjercicios(ev); }catch(_){} });
+    document.body.appendChild(i);
+  };
+  mk('ex-cam-inp', true, false);   // grabar con cámara
+  mk('ex-gal-inp', false, true);   // subir varios de galería
+}
+function _exGrabarOtro(){
+  _exAsegurarInputs();
+  var old=document.getElementById('ex-pick'); if(old) old.remove();
+  var d=document.createElement('div'); d.id='ex-pick';
+  d.style.cssText='position:fixed;inset:0;z-index:10002;background:rgba(10,20,40,.6);display:flex;align-items:flex-end;justify-content:center';
+  d.onclick=function(e){ if(e.target===d) d.remove(); };
+  d.innerHTML='<div style="background:#fff;border-radius:16px 16px 0 0;width:100%;max-width:620px;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))">'
+    +'<div style="font-size:15px;font-weight:800;color:var(--navy);margin-bottom:10px">Grabar / subir ejercicio</div>'
+    +'<button type="button" onclick="document.getElementById(\'ex-pick\').remove();document.getElementById(\'ex-cam-inp\').click()" style="width:100%;background:var(--navy);color:#fff;border:none;border-radius:12px;padding:13px;font-weight:800;font-size:14.5px;cursor:pointer;font-family:inherit;margin-bottom:8px">🎥 Grabar con la cámara</button>'
+    +'<button type="button" onclick="document.getElementById(\'ex-pick\').remove();document.getElementById(\'ex-gal-inp\').click()" style="width:100%;background:#EEF4FB;color:var(--navy);border:1.5px solid var(--navy);border-radius:12px;padding:13px;font-weight:800;font-size:14.5px;cursor:pointer;font-family:inherit;margin-bottom:8px">🖼️ Elegir de la galería (varios)</button>'
+    +'<button type="button" onclick="document.getElementById(\'ex-pick\').remove()" style="width:100%;background:#fff;border:1.5px solid var(--gray-200);color:var(--gray-600);border-radius:12px;padding:11px;font-weight:700;cursor:pointer;font-family:inherit">Cancelar</button>'
+    +'</div>';
+  document.body.appendChild(d);
+}
+function _exFinalizarYEnviar(){
+  var rows=(window._dbRows||[]);
+  var pend=rows.filter(function(r){ return r.estado!=='ok' || !r.media; });
+  if(pend.length){ if(!confirm(pend.length+' video(s) aún no terminan de subir. ¿Finalizar con los que ya están listos? Los pendientes quedan guardados para reintentar.')) return; }
+  var pid=(rows[0]&&rows[0].pid)||(currentPatient&&currentPatient.id);
+  _dbGuardarSubida();   // materializa los listos, conserva pendientes, cierra o reabre el modal
+  setTimeout(function(){
+    if(window._dbMode!=='subida'){ try{ if(currentPatient && currentPatient.id===pid) _abrirSelectorEnvioEjercicios(); }catch(_){} }
+  }, 80);
+}
+// Recuperación al reabrir: journal → filas → re-encola las no subidas.
+async function _exRecuperar(pid){
+  try{
+    pid=pid||(currentPatient&&currentPatient.id); if(!pid) return;
+    var recs=await _exJournalPend(pid); if(!recs.length){ return; }
+    window._dbLocalBlobs=window._dbLocalBlobs||{};
+    var rows=recs.map(function(rec){
+      var m=rec.meta, file=null;
+      try{ if(rec.blob){ file=rec.blob; window._dbLocalBlobs[m.nid]=rec.blob; } }catch(_){}
+      return { nid:m.nid, opId:m.opId||m.nid, nombre:m.nombre||'', estado:(m.estado==='ok'&&m.media?'ok':'encolado'),
+               file:file, media:(m.media||null), dCasa:m.dCasa||'', dHoy:m.dHoy||'', indic:m.indic||'',
+               destino:m.destino||'casa', ter:m.ter||'', pid:pid, idx:m.idx||0 };
+    });
+    window._dbRows=rows;
+    _abrirDosisBloque(null,{modo:'subida'});
+    rows.forEach(function(r){ if(r.estado!=='ok' && r.file){ _exEncolar(r); } });
+    try{ showToast('Recuperé '+rows.length+' video(s) a medio guardar','info'); }catch(_){}
+  }catch(_){}
+}
+async function _exPintarBanner(){
+  try{
+    var pid=(currentPatient&&currentPatient.id); if(!pid) return;
+    var recs=await _exJournalPend(pid);
+    var el=document.getElementById('ex-recuperar-banner'); if(!el) return;
+    if(!recs.length){ el.innerHTML=''; return; }
+    var n=recs.length;
+    el.innerHTML='<div style="background:#FFF4D6;border:1px solid #E7C66B;border-radius:12px;padding:11px 13px;margin-bottom:12px;display:flex;align-items:center;gap:10px">'
+      +'<span style="font-size:20px">📹</span>'
+      +'<div style="flex:1;font-size:13px;color:#5A4A12;line-height:1.35"><b>'+n+' video'+(n!==1?'s':'')+' a medio guardar</b> — no se perdieron, están en este equipo.</div>'
+      +'<button type="button" onclick="_exRecuperar()" style="background:var(--navy);color:#fff;border:none;border-radius:10px;padding:8px 13px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;flex-shrink:0">Recuperar</button>'
+      +'</div>';
+  }catch(_){}
+}
+// Flush del journal al irse a 2º plano / cerrar (captura lo tecleado en el dosificador abierto).
+function _exFlushTodo(){
+  try{
+    if(window._dbMode!=='subida') return;
+    (window._dbRows||[]).forEach(function(r){
+      if(document.getElementById('db-nombre-'+r.nid)){ var f=_dbLeerFila(r.nid); r.nombre=f.nombre||r.nombre; r.dCasa=f.dCasa; r.dHoy=f.dHoy; r.indic=f.indic; r.destino=f.destino; }
+      _exJournalPut(r);
+    });
+  }catch(_){}
+}
+try{ document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='hidden') _exFlushTodo(); }); }catch(_){}
+try{ window.addEventListener('pagehide', _exFlushTodo); }catch(_){}
 
 // ── BORRADOR ANTI-PÉRDIDA del formulario de EJERCICIO (mismo patrón que Nuevo/SOAP) ──────
 // El ejercicio YA GUARDADO es durable (p.ejercicios → Sheets + Firestore + local con cola).
@@ -32646,7 +32931,7 @@ function guardarEjercicio(continuar=false){
   const v = id => document.getElementById(id)?.value.trim()||'';
   const dosis = v('ej-dosis');
   const indicaciones = v('ej-indicaciones');
-  if(!dosis){ showToast('Falta la dosificación','error'); return; }
+  if(_ejDosisPendiente({dosis:dosis})){ showToast('La dosis falta o es un marcador ("Por definir") — escribe la dosis real','error'); return; }   // [REV02 R02-07]
   if(!indicaciones){ showToast('Faltan las indicaciones','error'); return; }
   if(window._ejMediaSubiendo){ showToast('Espera: el video se está subiendo…','warning'); return; }   // [REV01 P0-01] no guardar con media en vuelo
 

@@ -103,7 +103,7 @@ function ok(c,m){ if(c){PASS++;console.log('  \u2713 '+m);} else {FAIL++;fails.p
     return { publicables:e.filter(_ejPublicable).map(x=>x.nombre), firma:_firmaRutinaCasa(e) };
   });
   ok(JSON.stringify(a17.publicables)===JSON.stringify(['Activo casa']),'A17: solo "Activo casa" es publicable (privado/clínica/eliminado/sin-dosis fuera): '+JSON.stringify(a17.publicables));
-  ok(a17.firma==='Activo casa|3x12|u1','A17: la firma de rutina solo incluye el activo-casa-con-dosis');
+  ok(JSON.parse(a17.firma).length===1 && a17.firma.indexOf('"n":"Activo casa"')>=0 && a17.firma.indexOf('"mu":"u1"')>=0 && a17.firma.indexOf('Privado')<0 && a17.firma.indexOf('Solo cl')<0,'A17: firma ESTRUCTURADA incluye SOLO el activo-casa-con-dosis (1 item)');
 
   // ───────────────────────── A18: link activo pero revisión remota ANTERIOR → no enviar como actualizado
   console.log('\n[A18] Revisión remota anterior → _waPrep detecta desajuste (stale) y exige reintento');

@@ -1,0 +1,31 @@
+ID,Area,Que verifica,Harness / Prueba,Tipo,Resultado
+R02-01,Regresion ChatGPT,Mixto completo+borrador: no preparar envio parcial sin decision explicita,REV02_CHATGPT_REGRESIONES.cjs,Extraccion de funcion,PASS
+R02-02,Regresion ChatGPT,Firma de rutina detecta modificacion de indicaciones,REV02_CHATGPT_REGRESIONES.cjs,Extraccion de funcion,PASS
+R02-03,Regresion ChatGPT,Firma de rutina detecta modificacion de precauciones,REV02_CHATGPT_REGRESIONES.cjs,Extraccion de funcion,PASS
+R02-04,Regresion ChatGPT,Dos archivos en el mismo editor: no habilitar guardado mientras otro sigue en vuelo,REV02_CHATGPT_REGRESIONES.cjs,Extraccion de funcion,PASS
+R02-05,Regresion ChatGPT,Respuesta tardia no sobreescribe la ultima seleccion aceptada,REV02_CHATGPT_REGRESIONES.cjs,Extraccion de funcion,PASS
+R02-06,Regresion ChatGPT,Doble ejecucion de envio no produce dos POST (idempotente),REV02_CHATGPT_REGRESIONES.cjs,Extraccion de funcion,PASS
+R02-07,Regresion ChatGPT,Placeholder Por definir no se materializa como activo servible,REV02_CHATGPT_REGRESIONES.cjs,Extraccion de funcion,PASS
+R02-08,Regresion ChatGPT,Ruta directa: red invalidadora no abre WhatsApp como rutina verificada,REV02_CHATGPT_REGRESIONES.cjs,Extraccion de funcion,PASS
+P0-01,P0 REV01,Editor individual: no fuga de media ni guardado sin media (contador en vuelo),rev01_p0.cjs,Navegador (stub),PASS
+P0-02,P0 REV01,Casa sin dosis nunca publicable (borrador) fuera de _ejEnRutina y del servidor,rev01_p0.cjs,Navegador (stub),PASS
+P0-03,P0 REV01,Editar conserva metadata y NO amplia la elegibilidad publica,rev01_p0.cjs,Navegador (stub),PASS
+A04-A23,Aceptacion REV01,18 comprobaciones de aceptacion del flujo real (dos dosis, destino, aislamiento de rutas de media, envio),rev01_acept.cjs,Navegador (stub),PASS 18/18
+REC,Recorrido REV01,Subida de 10 videos dosificando mientras suben + reintento + guardia de paciente + modo existente,recorrido.cjs,Navegador (stub),PASS 37/37
+REC-DOS,Dosificacion REV01,Atajos series/frecuencia + HSR + guardado parcial sin perder lo tecleado,recorrido_dosis.cjs,Navegador (stub),PASS 51/51
+EX1,Express REV02,Staging DURABLE en IndexedDB con Blob (no base64 en el documento) antes de subir,rev02_express.cjs,Navegador (stub),PASS
+EX2,Express REV02,Cola LIMITADA: concurrencia observada no rebasa _exMaxConc con porcentaje real,rev02_express.cjs,Navegador (stub),PASS
+EX3,Express REV02,Grabar otro = APPEND sin perder lo tecleado en filas previas,rev02_express.cjs,Navegador (stub),PASS
+EX4,Express REV02,Cancelar REAL en cola y en vuelo: la fila no se materializa,rev02_express.cjs,Navegador (stub),PASS
+EX5,Express REV02,Reintento individual tras error de subida,rev02_express.cjs,Navegador (stub),PASS
+EX6,Express REV02,Recuperacion al reabrir (simula cierre): journal a filas + dosis tecleada + media conservado,rev02_express.cjs,Navegador (stub),PASS
+EX7,Express REV02,Finalizar y enviar: materializa lo listo y limpia el journal,rev02_express.cjs,Navegador (stub),PASS
+EX8,Express REV02,Casa sin dosis = borrador y solo-clinica fuera de la rutina del paciente,rev02_express.cjs,Navegador (stub),PASS
+AI1-AI4,Aislamiento REV02,Transferencias traslapadas A->B y recuperacion real A->B->A sin mezclar media ni journals,rev02_aislamiento.cjs,Navegador (stub),PASS
+AI5,Aislamiento REV02,Fallos simultaneos: varias filas en error -> reintentar todas -> todas ok,rev02_aislamiento.cjs,Navegador (stub),PASS
+BK,Backend aislado REV02,Filtro de publicacion con parche excluye casa-sin-dosis/placeholder legada (no deploy),backend/fixtures_publicacion.test.cjs,Fixtures Node,PASS 13/13
+DEMO,Replica demo REV01,Flujo demo autonomo subida simulada + vista del paciente con exclusiones,pruebas/flujo.spec.cjs,Navegador (demo),PASS 64/64
+GUARD,Guardia SOAP,La guardia de nota (grabar desde SOAP) no contamina otra nota,pruebas/guard.test.cjs,Logica pura,PASS 6/6
+SINTAXIS,Integridad,Bloques script inline validos (vm.Script) + sw.js (node --check),vmcheck + node --check,Sintaxis,PASS 11/0
+ANTI-REPLICA,Integridad,index.html sin mecanismos de replica (guard-sin-replica),pruebas/guard-sin-replica.test.js,Guard,PASS
+BENCH,Benchmark SIMULADO,Aceptar clip -> staging -> siguiente no espera a Firebase + barrido de concurrencia 1/2/3,rev02_bench.cjs,Navegador (stub) SIMULADO,Generado REV02_BENCH.md
