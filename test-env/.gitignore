@@ -1,0 +1,20 @@
+# Generados / no versionados del entorno de pruebas
+dist/
+dist-site/
+.vendor-src/
+.dl/
+node_modules/
+*.tgz
+*.jar
+firestore-debug.log
+ui-debug.log
+firebase-debug.log
+storage-debug.log
+*.log
+# Config del proyecto de pruebas: SI se versiona (identificadores web PUBLICOS, no secretos;
+# requerido para que el deploy en CI pueda construir el build cloud en un checkout limpio).
+# (test-cloud.config.json queda trackeado a proposito.)
+# Reglas copiadas/generadas en runtime (fuente de verdad: config/*.rules)
+firestore.rules
+firestore.pruebas.rules
+storage.rules

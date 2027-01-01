@@ -16,6 +16,7 @@
       "redesign-v2/**",
       "demos/**",
       "scratchpad/**",
+      "test-env/**",
       "SINERGIA_Contrato_Clinico_Compartido.md",
       "PENDIENTES.md",
       "CLAUDE.md",

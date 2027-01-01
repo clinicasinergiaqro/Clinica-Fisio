@@ -1,0 +1,136 @@
+# Entorno de pruebas (proyecto Firebase sinergia-pruebas) — NO producción.
+# - validar + integracion: corren SIEMPRE (sin credenciales). Construyen el CANDIDATO del PR (candidate.sha)
+#   y pasan el guard de aislamiento; integracion corre además las suites contra el emulador.
+# - deploy-pruebas: SOLO despliega si hay Workload Identity Federation configurado (vars WIF_*).
+#   Autenticación SIN llaves (OIDC de GitHub -> GCP), permisos mínimos del proyecto de pruebas.
+# Nunca toca producción: proyecto distinto + identidad distinta + rama distinta de main.
+name: Entorno de pruebas (sinergia-pruebas)
+
+on:
+  push:
+    branches: [ claude/entorno-pruebas-emulador ]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  id-token: write   # WIF/OIDC
+
+jobs:
+  # ── build + guard de aislamiento: SIEMPRE, sin credenciales ───────────────────────────
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Traer el candidato del PR (para candidate.sha)
+        run: git fetch origin claude/catalogo-clinico-region-tejido || true
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Vendored (SDK + jspdf + html2canvas) desde npm
+        run: |
+          cd test-env && mkdir -p .vendor-src && cd .vendor-src
+          npm pack firebase@10.12.2 jspdf@2.5.1 html2canvas@1.4.1 >/dev/null 2>&1
+          for t in *.tgz; do tar -xzf "$t"; done
+      - name: Build (emulador, candidato) + GUARD de aislamiento
+        run: |
+          cd test-env
+          TEST_TARGET=emulator python3 build_test.py
+          node guard-aislamiento.test.js
+
+  # ── suites de integración contra el emulador: SIEMPRE, sin credenciales ───────────────
+  integracion:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Traer el candidato del PR
+        run: git fetch origin claude/catalogo-clinico-region-tejido || true
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - uses: actions/setup-java@v4
+        with: { distribution: 'temurin', java-version: '21' }
+      - name: Setup (firebase-tools + vendored + emuladores + playwright)
+        env: { CI: 'true' }
+        run: cd test-env && ./setup.sh
+      - name: build + guard + suites (boot, S1-S8, PDF botón real) contra el candidato
+        run: cd test-env && ./run.sh
+
+  # ── deploy al proyecto de pruebas: SOLO con WIF configurado ───────────────────────────
+  deploy-pruebas:
+    needs: validar
+    runs-on: ubuntu-latest
+    env:
+      HAS_WIF: ${{ vars.WIF_PROVIDER_PRUEBAS != '' && vars.WIF_SERVICE_ACCOUNT_PRUEBAS != '' }}
+    steps:
+      - name: Aviso si no hay WIF
+        if: env.HAS_WIF != 'true'
+        run: echo "WIF no configurado (vars WIF_PROVIDER_PRUEBAS / WIF_SERVICE_ACCOUNT_PRUEBAS) — se OMITE el deploy (NO es error)."
+      - uses: actions/checkout@v4
+        if: env.HAS_WIF == 'true'
+        with: { fetch-depth: 0 }
+      - name: Traer el candidato del PR
+        if: env.HAS_WIF == 'true'
+        run: git fetch origin claude/catalogo-clinico-region-tejido || true
+      - uses: actions/setup-node@v4
+        if: env.HAS_WIF == 'true'
+        with: { node-version: '20' }
+      - name: Build CLOUD del candidato + GUARD (arma test-env/dist-site/ curado)
+        if: env.HAS_WIF == 'true'
+        run: |
+          cd test-env
+          test -f test-cloud.config.json || { echo "::error::falta test-env/test-cloud.config.json (config del proyecto de pruebas)"; exit 1; }
+          TEST_TARGET=cloud python3 build_test.py
+          node guard-aislamiento.test.js   # verifica dist/index.html Y cada archivo de dist-site/
+      - name: Auth a GCP por Workload Identity Federation (sin llaves)
+        if: env.HAS_WIF == 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER_PRUEBAS }}
+          service_account: ${{ vars.WIF_SERVICE_ACCOUNT_PRUEBAS }}
+      - name: Deploy Hosting + reglas de Firestore al proyecto de pruebas
+        if: env.HAS_WIF == 'true'
+        run: |
+          cd test-env
+          # firestore.pruebas.rules lo generó el build cloud (reglas reales + _pruebasSheets), dentro del dir.
+          test -f firestore.pruebas.rules || { echo "::error::el build no generó firestore.pruebas.rules"; exit 1; }
+          PID=$(node -e "console.log(require('./test-cloud.config.json').firebaseConfig.projectId)")
+          echo "Deploy del candidato ($(sed 's/#.*//' candidate.sha | tr -d '[:space:]')) a proyecto de pruebas: $PID"
+          echo "Se publica SOLO test-env/dist-site/ (firebase.pruebas.json) + reglas reales de Firestore"
+          npx -y firebase-tools@13.29.1 deploy --only hosting,firestore:rules \
+            --config firebase.pruebas.json --project "$PID" --non-interactive
+      - name: Verificar que el deploy quedó EN VIVO (y sin prod)
+        if: env.HAS_WIF == 'true'
+        run: |
+          cd test-env
+          PID=$(node -e "console.log(require('./test-cloud.config.json').firebaseConfig.projectId)")
+          URL="https://$PID.web.app/"
+          echo "GET $URL"
+          BODY=$(curl -fsSL --retry 5 --retry-delay 4 --retry-all-errors "$URL")
+          echo "$BODY" | grep -q "$PID" && echo "ok  sirve projectId de pruebas ($PID)" || { echo "::error::la URL no sirve el projectId de pruebas"; exit 1; }
+          echo "$BODY" | grep -q "clinicasinergia-ec2cf" && { echo "::error::FUGA: la URL de pruebas contiene el projectId de producción"; exit 1; } || echo "ok  0 projectId de producción en la URL"
+          echo "$BODY" | grep -q "AKfycbyM9yFDxmP" && { echo "::error::FUGA: la URL de pruebas contiene el exec de producción"; exit 1; } || echo "ok  0 exec de producción en la URL"
+          echo "$BODY" | grep -q "zonasSecundariasLado&&typeof" && echo "ok  base Master V2 (lateralidad #729) intacta EN VIVO" || { echo "::error::la base Master V2 NO está en la URL"; exit 1; }
+          echo "$BODY" | grep -q 'id="n-motivo-ej"' && echo "ok  catálogo #736 + simplificación UX (ejemplo motivo §4) EN VIVO" || { echo "::error::el catálogo/simplificación del candidato NO está en la URL"; exit 1; }
+          echo "$BODY" | grep -q "_vcapZonaBar" && echo "ok  captura simplificada v2 (barra de zona heredada) EN VIVO" || { echo "::error::la captura simplificada v2 NO está en la URL"; exit 1; }
+          echo "$BODY" | grep -q "function _vcapHallConflict(" && echo "ok  P1 exclusión semántica EN VIVO" || { echo "::error::las correcciones P1 (exclusión semántica) NO están en la URL"; exit 1; }
+          echo "$BODY" | grep -q "BLOQUES INDEPENDIENTES" && echo "ok  P1 (3ª) separación manual/generado por bloques independientes EN VIVO" || { echo "::error::la corrección P1 de la 3ª auditoría NO está en la URL"; exit 1; }
+          echo "DEPLOY VERIFICADO EN VIVO: $URL"
+      - name: Inspeccionar Firestore de pruebas (directo; requiere datastore.viewer en la SA)
+        if: env.HAS_WIF == 'true'
+        run: |
+          cd test-env
+          PID=$(node -e "console.log(require('./test-cloud.config.json').firebaseConfig.projectId)")
+          TOKEN=$(gcloud auth print-access-token 2>/dev/null || true)
+          if [ -z "$TOKEN" ]; then echo "No pude obtener token de la SA — omito la inspección directa (no es error)."; exit 0; fi
+          base="https://firestore.googleapis.com/v1/projects/$PID/databases/(default)/documents"
+          for col in pacientes _pruebasSheets; do
+            code=$(curl -s -o /tmp/fs.json -w '%{http_code}' -H "Authorization: Bearer $TOKEN" "$base/$col?pageSize=50" || echo 000)
+            if [ "$code" = "200" ]; then
+              n=$(node -e "try{const d=require('/tmp/fs.json');console.log((d.documents||[]).length)}catch(e){console.log(0)}")
+              echo "Firestore pruebas · $col: $n documento(s)"
+            elif [ "$code" = "403" ]; then
+              echo "Firestore · $col: 403 — la cuenta de servicio NO tiene roles/datastore.viewer. Para que yo verifique directo desde CI, agrégalo en Cloud Shell; mientras, revísalo en la consola de Firebase (Firestore Data)."
+            else
+              echo "Firestore · $col: HTTP $code"
+            fi
+          done

@@ -1,0 +1,13 @@
+{
+  "name": "sinergia-test-env",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Entorno de pruebas AISLADO (Firebase Emulator Suite). NO es la app ni se despliega; corre las suites de integracion contra el emulador en localhost.",
+  "scripts": {
+    "setup": "./setup.sh",
+    "test": "./run.sh"
+  },
+  "dependencies": {
+    "playwright": "1.63.0"
+  }
+}
