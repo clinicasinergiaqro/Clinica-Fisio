@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FASE 4.2 · Checklist de pruebas físicas — Medidor biomecánico</title>
+<title>FASE 4.2.1 · Checklist de pruebas físicas — Medidor biomecánico</title>
 <style>
 :root{--navy:#10283D;--navy2:#16324e;--oro:#E7BB57;--ok:#1F8A4C;--bad:#B3261E;--amb:#8A5E0C;--g:#8FA0B5}
 *{box-sizing:border-box}
@@ -52,6 +52,11 @@ a{color:#174a8c}
 <script>
 'use strict';
 var TAREAS=[
+ ['AA','F4.2.1 · Confirmación individual (iPhone/Android)','Analiza un video mezclado (Hombro · Abducción). En «Revisión de repeticiones» toca ✓ Aceptar sobre una repetición marcada como «revisar» o de una medición con «baja confianza»: debe pedir el MOTIVO; si cancelas, sigue pendiente. «Aceptar las coherentes» no debe aceptar las de baja confianza. Anota toques y si el teclado tapó el cuadro de texto.'],
+ ['AB','F4.2.1 · Trazabilidad por cuadro en PDF B','Genera el PDF completo desde la tarjeta. Por cada repetición comprueba: tiempo m:ss.mmm, nº de cuadro, archivo de origen (nombre real del video), estado de revisión y, si corregiste a mano, «corregido a mano; automático N°». Ábrelo en el iPhone: ¿se lee sin zoom? ¿alguna foto deformada o cortada?'],
+ ['AC','F4.2.1 · Ficha D y comparativo C','Toca 🖼️ ficha de una repetición: la tarjeta inferior debe mostrar UNA sola vez el grado del cuadro y, en el subtítulo, «media automática» y «media revisada» por separado; método rotulado (2D/3D/manual). Luego ⚖️ Comparar → PDF comparativo: sin movimientos que ninguna sesión midió, veredicto antes del número, evidencia antes/después de la MISMA repetición.'],
+ ['AD','F4.2.1 · Profesional y sesión antigua','Con una sesión guardada sin fisioterapeuta registrado, el PDF no debe mostrar «Profesional responsable». Abre una sesión ROM antigua (sin fotogramas): el PDF debe generarse, declarar «Sin fotograma disponible» y no inventar 0° ni «revisada».'],
+
  ['V','Revisión de repeticiones del ROM (F4.2)','Sube un video que mezcle elevación anterior, abducción y manos a la nuca con objetivo «Hombro · Abducción». En el resumen: ¿cada repetición sale PENDIENTE con su sugerencia y motivo? Acepta las coherentes, excluye las de manos a la nuca, reclasifica la elevación anterior → Flexión. ¿La media revisada cambia y la automática sigue visible rotulada? Deja una pendiente y guarda: el PDF debe decir «pendiente de revisión» para ese movimiento, sin valor revisado.'],
  ['W','Intervalo y segmentos (F4.2)','En un video con giro (frente → espaldas → perfil): ¿aparecen los segmentos detectados? Restringe el intervalo a un segmento y verifica que las repeticiones fuera quedan marcadas y excluidas de la media revisada; quita el intervalo y verifica que vuelven a «pendiente»/su estado.'],
  ['X','Reportes bilaterales definitivos A/B/C/D (F4.2)','Genera A (¿1–2 páginas, sin duplicar?), B (¿Derecho | Izquierdo por movimiento, todas las repeticiones con su estado, recorte legible, anexo de originales?), C (¿el veredicto de comparabilidad aparece ANTES de los números? ¿ninguna mejoría destacada si no es comparable?) y D (¿el número aparece una sola vez?). Mide tiempos de generación en iPhone/iPad/Android.'],
@@ -79,8 +84,8 @@ var TAREAS=[
  ['J','Generar PDF desde el celular','Desde una tarjeta: 📄 Generar PDF y compártelo con las opciones del teléfono. (En el canal de preview sí funciona; en el artifact de Claude las descargas están bloqueadas.)'],
  ['K','Importar HEIC/HEVC','Foto HEIC y video HEVC/.MOV del carrete: ¿se leen? Si el navegador no los soporta, el aviso debe ser CLARO (incompatibilidad declarada, no un cuelgue).']
 ];
-var ST=JSON.parse(localStorage.getItem('f42chk')||'{}');
-function save(){ localStorage.setItem('f42chk', JSON.stringify(ST)); }
+var ST=JSON.parse(localStorage.getItem('f421chk')||'{}');
+function save(){ localStorage.setItem('f421chk', JSON.stringify(ST)); }
 function fmt(ms){ var s=Math.round(ms/1000); return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2); }
 function render(){
   var host=document.getElementById('tareas'); host.innerHTML='';

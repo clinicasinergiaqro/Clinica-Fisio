@@ -37,20 +37,25 @@
   // Storage SIMULADO: genera URLs blob: locales (abribles en esta pestaña); falla con el toggle.
   window.fbStorage={
     ref:function(path){
-      return { put:function(blob){
-        var cbs={};
-        var task={ on:function(ev,prog,err,done){ cbs={prog:prog,err:err,done:done};
-          setTimeout(function(){
-            if(window.__SIM.storageFalla){ window.__SIM.nota('⛔ Storage SIMULADO: fallo forzado ('+path.split('/').pop()+')'); cbs.err&&cbs.err(new Error('Storage caído (SIMULADO)')); return; }
-            if(cbs.prog) try{ cbs.prog({bytesTransferred:blob.size||1,totalBytes:blob.size||1}); }catch(e){}
-            window.__SIM.puts++;
-            task.snapshot={ ref:{ getDownloadURL:function(){ return Promise.resolve(URL.createObjectURL(blob)); } } };
-            window.__SIM.nota('☁️ Storage SIMULADO: subido '+path.split('/').pop()+' ('+Math.round((blob.size||0)/1024)+' KB)');
-            cbs.done&&cbs.done();
-          }, window.__SIM.lento?2500:250);
-        } };
+      // F4.2.1 §6: la referencia también expone getDownloadURL() (como Firebase real; lo usan BIO_pdf/BIO_pdfResumen)
+      var refObj={ _url:null, getDownloadURL:function(){ var self=this; return new Promise(function(res,rej){ var n=0; (function w(){ if(self._url) return res(self._url); if(++n>200) return rej(new Error('sin subida previa (SIMULADO)')); setTimeout(w,50); })(); }) } };
+      refObj.put=function(blob){
+        // Tarea de subida SIMULADA: thenable (await task, como la UploadTask real) + .on('state_changed', prog, err, done).
+        var cbs={}, done=false, fallo=null, waiters=[];
+        var task={ on:function(ev,prog,err,ok){ cbs={prog:prog,err:err,done:ok}; if(done){ (fallo?(err&&err(fallo)):(ok&&ok())); } },
+                   then:function(res,rej){ return new Promise(function(r2,j2){ waiters.push({res:function(v){ try{ r2(res?res(v):v); }catch(e){ j2(e); } }, rej:function(e){ if(rej){ try{ r2(rej(e)); }catch(e2){ j2(e2); } } else j2(e); }}); if(done){ fallo?waiters.pop().rej(fallo):waiters.pop().res(task.snapshot); } }); } };
+        setTimeout(function(){
+          done=true;
+          if(window.__SIM.storageFalla){ fallo=new Error('Storage caído (SIMULADO)'); window.__SIM.nota('⛔ Storage SIMULADO: fallo forzado ('+path.split('/').pop()+')'); cbs.err&&cbs.err(fallo); waiters.forEach(function(w){ w.rej(fallo); }); return; }
+          if(cbs.prog) try{ cbs.prog({bytesTransferred:blob.size||1,totalBytes:blob.size||1}); }catch(e){}
+          window.__SIM.puts++;
+          refObj._url=URL.createObjectURL(blob);
+          task.snapshot={ ref:{ getDownloadURL:function(){ return Promise.resolve(refObj._url); } } };
+          window.__SIM.nota('☁️ Storage SIMULADO: subido '+path.split('/').pop()+' ('+Math.round((blob.size||0)/1024)+' KB)');
+          cbs.done&&cbs.done(); waiters.forEach(function(w){ w.res(task.snapshot); });
+        }, window.__SIM.lento?2500:250);
         return task;
-      } };
+      }; return refObj;
     }
   };
 

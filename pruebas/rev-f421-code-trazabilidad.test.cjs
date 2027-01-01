@@ -114,4 +114,18 @@ chk('[DIF] C: la indeterminación explica su motivo real y las columnas no-compa
   assert.match(t,/Motivo: .*plano no confirmado/); assert.doesNotMatch(t,/Una medición no registró protocolo\/condiciones/);
   assert.match(t,/1 dic 2026 · 112° activo/); assert.match(t,/1 ene 2027 · 112° activo/);   // no-comparable: codo pendiente, ambas columnas con su fecha
 });
+chk('[DIF] C: no lista movimientos que ninguna sesión midió; evidencia ROM emparejada por key+rep y compacta (2 pares por página)',()=>{
+  const s1=sesion(), s0=sesion(); s0.id='S0'; s0.fecha='2026-12-01';
+  // ambas sesiones traen además 2 medidas vacías (como finalizarMedidas): NO deben aparecer como "No comparable"
+  [s0,s1].forEach(s=>{ s.medidas.push({key:'cuello_lat_izq',grupo:'Cuello',mov:'Lateralización',lado:'Izq',media:null,reps:0}); s.medidas.push({key:'hombro_ext_der',grupo:'Hombro',mov:'Extensión',lado:'Der',media:null,reps:0}); });
+  const log=[]; A.construirPDFcomparativo(s0,s1,pac,recPdf(log),[],{}); const t=txt(log);
+  assert.doesNotMatch(t,/Cuello Lateralización/); assert.doesNotMatch(t,/Hombro Extensión/); assert.doesNotMatch(t,/Falta una de las dos mediciones/);
+  const ia=s0.imagenes.map(im=>Object.assign({},im,{ok:true,dataUrl:'data:image/jpeg;base64,a'+im.rep,etq:'A '+im.key+' rep '+im.rep})), ib=s1.imagenes.map(im=>Object.assign({},im,{ok:true,dataUrl:'data:image/jpeg;base64,b'+im.rep,etq:'B '+im.key+' rep '+im.rep}));
+  ib.pop();   // la última repetición de "después" no tiene pareja
+  const pares=A.cmpParesEvidencia?A.cmpParesEvidencia(ia,ib):W.__BIO_TEST.cmpParesEvidencia(ia,ib);
+  const completos=pares.filter(q=>q.antes&&q.despues); assert.equal(completos.length,ib.length,'cada rep de A casa con la MISMA key+rep de B'); completos.forEach(q=>{ assert.equal(q.antes.key,q.despues.key); assert.equal(q.antes.rep,q.despues.rep); });
+  const log2=[]; A.construirPDFcomparativo(s0,s1,pac,recPdf(log2),pares,{}); const t2=txt(log2);
+  assert.match(t2,/Evidencia visual · antes \/ después \(misma articulación, movimiento, lado y repetición\)/); assert.match(t2,/Evidencia sin pareja equivalente/);
+  const pEv=log2.filter(e=>e.op==='page').length; assert.ok(pEv<=1+Math.ceil(completos.length/2)+2,'evidencia compacta: páginas='+(1+pEv));
+});
 console.log('\nRESULTADO: '+pass+' PASS / '+fail+' FAIL'); process.exit(fail?1:0);

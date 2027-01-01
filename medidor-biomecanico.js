@@ -7415,7 +7415,7 @@
     var list=((s&&s.imagenes)||[]).filter(Boolean), out=[];
     for(var i=0;i<list.length;i++){
       var meta=list[i];
-      if(!meta.url){ out.push({ok:false,key:meta.key,etq:meta.etq,grado:meta.grado,motivo:meta.estadoAnot==='pendiente-subida'||meta.estado==='pendiente-subida'?'pendiente de subida':'sin URL disponible'}); continue; }
+      if(!meta.url){ out.push({ok:false,key:meta.key,rep:meta.rep,tSeg:meta.tSeg,frameId:meta.frameId,sourceId:meta.sourceId,etq:meta.etq,grado:meta.grado,motivo:meta.estadoAnot==='pendiente-subida'||meta.estado==='pendiente-subida'?'pendiente de subida':'sin URL disponible'}); continue; }
       try{
         var blob=await Promise.race([
           fetch(list[i].url).then(function(q){ if(!q.ok) throw new Error('http '+q.status); return q.blob(); }),
@@ -7424,7 +7424,7 @@
         var du=await new Promise(function(res, rej){ var fr=new FileReader(); fr.onload=function(){ res(fr.result); }; fr.onerror=rej; fr.readAsDataURL(blob); });
         var dim=await new Promise(function(res){ var im=new Image(); im.onload=function(){ res({ w:im.naturalWidth, h:im.naturalHeight, el:im }); }; im.onerror=function(){ res(null); }; im.src=du; });
         if(du && dim && dim.w){
-          var e={ ok:true, key:meta.key, dataUrl:du, w:dim.w, h:dim.h, etq:meta.etq, grado:meta.grado };
+          var e={ ok:true, key:meta.key, rep:meta.rep, tSeg:meta.tSeg, frameId:meta.frameId, sourceId:meta.sourceId, dataUrl:du, w:dim.w, h:dim.h, etq:meta.etq, grado:meta.grado };   // F4.2.1: identidad de repetición para emparejar evidencia en C
           // F4.2 §8: recorte anatómico (ventana 1:1 alrededor de los puntos A/V/C de la medida vinculada; no deforma)
           try{ var mm=((s&&s.medidas)||[]).filter(function(m){ return m && m.traza && m.traza.pxPts && ((m.key+'_'+String(m.lado||'').toLowerCase()+(m.traza.tipoRom?('_'+m.traza.tipoRom):''))===meta.key || (m.key+'_'+String(m.lado||'').toLowerCase())===meta.key); });
             if(mm.length===1){ var bx=_rptRecorteBox(_rptPtsLista(mm[0].traza.pxPts), e.w, e.h, mm[0].traza.dims, 0.84); if(bx) e.crop=_rptRecorteDataUrl(dim.el, bx); } }catch(_c){}
@@ -7801,6 +7801,8 @@
     if(avA&&avB&&avA!==avB){para('Versiones de algoritmo distintas: '+avA+' / '+avB+'. La comparación puede no ser directa.',10,RPT_AMBAR,true);y+=12;}
     var al=_cmpAlinear(_cmpExtraer(A||{}),_cmpExtraer(B||{})),yes=[],no=[];
     al.keys.forEach(function(k){var a=al.ma[k],b=al.mb[k],v=_cmpVeredicto(a,b),it={a:a,b:b,v:v,k:k};
+      // F4.2.1 §2: un movimiento que NINGUNA de las dos sesiones midió no se lista (no es "no comparable": no existe)
+      if(!((a&&a.num!=null&&Number.isFinite(a.num))||(b&&b.num!=null&&Number.isFinite(b.num)))) return;
       if(a&&b&&a.num!=null&&b.num!=null&&Number.isFinite(a.num)&&Number.isFinite(b.num)&&v.txt!=='No comparable')yes.push(it);else no.push(it);});
     function etq(it){return String((it.a&&it.a.etq)||(it.b&&it.b.etq)||it.k).replace(/\bIzq\b/g,/Rodilla|Cadera|Muñeca/.test((it.a&&it.a.etq)||(it.b&&it.b.etq)||'')?'izquierda':'izquierdo').replace(/\bDer\b/g,/Rodilla|Cadera|Muñeca/.test((it.a&&it.a.etq)||(it.b&&it.b.etq)||'')?'derecha':'derecho');}
     function tipo(a){return a&&a.comparabilidad&&a.comparabilidad.tipoRom||'';}
@@ -7865,27 +7867,40 @@
     });
     para('Cambio = Después menos Antes, DESCRIPTIVO. No demuestra mejoría clínica. Las mediciones no equivalentes se presentan sin diferencia angular.',8.7,RPT_MUT,false);y+=10;
     if(pares&&pares.length){
-      pares.forEach(function(par){
-        need(306,'Seguimiento comparativo · evidencia visual');sec('Evidencia visual · antes / después');
-        var colW=(C-14)/2,ph=255;
+      // F4.2.1 §2: solo los pares COMPLETOS van lado a lado (2 por página); la evidencia sin pareja equivalente se
+      // conserva en una rejilla compacta (no se pierde, no deja media página vacía).
+      var okImg=function(im){ return !!(im&&im.ok&&im.dataUrl); };
+      var completos=pares.filter(function(par){ return okImg(par.antes)&&okImg(par.despues); });
+      var sueltas=[]; pares.forEach(function(par){ if(!(okImg(par.antes)&&okImg(par.despues))){ if(okImg(par.antes)) sueltas.push({im:par.antes,lado:'Antes'}); if(okImg(par.despues)) sueltas.push({im:par.despues,lado:'Después'}); } });
+      var colW=(C-14)/2,ph=200,blk=ph+62;
+      completos.forEach(function(par,pi){
+        var nueva=(y+blk+(pi===0?20:0)>L); need(blk+(pi===0?20:0),'Seguimiento comparativo · evidencia visual'); if(pi===0||nueva){ sec('Evidencia visual · antes / después (misma articulación, movimiento, lado y repetición)'); y+=2; }
         [par.antes,par.despues].forEach(function(im,j){
           var x=M+j*(colW+14);_rptText(doc,j?'Después':'Antes',x,y+12,10,RPT_NAVY,true);
-          if(im&&im.ok&&im.dataUrl){
-            var ins=_rptImage(doc,im,x,y+23,colW,ph,null);
-            _rptWrap(doc,(im.etq||'Evidencia')+(im.grado!=null?' · '+Math.round(im.grado)+'°':'')+(ins?'':' · Error al insertar'),x,y+ph+39,colW,8,RPT_MUT,false,11);
-          }else _rptWrap(doc,'Evidencia no disponible o no equivalente',x,y+43,colW,9,RPT_AMBAR,false,12);
-        });y+=ph+65;
+          var ins=_rptImage(doc,im,x,y+20,colW,ph,null);
+          _rptWrap(doc,(im.etq||'Evidencia')+(im.grado!=null?' · '+Math.round(im.grado)+'°':'')+(im.tSeg!=null?' · '+_romTiempoFicha(im.tSeg):'')+(ins?'':' · Error al insertar'),x,y+ph+33,colW,8,RPT_MUT,false,11);
+        });y+=blk;
       });
+      if(sueltas.length){
+        var n=4, tw=(C-(n-1)*8)/n, ih=Math.round(tw*1.15), th=ih+30;
+        need(th+30,'Seguimiento comparativo · evidencia visual'); sec('Evidencia sin pareja equivalente (no se compara; se conserva)'); y+=4;
+        for(var i=0;i<sueltas.length;i+=n){ need(th,'Seguimiento comparativo · evidencia visual');
+          sueltas.slice(i,i+n).forEach(function(q,k){ var x=M+k*(tw+8), ins=_rptImage(doc,q.im,x,y,tw,ih,null);
+            _rptWrap(doc,q.lado+' · '+(q.im.etq||'Evidencia')+(q.im.grado!=null?' · '+Math.round(q.im.grado)+'°':'')+(ins?'':' · no insertable'),x,y+ih+9,tw,7,RPT_MUT,false,8.5); });
+          y+=th+4; }
+      }
     }
     _rptFooters(doc,W,H,M,'INFORME BIOMECÁNICO · COMPARATIVO');return doc;
   }
 
   function _cmpParesEvidencia(ia,ib){
     var used=new Set(),pares=[];
+    // identidad clínica única: goniometría = key con sufijo activo/pasivo; ROM de brazos (F4.2.1) = key + nº de repetición
+    function idDe(x){ if(!x||!x.key) return null; if(/_(activo|pasivo)$/.test(x.key)) return x.key; if(x.rep!=null) return x.key+'#rep'+x.rep; return null; }
     ia.forEach(function(a){
-      var match=null;
-      if(a.key&&/_(activo|pasivo)$/.test(a.key)&&ia.filter(function(x){return x.key===a.key;}).length===1){
-        var js=ib.map(function(b,i){return b.key===a.key?i:-1;}).filter(function(i){return i>=0;});
+      var match=null, ida=idDe(a);
+      if(ida&&ia.filter(function(x){return idDe(x)===ida;}).length===1){
+        var js=ib.map(function(b,i){return idDe(b)===ida?i:-1;}).filter(function(i){return i>=0;});
         if(js.length===1&&!used.has(js[0])){used.add(js[0]);match=ib[js[0]];}
       }
       pares.push({antes:a,despues:match});
@@ -9150,7 +9165,7 @@
     reporteFirma:_reporteFirma, reportePdfVigente:_reportePdfVigente, reportePdfRef:_reportePdfRef, hashStr:_bioHashStr,
     // REV07: hooks de presentación de reportes (sin red; para pruebas/preview).
     fichaCanvas:_bioFichaCanvas, tarjetaGonio:tarjetaGonioHTML, rptImgDe:_rptImgDe,
-    construirPDFgonio:BIO_construirPDF_gonio, construirPDFcomparativo:BIO_construirPDF_comparativo, construirPDFrom:BIO_construirPDF_rom, romImgsParaPdf:_romImgsParaPdf, romRptEstado:_romRptEstado,
+    construirPDFgonio:BIO_construirPDF_gonio, construirPDFcomparativo:BIO_construirPDF_comparativo, cmpParesEvidencia:_cmpParesEvidencia, construirPDFrom:BIO_construirPDF_rom, romImgsParaPdf:_romImgsParaPdf, romRptEstado:_romRptEstado,
     nuevaFuente:_bioNuevaFuente, v4Guardar:_v4Guardar, v4Recibir:_v4Recibir, v4Abrir:BIO_v4Abrir,   // REV02 (P1.01/P1.05/P0.01)
     // REV01 P1.05/P1.06: hooks de prueba de etiquetas y ROM granular no destructivo.
     gonioEtiquetasExtra:_gonioEtiquetasExtra, gonioLineaMedidaROM:_gonioLineaMedidaROM,
