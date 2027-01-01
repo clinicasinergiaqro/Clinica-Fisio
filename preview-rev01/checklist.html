@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FASE 4.2.1 · Checklist de pruebas físicas — Medidor biomecánico</title>
+<title>FASE 4.2.2 · Checklist de pruebas físicas — Medidor biomecánico</title>
 <style>
 :root{--navy:#10283D;--navy2:#16324e;--oro:#E7BB57;--ok:#1F8A4C;--bad:#B3261E;--amb:#8A5E0C;--g:#8FA0B5}
 *{box-sizing:border-box}
@@ -52,6 +52,11 @@ a{color:#174a8c}
 <script>
 'use strict';
 var TAREAS=[
+ ['AE','F4.2.2 · Marca de DEMOSTRACIÓN en todos los informes','Genera desde la tarjeta el PDF resumen (A), el PDF completo (B), una ficha D y, desde ⚖️ Comparar, el PDF comparativo (C). En TODAS las páginas de A/B/C debe leerse «INFORME DE DEMOSTRACIÓN» arriba a la derecha (también en la ficha D). En Observaciones de A/B debe aparecer el aviso de revisiones SIMULADAS y la procedencia de la sesión; en C, la procedencia de AMBAS sesiones. Si algún PDF sale como «INFORME BIOMECÁNICO», anótalo: es defecto.'],
+ ['AF','F4.2.2 · Visor de repetición y arrastre táctil (iPhone/Android)','Tras analizar un video, baja por el resumen y toca la ÚLTIMA miniatura de repetición (la más abajo). El visor debe abrir completo desde el borde superior (no recortado) y la foto verse entera. Toca ✋ Ajustar puntos y arrastra con el dedo el punto de la mano: debe moverse y el grado cambiar en vivo. ✓ Usar estos puntos. Repite en el goniómetro con una foto: al tocar ✋ la foto debe subir sola a la vista.'],
+ ['AG','F4.2.2 · Comparativo C en tonos neutros','⚖️ Comparar dos sesiones con plano sin confirmar: cada tarjeta debe decir «Comparabilidad no determinada» y el cambio ir en GRIS como «DIFERENCIA DESCRIPTIVA» (sin barra verde). La última tarjeta «No comparable» y la nota «Cambio = Después menos Antes…» deben quedar en la MISMA página (sin una página final casi vacía).'],
+ ['AH','F4.2.2 · Cierre editorial B (iPhone y iPad)','Abre el PDF B en el teléfono y en la tablet: el «Resumen bilateral» no debe dejar UNA sola fila en la página siguiente; los pies de foto largos terminan en «…»; «1 rep»/«1 medición» en singular; la portada dice «Revisada (valor superior)» sin repetir el grado. En el B de goniometría la foto debe verse grande y sin deformar.'],
+
  ['AA','F4.2.1 · Confirmación individual (iPhone/Android)','Analiza un video mezclado (Hombro · Abducción). En «Revisión de repeticiones» toca ✓ Aceptar sobre una repetición marcada como «revisar» o de una medición con «baja confianza»: debe pedir el MOTIVO; si cancelas, sigue pendiente. «Aceptar las coherentes» no debe aceptar las de baja confianza. Anota toques y si el teclado tapó el cuadro de texto.'],
  ['AB','F4.2.1 · Trazabilidad por cuadro en PDF B','Genera el PDF completo desde la tarjeta. Por cada repetición comprueba: tiempo m:ss.mmm, nº de cuadro, archivo de origen (nombre real del video), estado de revisión y, si corregiste a mano, «corregido a mano; automático N°». Ábrelo en el iPhone: ¿se lee sin zoom? ¿alguna foto deformada o cortada?'],
  ['AC','F4.2.1 · Ficha D y comparativo C','Toca 🖼️ ficha de una repetición: la tarjeta inferior debe mostrar UNA sola vez el grado del cuadro y, en el subtítulo, «media automática» y «media revisada» por separado; método rotulado (2D/3D/manual). Luego ⚖️ Comparar → PDF comparativo: sin movimientos que ninguna sesión midió, veredicto antes del número, evidencia antes/después de la MISMA repetición.'],
@@ -84,8 +89,8 @@ var TAREAS=[
  ['J','Generar PDF desde el celular','Desde una tarjeta: 📄 Generar PDF y compártelo con las opciones del teléfono. (En el canal de preview sí funciona; en el artifact de Claude las descargas están bloqueadas.)'],
  ['K','Importar HEIC/HEVC','Foto HEIC y video HEVC/.MOV del carrete: ¿se leen? Si el navegador no los soporta, el aviso debe ser CLARO (incompatibilidad declarada, no un cuelgue).']
 ];
-var ST=JSON.parse(localStorage.getItem('f421chk')||'{}');
-function save(){ localStorage.setItem('f421chk', JSON.stringify(ST)); }
+var ST=JSON.parse(localStorage.getItem('f422chk')||'{}');
+function save(){ localStorage.setItem('f422chk', JSON.stringify(ST)); }
 function fmt(ms){ var s=Math.round(ms/1000); return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2); }
 function render(){
   var host=document.getElementById('tareas'); host.innerHTML='';
