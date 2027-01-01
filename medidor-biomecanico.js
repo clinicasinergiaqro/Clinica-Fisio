@@ -5860,8 +5860,11 @@
       // objeto de Storage (idempotente), nunca a una ruta nueva por intento. dev = equipo de origen de
       // la copia durable (otro equipo nunca da por perdida una copia que vive aquí).
       var evBase='clinica/sinergia/'+p.id+'/biomecanica/'+_pref+'_'+(it.key||('img'+i))+'_'+_ts;
-      var entry={ key:keys[i], grupo:it.grupo, mov:it.mov, lado:it.lado, grado:it.grado, etq:it.etq,
-                  mime:'image/jpeg', evId:evBase, dev:_bioDevId() };
+      var entry={ key:keys[i], grupo:it.grupo, mov:it.mov, lado:it.lado, grado:it.grado, gradoAuto:it.gradoAuto, etq:it.etq,
+                  mime:'image/jpeg', evId:evBase, dev:_bioDevId(),
+                  // O71 §5: procedencia del trazo (la anotada la produjo el motor) + puntos reales para re-dibujar.
+                  anotada:(it.anotada!==false), manual:!!it.manual,
+                  pxPts:(it.pxPts||null), ptsNorm:(it.ptsNorm||null), dims:(it.dims||null) };
       if(btn) btn.textContent='☁️ Subiendo imagen '+(i+1)+'/'+keys.length+'…';
       // ── variante ANOTADA (la lectura clínica dibujada) ──
       var okAnot=false;
@@ -6353,8 +6356,16 @@
     }
     if(!sinImagen && rend && rend.annot){
       if(!g.imgs) g.imgs={};
+      // O71 §5: la evidencia carga la PROCEDENCIA del trazo — `anotada:true` (el canvas guardado ES la lectura
+      // dibujada por el motor) + los puntos reales (pxPts/ptsNorm/dims del propio cuadro) para poder re-dibujar
+      // el arco si alguna vez solo sobrevive el original. Antes el gonio no los propagaba (a diferencia del ROM)
+      // → una evidencia recuperada sin la anotada quedaba sin forma de trazar (se mostraba foto pelada). NUNCA
+      // se reconstruye desde el grado: si faltan estos puntos, la ficha/reporte declara "sin anotación verificable".
+      var _trg=(g.medidas[key].traza||{});
       g.imgs[key] = { canvas:rend.annot, orig:rend.orig, grupo:g.sel.grupo, mov:g.sel.mov, lado:g.sel.lado,
-                      grado:g.medidas[key].grado, etq:g.sel.grupo+' '+g.sel.mov+' '+(g.sel.lado==='izq'?'Izq':'Der') };
+                      grado:g.medidas[key].grado, gradoAuto:g.medidas[key].gradoAuto, etq:g.sel.grupo+' '+g.sel.mov+' '+(g.sel.lado==='izq'?'Izq':'Der'),
+                      anotada:true, pxPts:(rend.pxPts||_trg.pxPts||null), ptsNorm:(rend.ptsNorm||_trg.ptsNorm||null),
+                      dims:(rend.dims||_trg.dims||null), manual:(rev==='manual') };
     } else if(g.imgs && g.imgs[key]){ delete g.imgs[key]; }   // re-captura sin imagen: no dejar evidencia VIEJA pegada a la cifra nueva
     toast('Capturado: '+g.sel.grupo+' '+g.sel.mov+' '+(g.sel.lado==='izq'?'Izq':'Der')+(rev==='manual'?' (ajuste manual)':(sinImagen?' (sin imagen)':'')),'success');
     if(esEst){ pintarGonioCtrl(); _recalcEstatico(); }   // conserva la foto para medir otra
@@ -8480,6 +8491,40 @@
   // grande (protagonismo), insignia del ángulo y banda inferior con el valor + estado de confianza. Síncrona
   // (recibe la Image ya cargada) para que el harness/pruebas la generen sin red. No inventa nada: valor,
   // etiqueta, lado, fuente, estado y plano salen de la medición/sesión guardadas.
+  // O71 §5: PROCEDENCIA del trazo de una evidencia. REGLA DURA: el arco NUNCA se reconstruye desde el grado.
+  //  - 'anotada'  → la imagen mostrada ES la lectura dibujada por el motor (im.anotada + im.url): trazo verificable.
+  //  - 'rerender' → sólo sobrevive el original, pero hay PUNTOS REALES guardados (pxPts + dims): el arco/segmentos
+  //                 se re-dibujan a partir de ESOS puntos (no del grado).
+  //  - 'sin-trazo'→ ni imagen anotada ni puntos guardados → "sin anotación verificable" (no se inventa trazo).
+  function _bioAnotProcedencia(im, fuenteEsOriginal){
+    if(!im) return { modo:'sin-trazo', verificable:false, razon:'sin evidencia' };
+    // Mostrando la variante ANOTADA (im.url): el pipeline de captura SIEMPRE horneó el trazo del motor en ella
+    // (datos viejos incluidos). Sólo `anotada:false` explícito la excluye. No marcar como no-verificable algo
+    // que de hecho trae el trazo.
+    if(fuenteEsOriginal!==true && im.anotada!==false && im.url) return { modo:'anotada', verificable:true };
+    // Mostrando el ORIGINAL (o la anotada no existe): re-dibujar el arco SÓLO si hay puntos reales guardados.
+    var pts = (im.manual && im.manual.pxPts) || im.pxPts || null;
+    if(pts && im.dims && Number(im.dims.w)>0 && Number(im.dims.h)>0) return { modo:'rerender', verificable:true, pts:pts };
+    return { modo:'sin-trazo', verificable:false, razon:'foto sin trazo (no se reconstruye desde el grado)' };
+  }
+  // Re-dibuja, sobre el canvas de la ficha, los 3 puntos A/V/C y sus 2 segmentos a partir de los PUNTOS REALES
+  // guardados (pxPts en el espacio de im.dims), escalados a la caja donde se dibujó la foto. Honesto: usa sólo
+  // coordenadas guardadas, nunca el grado. Devuelve true si dibujó.
+  function _bioReTrazarPuntos(x, pts, dims, box){
+    try{
+      var P=pts.P||pts.A, V=pts.V||pts.B, C=pts.C; if(!P||!V||!C) return false;
+      if(!(Number(dims.w)>0&&Number(dims.h)>0)) return false;
+      var sx=box.dw/dims.w, sy=box.dh/dims.h;
+      function q(pt){ return { x:box.x+pt.x*sx, y:box.y+pt.y*sy }; }
+      var p=q(P), v=q(V), c=q(C);
+      x.save();
+      x.lineWidth=Math.max(2,box.dw*0.008); x.lineCap='round'; x.lineJoin='round';
+      x.strokeStyle='rgba(16,40,61,.55)'; x.beginPath(); x.moveTo(p.x,p.y); x.lineTo(v.x,v.y); x.lineTo(c.x,c.y); x.stroke();
+      x.strokeStyle='#F4FAFF'; x.lineWidth=Math.max(1.2,box.dw*0.004); x.beginPath(); x.moveTo(p.x,p.y); x.lineTo(v.x,v.y); x.lineTo(c.x,c.y); x.stroke();
+      [p,v,c].forEach(function(pt,i){ x.beginPath(); x.arc(pt.x,pt.y,Math.max(3,box.dw*0.012),0,Math.PI*2); x.fillStyle=i===1?'#E7BB57':'#F4FAFF'; x.fill(); x.lineWidth=1.4; x.strokeStyle='#10283D'; x.stroke(); });
+      x.restore(); return true;
+    }catch(_e){ return false; }
+  }
   function _bioFichaCanvas(s,im,imgEl,opts){
     opts=opts||{};if(!imgEl||!imgEl.naturalWidth||!imgEl.naturalHeight)throw new Error('Imagen no legible');
     var c=document.createElement('canvas'),W=595.28,H=841.89, M=35, C=W-2*M, scale=1600/W;
@@ -8520,11 +8565,28 @@
     var hy=Math.max(257,z+4),hh=Math.max(110,Math.min(C*.75,651-hy));
     var ar=imgEl.naturalHeight/imgEl.naturalWidth,b=_rptImgBox(ar,C,hh),xx=M+(C-b.dw)/2,yy=hy+(hh-b.dh)/2;
     x.drawImage(imgEl,xx,yy,b.dw,b.dh); // contain: nunca recortar/estirar la evidencia ni sus puntos
-    // F4.2 §10: el número se muestra UNA sola vez (banda inferior); la foto anotada ya trae el trazo del motor.
+    // O71 §5: PROCEDENCIA del trazo. 'anotada'→la foto ya trae el trazo horneado por el motor. 'rerender'→se
+    // re-dibujan los PUNTOS REALES guardados sobre el original (nunca desde el grado). 'sin-trazo'→se DECLARA
+    // "SIN ANOTACIÓN VERIFICABLE" y NO se inventa arco alguno.
+    var _prov=_bioAnotProcedencia(im, opts.fuenteOriginal), _box={x:xx,y:yy,dw:b.dw,dh:b.dh};
+    if(_prov.modo==='rerender'){
+      if(_bioReTrazarPuntos(x,_prov.pts,im.dims,_box)) txt('Trazo re-dibujado de los puntos guardados',xx+8,yy+b.dh-8,8,'#10283D',true);
+      else _prov.verificable=false;
+    }
+    if(!_prov.verificable){
+      var _wb=Math.min(C-20,Math.max(170,b.dw-14));
+      rect(xx+(b.dw-_wb)/2, yy+b.dh-30, _wb, 22, 'rgba(179,38,30,.92)', null, 6);
+      txt('SIN ANOTACIÓN VERIFICABLE · foto sin trazo', xx+b.dw/2, yy+b.dh-15, 9.2, '#fff', true, 'center');
+    }
+    // F4.2 §10: el número se muestra UNA sola vez (banda inferior).
     var by=hy+hh+12;rect(M,by,C,73,light,line,11);
     if(esRom)txt('ÁNGULO DEL CUADRO',M+13,by+54,8,mut,true);
     txt(ang,M+13,by+32,27,navy,true);txt(etiquetaFicha,M+124,by+24,11,dark,true);
-    wrap(_rptPlano(md,s)+((esRom&&im.rev&&im.rev.estado)?(' · repetición '+_romRevEtq(im.rev.estado).toLowerCase()+(im.rev.estado==='excluida'||im.rev.estado==='reclasificada'?' (no participa en la media revisada)':'')):''),M+124,by+41,C-290,9,mut,false,11);
+    // O71 §5: distingue el ÁNGULO AUTOMÁTICO del cuadro del valor mostrado cuando hubo corrección manual
+    // (el banner muestra el valor clínico; esta línea preserva el automático original del MISMO cuadro).
+    var _autoLn=(im.manual && im.gradoAuto!=null && im.grado!=null && Math.abs(Number(im.gradoAuto)-Number(im.grado))>=0.5)
+      ? ('Automático del cuadro '+Math.round(im.gradoAuto)+'° · corregido a mano '+Math.round(im.grado)+'°') : '';
+    wrap(_rptPlano(md,s)+(_autoLn?(' · '+_autoLn):'')+((esRom&&im.rev&&im.rev.estado)?(' · repetición '+_romRevEtq(im.rev.estado).toLowerCase()+(im.rev.estado==='excluida'||im.rev.estado==='reclasificada'?' (no participa en la media revisada)':'')):''),M+124,by+41,C-290,9,mut,false,11);
     var bg=st.kind==='ok'?'#EAF5F3':st.kind==='pend'?'#FFF4DF':'#E8EEF2',fg=st.kind==='ok'?'#176D70':st.kind==='pend'?'#935A0D':navy;
     x.font='700 8.2px '+font;var tw=Math.min(145,x.measureText(st.txt).width+18);rect(W-M-12-tw,by+15,tw,20,bg,null,7);txt(st.txt,W-M-12-tw+9,by+28.5,8.2,fg,true);
     rule(773);wrap((esRom?'Estimación angular':'Estimación angular 2D')+' pendiente de validación clínica formal. No sustituye la exploración clínica ni certifica normalidad, diagnóstico, precisión ni ROM máximo.',M,790,C,8.2,mut,false,10.5);
@@ -8541,14 +8603,18 @@
   async function BIO_gonioFicha(sid, idx){
     var p=(typeof currentPatient!=='undefined')?currentPatient:null; if(!p) return;
     var s=(p.biomecanica||[]).find(function(x){return x.id===sid;}); if(!s||!Array.isArray(s.imagenes)) return;
-    var im=s.imagenes[idx]; if(!im||!im.url){ toast('Esa evidencia no está disponible para la ficha','warning'); return; }
+    // O71 §5: si la anotada no existe pero sí el original, la ficha se construye del ORIGINAL y re-dibuja el arco
+    // de los puntos reales guardados (fuenteOriginal=true). Sin ninguna de las dos, no hay evidencia que mostrar.
+    var im=s.imagenes[idx]; var _fuenteOrig=false; var _src=(im&&im.url)||null;
+    if(im && !im.url && im.urlOrig){ _src=im.urlOrig; _fuenteOrig=true; }
+    if(!im||!_src){ toast('Esa evidencia no está disponible para la ficha','warning'); return; }
     toast('Generando ficha…','');
     try{
-      var imgEl=await _bioCargarImg(im.url);
+      var imgEl=await _bioCargarImg(_src);
       var logoEl=null; try{ if(window.BIO_LOGO_DATAURL) logoEl=await _bioCargarImg(window.BIO_LOGO_DATAURL); }catch(_l){}
       var fontLoaded=await _rptCanvasFont();
       if(currentPatient!==p || (p.biomecanica||[]).find(function(q){return q===s&&!q.eliminado;})!==s){toast('El expediente cambió. Vuelve a abrir la ficha.','warning');return;}
-      var cv=_bioFichaCanvas(s, im, imgEl, {p:p, logo:logoEl, fontLoaded:fontLoaded});
+      var cv=_bioFichaCanvas(s, im, imgEl, {p:p, logo:logoEl, fontLoaded:fontLoaded, fuenteOriginal:_fuenteOrig});
       var blob=await _bioCanvasBlobPng(cv);
       if(currentPatient!==p || (p.biomecanica||[]).find(function(q){return q===s&&!q.eliminado;})!==s){toast('El expediente cambió. Vuelve a abrir la ficha.','warning');return;}
       var fname='ficha_'+((im.etq||'medicion').replace(/[^a-z0-9]+/gi,'_'))+(im.grado!=null?('_'+Math.round(im.grado)+'deg'):'')+'.png';
@@ -9415,7 +9481,7 @@
     // REV08.1: hooks de prueba de la VIGENCIA del PDF (firma de contenido + reúso).
     reporteFirma:_reporteFirma, reportePdfVigente:_reportePdfVigente, reportePdfRef:_reportePdfRef, hashStr:_bioHashStr,
     // REV07: hooks de presentación de reportes (sin red; para pruebas/preview).
-    fichaCanvas:_bioFichaCanvas, tarjetaGonio:tarjetaGonioHTML, rptImgDe:_rptImgDe,
+    fichaCanvas:_bioFichaCanvas, tarjetaGonio:tarjetaGonioHTML, rptImgDe:_rptImgDe, anotProcedencia:_bioAnotProcedencia, reTrazarPuntos:_bioReTrazarPuntos,
     construirPDFgonio:BIO_construirPDF_gonio, construirPDFcomparativo:BIO_construirPDF_comparativo, cmpParesEvidencia:_cmpParesEvidencia, rptClip:_rptClip, rptDemoProcedencia:_rptDemoProcedencia, pl:_pl, construirPDFrom:BIO_construirPDF_rom, romImgsParaPdf:_romImgsParaPdf, romRptEstado:_romRptEstado,
     nuevaFuente:_bioNuevaFuente, v4Guardar:_v4Guardar, v4Recibir:_v4Recibir, v4Abrir:BIO_v4Abrir,   // REV02 (P1.01/P1.05/P0.01)
     // REV01 P1.05/P1.06: hooks de prueba de etiquetas y ROM granular no destructivo.
