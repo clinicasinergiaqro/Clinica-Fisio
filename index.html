@@ -1849,7 +1849,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2027-01-01b';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2027-01-01c';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -31011,16 +31011,6 @@ async function _abrirSelectorEnvioEjercicios(){
   if(!ejsCasa.length){ showToast('No hay ejercicios marcados como "Tarea para casa". Marca al menos uno antes de enviar.','warning'); return; }
   if(!p.ejerciciosToken){ p.ejerciciosToken=generateToken(); p.ejerciciosLinkActivo=true; }
   if(p.ejerciciosLinkActivo===false){ showToast('El link está desactivado. Actívalo primero (🔓).','warning'); return; }
-  showToast('⏳ Preparando link…','');
-  // Sincroniza token+ejercicios ACTUALES y valida que el link resuelve (nunca roto ni viejo) — igual que el envío de siempre.
-  try{ await saveDB('pts',[p],{camposHist:['ejercicios','ejerciciosToken','ejerciciosLinkActivo']}); }catch(e){}
-  var v=await _validarLinkEjercicios(p.ejerciciosToken);
-  if(!v.ok && v.code===403){ showToast('El link está desactivado. Actívalo primero.','warning'); return; }
-  if(!v.ok && v.code===404){
-    try{ await saveDB('pts',[p],{camposHist:['ejercicios','ejerciciosToken','ejerciciosLinkActivo']}); }catch(e){}
-    v=await _validarLinkEjercicios(p.ejerciciosToken);
-    if(!v.ok && v.code===404){ showToast('⚠️ El link aún no sincroniza con la nube. Espera unos segundos y reintenta (revisa conexión).','warning'); return; }
-  }
   var link=_rutinaLink(p.ejerciciosToken);
   var nombre=(p.name||'').split(' ').slice(0,2).join(' ');
   var msg='Hola '+nombre+', te compartimos el programa de ejercicios diseñado para ti por tu equipo de Clínica Sinergia. '
@@ -31028,8 +31018,23 @@ async function _abrirSelectorEnvioEjercicios(){
     +'Recuerda que una molestia leve puede ser parte normal del proceso, como te explicamos en tu sesión; si sientes un dolor fuerte o que va en aumento, suspende el ejercicio y avísanos. '
     +'Si te queda alguna duda, con gusto la aclaramos en tu próxima sesión. '
     +'Tu rutina: '+link;
+  // RÁPIDO: abrir el modal AL INSTANTE. La validación/sincronización del link corre en SEGUNDO PLANO,
+  // solapada con que el fisio elige el número. Antes esto bloqueaba ~minutos por el saveDB del paciente
+  // con videos; esos ejercicios ya se guardaron al dosificarlos, así que SOLO se re-sincroniza si el
+  // link realmente no resuelve en la nube (se espera en _waEnviarSel antes de mandar).
   _waEnvioSt={ pid:p.id, msg:msg, sel:_waDefaultId(p) };
   _waAbrirModal();
+  var _tok=p.ejerciciosToken;
+  window._waPrep=(async function(){
+    try{
+      var v=await _validarLinkEjercicios(_tok);
+      if(v.ok) return {ok:true};
+      if(v.code===403) return {ok:false, code:403};
+      try{ await saveDB('pts',[p],{camposHist:['ejercicios','ejerciciosToken','ejerciciosLinkActivo']}); }catch(e){}
+      v=await _validarLinkEjercicios(_tok);
+      return v.ok?{ok:true}:{ok:false, code:v.code};
+    }catch(e){ return {ok:false, code:'neterr'}; }
+  })();
 }
 function _waAbrirModal(){
   var ov=document.getElementById('wa-envio-ov'); if(ov) ov.remove();
@@ -31137,27 +31142,33 @@ async function _waEnviarSel(){
   var lista=_waContactosLista(p);
   var sel=lista.find(function(c){ return c.id===st.sel; }) || lista.find(function(c){ return c.valido; });
   if(!sel || !sel.valido){ showToast('Ese número no es válido. Elige otro o escribe uno de 10 dígitos en "Otro número".','error'); return; }
-  // ENVÍO por GUPSHUP desde el número de la clínica (no wa.me, que saldría del celular del fisio).
-  // El link ya fue validado y sincronizado por _abrirSelectorEnvioEjercicios (nunca roto).
-  showToast('⏳ Enviando por WhatsApp…','');
+  // ENVÍO por GUPSHUP desde el número de la clínica. NO bloquea: cerramos el modal AL INSTANTE y
+  // confirmamos con un toast cuando Gupshup responde (el envío tarda ~3 s; la app no se queda trabada).
+  var _msg=st.msg, _tel=sel.e164, _lbl=sel.label, _esExp=!!sel.esExpediente;
   var nombre=(p.name||'').split(' ').slice(0,2).join(' ');
   var link=_rutinaLink(p.ejerciciosToken);
+  _waCerrarEnvio();
+  showToast('📲 Enviando por WhatsApp…','');
   try{
+    var prep = window._waPrep ? await window._waPrep : {ok:true};   // asegurar que el link resuelve (normalmente ya listo al terminar de elegir número)
+    if(prep && prep.ok===false){
+      _intentarCopiar(_msg);
+      showToast(prep.code===403 ? 'El link está desactivado. Actívalo primero.' : '⚠️ El link aún no sincroniza con la nube. Te copié el mensaje; reintenta en unos segundos.','warning');
+      return;
+    }
     var idToken=(typeof getFirebaseIdToken==='function') ? await getFirebaseIdToken() : null;
-    if(!idToken){ _waCerrarEnvio(); _intentarCopiar(st.msg); showToast('⚠️ Sesión no lista. Te copié el mensaje como respaldo para mandarlo a mano.','warning'); return; }
+    if(!idToken){ _intentarCopiar(_msg); showToast('⚠️ Sesión no lista. Te copié el mensaje como respaldo para mandarlo a mano.','warning'); return; }
     var r=await fetch(GUPSHUP_EXEC_URL,{ method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body: JSON.stringify({ action:'enviarRutinaWA', telefono: sel.e164, nombre: nombre, link: link, idToken: idToken }) });
+      body: JSON.stringify({ action:'enviarRutinaWA', telefono: _tel, nombre: nombre, link: link, idToken: idToken }) });
     var d=await r.json();
-    _waCerrarEnvio();
     if(d && d.ok){
-      showToast('✅ Enviado desde la clínica → '+_waFmtTel(sel.e164)+(sel.esExpediente?' (paciente)':' ('+_waEscTxt(sel.label)+')'),'success');
+      showToast('✅ Enviado desde la clínica → '+_waFmtTel(_tel)+(_esExp?' (paciente)':' ('+_waEscTxt(_lbl)+')'),'success');
     } else {
-      _intentarCopiar(st.msg);   // respaldo: deja el mensaje copiado por si hay que mandarlo a mano
+      _intentarCopiar(_msg);   // respaldo: deja el mensaje copiado por si hay que mandarlo a mano
       showToast('⚠️ No se pudo enviar ('+((d&&(d.error||d.msg))||'error')+'). Te copié el mensaje como respaldo.','error');
     }
   }catch(e){
-    _waCerrarEnvio();
-    _intentarCopiar(st.msg);
+    _intentarCopiar(_msg);
     showToast('⚠️ Error de conexión al enviar. Te copié el mensaje como respaldo.','error');
   }
 }
