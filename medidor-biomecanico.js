@@ -359,10 +359,16 @@
     MEDIDAS.forEach(function(m){ a[m.key] = { min:null, max:null, muestras:0, serie:[], _run:0 }; });
     return a;
   }
-  function acumular(acc, ang){
-    if(!acc || !ang) return;
+  // F4.1 B2 — IDENTIDAD DE CUADRO en el ROM de brazos: cada muestra aceptada conserva el tiempo de
+  // media (t) y los landmarks EXACTOS del cuadro que produjo el ángulo (acc._fr[i]); así el pico de
+  // cada repetición puede volver a SU cuadro (video: decodificado por t; cámara: snapshot al máximo).
+  // ctx = { t, lm } opcional (sin ctx el comportamiento es idéntico al previo). Devuelve las claves
+  // cuyo MÁXIMO de la repetición en curso subió (para que la cámara congele ese cuadro).
+  var _ROM_GAP = 8;      // cuadros sin muestra que cierran una repetición (mismo gap que _detPicos)
+  function acumular(acc, ang, ctx){
+    if(!acc || !ang) return [];
     acc._frame++;                                   // índice monotónico de frame (separa repeticiones)
-    var alguno=false;
+    var alguno=false, nuevosMax=[];
     for(var i=0;i<MEDIDAS.length;i++){
       var k=MEDIDAS[i].key, r=ang[k], s=acc[k];
       // Histéresis de oclusión: exige 3 frames válidos SEGUIDOS para aceptar muestras (descarta
@@ -374,9 +380,37 @@
         if(s.max===null || r.val>s.max) s.max=r.val;
         s.muestras++;
         if(s.serie.length<4000) s.serie.push({ i:acc._frame, v:r.val });   // cota de memoria
+        // repeticiones EN LÍNEA (solo para la evidencia de cámara): hueco > gap cierra la rep en curso
+        if(s._lastI!=null && (acc._frame - s._lastI) > _ROM_GAP) _romCerrarRun(s);
+        s._lastI=acc._frame;
+        if(s._runMax==null || r.val > s._runMax + 0.5){ s._runMax=r.val; s._runMaxI=acc._frame; s._snapCur=null; nuevosMax.push(k); }
       }
     }
-    if(alguno) acc.framesValidos++;
+    if(alguno){
+      acc.framesValidos++;
+      if(ctx && ctx.lm){
+        if(!acc._fr) acc._fr={};
+        if(acc._frN==null) acc._frN=0;
+        if(acc._frN<4000){ acc._fr[acc._frame]={ t:(ctx.t!=null?ctx.t:null), lm:_copiaLm(ctx.lm) }; acc._frN++; }
+      }
+    }
+    return nuevosMax;
+  }
+  function _romCerrarRun(s){
+    if(s && s._runMaxI!=null){
+      if(!s._snaps) s._snaps=[];
+      if(s._snaps.length<24) s._snaps.push({ i:s._runMaxI, v:s._runMax, du:(s._snapCur&&s._snapCur.du)||null });
+    }
+    if(s){ s._runMax=null; s._runMaxI=null; s._snapCur=null; }
+  }
+  // Snapshot del cuadro en VIVO para las claves cuyo máximo acaba de subir (JPEG acotado: memoria iOS).
+  function _romSnapshotVivo(acc, keys, srcEl){
+    if(!acc || !keys || !keys.length || !srcEl) return;
+    try{
+      var du=_canvasDeImagen(srcEl, 640).toDataURL('image/jpeg', 0.82);
+      if(!du || du.indexOf('data:image/')!==0) return;
+      keys.forEach(function(k){ var s=acc[k]; if(s) s._snapCur={ i:s._runMaxI, du:du }; });
+    }catch(_e){}
   }
   // Detecta los picos (tope de cada repetición) en una serie {i,v} con histéresis adaptativa y
   // separación por hueco temporal (frames sin muestra = el brazo fue a otra dirección o al neutro).
@@ -484,11 +518,23 @@
                    visPct:0, confiable:false, margen:margen };
       if(!s || s.muestras<6 || !s.serie || !s.serie.length) return base;   // <6 muestras = incidental
       var serie=_quitaChispazos(s.serie);               // quita glitches de 1 frame sin recortar picos reales
-      var picos=_detPicos(serie, m.calc==='codo'?20:15, 8);
+      var picosIdx=_detPicosIdx(serie, m.calc==='codo'?20:15, 8);
+      var picos=picosIdx.map(function(r){ return r.v; });
       if(!picos.length) return base;
       var de=_desv(picos);
       base.media=Math.round(_media(picos)); base.mejor=Math.round(Math.max.apply(null,picos));
       base.de=(de!=null)?Math.round(de):null; base.reps=picos.length;
+      // F4.1 B2: cada repetición conserva SU pico con identidad de cuadro (índice i + tiempo t si el
+      // acumulador lo guardó). La MEDIA es "media de máximos": nunca se atribuye a un solo cuadro.
+      base.tipoValor='media-de-maximos';
+      // El filtro anti-chispazo puede SUSTITUIR el valor de un cuadro por el de su vecino: el pico guarda el
+      // valor que entró a la media (v) Y el valor CRUDO que el motor midió en ESE cuadro (vCuadro); si
+      // difieren se declara (la imagen se rotula con el valor real del cuadro, nunca con otro).
+      var crudoPorI={}; s.serie.forEach(function(q){ crudoPorI[q.i]=q.v; });
+      base.picos=picosIdx.map(function(r,n){ var fr=(acc && acc._fr && acc._fr[r.i])||null, vc=crudoPorI[r.i];
+        var pk={ rep:n+1, v:Math.round(r.v*10)/10, i:r.i, t:(fr&&fr.t!=null)?Math.round(fr.t*1000)/1000:null, tieneLm:!!(fr&&fr.lm) };
+        if(vc!=null){ pk.vCuadro=Math.round(vc*10)/10; if(Math.abs(vc-r.v)>0.05) pk.filtrado=true; }
+        return pk; });
       if(m.calc==='codo'){                            // codo: extensión = mínimo robusto (0°=extendido)
         var ext=_percentil(serie, 0.05); if(ext<0) ext=0;
         base.ext=Math.round(ext); base.min=base.ext; base.max=base.media; base.rango=Math.round(base.media-base.ext);
@@ -1118,7 +1164,13 @@
       return;
     }
     var ang = (lm && world) ? calcularAngulos(world, lm) : null;
-    if(ang && (BIO.recording || BIO.procesandoVideo)) acumular(BIO.acc, ang);
+    if(ang && (BIO.recording || BIO.procesandoVideo)){
+      // F4.1 B2: identidad del cuadro que produjo este resultado — video: tiempo de media del cuadro
+      // enviado (un solo send en vuelo: BIO._vidFrameT es el de ESTE cuadro); cámara: reloj de grabación.
+      var _tRom=(BIO.modo==='video') ? ((BIO._vidFrameT!=null)?BIO._vidFrameT:null) : ((Date.now()-BIO.tStart)/1000);
+      var _nuevos=acumular(BIO.acc, ang, { t:_tRom, lm:lm });
+      if(BIO.modo==='camara' && _nuevos && _nuevos.length) _romSnapshotVivo(BIO.acc, _nuevos, BIO.srcEl);
+    }
     if(BIO.canvas && BIO.srcEl) dibujar(lm, ang);
     if(BIO.modo==='camara'){ actualizarPanelVivo(ang); actualizarGateGrabacion(lm); }
   }
@@ -1329,6 +1381,37 @@
       '.bio-ged-no{flex:.8;background:rgba(192,57,43,.16);color:#ff9d9d;border:1.5px solid rgba(192,57,43,.5);border-radius:12px;padding:12px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}',
       '#bio-canvas{transform-origin:center center}',
       '#bio-canvas.bio-interactivo{touch-action:none}',
+      // ── F4.1 B2: fotogramas clínicos del ROM de brazos (miniaturas por repetición + visor de revisión) ──
+      '.bio-rom-ev{margin-top:14px;text-align:left}',
+      '.bio-rom-ev-t{font-size:15px;font-weight:800;color:#fff;margin-bottom:4px}',
+      '.bio-rom-ev-s{font-size:12px;color:#9BA3B5;line-height:1.45;margin-bottom:10px}',
+      '.bio-rom-ev-s b{color:#E7BB57}',
+      '.bio-rom-ev-g{margin-bottom:12px}',
+      '.bio-rom-ev-h{font-size:13px;color:#C9D2E8;font-weight:700;margin-bottom:6px}',
+      '.bio-rom-ev-h b{color:#fff}',
+      '.bio-rom-ev-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}',
+      '.bio-rom-th{flex:0 0 auto;width:132px;background:#0D1626;border:1.5px solid rgba(255,255,255,.14);border-radius:10px;padding:0;overflow:hidden;cursor:pointer;color:#fff;font-family:inherit;text-align:left;min-height:44px}',
+      '.bio-rom-th img{display:block;width:100%;height:96px;object-fit:cover;background:#000}',
+      '.bio-rom-th-none{height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#9BA3B5;font-size:11px;text-align:center;padding:4px}',
+      '.bio-rom-th-none span{font-size:10px;color:#6F7A92}',
+      '.bio-rom-th-c{display:block;font-size:11.5px;font-weight:700;padding:5px 7px;font-variant-numeric:tabular-nums}',
+      '.bio-romv{position:absolute;inset:0;background:#0D1626;z-index:30;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 10px);overflow:auto}',
+      '.bio-romv-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;color:#fff}',
+      '.bio-romv-top b{font-size:15px}',
+      '.bio-romv-sub{font-size:12px;color:#9BA3B5;flex:1}',
+      '.bio-romv-top .bio-x{margin-left:auto}',
+      '.bio-romv-wrap{background:#000;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;max-height:52vh;min-height:180px}',
+      '.bio-romv-wrap canvas{max-width:100%;max-height:52vh;object-fit:contain;touch-action:none}',
+      '.bio-romv-read{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end;padding:10px 4px 4px}',
+      '.bio-romv-big{font-size:clamp(34px,8vw,46px);font-weight:700;color:#fff;font-variant-numeric:tabular-nums;line-height:1}',
+      '.bio-romv-big span{display:block;font-size:11px;font-weight:700;color:#8FA1B8;letter-spacing:.6px;text-transform:uppercase;margin-top:4px}',
+      '.bio-romv-big.man{color:#E7BB57}',
+      '.bio-romv-meta{flex:1 1 100%;font-size:12px;color:#9BA3B5;line-height:1.4}',
+      '.bio-romv-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}',
+      '.bio-romv-btns .bio-gtool{min-height:44px;padding:10px 14px;background:rgba(255,255,255,.08);color:#e6ebf5;border:1.5px solid rgba(255,255,255,.22);border-radius:12px;font-weight:800;font-family:inherit;cursor:pointer}',
+      '.bio-romv-btns .bio-gtool:disabled{opacity:.4}',
+      '.bio-romv-btns .bio-gcap-btn{flex:1 1 auto}',
+      '.bio-romv-foot{font-size:11px;color:#6F7A92;margin-top:10px;line-height:1.4}',
       // ── V3.1 (instrumento): lectura FUERA de la imagen (panel opaco), selector compacto, lateralidad
       // segmentada, UN botón primario dorado por etapa, barra de herramientas del visor, inspector lateral
       // en escritorio (grid visor ~70% + 300-340px), tipografía Inter/system-ui, sin emojis decorativos.
@@ -1615,6 +1698,8 @@
     BIO.acc=null; BIO.accS=null; BIO.accM=null; BIO.accG=null; BIO.framesTotales=0; BIO.srcEl=null; BIO.sending=false;
     BIO._estaticoBase=null; BIO._estaticoLm=null; BIO._estaticoImg=null; BIO._estaticoFuente=null; BIO._peakFrameCanvas=null; BIO._peakFrameLm=null; BIO._peakTSeg=null; BIO._fotoRes=null; BIO._gonioRot=0; BIO._vidFrameSent=null;
     BIO._fotoHD=null; BIO._liveLm=null; BIO._liveR=null; BIO._liveAR=null; BIO._livePeakCv=null; BIO._ed=null; BIO._gxHyst=null; _zoomReset();   // V3: HD de foto, tupla viva, ajuste manual, histéresis y zoom
+    BIO._romEv=null; BIO._romEvAcc=null; BIO._romVis=null; BIO._romMedidas=null; BIO._romResumenRefrescar=null;   // F4.1 B2: evidencia por repetición del ROM
+    try{ var _rv=document.getElementById('bio-rom-visor'); if(_rv) _rv.style.display='none'; }catch(_rve){}
     // V3.1: identidad de cuadro — pool de rasters, colas de contexto/manos, tupla retenida y sellos de pico
     BIO._frPool=[]; BIO._frQ=[]; BIO._frPend=null; BIO._frRet=null; BIO._frProcHands=null;
     // (V3.2) jobs y deuda de callbacks: la DEUDA sobrevive al reset — un send en vuelo del estado
@@ -2158,7 +2243,19 @@
   function fmtRango(a){ return _fmtMedida(a, '#3DDC97', '#9BA3B5'); }
   function mostrarResumen(medidas, meta){
     detenerCamaraStream(); detenerLoopCamara();
-    var cont=document.getElementById('bio-vista-resumen');
+    // F4.1 B2: evidencia por repetición (cuadros exactos del motor) ANTES de pintar; mientras tanto se
+    // muestra progreso. BIO._romMedidas permite al visor anotar medias corregidas.
+    BIO._romMedidas=medidas; BIO._romEv=null;
+    var acc=BIO.acc;
+    var cont0=document.getElementById('bio-vista-resumen');
+    if(cont0){ cont0.innerHTML='<h3>Resumen de la medición</h3><div style="color:#9BA3B5;font-size:13px">⏳ Preparando fotogramas clínicos por repetición…</div>'; mostrarVista('bio-vista-resumen'); }
+    _romPrepararEvidencias(acc, medidas, meta, function(h,t){ var d=cont0&&cont0.querySelector('div'); if(d) d.textContent='⏳ Preparando fotogramas clínicos… '+h+'/'+t; })
+      .catch(function(){ BIO._romEv=BIO._romEv||{}; })
+      .then(function(){ _mostrarResumenRender(medidas, meta); });
+  }
+  function _mostrarResumenRender(medidas, meta){
+    var cont=document.getElementById('bio-vista-resumen'); if(!cont) return;
+    BIO._romResumenRefrescar=function(){ _mostrarResumenRender(medidas, meta); };
     var fuenteTxt = meta.fuente==='camara' ? '📷 Cámara en vivo' : '📁 Video';
     var by = medidasPorKey(medidas);
     var filas = FILAS.map(function(f){
@@ -2171,6 +2268,7 @@
       + '<table class="bio-tabla-res"><thead><tr><th>Movimiento</th><th>Izquierda</th><th>Derecha</th></tr></thead><tbody>'+filas+'</tbody></table>'
       + (hayDato ? '' : ('<div style="color:#E8C96A;font-size:13px;margin-top:10px">⚠️ No se detectó tronco + brazos con suficiente visibilidad'+((meta.calidad.framesTotales!=null)?(' ('+meta.calidad.framesTotales+' cuadros leídos'+((meta.calidad.framesTotales||0)===0?'; el video no se reprodujo — tócalo para reproducir y reintenta':'')+')'):'')+'. Repite con hombros, codos y caderas en cuadro y buena luz.</div>'))
       + ((hayDato && (meta.calidad.framesValidos||0)<20) ? '<div style="color:#E8C96A;font-size:12px;margin-top:8px">⚠️ Pocos cuadros válidos ('+(meta.calidad.framesValidos||0)+'). La medición puede ser inestable: repite con el paciente más cerca, buena luz y movimientos algo más lentos.</div>' : '')
+      + (hayDato ? _romEvHTML(medidas) : '')
       + '<div class="bio-acciones">'
       +   '<button class="bio-b-sec" id="bio-res-repetir">🔄 Repetir</button>'
       +   ((BIO.videoCola&&BIO.videoCola.length) ? '<button class="bio-b-sec" id="bio-res-saltar">⏭️ Saltar video ('+BIO.videoCola.length+')</button>' : '')
@@ -2362,28 +2460,436 @@
     cerrarMedidor();
     if(typeof renderExpediente==='function') renderExpediente('biomecanica');
   }
+  // ══════════════════════════════════════════════════════════════════════════════════════════════
+  // F4.1 BLOQUE 2 — FOTOGRAMAS CLÍNICOS DEL ROM DE BRAZOS (equipara el modo dinámico al goniómetro).
+  // Cada REPETICIÓN detectada conserva SU cuadro exacto (video: decodificado en el tiempo t de la
+  // muestra que produjo el pico; cámara: snapshot congelado cuando ese máximo se alcanzó), los
+  // landmarks del motor para ese cuadro, el ángulo del motor, el tiempo, la fuente (sourceId) y el
+  // índice de cuadro. La MEDIA DE MÁXIMOS se reporta como tal y NUNCA se atribuye a una sola imagen.
+  // Revisión: navegar repeticiones, saltar a cuadros adyacentes ANALIZADOS (exactos), zoom, ajuste
+  // manual de 3 puntos que CONSERVA el automático. Guardado transaccional con la MISMA maquinaria del
+  // goniómetro (Storage + copia durable en IndexedDB + estados honestos; nunca base64 al documento).
+  // ══════════════════════════════════════════════════════════════════════════════════════════════
+  // Índices anatómicos (P proximal de referencia · V vértice · C distal) por movimiento.
+  function _romMedida(key){ for(var i=0;i<MEDIDAS.length;i++){ if(MEDIDAS[i].key===key) return MEDIDAS[i]; } return null; }
+  function _romMid(lm,a,b){ if(!lm||!lm[a]||!lm[b]) return null; return { x:(lm[a].x+lm[b].x)/2, y:(lm[a].y+lm[b].y)/2, visibility:Math.min(lm[a].visibility==null?1:lm[a].visibility, lm[b].visibility==null?1:lm[b].visibility) }; }
+  // Puntos anatómicos NORMALIZADOS {P,V,C} del cuadro con la MISMA convención de referencia del motor:
+  //   codo   → P=hombro, V=codo, C=muñeca (prolongación del brazo = 0°).
+  //   hombro → V=hombro, C=codo, P = punto del eje del tronco BAJO el hombro (dirección hombros→caderas,
+  //            la referencia "brazo colgando" que usa _estadoHombro en 2D); `tronco` = línea media real.
+  //   cuello → V=punto medio de hombros, C=nariz, P = vertical BAJO V (la referencia del motor es la
+  //            vertical de la imagen, no el tronco).
+  // null si alguno no es visible. `ref` = dirección neutra normalizada desde V (para dibujar la punteada).
+  function _romPtsAnat(lm, m){
+    if(!m||!lm) return null;
+    function ok(q){ return q && _finP(q) && (q.visibility==null || q.visibility>=VIS_MIN); }
+    var P,V,C,tronco=null;
+    if(m.calc==='codo'){
+      P=lm[m.pts[0]]; V=lm[m.pts[1]]; C=lm[m.pts[2]];
+      if(!(ok(P)&&ok(V)&&ok(C))) return null;
+      return { P:{x:P.x,y:P.y}, V:{x:V.x,y:V.y}, C:{x:C.x,y:C.y}, calc:'codo' };
+    }
+    if(m.calc==='hombro'){
+      V=lm[m.hombro]; C=lm[m.codo]; var mS=_romMid(lm,11,12), mH=_romMid(lm,23,24);
+      if(!(ok(V)&&ok(C)&&ok(mS)&&ok(mH))) return null;
+      var dx=mH.x-mS.x, dy=mH.y-mS.y, L=Math.hypot(dx,dy); if(L<1e-6) return null;
+      var arm=Math.hypot(C.x-V.x, C.y-V.y), k=(arm>1e-6?arm:L)/L;
+      P={ x:V.x+dx*k, y:V.y+dy*k }; tronco={ a:{x:mS.x,y:mS.y}, b:{x:mH.x,y:mH.y} };
+      return { P:P, V:{x:V.x,y:V.y}, C:{x:C.x,y:C.y}, tronco:tronco, calc:'hombro' };
+    }
+    if(m.calc==='cuello'){
+      V=_romMid(lm,11,12); C=lm[0]; if(!(ok(V)&&ok(C))) return null;
+      var hl=Math.hypot(C.x-V.x, C.y-V.y); if(hl<1e-6) return null;
+      P={ x:V.x, y:V.y+hl };
+      return { P:P, V:{x:V.x,y:V.y}, C:{x:C.x,y:C.y}, calc:'cuello' };
+    }
+    return null;
+  }
+  // A/V/C para la geometría (px). Referencia (u = V−A): codo → prolongación del brazo (A=P=hombro);
+  // cuello → VERTICAL hacia arriba (A=P, punto bajo V); hombro → dirección hombros→caderas (brazo colgando),
+  // obtenida como espejo de P (punto del tronco bajo el hombro) a través de V. Mismas convenciones del motor.
+  function _romGeomPts(pts, m){
+    if(!pts) return null;
+    if(m && (m.calc==='codo' || m.calc==='cuello')) return { A:pts.P, V:pts.V, C:pts.C };
+    return { A:{ x:pts.V.x+(pts.V.x-pts.P.x), y:pts.V.y+(pts.V.y-pts.P.y) }, V:pts.V, C:pts.C };
+  }
+  function _romPxDe(ptsNorm, w, h){ if(!ptsNorm) return null; function s(q){ return { x:q.x*w, y:q.y*h }; }
+    var o={ P:s(ptsNorm.P), V:s(ptsNorm.V), C:s(ptsNorm.C) }; if(ptsNorm.tronco) o.tronco={ a:s(ptsNorm.tronco.a), b:s(ptsNorm.tronco.b) }; return o; }
+  // Valor clínico 2D desde 3 puntos en px (ajuste manual / comprobación de proyección). Pura.
+  function _romValorDesdePx(ptsPx, m){
+    var g=_GX.geom.apply(null, (function(a){ return [a.A,a.V,a.C,'straight']; })(_romGeomPts(ptsPx, m)||{A:null,V:null,C:null}));
+    if(!g.ok) return { ok:false, val:null, motivo:g.motivo };
+    return { ok:true, val:Math.round(g.degrees*10)/10, geom:g };
+  }
+  // Traza ejes + arco + etiqueta (estilo V3: ejes blancos con halo navy, arco dorado, referencia punteada,
+  // etiqueta navy) sobre los puntos ANATÓMICOS. El arco solo se dibuja si la proyección 2D representa el
+  // número mostrado (|val − proyección| ≤ 1.5°); si no (flexión/extensión medidas en 3D), se dibujan ejes +
+  // etiqueta con el valor del MOTOR y se declara "proyección 2D" (nunca un arco que mienta).
+  function _romTrazar(ctx, w, h, ptsPx, m, val, opts){
+    if(!ctx||!w||!h||!ptsPx) return null;
+    opts=opts||{};
+    var gp=_romGeomPts(ptsPx, m); if(!gp) return null;
+    var g=_GX.geom(gp.A, gp.V, gp.C, 'straight'); if(!g.ok) return null;
+    var k=opts.k || (w/420);
+    var NAVY='#10283D', GOLD='#E7BB57', WHITE='#FFFFFF';
+    var txt=(val!=null)?(Math.round(val)+'°'):null;
+    ctx.save();
+    ctx.font='700 '+Math.round(26*k)+'px Inter, system-ui, -apple-system, Arial, sans-serif';
+    var l=_GX.layout(g, w, h, { text:txt||'', textWidth:(txt?ctx.measureText(txt).width:0), k:k });
+    if(!l){ ctx.restore(); return null; }
+    ctx.lineCap='round'; ctx.lineJoin='round';
+    function linea(a,b,dash,wCss){ var ww=(wCss||2.5)*k; ctx.setLineDash(dash?[5*k,4.5*k]:[]);
+      ctx.strokeStyle=NAVY; ctx.lineWidth=ww+2*k; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+      ctx.strokeStyle=WHITE; ctx.lineWidth=ww; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); ctx.setLineDash([]); }
+    linea(g.V, l.refEnd, true, 1.8);                 // referencia neutra del motor (punteada)
+    if(ptsPx.tronco) linea(ptsPx.tronco.a, ptsPx.tronco.b, false, 1.6);   // hombro: línea media real del tronco (hombros→caderas)
+    if(m && m.calc==='hombro') linea(ptsPx.P, g.V, true, 1.2);            // hombro: dirección del tronco bajo el hombro (referencia)
+    if(m && m.calc==='codo') linea(g.A, g.V, false, 2.5);                 // codo: brazo (hombro→codo)
+    linea(g.V, g.C, false, 2.5);                                          // segmento móvil (antebrazo / brazo / eje de la cabeza)
+    var vDeg=(val!=null)?val:g.degrees, coincide=(Math.abs(vDeg-g.degrees)<=1.5);
+    if(g.degrees>=0.5 && vDeg>=0.75 && coincide){
+      ctx.strokeStyle=NAVY; ctx.lineWidth=5*k; ctx.beginPath(); ctx.arc(g.V.x,g.V.y,l.radius,g.a1,g.a1+g.sweep,g.sweep<0); ctx.stroke();
+      ctx.strokeStyle=GOLD; ctx.lineWidth=3*k; ctx.beginPath(); ctx.arc(g.V.x,g.V.y,l.radius,g.a1,g.a1+g.sweep,g.sweep<0); ctx.stroke();
+    }
+    ((m&&m.calc==='codo')?[ptsPx.P, g.C]:[g.C]).forEach(function(p){ ctx.beginPath(); ctx.arc(p.x,p.y,4*k,0,Math.PI*2); ctx.fillStyle=WHITE; ctx.fill(); ctx.strokeStyle=NAVY; ctx.lineWidth=1.6*k; ctx.stroke(); });
+    ctx.beginPath(); ctx.arc(g.V.x,g.V.y,5*k,0,Math.PI*2); ctx.fillStyle=GOLD; ctx.fill(); ctx.strokeStyle=NAVY; ctx.lineWidth=1.6*k; ctx.stroke();
+    if(txt && l.label){ var b=l.label; ctx.fillStyle='#122C43'; _gxRoundRect(ctx,b.x,b.y,b.w,b.h,7*k); ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.85)'; ctx.lineWidth=1.2*k; _gxRoundRect(ctx,b.x,b.y,b.w,b.h,7*k); ctx.stroke();
+      ctx.fillStyle=WHITE; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(txt,b.cx,b.cy); }
+    ctx.restore();
+    return { geom:g, layout:l, proyeccion2D:Math.round(g.degrees*10)/10, coincide:coincide };
+  }
+  // Imagen ANOTADA de un cuadro: base (canvas del cuadro) + landmarks del motor + medida + valor. Barra de
+  // procedencia al pie (fuera de la foto): movimiento · lado · valor · rep · t · "pico de repetición".
+  function _romRenderAnotada(base, lm, m, val, meta){
+    if(!base||!base.width) return null;
+    meta=meta||{};
+    var w=base.width, h=base.height, barH=Math.max(34, Math.min(64, Math.round(w*0.055)));
+    var out=document.createElement('canvas'); out.width=w; out.height=h+barH;
+    var ctx=out.getContext('2d');
+    try{ ctx.drawImage(base,0,0); }catch(_d){ return null; }
+    var ptsN=meta.manualPts ? null : _romPtsAnat(lm, m);
+    var ptsPx=meta.manualPts ? meta.manualPts : _romPxDe(ptsN, w, h);
+    var tr=ptsPx ? _romTrazar(ctx, w, h, ptsPx, m, val, { k:(w/420) }) : null;
+    ctx.fillStyle='#122C43'; ctx.fillRect(0,h,w,barH);
+    ctx.fillStyle='#E7BB57'; ctx.fillRect(0,h,w,Math.max(2,Math.round(barH*0.055)));
+    ctx.textBaseline='middle'; ctx.textAlign='left'; ctx.fillStyle='#FFFFFF';
+    ctx.font='700 '+Math.round(barH*0.38)+'px Inter, system-ui, -apple-system, Arial, sans-serif';
+    var lado=(m.lado==='Izq')?'Izquierdo':'Derecho';
+    ctx.fillText(m.grupo+' · '+m.mov+' · '+lado+' — '+(val!=null?Math.round(val)+'°':'—')
+      +(meta.rep!=null?(' · rep '+meta.rep):'')+(meta.manual?' · ajuste manual':'')+(meta.cuadro==='fijado'?' · cuadro elegido':''), Math.round(barH*0.4), h+barH/2);
+    ctx.textAlign='right'; ctx.fillStyle='rgba(255,255,255,.75)';
+    ctx.font='600 '+Math.round(barH*0.27)+'px Inter, system-ui, Arial, sans-serif';
+    ctx.fillText((meta.t!=null?(_mmss(meta.t)+' · '):'')+(meta.cuadro==='fijado'?'cuadro elegido':'pico de repetición')+' · ROM 2D · '+fechaHoy(), w-Math.round(barH*0.4), h+barH/2);
+    var orig=null; try{ orig=document.createElement('canvas'); orig.width=w; orig.height=h; orig.getContext('2d').drawImage(base,0,0); }catch(_o){ orig=null; }
+    return { annot:out, orig:orig, pxPts:ptsPx, ptsNorm:ptsN, dims:{w:w,h:h}, proyeccion2D:(tr?tr.proyeccion2D:null), coincide:(tr?tr.coincide:null), dibujado:!!tr };
+  }
+  // Decodificador REUTILIZABLE de cuadros de un archivo de video (un solo <video>, varios seeks).
+  // cuadro(t) → canvas del cuadro en el tiempo REAL tras el seek (tReal), con tope de resolución.
+  async function _bioAbrirDecoder(file, cap){
+    var url=URL.createObjectURL(file);
+    var v=document.createElement('video'); v.muted=true; v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline',''); v.preload='auto'; v.src=url;
+    await new Promise(function(res,rej){ var to=setTimeout(function(){ rej(new Error('metadata')); },8000);
+      v.onloadedmetadata=function(){ clearTimeout(to); res(); }; v.onerror=function(){ clearTimeout(to); rej(new Error('video')); }; });
+    var dur=(isFinite(v.duration)&&v.duration>0)?v.duration:0;
+    return {
+      dur:dur,
+      cuadro:async function(tReq){
+        var t=Math.max(0, Math.min(dur>0?dur-0.02:tReq, tReq));
+        await new Promise(function(res,rej){ var to=setTimeout(function(){ rej(new Error('seek')); },6000);
+          v.onseeked=function(){ clearTimeout(to); res(); }; try{ v.currentTime=t; }catch(_s){ clearTimeout(to); rej(_s); } });
+        var tReal=(v.currentTime!=null)?v.currentTime:t;
+        var c=_canvasDeImagen(v, cap||1000);
+        return { canvas:c, tReal:Math.round(tReal*1000)/1000 };
+      },
+      cerrar:function(){ try{ limpiarVideoSrc(v); }catch(_l){} try{ URL.revokeObjectURL(url); }catch(_u){} }
+    };
+  }
+  // Construye la EVIDENCIA por repetición tras el análisis (antes del resumen). Video: decodifica el cuadro
+  // en el t de la muestra del pico y dibuja los landmarks GUARDADOS de esa muestra (geometría exacta del
+  // motor sobre el cuadro de ese instante). Cámara: usa el snapshot congelado cuando ese máximo se alcanzó
+  // (emparejado por índice de cuadro; si no coincide exacto se declara). Sin imagen disponible → la
+  // repetición queda declarada SIN imagen (nunca se inventa ni se reutiliza otra).
+  async function _romPrepararEvidencias(acc, medidas, meta, progreso){
+    var ev={}, file=(meta.fuente==='video' && BIO.pendingVideo && BIO.pendingVideo.file) ? BIO.pendingVideo.file : null;
+    var dec=null, total=0, hechas=0;
+    (medidas||[]).forEach(function(m){ total+=((m.picos&&m.picos.length)||0); });
+    if(!total){ BIO._romEv=ev; return ev; }
+    if(file){ try{ dec=await _bioAbrirDecoder(file, 1000); }catch(_e){ dec=null; } }
+    var sourceId=(BIO._fuenteActual&&BIO._fuenteActual.sourceId)||null;
+    for(var mi=0; mi<(medidas||[]).length; mi++){
+      var med=medidas[mi]; if(!(med.picos&&med.picos.length)) continue;
+      var m=_romMedida(med.key); if(!m) continue;
+      var s=acc&&acc[med.key];
+      if(s && s._runMaxI!=null) _romCerrarRun(s);   // cierra la repetición abierta al final del análisis
+      ev[med.key]=[];
+      for(var pi=0; pi<med.picos.length; pi++){
+        var pk=med.picos[pi], fr=(acc&&acc._fr&&acc._fr[pk.i])||null;
+        var vCuadro=(pk.vCuadro!=null)?pk.vCuadro:pk.v;   // valor CRUDO del motor en ese cuadro (el que se rotula)
+        var e={ key:med.key, grupo:med.grupo, mov:med.mov, lado:med.lado, rep:pk.rep, i:pk.i, frameId:pk.i, t:pk.t,
+                gradoAuto:vCuadro, grado:vCuadro, gradoEnMedia:pk.v, filtrado:!!pk.filtrado,
+                lm:(fr&&fr.lm)||null, cuadro:'pico-rep', fuente:meta.fuente, sourceId:sourceId,
+                cuadroExacto:true, annot:null, orig:null, ptsNorm:null, pxPts:null, sinImagen:false, manual:null };
+        var base=null;
+        if(dec && pk.t!=null){ try{ var r=await dec.cuadro(pk.t); base=r.canvas; e.tReal=r.tReal; }catch(_c){ base=null; } }
+        else if(s && s._snaps && s._snaps.length){
+          var best=null, dmin=Infinity;
+          s._snaps.forEach(function(sn){ if(!sn.du) return; var d=Math.abs(sn.i-pk.i); if(d<dmin){ dmin=d; best=sn; } });
+          if(best && dmin<=3){
+            e.cuadroExacto=(dmin===0);
+            try{ base=await new Promise(function(res){ var im=new Image(); im.onload=function(){ res(_canvasDeImagen(im,1000)); }; im.onerror=function(){ res(null); }; im.src=best.du; }); }catch(_i){ base=null; }
+          }
+        }
+        if(base && e.lm){
+          var ren=_romRenderAnotada(base, e.lm, m, e.grado, { rep:e.rep, t:(e.tReal!=null?e.tReal:e.t), cuadro:'pico-rep' });
+          if(ren){ e.annot=ren.annot; e.orig=ren.orig; e.pxPts=ren.pxPts; e.ptsNorm=ren.ptsNorm; e.dims=ren.dims; e.proyeccion2D=ren.proyeccion2D; e.coincide=ren.coincide; e.dibujado=ren.dibujado; }
+        }
+        if(!e.annot){ e.sinImagen=true; e.motivoSinImagen = !base ? (dec?'no se pudo decodificar el cuadro':(meta.fuente==='video'?'sin archivo de video conservado':'sin snapshot de ese máximo')) : 'sin landmarks del cuadro'; }
+        ev[med.key].push(e);
+        hechas++; if(typeof progreso==='function'){ try{ progreso(hechas,total); }catch(_p){} }
+      }
+    }
+    if(dec) dec.cerrar();
+    BIO._romEv=ev; BIO._romEvAcc=acc;   // acc se conserva para navegar cuadros adyacentes analizados
+    return ev;
+  }
+  function _romEvLista(){ var o=BIO._romEv||{}, out=[]; FILAS.forEach(function(f){ ['izq','der'].forEach(function(ld){ var k=f[ld]; if(o[k]&&o[k].length) out.push({key:k, etq:f.etq, lado:(ld==='izq'?'Izq':'Der'), evs:o[k]}); }); }); return out; }
+  function _romThumb(cv, w){ try{ var c=document.createElement('canvas'); var esc=w/cv.width; c.width=w; c.height=Math.round(cv.height*esc); c.getContext('2d').drawImage(cv,0,0,c.width,c.height); return c.toDataURL('image/jpeg',0.72); }catch(_e){ return null; } }
+  // Sección "Fotogramas clínicos" del resumen: por movimiento, su media de máximos y las repeticiones.
+  function _romEvHTML(medidas){
+    var by=medidasPorKey(medidas), lista=_romEvLista();
+    if(!lista.length) return '';
+    var html='<div class="bio-rom-ev"><div class="bio-rom-ev-t">Fotogramas clínicos por repetición</div>'
+      + '<div class="bio-rom-ev-s">El valor de la tabla es la <b>media de los máximos</b> de cada repetición; cada imagen muestra el <b>pico de UNA repetición</b> con el ángulo de ESE cuadro (no el promedio). Toca una imagen para revisarla, cambiar de cuadro o ajustar los puntos.</div>';
+    lista.forEach(function(g){
+      var m=by[g.key]||{};
+      html+='<div class="bio-rom-ev-g"><div class="bio-rom-ev-h">'+esc(g.etq)+' · '+g.lado+' — media de máximos <b>'+(m.media!=null?m.media+'°':'—')+'</b> ('+g.evs.length+' rep'+(g.evs.length===1?'':'s')+')'
+        +(m.manualMedia!=null?(' · corregida <b>'+m.manualMedia+'°</b>'):'')+'</div><div class="bio-rom-ev-row">';
+      g.evs.forEach(function(e,idx){
+        var du=e.annot?_romThumb(e.annot,220):null;
+        html+='<button class="bio-rom-th" data-key="'+esc(g.key)+'" data-idx="'+idx+'" onclick="BIO_romVisor(this.dataset.key,+this.dataset.idx)" aria-label="Revisar repetición '+e.rep+'">'
+          +(du?('<img src="'+du+'" alt="">'):'<div class="bio-rom-th-none">sin imagen<br><span>'+esc(e.motivoSinImagen||'')+'</span></div>')
+          +'<span class="bio-rom-th-c">Rep '+e.rep+' · '+(e.manual&&e.manual.val!=null?(Math.round(e.manual.val)+'° ✋'):(Math.round(e.gradoAuto)+'°'))+(e.t!=null?(' · '+_mmss(e.t)):'')+(e.cuadroExacto===false?' · ≈':'')+'</span></button>';
+      });
+      html+='</div></div>';
+    });
+    return html+'</div>';
+  }
+  // ── Visor de revisión de un fotograma (rep): navegación, cuadros adyacentes analizados, zoom, ajuste manual ──
+  function _romV(){ return BIO._romVis||null; }
+  function BIO_romVisor(key, idx){
+    var evs=(BIO._romEv&&BIO._romEv[key])||[]; if(!evs.length) return;
+    idx=Math.max(0, Math.min(evs.length-1, idx|0));
+    BIO._romVis={ key:key, idx:idx, zoom:1, ed:null, fij:null };
+    var host=document.getElementById('bio-rom-visor');
+    if(!host){ host=document.createElement('div'); host.id='bio-rom-visor'; host.className='bio-romv'; document.getElementById('bio-overlay').appendChild(host); }
+    host.style.display='flex';
+    _romVisorPintar();
+  }
+  function BIO_romVisorCerrar(){ var h=document.getElementById('bio-rom-visor'); if(h) h.style.display='none'; BIO._romVis=null; var c=document.getElementById('bio-vista-resumen'); if(c && BIO._romResumenRefrescar) BIO._romResumenRefrescar(); }
+  function _romVisorEv(){ var V=_romV(); if(!V) return null; var evs=(BIO._romEv&&BIO._romEv[V.key])||[]; return evs[V.idx]||null; }
+  function _romVisorPintar(){
+    var V=_romV(), e=_romVisorEv(), host=document.getElementById('bio-rom-visor'); if(!V||!e||!host) return;
+    var m=_romMedida(e.key), evs=BIO._romEv[e.key], fij=V.fij;
+    var mostrado = fij || e;    // cuadro fijado (adyacente analizado) o el pico de la rep
+    var valAuto = fij ? fij.grado : e.gradoAuto;
+    var valMan  = (V.ed && V.ed.r && V.ed.r.ok) ? V.ed.r.val : ((!fij && e.manual && e.manual.val!=null) ? e.manual.val : null);
+    var esVideo = (e.fuente==='video' && BIO._romEvAcc && BIO._romEvAcc._fr);
+    host.innerHTML =
+      '<div class="bio-romv-top"><b>'+esc(m.grupo+' · '+m.mov+' · '+(m.lado==='Izq'?'Izquierdo':'Derecho'))+'</b>'
+      + '<span class="bio-romv-sub">Rep '+e.rep+' de '+evs.length+(mostrado.t!=null?(' · '+_mmss(mostrado.t)):'')+(fij?' · cuadro elegido':' · pico de la repetición')+'</span>'
+      + '<button class="bio-x" onclick="BIO_romVisorCerrar()" aria-label="Cerrar">×</button></div>'
+      + '<div class="bio-romv-wrap" id="bio-romv-wrap"><canvas id="bio-romv-cv" class="bio-interactivo"></canvas></div>'
+      + '<div class="bio-romv-read">'
+      +   '<div class="bio-romv-big">'+(valAuto!=null?Math.round(valAuto)+'°':'—')+'<span>ángulo del cuadro · motor</span></div>'
+      +   (valMan!=null?('<div class="bio-romv-big man">'+Math.round(valMan)+'°<span>corregido a mano</span></div>'):'')
+      +   '<div class="bio-romv-meta">'+(e.proyeccion2D!=null&&e.coincide===false?'Proyección 2D del cuadro: '+Math.round(e.proyeccion2D)+'° (el motor midió en 3D o el valor viene del filtro de picos; el arco no se dibuja). ':'')
+      +     (e.filtrado&&!fij?('Este cuadro fue un pico aislado: para la media se usó '+Math.round(e.gradoEnMedia)+'° (vecino), la imagen muestra el valor real del cuadro. '):'')
+      +     'Cuadro '+(mostrado.i!=null?mostrado.i:'—')+(e.cuadroExacto===false?' · snapshot aproximado (≈3 cuadros)':'')+' · '+(e.fuente==='video'?'video':'cámara en vivo')+'</div>'
+      + '</div>'
+      + '<div class="bio-romv-btns">'
+      +   '<button class="bio-gtool" onclick="BIO_romVisorNav(-1)" '+(V.idx<=0?'disabled':'')+'>‹ Rep</button>'
+      +   '<button class="bio-gtool" onclick="BIO_romVisorNav(1)" '+(V.idx>=evs.length-1?'disabled':'')+'>Rep ›</button>'
+      +   (esVideo?('<button class="bio-gtool" onclick="BIO_romVisorCuadro(-1)">‹ Cuadro</button><button class="bio-gtool" onclick="BIO_romVisorCuadro(1)">Cuadro ›</button>'):'')
+      +   '<button class="bio-gtool" onclick="BIO_romVisorZoom(-1)">−</button><button class="bio-gtool" onclick="BIO_romVisorZoom(1)">+</button><button class="bio-gtool" onclick="BIO_romVisorZoom(0)">⤢</button>'
+      + '</div>'
+      + '<div class="bio-romv-btns">'
+      +   (V.ed ? ('<button class="bio-gcap-btn" onclick="BIO_romAjusteUsar()">✓ Usar estos puntos</button><button class="bio-gtool" onclick="BIO_romAjusteCancelar()">✕ Cancelar ajuste</button>')
+               : ('<button class="bio-gtool" onclick="BIO_romAjustar()">✋ Ajustar puntos</button>'
+                  + (fij?'<button class="bio-gcap-btn" onclick="BIO_romUsarCuadro()">✓ Usar este cuadro como evidencia</button>':'')
+                  + (e.manual?'<button class="bio-gtool" onclick="BIO_romAjusteQuitar()">↺ Quitar corrección</button>':'')))
+      + '</div>'
+      + '<div class="bio-romv-foot">Estimación angular 2D pendiente de validación clínica formal. El valor de la repetición es el del motor; una corrección manual se guarda APARTE y nunca borra el automático.</div>';
+    _romVisorDibujar();
+    _romVisorBind();
+  }
+  function _romVisorDibujar(){
+    var V=_romV(), e=_romVisorEv(); if(!V||!e) return;
+    var cv=document.getElementById('bio-romv-cv'); if(!cv) return;
+    var m=_romMedida(e.key), src=(V.fij&&V.fij.base)||e.orig||null;
+    if(!src){ cv.width=640; cv.height=360; var c0=cv.getContext('2d'); c0.fillStyle='#0D1626'; c0.fillRect(0,0,640,360); c0.fillStyle='#9BA3B5'; c0.font='700 18px system-ui'; c0.textAlign='center'; c0.fillText('Sin imagen disponible para esta repetición', 320, 180); return; }
+    if(cv.width!==src.width||cv.height!==src.height){ cv.width=src.width; cv.height=src.height; }
+    var ctx=cv.getContext('2d'); ctx.clearRect(0,0,cv.width,cv.height);
+    try{ ctx.drawImage(src,0,0); }catch(_d){}
+    var lm=(V.fij&&V.fij.lm)||e.lm, val=(V.fij?V.fij.grado:e.gradoAuto);
+    var pts = (V.ed&&V.ed.pts) ? V.ed.pts : ((!V.fij && e.manual && e.manual.pxPts) ? e.manual.pxPts : _romPxDe(_romPtsAnat(lm,m), cv.width, cv.height));
+    var vMostrar = (V.ed&&V.ed.r&&V.ed.r.ok) ? V.ed.r.val : ((!V.fij && e.manual && e.manual.val!=null) ? e.manual.val : val);
+    if(pts) _romTrazar(ctx, cv.width, cv.height, pts, m, vMostrar, { k:_gxK(ctx, cv.width) });
+    if(V.ed && pts){ ['P','V','C'].forEach(function(n){ var p=pts[n]; var k=_gxK(ctx,cv.width); ctx.beginPath(); ctx.arc(p.x,p.y,14*k,0,Math.PI*2); ctx.strokeStyle='rgba(231,187,87,.95)'; ctx.lineWidth=2.2*k; ctx.stroke();
+      ctx.fillStyle='#10283D'; ctx.font='700 '+Math.round(11*k)+'px Inter,system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(n==='P'?'prox':(n==='V'?'centro':'distal'), p.x, p.y-20*k); }); }
+    cv.style.transform='scale('+(V.zoom||1)+')'; cv.style.transformOrigin='center center';
+  }
+  function BIO_romVisorNav(d){ var V=_romV(); if(!V) return; var evs=(BIO._romEv&&BIO._romEv[V.key])||[]; var n=Math.max(0,Math.min(evs.length-1,V.idx+d)); if(n===V.idx) return; V.idx=n; V.ed=null; V.fij=null; V.zoom=1; _romVisorPintar(); }
+  function BIO_romVisorZoom(d){ var V=_romV(); if(!V) return; V.zoom = d===0 ? 1 : Math.max(1, Math.min(4, (V.zoom||1)*(d>0?1.35:1/1.35))); _romVisorDibujar(); }
+  // Cuadro ANTERIOR/SIGUIENTE = muestra adyacente ANALIZADA por el motor (landmarks y ángulo exactos de ese
+  // cuadro; se decodifica el cuadro del video en su tiempo). Un cuadro sin medición válida del movimiento
+  // se muestra con "—" (no se inventa un valor).
+  async function BIO_romVisorCuadro(d){
+    var V=_romV(), e=_romVisorEv(); if(!V||!e) return; var acc=BIO._romEvAcc; if(!(acc&&acc._fr)) return;
+    var cur=(V.fij?V.fij.i:e.i), keys=Object.keys(acc._fr).map(Number).sort(function(a,b){return a-b;});
+    var pos=keys.indexOf(cur); if(pos<0){ pos=0; for(var q=0;q<keys.length;q++){ if(keys[q]>cur){ pos=q; break; } } }
+    var ni=keys[pos+d]; if(ni==null) return;
+    var fr=acc._fr[ni]; if(!fr||fr.t==null||!(BIO.pendingVideo&&BIO.pendingVideo.file)) return;
+    var s=acc[e.key], smp=null; if(s&&s.serie){ for(var z=0;z<s.serie.length;z++){ if(s.serie[z].i===ni){ smp=s.serie[z]; break; } } }
+    var est=document.getElementById('bio-romv-wrap'); if(est) est.style.opacity='.5';
+    try{ var dec=await _bioAbrirDecoder(BIO.pendingVideo.file, 1000); var r=await dec.cuadro(fr.t); dec.cerrar();
+      V.fij={ i:ni, t:r.tReal, base:r.canvas, lm:fr.lm, grado:(smp?Math.round(smp.v*10)/10:null), cuadro:'fijado' }; V.ed=null; }
+    catch(_e){ toast('No se pudo decodificar ese cuadro','error'); }
+    if(est) est.style.opacity='';
+    _romVisorPintar();
+  }
+  // "Usar este cuadro como evidencia": la repetición conserva su pico AUTOMÁTICO (gradoAuto) y su imagen
+  // pasa a ser el cuadro elegido, rotulado con el valor de ESE cuadro (nunca la cifra de otro).
+  function BIO_romUsarCuadro(){
+    var V=_romV(), e=_romVisorEv(); if(!V||!e||!V.fij||!V.fij.base) return;
+    var m=_romMedida(e.key), f=V.fij;
+    var ren=_romRenderAnotada(f.base, f.lm, m, f.grado, { rep:e.rep, t:f.t, cuadro:'fijado' });
+    if(!ren){ toast('No se pudo generar la imagen de ese cuadro','error'); return; }
+    e.annot=ren.annot; e.orig=ren.orig; e.pxPts=ren.pxPts; e.ptsNorm=ren.ptsNorm; e.dims=ren.dims; e.lm=f.lm; e.i=f.i; e.frameId=f.i; e.t=f.t; e.tReal=f.t;
+    e.cuadro='fijado'; e.grado=f.grado; e.cuadroExacto=true; e.sinImagen=false; delete e.motivoSinImagen; e.manual=null;
+    e.proyeccion2D=ren.proyeccion2D; e.coincide=ren.coincide;
+    V.fij=null; toast('Cuadro elegido como evidencia de la repetición (el pico automático se conserva)','success'); _romVisorPintar();
+  }
+  function BIO_romAjustar(){
+    var V=_romV(), e=_romVisorEv(); if(!V||!e) return; var cv=document.getElementById('bio-romv-cv'); if(!cv) return;
+    var m=_romMedida(e.key), lm=(V.fij&&V.fij.lm)||e.lm;
+    var pts=(e.manual&&e.manual.pxPts&&!V.fij)?JSON.parse(JSON.stringify(e.manual.pxPts)):_romPxDe(_romPtsAnat(lm,m), cv.width, cv.height);
+    if(!pts){ var w=cv.width,h=cv.height; pts={ P:{x:w*0.5,y:h*0.75}, V:{x:w*0.5,y:h*0.45}, C:{x:w*0.7,y:h*0.3} }; }
+    V.ed={ pts:pts, r:_romValorDesdePx(pts,m), drag:null, base:JSON.parse(JSON.stringify(pts)) };
+    _romVisorPintar();
+  }
+  function BIO_romAjusteCancelar(){ var V=_romV(); if(!V) return; V.ed=null; _romVisorPintar(); }
+  function BIO_romAjusteQuitar(){ var e=_romVisorEv(); if(!e) return; e.manual=null; _romRecalcManual(e.key); toast('Corrección manual retirada; queda el valor automático','info'); _romVisorPintar(); }
+  function BIO_romAjusteUsar(){
+    var V=_romV(), e=_romVisorEv(); if(!V||!e||!V.ed) return;
+    var m=_romMedida(e.key), r=_romValorDesdePx(V.ed.pts, m);
+    if(!r.ok){ toast('Los puntos no forman un ángulo medible (demasiado juntos)','warning'); return; }
+    if(V.fij){ toast('Primero elige este cuadro como evidencia ("Usar este cuadro") y luego ajústalo','info'); return; }
+    e.manual={ val:r.val, pxPts:JSON.parse(JSON.stringify(V.ed.pts)), por:usuarioActual(), en:new Date().toISOString(), gradoAutoConservado:e.gradoAuto };
+    var base=e.orig; if(base){ var ren=_romRenderAnotada(base, e.lm, m, r.val, { rep:e.rep, t:(e.tReal!=null?e.tReal:e.t), cuadro:e.cuadro, manual:true, manualPts:e.manual.pxPts }); if(ren){ e.annot=ren.annot; e.pxPts=ren.pxPts; } }
+    V.ed=null; _romRecalcManual(e.key);
+    toast('Corrección guardada para esta repetición (el automático se conserva)','success'); _romVisorPintar();
+  }
+  // Media "corregida" del movimiento = media de los picos usando la corrección donde exista (informativa).
+  function _romRecalcManual(key){
+    var evs=(BIO._romEv&&BIO._romEv[key])||[], med=(BIO._romMedidas||[]).filter(function(x){return x.key===key;})[0]; if(!med) return;
+    var vals=evs.map(function(e){ return (e.manual&&e.manual.val!=null)?e.manual.val:e.gradoAuto; }).filter(function(v){ return v!=null; });
+    var nMan=evs.filter(function(e){ return e.manual&&e.manual.val!=null; }).length;
+    if(nMan && vals.length){ med.manualMedia=Math.round(_media(vals)); med.manualReps=nMan; } else { delete med.manualMedia; delete med.manualReps; }
+  }
+  function _romVisorBind(){
+    var cv=document.getElementById('bio-romv-cv'); if(!cv||cv._romBound) return; cv._romBound=true;
+    function px(ev){ var r=cv.getBoundingClientRect(); return { x:(ev.clientX-r.left)/r.width*cv.width, y:(ev.clientY-r.top)/r.height*cv.height }; }
+    cv.addEventListener('pointerdown', function(ev){ var V=_romV(); if(!V||!V.ed) return; var p=px(ev), best=null, dm=Infinity;
+      ['P','V','C'].forEach(function(n){ var q=V.ed.pts[n]; var d=Math.hypot(q.x-p.x,q.y-p.y); if(d<dm){ dm=d; best=n; } });
+      if(best && dm<=Math.max(28, cv.width*0.06)){ V.ed.drag=best; try{ cv.setPointerCapture(ev.pointerId); }catch(_c){} ev.preventDefault(); } });
+    cv.addEventListener('pointermove', function(ev){ var V=_romV(); if(!V||!V.ed||!V.ed.drag) return; var p=px(ev);
+      V.ed.pts[V.ed.drag]={ x:Math.max(0,Math.min(cv.width,p.x)), y:Math.max(0,Math.min(cv.height,p.y)) };
+      V.ed.r=_romValorDesdePx(V.ed.pts,_romMedida(_romVisorEv().key)); _romVisorDibujar();
+      var big=document.querySelector('#bio-rom-visor .bio-romv-big.man'); if(big && V.ed.r.ok) big.firstChild.nodeValue=Math.round(V.ed.r.val)+'°'; });
+    function up(ev){ var V=_romV(); if(!V||!V.ed) return; if(V.ed.drag){ V.ed.drag=null; _romVisorPintar(); } }
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  }
+  // Evidencia → entradas para subir (misma forma que las capturas del goniómetro: canvas anotado + original).
+  function _romImgsParaSubir(){
+    var o=BIO._romEv||{}, imgs={}, n=0;
+    Object.keys(o).forEach(function(k){ (o[k]||[]).forEach(function(e){ if(!e.annot) return; var m=_romMedida(k);
+      imgs[k+'__rep'+e.rep]={ canvas:e.annot, orig:e.orig, key:k, grupo:m.grupo, mov:m.mov, lado:(m.lado||'').toLowerCase(),
+        grado:((e.manual&&e.manual.val!=null)?e.manual.val:e.grado), etq:(m.grupo+' '+m.mov+' '+m.lado+' · rep '+e.rep), _ev:e }; n++; }); });
+    return { imgs:imgs, n:n };
+  }
   async function guardarSesion(medidas, meta){
     var p = _bioPacConSello('Esta medición');   // P0.01: identidad clínica sellada al abrir
     if(!p){ return; }
+    if(BIO._romGuardando){ toast('Ya hay un guardado en curso','warning'); return; }
+    BIO._romGuardando=true;
     var btn=document.getElementById('bio-res-guardar'); if(btn){ btn.disabled=true; btn.textContent='⏳ Guardando…'; }
-    var sesion = {
-      id:'bm_'+p.id+'_'+Date.now(),
-      tipo:'rom',
-      fuente:meta.fuente,                 // 'camara' | 'video'
-      fecha:fechaHoy(),
-      horaCreacion:horaAhora(),
-      fechaHoraISO:new Date().toISOString(),
-      terapeuta:usuarioActual(),
-      convencion:'clinica',
-      duracionSeg:meta.duracionSeg||0,
-      medidas:medidas,                    // arreglo de movimientos {grupo,mov,lado,min,max,rango,muestras}
-      calidad:meta.calidad||{},
-      reportePdf:null,
-      video:null,
-      eliminado:false
-    };
-    sesion.video = await _subirVideoSesion(p, meta, btn, 'rom');
-    await _persistirSesion(p, sesion, btn, 'Medición ROM ('+sesion.fuente+')');
+    var _ap=_bioSello, _pid=String(p.id);
+    function _sigue(){ return _ap===_bioSello && !_bioSelloRoto() && (typeof currentPatient==='undefined' || !currentPatient || String(currentPatient.id)===_pid); }
+    try{
+      var tipoRom=BIO._romTipoRom||null, sourceId=(BIO._fuenteActual&&BIO._fuenteActual.sourceId)||null;
+      var sesion = {
+        id:'bm_'+p.id+'_'+Date.now(),
+        tipo:'rom',
+        fuente:meta.fuente,                 // 'camara' | 'video'
+        fecha:fechaHoy(),
+        horaCreacion:horaAhora(),
+        fechaHoraISO:new Date().toISOString(),
+        terapeuta:usuarioActual(),
+        convencion:'clinica',
+        plano:'frontal',
+        duracionSeg:meta.duracionSeg||0,
+        medidas:medidas,                    // arreglo de movimientos {grupo,mov,lado,media,mejor,reps,de,picos,...}
+        calidad:meta.calidad||{},
+        reportePdf:null,
+        video:null,
+        eliminado:false
+      };
+      // F4.1 B2: trazabilidad por medida (sin tocar los valores del motor).
+      (medidas||[]).forEach(function(m){ if(!m) return;
+        m.traza={ algoVersion:BIO_ALGO_VER, metodo:(m.grupo==='Codo'?'pose-2d/3d':(m.grupo==='Hombro'&&m.mov!=='Abducción'?'pose-3d':'pose-2d')), plano:'frontal', planoConfirmado:false,
+                  tipoRom:tipoRom, fuente:meta.fuente, sourceId:sourceId, tipoValor:(m.tipoValor||null), nRep:(m.reps||0),
+                  evidencia:(BIO._romEv&&BIO._romEv[m.key]&&BIO._romEv[m.key].length)||0 };
+        if(m.manualMedia!=null) m.traza.manualMedia=m.manualMedia; });
+      // Evidencia por repetición (anotada + original) por la MISMA maquinaria del goniómetro (estados honestos).
+      var pack=_romImgsParaSubir(), imagenes=[];
+      if(pack.n){
+        var subidas=await _subirImagenesGonio(p, { imgs:pack.imgs }, btn, 'rom');
+        if(!_sigue()){ toast('🛑 El expediente cambió durante la subida; no se escribió nada.','error'); return; }
+        subidas.forEach(function(en){ var it=pack.imgs[en.key], e=it&&it._ev; if(!e) return;
+          en.key=e.key; en.rep=e.rep; en.frameId=e.frameId; en.tSeg=(e.tReal!=null?e.tReal:e.t); en.sourceId=e.sourceId; en.cuadro=e.cuadro; en.gradoAuto=e.gradoAuto;
+          if(e.gradoEnMedia!=null && e.gradoEnMedia!==e.gradoAuto){ en.gradoEnMedia=e.gradoEnMedia; en.filtrado=true; }   // el filtro anti-chispazo usó otro valor para la media: declarado
+          en.cuadroExacto=e.cuadroExacto!==false; en.pxPts=e.pxPts||null; en.ptsNorm=e.ptsNorm||null; en.dims=e.dims||null;
+          if(e.proyeccion2D!=null) en.proyeccion2D=e.proyeccion2D; if(e.coincide===false) en.arcoOmitido=true;
+          if(e.manual){ en.manual={ val:e.manual.val, pxPts:e.manual.pxPts, por:e.manual.por, en:e.manual.en }; en.revision='manual'; }
+          imagenes.push(en); });
+        var sinImg=[]; Object.keys(BIO._romEv||{}).forEach(function(k){ (BIO._romEv[k]||[]).forEach(function(e){ if(e.sinImagen) sinImg.push({ key:k, rep:e.rep, motivo:e.motivoSinImagen||'sin imagen' }); }); });
+        if(sinImg.length) sesion.repeticionesSinImagen=sinImg;   // declaradas, nunca inventadas
+      }
+      sesion.imagenes=imagenes;
+      // Original del video: staging durable ANTES de la red (REV06) y estado honesto de la fuente.
+      var fte=BIO._fuenteActual||null, stg={ok:false};
+      if(meta.fuente==='video' && fte && BIO.pendingVideo && BIO.pendingVideo.file){
+        try{ stg=await _bioStagingOriginal(p, { _archivo:BIO.pendingVideo.file, sourceId:fte.sourceId, tipo:'video', mime:BIO.pendingVideo.mime, ext:BIO.pendingVideo.ext }); }catch(_s){ stg={ok:false}; }
+        if(!_sigue()){ toast('🛑 El expediente cambió; no se escribió nada.','error'); return; }
+      }
+      sesion.video = await _subirVideoSesion(p, meta, btn, 'rom');
+      if(!_sigue()){ toast('🛑 El expediente cambió durante la subida del video; no se escribió nada.','error'); return; }
+      try{
+        var ftes=(BIO._fuentesSesion||[]).map(function(f){ var o={ sourceId:f.sourceId, tipo:f.tipo, nombre:f.nombre, tamanoBytes:f.tamanoBytes, estado:f.estado||'no-conservado' };
+          if(f===fte || (fte && f.sourceId===fte.sourceId)){
+            if(sesion.video && sesion.video.url){ o.estado='sincronizada'; o.url=sesion.video.url; o.fbPath=sesion.video.fbPath; o.hash=sesion.video.hash||null; }
+            else if(f.tipo==='video' && stg.ok){ o.estado='pendiente-subida'; o.origKey=stg.key; o.dev=_bioDevId(); }
+            else if(f.tipo==='video' && BIO.pendingVideo && BIO.pendingVideo.file){ o.estado='error-subida'; }
+            else if(f.tipo==='camara'){ o.estado='evidencia-imagen'; }   // la cámara en vivo no tiene archivo crudo: su evidencia son las capturas
+          }
+          return o; });
+        if(ftes.length) sesion.fuentes=ftes;
+        sesion.videoEstado = sesion.video ? 'sincronizada' : (stg.ok ? 'pendiente-subida' : ((meta.fuente==='video')?'error-subida':null));
+      }catch(_ff){}
+      sesion.evidenciaEstado=_bioEvidenciaEstado(sesion);
+      await _persistirSesion(p, sesion, btn, 'Medición ROM ('+sesion.fuente+')');
+    } finally { BIO._romGuardando=false; }
   }
 
   // ── Sentadilla: panel vivo, esqueleto, gate, resumen y guardado ────────────
@@ -4772,18 +5278,19 @@
     if(ims.length) return (s && s.sinImagenAutorizada) ? 'sincronizada-parcial' : 'sincronizada';
     return (s && s.sinImagenAutorizada) ? 'sin-imagen-autorizada' : 'sin-evidencia';
   }
-  async function _subirImagenesGonio(p, g, btn){
+  async function _subirImagenesGonio(p, g, btn, pref){
     var out=[];
     if(!(g && g.imgs)) return out;
     var keys=Object.keys(g.imgs);
     var hayStorage = (typeof fbStorage!=='undefined' && fbStorage);
+    var _pref=(pref==='rom')?'rom':'gonio';   // F4.1 B2: la evidencia de ROM de brazos reutiliza ESTA misma maquinaria (ruta propia)
     for(var i=0;i<keys.length;i++){
       var it=g.imgs[keys[i]]; if(!it || !it.canvas) continue;
       var _ts=Date.now()+'_'+i;
       // (REV02 P0.04) Identificador y rutas ESTABLES por evidencia: el reintento sube SIEMPRE al mismo
       // objeto de Storage (idempotente), nunca a una ruta nueva por intento. dev = equipo de origen de
       // la copia durable (otro equipo nunca da por perdida una copia que vive aquí).
-      var evBase='clinica/sinergia/'+p.id+'/biomecanica/gonio_'+(it.key||('img'+i))+'_'+_ts;
+      var evBase='clinica/sinergia/'+p.id+'/biomecanica/'+_pref+'_'+(it.key||('img'+i))+'_'+_ts;
       var entry={ key:keys[i], grupo:it.grupo, mov:it.mov, lado:it.lado, grado:it.grado, etq:it.etq,
                   mime:'image/jpeg', evId:evBase, dev:_bioDevId() };
       if(btn) btn.textContent='☁️ Subiendo imagen '+(i+1)+'/'+keys.length+'…';
@@ -7637,6 +8144,10 @@
   window.BIO_gonioReanalizarVideo = BIO_gonioReanalizarVideo;
   window.BIO_colaSiguiente = BIO_colaSiguiente;
   window.BIO_gonioGuardar = guardarSesionGonio;
+  // F4.1 B2 — visor de fotogramas clínicos del ROM de brazos
+  window.BIO_romVisor = BIO_romVisor; window.BIO_romVisorCerrar = BIO_romVisorCerrar; window.BIO_romVisorNav = BIO_romVisorNav;
+  window.BIO_romVisorCuadro = BIO_romVisorCuadro; window.BIO_romVisorZoom = BIO_romVisorZoom; window.BIO_romUsarCuadro = BIO_romUsarCuadro;
+  window.BIO_romAjustar = BIO_romAjustar; window.BIO_romAjusteUsar = BIO_romAjusteUsar; window.BIO_romAjusteCancelar = BIO_romAjusteCancelar; window.BIO_romAjusteQuitar = BIO_romAjusteQuitar;
   window.BIO_comparar = BIO_comparar;
   window.BIO_cmpSel = BIO_cmpSel;
   window.BIO_cmpCerrar = BIO_cmpCerrar;
@@ -7663,6 +8174,10 @@
     setHandsMeta:function(m){ BIO._handsMeta=m||null; },
     cadenciaDudosa:_cadenciaDudosa, gonioFmtGrado:_gonioFmtGrado, gonioAlerta:_gonioAlerta,
     gonioFueraRango:_gonioFueraRango, romConfiable:_romConfiable, romConfEstado:_romConfEstado, fmtMedida:_fmtMedida,
+    // F4.1 B2 — fotogramas clínicos del ROM de brazos
+    nuevoAcumulador:nuevoAcumulador, acumular:acumular, finalizarMedidas:finalizarMedidas, romPtsAnat:_romPtsAnat, romValorDesdePx:_romValorDesdePx,
+    romRenderAnotada:_romRenderAnotada, romPrepararEvidencias:_romPrepararEvidencias, romImgsParaSubir:_romImgsParaSubir, romEvHTML:_romEvHTML,
+    guardarSesion:guardarSesion, MEDIDAS:MEDIDAS, romMedida:_romMedida,
     scoreVisGonio:_scoreVisGonio, contarVisGonio:_contarVisGonio,
     GONIO_CAT:GONIO_CAT, ALGO_VER:BIO_ALGO_VER,
     // REV01 P0.01: hooks SOLO de prueba del sello de identidad clínica.
