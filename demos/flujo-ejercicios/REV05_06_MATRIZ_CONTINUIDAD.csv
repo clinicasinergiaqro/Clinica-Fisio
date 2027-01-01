@@ -1,0 +1,23 @@
+ID,Area,Que verifica,Harness / Prueba,Tipo,Resultado
+C01,Continuidad REV05,IDB indisponible (idbSet -> undefined) NO cuenta como respaldo durable: exige confirmacion POSITIVA (solo true); undefined/false/rechazo/abort -> avisa y NO despacha la subida,REV05_CIERRE_CONTINUIDAD.cjs,Extraccion de funcion,PASS
+C02,Continuidad REV05,Reintentar un fallo de journal NO despacha sin un nuevo ACK real (mismo mecanismo seguro que captura y recuperacion),REV05_CIERRE_CONTINUIDAD.cjs,Extraccion de funcion,PASS
+C03,Continuidad REV05,Si la captura de A vuelve mientras B esta activo, NO abre el editor de A sobre B (aislamiento visual por paciente; A se respalda/sube en 2o plano y se recupera al volver),REV05_CIERRE_CONTINUIDAD.cjs,Extraccion de funcion,PASS
+C04,Continuidad REV05,Recuperacion en vuelo se conecta a la tarea original y recibe su resultado (una sola subida, un solo ejercicio; la fila recuperada termina ok con su video),REV05_CIERRE_CONTINUIDAD.cjs,Extraccion de funcion,PASS
+R04-01a07,Regresion ChatGPT REV04,Los 7 contratos de REV04 siguen verdes,REV04_CHATGPT_FLUJO_REAL.cjs,Extraccion de funcion,PASS 7/7
+R03-01a09,Regresion ChatGPT REV03,Los 9 checks de REV03 siguen verdes,REV03_CHATGPT_REGRESIONES.cjs,Extraccion de funcion,PASS 9/9
+R02-01a08,Regresion ChatGPT REV02,Los 8 checks de REV02 siguen verdes,REV02_CHATGPT_REGRESIONES.cjs,Extraccion de funcion,PASS 8/8
+WA1-WA5,WhatsApp REV03,Los 5 checks de WhatsApp siguen verdes,rev03_whatsapp.cjs,Extraccion de funcion,PASS 5/5
+FIX-PUB,Backend (propuesto),Filtro de publicacion por-campo,fixtures_publicacion.test.cjs,Fixtures (sin deploy),PASS 21/21
+JORNADA,Jornada,20 pacientes + bordes,rev03_jornada.cjs,Navegador (stub),PASS 14/14
+EXPRESS,Express,Staging durable / cola / grabar otro / cancelar / reintento / recuperacion / finalizar / publicacion,rev02_express.cjs,Navegador (stub),PASS 25/25
+AISLAMIENTO,Aislamiento,Traslapes A-B, recuperacion A-B-A, fallos simultaneos,rev02_aislamiento.cjs,Navegador (stub),PASS 10/10
+P0,P0 REV01,Fuga de media / casa-sin-dosis / editar conserva metadata,rev01_p0.cjs,Navegador (stub),PASS 16/16
+ACEPTACION,Aceptacion REV01,18 comprobaciones + 20 pacientes 0 perdidas 0 cruces,rev01_acept.cjs,Navegador (stub),PASS 18/18
+RECORRIDO,Recorrido REV01,10 videos dosificando mientras suben + reintento + guardia,recorrido.cjs,Navegador (stub),PASS 37/37
+RECORRIDO-DOSIS,Dosificacion REV01,Atajos series/frecuencia + HSR + guardado parcial,recorrido_dosis.cjs,Navegador (stub),PASS 51/51
+FLUJO,Spec flujo,2 dosis, reintento, borrador, cambio paciente/nota,flujo.spec.cjs,Navegador (stub),PASS 64/64
+GUARD-NOTA,Guardia de nota,Grabar desde SOAP no contamina otra nota,guard.test.cjs,Logica pura,PASS 6/6
+GUARD-REPLICA,Anti-replica,index.html sin mecanismos de replica,guard-sin-replica.test.js,Estatico,PASS
+VMSCRIPT,Sintaxis inline,11 bloques script inline compilan,vm.Script,Sintaxis,PASS 11/0
+SWJS,Sintaxis sw.js,node --check,node --check,Sintaxis,PASS (sin cambios, sin bump)
+PILOTO,Piloto navegable,Recorrido 9 pasos con MP4 real que se reproduce,piloto.html + smoke,Navegador (stub),PASS 8/8 0 pageerrors

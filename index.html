@@ -32159,14 +32159,25 @@ async function _subirVariosEjercicios(ev){
   // [R03-04] APPEND SOLO si el dosificador abierto es del MISMO paciente. Si _dbRows trae filas de otro
   // dueño (cambiaste de paciente con el modal/cámara/cola activos), NO se mezclan: se arranca un set
   // nuevo para el paciente actual (las filas del otro paciente siguen vivas en SU journal).
-  var _mismoPac=!(window._dbRows||[]).some(function(r){ return r.pid && r.pid!==_pidEj; });
-  var _abierto=(window._dbMode==='subida' && document.getElementById('dosis-bloque-overlay') && _mismoPac);
-  if(_abierto){
-    window._dbRows=(window._dbRows||[]).concat(rows);
-    try{ _exReRenderFilas(); }catch(_){}
+  // [C03] AISLAMIENTO VISUAL por paciente: si la captura pertenece a OTRO paciente (p.ej. el clip de A
+  // vuelve mientras B ya está activo), NO se muestran ni editan las filas de A SOBRE el contexto de B.
+  // El clip se respalda (journal) y sube en 2º plano bajo SU dueño (A) y A lo recupera al volver a su
+  // expediente; el dosificador de B no se toca. Sólo se abre/rellena el dosificador cuando el dueño de la
+  // captura ES el paciente activo.
+  var _activoId=(typeof currentPatient!=='undefined' && currentPatient) ? currentPatient.id : _pidEj;
+  var _duenoActivo=(_pidEj===_activoId);
+  if(!_duenoActivo){
+    try{ showToast('Video guardado para el paciente anterior — aparecerá al volver a su expediente','info'); }catch(_){}
   } else {
-    window._dbRows = rows;
-    _abrirDosisBloque(null, {modo:'subida'});
+    var _mismoPac=!(window._dbRows||[]).some(function(r){ return r.pid && r.pid!==_pidEj; });
+    var _abierto=(window._dbMode==='subida' && document.getElementById('dosis-bloque-overlay') && _mismoPac);
+    if(_abierto){
+      window._dbRows=(window._dbRows||[]).concat(rows);
+      try{ _exReRenderFilas(); }catch(_){}
+    } else {
+      window._dbRows = rows;
+      _abrirDosisBloque(null, {modo:'subida'});
+    }
   }
   // [R04-01] Staging DURABLE en IndexedDB ANTES de despachar la subida: se AWAIT-ea el resultado de la
   // transacción. Solo se encola la subida de lo que SÍ quedó respaldado; si el respaldo falla
@@ -32176,7 +32187,10 @@ async function _subirVariosEjercicios(ev){
     var _r=rows[_i];
     var _okJ=false;
     try{ _okJ=await _exJournalPut(_r); }catch(_e){ _okJ=false; }
-    if(_okJ===false){
+    // [C01] Exigir CONFIRMACIÓN POSITIVA de persistencia: idbSet resuelve true (escrito), false (abort/
+    // cuota) o undefined (IndexedDB no disponible). Sólo true cuenta como respaldo durable; cualquier otra
+    // cosa (false/undefined/null/rechazo) = NO respaldado → se avisa y NO se despacha la subida.
+    if(_okJ!==true){
       _r.estado='error'; _r._journalFail=true;
       try{ _dbPintarEstadoFila(_r.nid); }catch(_){}
       showToast('⚠️ No se pudo respaldar "'+(_r.nombre||'video')+'" en este equipo (almacenamiento lleno). Libera espacio y reintenta; NO se subió.','error');
@@ -32190,7 +32204,22 @@ async function _subirVariosEjercicios(ev){
 // [REV02] Sube (o reintenta) UNA fila a través de la COLA LIMITADA (concurrencia medible) con staging
 // durable en IndexedDB + % real. La lógica de subida vive en _exSubirUna (módulo Express, más abajo).
 function _dbSubirFila(r){ try{ _exEncolar(r); }catch(_){ /* sin módulo Express: no-op seguro */ } }
-function _dbReintentarFila(nid){ var r=(window._dbRows||[]).find(function(x){return x.nid===nid;}); if(r){ _dbSubirFila(r); } }
+async function _dbReintentarFila(nid){
+  // [C02] Mecanismo SEGURO unificado para reintento (igual que captura y recuperación): antes de re-encolar
+  // la subida se RE-CONFIRMA el respaldo durable (journal IndexedDB). Una fila que quedó en error por fallo
+  // del journal NO se despacha hasta que un nuevo ACK positivo confirme que el almacenamiento ya funciona.
+  var r=(window._dbRows||[]).find(function(x){return x.nid===nid;}); if(!r) return;
+  var ok=false;
+  try{ ok=await _exJournalPut(r); }catch(_e){ ok=false; }
+  if(ok!==true){
+    r.estado='error'; r._journalFail=true;
+    try{ _dbPintarEstadoFila(r.nid); }catch(_){}
+    try{ showToast('⚠️ No se pudo respaldar "'+(r.nombre||'video')+'" en este equipo. Libera espacio y reintenta; NO se subió.','error'); }catch(_){}
+    return;
+  }
+  r._journalFail=false;
+  _dbSubirFila(r);
+}
 function _dbPintarEstadoFila(nid){
   var r=(window._dbRows||[]).find(function(x){return x.nid===nid;});
   var el=document.getElementById('db-estado-'+nid); if(!el) return;
@@ -32771,13 +32800,18 @@ function _exDrenar(){
 }
 async function _exSubirUna(r){
   window._exEnVuelo=window._exEnVuelo||{}; window._exEnVuelo[r.nid]=true;   // [R04-06] marca de subida en vuelo (dedup)
+  // [C04] Si una recuperación EN VUELO reconstruyó la fila visible (mismo nid, otro objeto), sincronizar el
+  // progreso/resultado de ESTA tarea original con la fila que está en pantalla → no queda colgada en
+  // 'encolado' y no se dispara una 2a subida (hay UNA sola subida y UN solo ejercicio).
+  var _sync=function(){ try{ var _c=(window._dbRows||[]).find(function(x){return x&&x.nid===r.nid;}); if(_c && _c!==r){ _c.estado=r.estado; _c.pct=r.pct; _c.media=r.media; _c._cancelado=r._cancelado; if(r.estado==='ok'){ try{ _exJournalPut(_c); }catch(_){} } } }catch(_){} };
   try{
     r.estado='subiendo'; r.pct=(r.pct||0);
+    try{ _sync(); }catch(_){}
     try{ _dbPintarEstadoFila(r.nid); }catch(_){}
     var media=await subirMediaEjercicioAStorage(r.file, {
       pid:r.pid,
       shouldCancel:function(){ return !!window._exCancel[r.nid]; },
-      onProgress:function(pct){ if(window._exCancel[r.nid]) return; r.pct=pct; r.estado='subiendo'; try{ _dbPintarEstadoFila(r.nid); }catch(_){} }
+      onProgress:function(pct){ if(window._exCancel[r.nid]) return; r.pct=pct; r.estado='subiendo'; try{ _sync(); }catch(_){} try{ _dbPintarEstadoFila(r.nid); }catch(_){} }
     });
     if(window._exCancel[r.nid] || (window._exCanceladosSesion&&window._exCanceladosSesion[r.nid])){ r.estado='cancelado'; r._cancelado=true; }   // [R04-05] un éxito TARDÍO no revive una fila cancelada
     else {
@@ -32788,9 +32822,11 @@ async function _exSubirUna(r){
                 size:(r.file&&r.file.size)||0, sizeBytes:(r.file&&r.file.size)||0, mediaId:r.nid, id:r.nid, storageProvider:'firebase-storage', provider:'firebase-storage' };
       r.estado='ok'; r.pct=100; try{ _exJournalPut(r); }catch(_){}
     }
+    try{ _sync(); }catch(_){}
   }catch(e){
     r.estado = (window._exCancel[r.nid]||(window._exCanceladosSesion&&window._exCanceladosSesion[r.nid])) ? 'cancelado' : 'error';
     try{ console.warn('[EXPRESS] subida falló', r.nid, e && e.message); }catch(_){}
+    try{ _sync(); }catch(_){}
   } finally {
     window._exActivas=Math.max(0, window._exActivas-1);
     try{ if(window._exEnVuelo) delete window._exEnVuelo[r.nid]; }catch(_){}
