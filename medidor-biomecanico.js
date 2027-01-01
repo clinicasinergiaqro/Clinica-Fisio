@@ -2793,7 +2793,7 @@
     var lado=(m.lado==='Izq')?'Izquierdo':'Derecho';
     var txtL=m.grupo+' · '+m.mov+' · '+lado+' — '+(val!=null?Math.round(val)+'°':'—')
       +(meta.rep!=null?(' · rep '+meta.rep):'')+(meta.manual?' · ajuste manual':'')+(meta.cuadro==='fijado'?' · cuadro elegido':'');
-    var txtR=(meta.t!=null?(_mmss(meta.t)+' · '):'')+(meta.cuadro==='fijado'?'cuadro elegido':'pico de repetición')+' · ROM 2D · '+fechaHoy();
+    var txtR=(meta.t!=null?(_romTiempoFicha(meta.t)+' · '):'')+(meta.cuadro==='fijado'?'cuadro elegido':'pico de repetición')+' · ROM 2D · '+fechaHoy();
     var pad=Math.round(barH*0.4), fL='700 '+Math.round(barH*0.38)+'px Inter, system-ui, -apple-system, Arial, sans-serif', fR='600 '+Math.round(barH*0.27)+'px Inter, system-ui, Arial, sans-serif';
     ctx.font=fL; var wL=ctx.measureText(txtL).width; ctx.font=fR; var wR=ctx.measureText(txtR).width;
     if(wL+wR+3*pad<=w){   // caben en una línea: izquierda + derecha
@@ -2969,18 +2969,38 @@
             sugerencia:prev.sugerencia||null, tarea:prev.tarea||null, motivoAuto:prev.motivoAuto||null, antes:(prev.estado&&prev.estado!==estado)?prev.estado:(prev.antes||null) };
     return true;
   }
+  // F4.2.1 §3/§4: una repetición DISCORDANTE (el clasificador no la sugirió como coherente) o de una medición de
+  // BAJA CONFIANZA no se acepta con un toque: exige confirmación individual con motivo del fisioterapeuta.
+  // La confianza favorable del algoritmo nunca sustituye la verificación; la baja confianza nunca se acepta en lote.
+  function _romRepDiscordante(key, e){
+    var m=(BIO._romMedidas||[]).find(function(x){ return x && x.key===key; });
+    var baja=!!(m && m.confiable===false), sug=e&&e.rev&&e.rev.sugerencia;
+    return { baja:baja, discordante:!!(sug && sug!=='aceptar'), alguno:(baja || !!(sug && sug!=='aceptar')) };
+  }
   function BIO_romRevEstado(key, idx, estado, opts){
     var evs=(BIO._romEv&&BIO._romEv[key])||[], e=evs[idx|0]; if(!e) return;
-    if(estado==='reclasificada' && !(opts&&opts.hacia)){ toast('Elige a qué movimiento o tarea se reclasifica','warning'); return; }
-    if(!_romRevAplicar(e, estado, opts||{})) return;
+    opts=opts||{};
+    if(estado==='reclasificada' && !opts.hacia){ toast('Elige a qué movimiento o tarea se reclasifica','warning'); return; }
+    if(estado==='aceptada' || estado==='corregida'){
+      var d=_romRepDiscordante(key, e);
+      if(d.alguno && !(opts.motivo && String(opts.motivo).trim()) && !(e.rev && e.rev.motivo && String(e.rev.motivo).trim())){
+        var pedido=null;
+        try{ if(typeof prompt==='function') pedido=prompt((d.baja?'Medición de BAJA confianza. ':'Repetición señalada como posible '+(e.rev&&e.rev.tarea?String(e.rev.tarea).replace(/-/g,' '):'discordante')+'. ')+'Para aceptarla escribe el motivo de tu confirmación individual (qué viste en el video):',''); }catch(_p){ pedido=null; }
+        if(!(pedido && String(pedido).trim())){ toast('No se aceptó: una repetición discordante o de baja confianza requiere confirmación individual con motivo. Sigue pendiente.','warning'); return; }
+        opts.motivo=String(pedido).trim();
+      }
+      if(d.alguno) opts.confirmacionIndividual=true;
+    }
+    if(!_romRevAplicar(e, estado, opts)) return;
+    if(opts.confirmacionIndividual){ e.rev.confirmacionIndividual=true; e.rev.bajaConfianza=!!_romRepDiscordante(key,e).baja; }
     if(estado!=='corregida' && e.manual && estado!=='excluida' && estado!=='reclasificada'){ /* corrección conservada: el estado 'aceptada' con manual se reporta como corregida */ e.rev.estado='corregida'; }
     _romRecalcRevisada(key); _romRevResumenRefrescar();
   }
   function BIO_romRevMotivo(key, idx, txt){ var evs=(BIO._romEv&&BIO._romEv[key])||[], e=evs[idx|0]; if(!e) return; e.rev=e.rev||{ estado:'pendiente', procedencia:'auto' }; e.rev.motivo=String(txt||'').slice(0,240)||null; if(e.rev.estado!=='pendiente'){ e.rev.por=usuarioActual(); e.rev.en=new Date().toISOString(); } }
   function BIO_romRevAceptarCoherentes(){
     var n=0, o=BIO._romEv||{};
-    Object.keys(o).forEach(function(k){ (o[k]||[]).forEach(function(e){ var st=(e.rev&&e.rev.estado)||'pendiente'; if(st==='pendiente' && e.rev && e.rev.sugerencia==='aceptar' && !_romFueraTramo(e)){ _romRevAplicar(e, e.manual?'corregida':'aceptada', { procedencia:'fisio-lote', motivo:'aceptada en lote: trayectoria coherente con el movimiento' }); n++; } }); _romRecalcRevisada(k); });
-    toast(n?('✓ '+n+' repetición(es) coherente(s) aceptada(s); las señaladas siguen pendientes de tu revisión'):'No hay repeticiones coherentes pendientes', n?'success':'info');
+    Object.keys(o).forEach(function(k){ (o[k]||[]).forEach(function(e){ var st=(e.rev&&e.rev.estado)||'pendiente'; if(st==='pendiente' && e.rev && e.rev.sugerencia==='aceptar' && !_romFueraTramo(e) && !_romRepDiscordante(k,e).baja){ _romRevAplicar(e, e.manual?'corregida':'aceptada', { procedencia:'fisio-lote', motivo:'aceptada en lote: trayectoria coherente con el movimiento' }); n++; } }); _romRecalcRevisada(k); });
+    toast(n?('✓ '+n+' repetición(es) coherente(s) aceptada(s); las señaladas y las de baja confianza siguen pendientes de tu revisión individual'):'No hay repeticiones coherentes pendientes (las de baja confianza requieren confirmación individual)', n?'success':'info');
     _romRevResumenRefrescar();
   }
   // Tramo de análisis elegido por el fisio (segundos). Las repeticiones FUERA quedan excluidas con procedencia
@@ -7119,8 +7139,10 @@
     }
     function paragraph(txt,y,size,col,bold){var ll=_rptLines(doc,txt,C,size,bold,col); if(ll.length<=8)y=need(y,14*ll.length); ll.forEach(function(l){y=need(y,14);_rptText(doc,l,M,y,size,col,bold);y+=14;});return y;}
     function repTxt(im){ return 'Repetición '+(im.rep||'?')+' · '+(im.grado!=null?Math.round(im.grado)+'°':'—')+(im.manual?'  (corregido a mano; automático '+(im.gradoAuto!=null?Math.round(im.gradoAuto)+'°':'—')+')':''); }
-    function trazaTxt(im){ return [ (im.tSeg!=null?('Tiempo '+(Math.round(im.tSeg*100)/100)+' s'):''), (im.frameId!=null?('Cuadro '+im.frameId):''), (im.cuadro==='fijado'?'cuadro elegido por el fisio':'pico de la repetición'),
-      (im.cuadroExacto===false?'snapshot aproximado':''), (im.filtrado&&im.gradoEnMedia!=null?('para la media se usó '+Math.round(im.gradoEnMedia)+'°'):''), (im.sourceId?('fuente '+im.sourceId):''), (im.arcoOmitido?'arco no dibujado (valor 3D)':'') ].filter(Boolean).join(' · '); }
+    // F4.2.1 §3: cada cuadro se identifica con tiempo EXACTO (m:ss.mmm), nº de cuadro, archivo de origen y repetición.
+    function fuenteTxt(id){ if(!id) return ''; var f=(s.fuentes||[]).find(function(q){ return q && q.sourceId===id; }); return (f&&f.nombre)?('archivo '+f.nombre):('fuente '+id); }
+    function trazaTxt(im){ return [ (Number.isFinite(im.tSeg)?('Tiempo '+_romTiempoFicha(im.tSeg)):''), (im.frameId!=null?('Cuadro '+im.frameId):''), (im.cuadro==='fijado'?'cuadro elegido por el fisio':'pico de la repetición'),
+      (im.cuadroExacto===false?'snapshot aproximado':''), (im.filtrado&&im.gradoEnMedia!=null?('para la media se usó '+Math.round(im.gradoEnMedia)+'°'):''), fuenteTxt(im.sourceId), (im.arcoOmitido?'arco no dibujado (valor 3D)':'') ].filter(Boolean).join(' · '); }
     function revTxt(im){ var r=im&&im.rev; if(!r) return null; var t=_romRevEtq(r.estado); if(r.estado==='reclasificada'&&r.hacia) t+=' → '+_romRevHacia(r.hacia); if(r.motivo) t+=' · '+r.motivo; else if(r.motivoAuto&&r.estado!=='aceptada') t+=' · '+r.motivoAuto; return t; }
     function celdaTxt(m){
       if(!m || m.media==null) return { t:'No evaluado', c:RPT_MUT, b:false };
@@ -7138,20 +7160,23 @@
       var xs=[M, M+C*.30, M+C*.65], ws=[C*.28, C*.33, C*.33];
       function th(){ ['Movimiento','Derecho','Izquierdo'].forEach(function(v,i){ _rptText(doc,v,xs[i],y,9,RPT_MUT,true); }); y+=8; _rptRule(doc,M,y,W-M); y+=14; }
       th();
-      FILAS.forEach(function(f){
-        var mi=by[f.izq], md=by[f.der]; if(!mi && !md) return;
+      var hayRev=med.some(function(m){return !!m.revision;});
+      var leyenda=(hayRev?'Revisada = media de las repeticiones aceptadas o corregidas por el fisioterapeuta (excluidas y reclasificadas no participan). Automática = media de los máximos detectados, sin revisar. ':'Valor = media de los máximos de cada repetición (nunca un solo cuadro). ')+'± = dispersión entre repeticiones, no precisión. "No evaluado" = sin datos suficientes; no implica normalidad ni limitación.';
+      var legH=_rptLines(doc,leyenda,C,8,false,RPT_MUT).length*14+19;
+      var filas=FILAS.filter(function(f){ return by[f.izq]||by[f.der]; });
+      filas.forEach(function(f,fi){
+        var mi=by[f.izq], md=by[f.der];
         var cD=celdaTxt(md), cI=celdaTxt(mi);
         var ll=[_rptLines(doc,f.etq,ws[0]-6,9.5,true,RPT_INK), _rptLines(doc,cD.t,ws[1]-6,9.5,cD.b,cD.c), _rptLines(doc,cI.t,ws[2]-6,9.5,cI.b,cI.c)];
         var lh=resum?11:12, ht=Math.max.apply(null,ll.map(function(x){return x.length;}))*lh+(resum?6:8);
-        if(y+ht>L){ y=cont('Resumen bilateral'); th(); }
+        if(y+ht+(fi===filas.length-1?legH:0)>L){ y=cont('Resumen bilateral'); th(); }   // F4.2.1: la leyenda nunca queda huérfana
         ll[0].forEach(function(l,k){ _rptText(doc,l,xs[0],y+k*lh,9.5,RPT_INK,true); });
         ll[1].forEach(function(l,k){ _rptText(doc,l,xs[1],y+k*lh,9.5,cD.c,cD.b); });
         ll[2].forEach(function(l,k){ _rptText(doc,l,xs[2],y+k*lh,9.5,cI.c,cI.b); });
         y+=ht;
       });
       _rptRule(doc,M,y,W-M); y+=8;
-      var hayRev=med.some(function(m){return !!m.revision;});
-      y=paragraph((hayRev?'Revisada = media de las repeticiones aceptadas o corregidas por el fisioterapeuta (excluidas y reclasificadas no participan). Automática = media de los máximos detectados, sin revisar. ':'Valor = media de los máximos de cada repetición (nunca un solo cuadro). ')+'± = dispersión entre repeticiones, no precisión. "No evaluado" = sin datos suficientes; no implica normalidad ni limitación.',y+5,8,RPT_MUT,false);
+      y=paragraph(leyenda,y+5,8,RPT_MUT,false);
       return y+6;
     }
     function observations(y,extra){
@@ -7226,8 +7251,9 @@
         var im=e.im, v=Math.round(im.grado)+'°', rv=_romRptValor(e.m);
         _rptText(doc,rv.val!=null?(Math.round(rv.val)+'°'):'—',x+cw-12,y+23,19,rv.val!=null?RPT_NAVY:RPT_AMBAR,true,'right');
         if(!photo(im,x+9,y+29,cw-18,107+dy,null,true))_rptText(doc,'Imagen no insertable',x+12,y+85,9,RPT_AMBAR,true);
-        _rptText(doc,'Repetición '+(im.rep||'?')+' · '+v+(im.tSeg!=null?' · '+((e.m.revision||im.rev||s.revision)?_romTiempoFicha(im.tSeg):_mmss(im.tSeg)):'')+(im.manual?' · corregido a mano':''),x+10,y+149+dy,8.5,RPT_INK,true);
-        if(rv.tipo==='revisada'){ _rptText(doc,'Revisada '+Math.round(rv.val)+'° · '+rv.n+' aceptada'+(rv.n===1?'':'s'),x+10,y+165+dy,9,RPT_VERDE,true); _rptText(doc,'Automática '+_romRptFmt(e.m)+' · media de '+e.m.reps+' reps',x+10,y+179+dy,8.5,RPT_MUT,false); }
+        var capP=_rptLines(doc,'Repetición '+(im.rep||'?')+' · '+v+(im.manual?(' (corregido a mano; automático '+(im.gradoAuto!=null?Math.round(im.gradoAuto)+'°':'—')+')'):'')+(Number.isFinite(im.tSeg)?' · '+_romTiempoFicha(im.tSeg):''),cw-20,8.2,true,RPT_INK).slice(0,2);
+        capP.forEach(function(l,li){ _rptText(doc,l,x+10,y+143+dy+li*9,8.2,RPT_INK,true); });
+        if(rv.tipo==='revisada'){ _rptText(doc,'Revisada '+Math.round(rv.val)+'° · '+rv.n+' aceptada'+(rv.n===1?'':'s'),x+10,y+165+dy,9,RPT_VERDE,true); _rptText(doc,'Automática '+_romRptFmt(e.m)+' · media de '+e.m.reps+' reps',x+10,y+179+dy,8.5,RPT_MUT,false); }   // F4.2.1: fila 143–152 = cuadro; 165/179 = medias
         else if(rv.tipo==='pendiente'||rv.tipo==='sin-aceptadas'){ _rptText(doc,rv.tipo==='pendiente'?'Revisión pendiente · sin resultado revisado':'Sin repeticiones aceptadas',x+10,y+165+dy,9,RPT_AMBAR,true); _rptText(doc,'Automática '+_romRptFmt(e.m)+' · media de '+e.m.reps+' reps (no revisada)',x+10,y+179+dy,8.5,RPT_MUT,false); }
         else { _rptText(doc,'Automático '+_romRptFmt(e.m)+' · media de '+e.m.reps+' reps',x+10,y+165+dy,9,RPT_INK,true); _rptText(doc,e.m.manualMedia!=null?'Media corregida '+e.m.manualMedia+'°':'Sin media corregida',x+10,y+179+dy,8.5,RPT_MUT,false); }
         _rptText(doc,_romRptEstado(e.m).txt,x+10,y+195+dy,8.6,RPT_MUT,true);
@@ -7253,7 +7279,7 @@
       var ims={ der:md?_romRptImgsDe(md,imgs):[], izq:mi?_romRptImgsDe(mi,imgs):[] };
       var tipo=_romRptTipoRom(md&&md.media!=null?md:mi);
       var title=f.etq+' · '+tipo;
-      var cw=(C-12)/2, tw=(cw-8)/2, ih=Math.round(tw/0.9), th=ih+64, nRows=Math.ceil(Math.max(ims.der.length,ims.izq.length)/2);
+      var cw=(C-12)/2, tw=(cw-8)/2, ih=Math.round(tw/0.9), th=ih+74, nRows=Math.ceil(Math.max(ims.der.length,ims.izq.length)/2);
       y=need(y,96+(nRows?th:0),'ROM de brazos · evidencia'); y=section(y,title); _rptRule(doc,M,y,W-M); y+=10;
       cabeceraLado(M,y,cw,md,'der'); cabeceraLado(M+cw+12,y,cw,mi,'izq'); y+=82;
       // rejilla de repeticiones: 2 tiles por columna, filas sincronizadas Derecho | Izquierdo
@@ -7269,8 +7295,8 @@
             var cap=_rptLines(doc,repTxt(im),tw,8,true,RPT_NAVY).slice(0,2), yy=y+ih+10;
             cap.forEach(function(l,li){ _rptText(doc,l,x,yy+li*9.5,8,RPT_NAVY,true); }); yy+=cap.length*9.5-4;
             var rt=revTxt(im); if(rt){ var ch=_rptChip(doc,x,yy,_romRevEtq(im.rev.estado),_romRevKind(im.rev.estado),tw); yy+=ch+2; }
-            var tz=_rptLines(doc,trazaTxt(im)+(rt&&rt.length>_romRevEtq(im.rev.estado).length?(' · '+rt):''),tw,6.6,false,RPT_MUT).slice(0,3);
-            tz.forEach(function(l,li){ _rptText(doc,l,x,yy+8+li*8,6.6,RPT_MUT,false); });
+            var tz=_rptLines(doc,trazaTxt(im)+(rt&&rt.length>_romRevEtq(im.rev.estado).length?(' · '+rt):''),tw,6.9,false,RPT_MUT).slice(0,4);
+            tz.forEach(function(l,li){ _rptText(doc,l,x,yy+8+li*8.4,6.9,RPT_MUT,false); });
           }
         });
         y+=th;
@@ -7289,7 +7315,7 @@
       for(var i=0;i<orig.length;i+=n){
         y=need(y,th,'Anexo · originales');
         orig.slice(i,i+n).forEach(function(o,k){ var x=M+k*(tw+8), ok=photo(o.im.orig,x,y,tw,ih,null,true); if(ok) used.add(o.im.orig);
-          _rptWrap(doc,'Original sin anotar · '+o.m.grupo+' '+o.m.mov+' '+(_romLadoKey(o.m)==='izq'?'izq':'der')+' · rep '+(o.im.rep||'?')+(o.im.tSeg!=null?(' · '+_mmss(o.im.tSeg)):'')+(ok?'':' · no insertable'),x,y+ih+10,tw,7,RPT_MUT,false,8.5); });
+          _rptWrap(doc,'Original sin anotar · '+o.m.grupo+' '+o.m.mov+' '+(_romLadoKey(o.m)==='izq'?'izq':'der')+' · rep '+(o.im.rep||'?')+(Number.isFinite(o.im.tSeg)?(' · '+_romTiempoFicha(o.im.tSeg)):'')+(ok?'':' · no insertable'),x,y+ih+10,tw,7,RPT_MUT,false,8.5); });
         y+=th+4;
       }
       return y+6;
@@ -7327,13 +7353,15 @@
       var algo=(med[0]&&med[0].traza&&med[0].traza.algoVersion)||(s.calidad&&s.calidad.algoVersion)||'—';
       y2=paragraph('Fuente: '+(s.fuente==='video'?'video importado':'cámara en vivo')+(s.duracionSeg?(' · '+s.duracionSeg+' s'):'')+((s.calidad&&s.calidad.framesValidos)?(' · '+s.calidad.framesValidos+' cuadros válidos'):'')+' · motor '+algo+' · plano frontal'+(med.some(function(m){return m.traza&&m.traza.planoConfirmado;})?' confirmado':' no confirmado'),y2,9.5,RPT_INK,false);
       ft.forEach(function(t){ y2=paragraph(t,y2,9,RPT_MUT,false); });
+      var prof=(s.terapeuta&&String(s.terapeuta).trim())||'';   // F4.2.1 §2: se identifica SOLO si sus datos están registrados
+      if(prof) y2=paragraph('Profesional responsable de la sesión: '+prof+(s.fechaHoraISO?(' · '+String(s.fechaHoraISO).slice(0,16).replace('T',' ')):''),y2,9,RPT_INK,false);
       if(s.video&&s.video.url) y2=paragraph('Video original conservado en el expediente ('+(s.video.estado||'sincronizada')+').',y2,9,RPT_MUT,false);
       if(s.revision&&Array.isArray(s.revision.segmentos)&&s.revision.segmentos.length) y2=paragraph('Segmentos detectados automáticamente: '+s.revision.segmentos.map(function(g){return _mmss(g.tIni)+'–'+_mmss(g.tFin)+' '+(g.etq||g.orient||'');}).join(' · ')+'.',y2,8.6,RPT_MUT,false);
       // Registro de la revisión (quién/cuándo/por qué por repetición)
       var rr=(s.revision&&Array.isArray(s.revision.reps))?s.revision.reps.filter(function(r){return r.estado&&r.estado!=='pendiente';}):[];
       if(rr.length){
         y2=need(y2,60,'Registro de revisión'); y2=section(y2,'Registro de revisión de repeticiones');
-        rr.forEach(function(r){ var mm=by[r.key]||{}; y2=paragraph((mm.grupo||r.key)+(mm.mov?(' · '+mm.mov):'')+(mm.lado?(' · '+_rptLadoLargo(mm)):'')+' · rep '+(r.rep||'?')+(r.tSeg!=null?(' · '+_mmss(r.tSeg)):'')+': '+_romRevEtq(r.estado)+(r.hacia?(' → '+_romRevHacia(r.hacia)):'')+(r.motivo?(' · motivo: '+r.motivo):(r.motivoAuto?(' · detección: '+r.motivoAuto):''))+' · '+(r.procedencia==='auto'?'automático':('fisioterapeuta'+(r.por?(' '+r.por):'')))+(r.en?(' · '+String(r.en).slice(0,16).replace('T',' ')):''),y2,8.6,RPT_INK,false); });
+        rr.forEach(function(r){ var mm=by[r.key]||{}; y2=paragraph((mm.grupo||r.key)+(mm.mov?(' · '+mm.mov):'')+(mm.lado?(' · '+_rptLadoLargo(mm)):'')+' · rep '+(r.rep||'?')+(Number.isFinite(r.tSeg)?(' · '+_romTiempoFicha(r.tSeg)):'')+': '+_romRevEtq(r.estado)+(r.hacia?(' → '+_romRevHacia(r.hacia)):'')+(r.motivo?(' · motivo: '+r.motivo):(r.motivoAuto?(' · detección: '+r.motivoAuto):''))+' · '+(r.procedencia==='auto'?'automático':(r.procedencia==='fisio-lote'?'aceptada en lote':('fisioterapeuta'+(r.por?(' '+r.por):''))))+(r.confirmacionIndividual?' · confirmación individual'+(r.bajaConfianza?' (medición de baja confianza)':''):'')+(r.en?(' · '+String(r.en).slice(0,16).replace('T',' ')):''),y2,8.6,RPT_INK,false); });
         if(s.revision.tramo) y2=paragraph('Intervalo analizado restringido por el fisioterapeuta: '+_mmss(s.revision.tramo.tIni)+' – '+_mmss(s.revision.tramo.tFin)+'.',y2+2,8.6,RPT_MUT,false);
         y2+=6;
       }
@@ -7795,7 +7823,8 @@
       need(252);sec(name);
       // §9: veredicto de comparabilidad PRIMERO; el cambio numérico nunca se destaca sin él.
       var note0=unc?'Comparabilidad no determinada':(it.v.comp==='sin cambio'?'Sin cambio registrado':'Comparable según los metadatos registrados');
-      var desc0=unc?'Una medición no registró protocolo/condiciones; el cambio es solo descriptivo.':(/no demuestra mejoría/.test(it.v.comp||'')?it.v.comp+'.':(it.v.comp||'')+'. El cambio describe el ángulo; por sí solo no demuestra mejoría clínica.');
+      var mz=/\(([^)]*)\)/.exec(it.v.comp||''), motivoInd=(mz&&mz[1])?mz[1]:'protocolo/condiciones no documentadas';   // F4.2.1: motivo REAL de la indeterminación
+      var desc0=unc?('Motivo: '+motivoInd+'. Sin esa documentación en ambas sesiones el cambio es solo descriptivo; no se colorea ni se interpreta.'):(/no demuestra mejoría/.test(it.v.comp||'')?it.v.comp+'.':(it.v.comp||'')+'. El cambio describe el ángulo; por sí solo no demuestra mejoría clínica.');
       var ll0=_rptLines(doc,desc0,C-28,9.5,false,RPT_INK),bh0=Math.max(62,ll0.length*14+34);
       _rptBox(doc,M,y,C,bh0,unc?[236,239,241]:RPT_VERDE_BG,null,9);
       _rptText(doc,'Comparabilidad clínica: '+note0,M+14,y+20,10.5,unc?RPT_MUT:RPT_VERDE,true);
@@ -7822,15 +7851,17 @@
     });
     if(no.length){need(120);sec('Medición que no se debe comparar');}
     no.forEach(function(it){
-      var a=it.a,b=it.b, ll=_rptLines(doc,String(it.v.comp||'Condiciones no equivalentes')+'. No se calcula el cambio.',C-28,9.2,true,RPT_AMBAR),bh=Math.max(106,90+ll.length*12);
+      // F4.2.1 §2: las dos columnas (antes | después) se envuelven dentro de su ancho → nunca se enciman.
+      var a=it.a,b=it.b, wA=C*.36-22, wB=C*.64-16, la=_rptLines(doc,conf(a,A),wA,8,false,RPT_MUT), lb=_rptLines(doc,conf(b,B),wB,8,false,RPT_MUT), nl=Math.max(la.length,lb.length);
+      var ll=_rptLines(doc,String(it.v.comp||'Condiciones no equivalentes')+'. No se calcula el cambio.',C-28,9.2,true,RPT_AMBAR),bh=Math.max(106,90+(nl-1)*10+ll.length*12);
       need(bh+10);_rptBox(doc,M,y,C,bh,RPT_AMBAR_BG,null,9);
       _rptWrap(doc,etq(it),M+14,y+21,C-155,10.5,RPT_INK,true,12);
       _rptChip(doc,W-M-128,y+24,'No comparable','pend',114);
-      _rptText(doc,display(a)+(tipo(a)?' '+tipo(a):''),M+14,y+50,16,RPT_NAVY,true);
-      _rptText(doc,display(b)+(tipo(b)?' '+tipo(b):''),M+C*.36,y+50,16,RPT_NAVY,true);
-      _rptText(doc,conf(a,A),M+14,y+65,8,RPT_MUT,false);
-      _rptText(doc,conf(b,B),M+C*.36,y+65,8,RPT_MUT,false);
-      ll.forEach(function(l,i){_rptText(doc,l,M+14,y+86+i*12,9.2,RPT_AMBAR,true);});y+=bh+18;
+      _rptText(doc,_rptDate(A&&A.fecha)+' · '+display(a)+(tipo(a)?' '+tipo(a):''),M+14,y+50,14,RPT_NAVY,true);
+      _rptText(doc,_rptDate(B&&B.fecha)+' · '+display(b)+(tipo(b)?' '+tipo(b):''),M+C*.36,y+50,14,RPT_NAVY,true);
+      la.forEach(function(l,i){_rptText(doc,l,M+14,y+65+i*10,8,RPT_MUT,false);});
+      lb.forEach(function(l,i){_rptText(doc,l,M+C*.36,y+65+i*10,8,RPT_MUT,false);});
+      ll.forEach(function(l,i){_rptText(doc,l,M+14,y+86+(nl-1)*10+i*12,9.2,RPT_AMBAR,true);});y+=bh+18;
     });
     para('Cambio = Después menos Antes, DESCRIPTIVO. No demuestra mejoría clínica. Las mediciones no equivalentes se presentan sin diferencia angular.',8.7,RPT_MUT,false);y+=10;
     if(pares&&pares.length){

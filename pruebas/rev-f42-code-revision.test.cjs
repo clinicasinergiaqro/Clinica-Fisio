@@ -109,8 +109,21 @@ const chk=(name,fn)=>Promise.resolve().then(fn).then(()=>{pass++;console.log('PA
   });
   await chk('[DIF] aceptar las coherentes: solo las sugeridas como aceptar; las señaladas siguen pendientes; la revisada excluye artefactos',()=>{
     if(esBase) throw new Error('base');
+    // F4.2.1 §3/§4 (contrato más estricto, documentado): las medidas sintéticas son de BAJA confianza (visPct<25).
+    // El lote NO acepta repeticiones de una medición de baja confianza: requieren confirmación individual con motivo.
+    assert.equal(by.hombro_abd_der.confiable,false,'fixture: baja confianza');
     A.romRevAceptarCoherentes();
-    const m=by.hombro_abd_der; assert.equal(ev.hombro_abd_der[1].rev.estado,'aceptada'); assert.equal(ev.hombro_abd_der[0].rev.estado,'pendiente'); assert.equal(ev.hombro_abd_der[2].rev.estado,'pendiente');
+    assert.equal(ev.hombro_abd_der[1].rev.estado,'pendiente','lote: baja confianza → sigue pendiente');
+    // aceptar sin motivo una repetición de baja confianza → se niega (sin prompt en el arnés = fail-closed)
+    A.romRevEstado('hombro_abd_der',1,'aceptada',{}); assert.equal(ev.hombro_abd_der[1].rev.estado,'pendiente','sin motivo no se acepta');
+    // confirmación individual fundamentada → aceptada y sellada como tal
+    A.romRevEstado('hombro_abd_der',1,'aceptada',{motivo:'vista de frente, brazo sube lateral en plano frontal, verificado en el video'});
+    assert.equal(ev.hombro_abd_der[1].rev.estado,'aceptada'); assert.equal(ev.hombro_abd_der[1].rev.confirmacionIndividual,true); assert.equal(ev.hombro_abd_der[1].rev.bajaConfianza,true);
+    // con confianza favorable, el lote SÍ acepta la coherente y deja pendientes las señaladas
+    by.hombro_abd_izq.confiable=true; A.romRevAceptarCoherentes();
+    assert.equal(ev.hombro_abd_izq[0].rev.estado,'aceptada','lote con confianza favorable'); assert.equal(ev.hombro_abd_izq[0].rev.procedencia,'fisio-lote');
+    assert.equal(ev.hombro_abd_izq[1].rev.estado,'pendiente','manos a la nuca sigue pendiente');
+    const m=by.hombro_abd_der; assert.equal(ev.hombro_abd_der[0].rev.estado,'pendiente'); assert.equal(ev.hombro_abd_der[2].rev.estado,'pendiente');
     assert.equal(m.revision.estado,'pendiente','aún hay pendientes → sin resultado revisado'); assert.equal(m.revisada,null);
     assert.equal(by.hombro_abd_izq.revision.estado,'pendiente'); assert.equal(by.cuello_lat_izq.revision.estado,'pendiente');
   });

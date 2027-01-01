@@ -83,7 +83,7 @@ chk('T2 cada repetición imprime SU grado de cuadro (no la media), tiempo, cuadr
   const log=[]; A.construirPDFrom(sesion(),pac,recPdf(log),loaded(sesion()),{}); const t=txt(log);
   assert.match(t,/Repetición 1 · 146°  \(corregido a mano; automático 150°\)/);
   assert.match(t,/Repetición 2 · 179°/);
-  assert.match(t,/Tiempo 7\.9 s · Cuadro 48 · pico de la repetición · fuente src1/);
+  assert.match(t,/Tiempo 0:07\.900 · Cuadro 48 · pico de la repetición · archivo v\.mp4/);   // F4.2.1: tiempo exacto m:ss.mmm + nombre del archivo fuente
   assert.match(t,/Repetición 1 · 172°/);
   // la media (155°) NUNCA se atribuye a un cuadro individual
   assert.doesNotMatch(t,/Repetición \d · 155°/);
@@ -107,7 +107,7 @@ chk('T4 leyenda de honestidad + límites tri-estado + trazabilidad (fuente, moto
   assert.doesNotMatch(t,/normalidad confirmada|mejoría clínica demostrada/i);
   const la=[]; const s=sesion(); s.medidas[0].traza.objetivo=true; A.construirPDFrom(s,pac,recPdf(la),loaded(s),{resumen:true}); const ta=txt(la);
   assert.match(ta,/A · Resumen para el paciente y el expediente/); assert.match(ta,/Evidencia principal/);
-  assert.match(ta,/Repetición 1 · 146° · 0:05 · corregido a mano/); assert.match(ta,/media de 3 reps/);
+  assert.match(ta,/Repetición 1 · 146° \(corregido a mano; automático 150°\) · 0:05\.100/);   // F4.2.1: portada declara auto→manual y tiempo exacto assert.match(ta,/media de 3 reps/);
   assert.match(ta,/Imagen anotada del pico de UNA repetición \(el valor de la tarjeta es la media de todas\)/);
 });
 chk('T5 _romImgsParaPdf declara lo no recuperable (sin URL / pendiente) sin fetch; conserva rep/frameId/tSeg/manual',async()=>{
