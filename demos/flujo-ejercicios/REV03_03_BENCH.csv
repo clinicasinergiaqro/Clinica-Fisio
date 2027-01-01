@@ -1,0 +1,19 @@
+Metrica,Escenario,Valor,Unidad,Tipo,Nota
+T1 tocar grabar → cámara disponible,iPhone/iPad/Android,,ms,FISICO-PENDIENTE,cámara nativa; no medible en sandbox
+T2 aceptar video → dosificador interactivo,1 clip(s),5,ms,NAVEGADOR,propiedad del flujo; no depende de red
+T2 aceptar video → dosificador interactivo,4 clip(s),4,ms,NAVEGADOR,propiedad del flujo; no depende de red
+T2 aceptar video → dosificador interactivo,10 clip(s),8,ms,NAVEGADOR,propiedad del flujo; no depende de red
+T3 tiempo humano de dosificar,—,,ms,FISICO-PENDIENTE,depende del terapeuta; recorrido con persona
+T4 poder grabar el siguiente,1 clip(s) · ¿subida en curso?=sí,5,ms,NAVEGADOR,no espera a que termine la subida
+T4 poder grabar el siguiente,4 clip(s) · ¿subida en curso?=sí,4,ms,NAVEGADOR,no espera a que termine la subida
+T4 poder grabar el siguiente,10 clip(s) · ¿subida en curso?=sí,8,ms,NAVEGADOR,no espera a que termine la subida
+T5 subida terminada + URL disponible,1 clip(s),658,ms,SIMULADO,ms del stub; NO velocidad real
+T5 subida terminada + URL disponible,4 clip(s),1308,ms,SIMULADO,ms del stub; NO velocidad real
+T5 subida terminada + URL disponible,10 clip(s),3226,ms,SIMULADO,ms del stub; NO velocidad real
+T6 confirmación local + servidor,1 clip(s),18,ms,SIMULADO,materializar + saveDB stub
+T6 confirmación local + servidor,4 clip(s),10,ms,SIMULADO,materializar + saveDB stub
+T6 confirmación local + servidor,10 clip(s),12,ms,SIMULADO,materializar + saveDB stub
+T7 aceptación/entrega WhatsApp,Gupshup,,ms,FISICO-PENDIENTE,envío real; no medible en sandbox
+Pared de subida 6 archivos (concurrencia 1),maxAct=1,2206,ms,SIMULADO,ms del stub; concurrencia ≤ límite
+Pared de subida 6 archivos (concurrencia 2),maxAct=2,1115,ms,SIMULADO,ms del stub; concurrencia ≤ límite
+Pared de subida 6 archivos (concurrencia 3),maxAct=3,740,ms,SIMULADO,ms del stub; concurrencia ≤ límite

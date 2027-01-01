@@ -55,13 +55,19 @@ function ok(cond, msg){ if(cond){ PASS++; console.log('  ✓ ' + msg); } else { 
   }, n);
   const dispatch = ()=> page.evaluate(()=>{ _subirVariosEjercicios({ target:{ files: window.__files, value:'' } }); });
   const waitRows = (estado, timeout=6000)=> page.waitForFunction((est)=> (window._dbRows||[]).length>0 && (window._dbRows||[]).every(r=>r.estado===est), estado, { timeout });
+  // [REV04] El botón «Guardar y grabar siguiente» (_dbGuardarTodos en modo subida) ya NO materializa
+  // (abre la siguiente captura, R04-02). La MATERIALIZACIÓN real (→ currentPatient.ejercicios + saveDB)
+  // es _dbGuardarSubida() — lo que invoca «Finalizar y enviar». Se espera a que las filas lleguen a un
+  // estado TERMINAL (ok/error/cancelado) y se materializa lo que subió (_dbGuardarSubida filtra ok+media).
+  const settleSubida = ()=> page.waitForFunction(()=> (window._dbRows||[]).length>0 && (window._dbRows||[]).every(r=>['ok','error','cancelado'].indexOf(r.estado)>=0), null, { timeout:8000 }).catch(()=>{});
+  const matSubida = async ()=>{ await settleSubida(); await page.evaluate(async()=>{ await _dbGuardarSubida(); }); };
 
   // ============================================================= 1) RECORRIDO SUBIDA 10 VIDEOS
   console.log('\n[1] Recorrido: 10 videos, dosificar MIENTRAS suben');
   await seed('pA');
   await mkFiles(10);
   await dispatch();
-  await page.waitForTimeout(80);   // el overlay abre al instante, las subidas siguen en vuelo
+  await page.waitForFunction(()=> (window._dbRows||[]).some(r=>r.estado==='subiendo'), null, { timeout:8000 }).catch(()=>{});   // el overlay abre al instante; tras el ACK de staging las subidas quedan EN VUELO
   let s1 = await page.evaluate(()=>({
     overlay: !!document.getElementById('dosis-bloque-overlay'),
     filas: document.querySelectorAll('input[id^="db-nombre-"]').length,
@@ -94,7 +100,7 @@ function ok(cond, msg){ if(cond){ PASS++; console.log('  ✓ ' + msg); } else { 
   let hoy3 = await page.evaluate((n)=> document.getElementById('db-hoy-'+n[2]).value, nids);
   ok(hoy3==='CASA-3', 'copia expresa ⇄ casa→hoy funciona');
   // guardar todos
-  await page.evaluate(()=>{ _dbGuardarTodos(); });
+  await matSubida();
   await page.waitForTimeout(150);
   let g1 = await page.evaluate(()=>{
     var ejs = currentPatient.ejercicios||[];
@@ -132,7 +138,7 @@ function ok(cond, msg){ if(cond){ PASS++; console.log('  ✓ ' + msg); } else { 
   let r2 = await page.evaluate(()=> (window._dbRows||[]).map(r=>({nid:r.nid, estado:r.estado})));
   ok(r2.filter(x=>x.estado==='error').length===1, 'una fila queda en error (⚠️ no subió)');
   // guardar: materializa las 2 ok, conserva la 1 en error
-  await page.evaluate(()=>{ _dbGuardarTodos(); });
+  await matSubida();
   await page.waitForTimeout(150);
   let g2 = await page.evaluate(()=>({ ejs:(currentPatient.ejercicios||[]).length, quedan:(window._dbRows||[]).length, overlay:!!document.getElementById('dosis-bloque-overlay') }));
   ok(g2.ejs===2, 'Guardar materializa SOLO las que subieron (2)');
@@ -141,7 +147,7 @@ function ok(cond, msg){ if(cond){ PASS++; console.log('  ✓ ' + msg); } else { 
   // reintentar: quitar el fallo y reintentar esa fila
   await page.evaluate(()=>{ window.__STUB.upload.failPaths=[]; var nid=(window._dbRows||[])[0].nid; _dbReintentarFila(nid); });
   await waitRows('ok');
-  await page.evaluate(()=>{ _dbGuardarTodos(); });
+  await matSubida();
   await page.waitForTimeout(150);
   let g2b = await page.evaluate(()=>({ ejs:(currentPatient.ejercicios||[]).length, quedan:(window._dbRows||[]).length }));
   ok(g2b.ejs===3, 'tras reintentar+guardar, los 3 quedan (sin perder la dosis tecleada)');
@@ -155,7 +161,7 @@ function ok(cond, msg){ if(cond){ PASS++; console.log('  ✓ ' + msg); } else { 
   await dispatch();
   await waitRows('ok');
   let savesBefore = await page.evaluate(()=> window.__SAVES.length);
-  await page.evaluate(()=>{ _dbGuardarTodos(); });
+  await matSubida();
   await page.waitForTimeout(150);
   let g3 = await page.evaluate(()=>({ ejs:(currentPatient.ejercicios||[]).length, ultimoOk: (window.__SAVES.length? true:false) }));
   ok(g3.ejs===2, 'con fallo de guardado, el dato NO se pierde (queda local, 2)');
@@ -171,7 +177,7 @@ function ok(cond, msg){ if(cond){ PASS++; console.log('  ✓ ' + msg); } else { 
   await waitRows('ok');
   // cambiar de paciente ANTES de guardar
   await page.evaluate(()=>{ currentPatient = { id:'pOTRO', name:'Otro', ejercicios:[] }; patientsDB.push(currentPatient); });
-  await page.evaluate(()=>{ _dbGuardarTodos(); });
+  await matSubida();
   await page.waitForTimeout(120);
   let g4 = await page.evaluate(()=>{
     var pD = patientsDB.find(p=>p.id==='pD'); var pO = patientsDB.find(p=>p.id==='pOTRO');
