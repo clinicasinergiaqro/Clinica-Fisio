@@ -2,7 +2,7 @@
 // Service Worker — Clínica Sinergia (offline shell)
 // CAMBIAR la fecha de CACHE en cada deploy para forzar actualización
 // ═══════════════════════════════════════════════════════════
-const CACHE = 'sinergia-shell-v1-2027-01-01d';
+const CACHE = 'sinergia-shell-v1-2027-01-01e';
 const SHELL = [
   './',
   './index.html',
