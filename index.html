@@ -17424,6 +17424,10 @@ function _contarEjRutina(p){
   var ejs=(p&&Array.isArray(p.ejercicios))?p.ejercicios:[];
   return ejs.filter(_ejEnRutina).length;
 }
+// [REV01 P0-02] PUBLICABLE al paciente = en rutina de casa Y con dosis real. Un ejercicio de casa SIN
+// dosis (p. ej. recién subido y aún sin dosificar, o dato legacy) NUNCA debe enviarse como rutina lista.
+// (_ejDosisPendiente está declarado más abajo en este mismo script: se resuelve por hoisting al llamarse.)
+function _ejPublicable(e){ return _ejEnRutina(e) && !_ejDosisPendiente(e); }
 // Dosis pendiente = sin dosis real: ni el campo `dosis` ni el compuesto series/reps/tiempo/frec/duración,
 // o un placeholder ("Por definir"/"Pendiente"). Se usa para marcar los ejercicios que faltan completar.
 function _ejDosisPendiente(ej){
@@ -30895,20 +30899,36 @@ function _rutinaLink(token){
   return _RUTINA_BASE+'rutina.html?ejercicios='+encodeURIComponent(token||'');
 }
 // PART 1 fix: valida que el token resuelve un doc en el backend ANTES de entregar el link.
+// [REV01 P1] Ahora además DEVUELVE la lista publicada por el servidor, para verificar el CONTENIDO
+// (revisión), no solo que el token resuelva.
 async function _validarLinkEjercicios(token){
   try{
     var r=await fetch(APPS_SCRIPT_URL+'?action=getEjerciciosPublicos&ejerciciosToken='+encodeURIComponent(token),{method:'GET'});
     var d=await r.json();
-    if(d && d.ok) return {ok:true};
+    if(d && d.ok) return {ok:true, ejercicios:Array.isArray(d.ejercicios)?d.ejercicios:[]};
     return {ok:false, code:(d && d.code)||404};
   }catch(e){ return {ok:false, code:'neterr'}; }
+}
+// [REV01 P1] Filtro de publicación TAL CUAL lo aplica el servidor getEjerciciosPublicos (estado activo /
+// no privado / paraCasa!==false). Sobre los objetos que devuelve el servidor (sin esos campos) todos pasan.
+function _ejServerPub(e){ return !!(e && (e.estado||'activo')==='activo' && e.privado!==true && e.paraCasa!==false); }
+// Firma de CONTENIDO de la rutina de casa: orden + "nombre|dosis|media.url". Igual firma desde el cliente
+// (lo que DEBE quedar publicado) y desde la respuesta del servidor (lo que realmente está) → comparables.
+function _firmaRutinaCasa(ejs){
+  return (Array.isArray(ejs)?ejs:[]).filter(_ejServerPub).map(function(e){
+    var u=(e.media&&e.media.url)||'';
+    return String(e.nombre||e.name||'').trim()+'|'+String(e.dosis||'').trim()+'|'+u;
+  }).join('\n');
 }
 async function enviarEjerciciosWhatsApp(){
   var p=currentPatient; if(!p) return;
   var ejs=Array.isArray(p.ejercicios)?p.ejercicios:[];
   // PART 3: sin ejercicios PARA CASA → no mandar link vacío (los "solo consulta" no cuentan)
-  var ejsCasa=ejs.filter(function(e){ return e && (e.estado||'activo')==='activo' && e.paraCasa!==false && e.privado!==true; });
-  if(!ejsCasa.length){ showToast('No hay ejercicios marcados como "Tarea para casa". Marca al menos uno antes de enviar.','warning'); return; }
+  var ejsCasa=ejs.filter(function(e){ return e && _ejPublicable(e); });   // [REV01 P0-02] excluye casa-sin-dosis
+  if(!ejsCasa.length){
+    var _pend=ejs.filter(function(e){ return e && !_ejEliminado(e) && e.paraCasa!==false && e.privado!==true && _ejDosisPendiente(e); }).length;
+    showToast(_pend? ('Hay '+_pend+' ejercicio(s) de casa SIN dosis — complétalos antes de enviar.') : 'No hay ejercicios marcados como "Tarea para casa". Marca al menos uno antes de enviar.','warning'); return;
+  }
   if(!p.ejerciciosToken){ p.ejerciciosToken=generateToken(); p.ejerciciosLinkActivo=true; }
   if(p.ejerciciosLinkActivo===false){ showToast('El link está desactivado. Actívalo primero (🔓).','warning'); return; }
   showToast('⏳ Preparando link…','');
@@ -30922,6 +30942,17 @@ async function enviarEjerciciosWhatsApp(){
     if(!v.ok && v.code===404){ showToast('⚠️ El link aún no sincroniza con la nube. Espera unos segundos y reintenta (revisa conexión).','warning'); return; }
   }
   // (v.code==='neterr' → no bloqueamos por fallo de red del validador; el link ya se guardó)
+  // [REV01 P1] verificación de CONTENIDO: la nube debe tener la REVISIÓN actual, no solo resolver el token.
+  if(v.ok){
+    var _esper=_firmaRutinaCasa(p.ejercicios||[]);
+    if(_firmaRutinaCasa(v.ejercicios||[])!==_esper){
+      try{ await saveDB('pts',[p],{camposHist:['ejercicios','ejerciciosToken','ejerciciosLinkActivo']}); }catch(e){}
+      var vv=await _validarLinkEjercicios(p.ejerciciosToken);
+      if(vv.ok && _firmaRutinaCasa(vv.ejercicios||[])!==_esper){
+        showToast('⚠️ La rutina en la nube aún no coincide con la versión actual. Espera unos segundos y reintenta.','warning'); return;
+      }
+    }
+  }
   var link=_rutinaLink(p.ejerciciosToken);   // [LINK LIGERO] rutina.html (abre en datos móviles)
   var nombre=(p.name||'').split(' ').slice(0,2).join(' ');
   var msg='Hola '+nombre+', te compartimos el programa de ejercicios diseñado para ti por tu equipo de Clínica Sinergia. '
@@ -31017,8 +31048,11 @@ function _waPac(){ var st=_waEnvioSt; return (st && typeof currentPatient!=='und
 async function _abrirSelectorEnvioEjercicios(){
   var p=currentPatient; if(!p) return;
   var ejs=Array.isArray(p.ejercicios)?p.ejercicios:[];
-  var ejsCasa=ejs.filter(function(e){ return e && !_ejEliminado(e) && (e.estado||'activo')==='activo' && e.paraCasa!==false && e.privado!==true; });
-  if(!ejsCasa.length){ showToast('No hay ejercicios marcados como "Tarea para casa". Marca al menos uno antes de enviar.','warning'); return; }
+  var ejsCasa=ejs.filter(function(e){ return e && _ejPublicable(e); });   // [REV01 P0-02] excluye casa-sin-dosis
+  if(!ejsCasa.length){
+    var _pend=ejs.filter(function(e){ return e && !_ejEliminado(e) && e.paraCasa!==false && e.privado!==true && _ejDosisPendiente(e); }).length;
+    showToast(_pend? ('Hay '+_pend+' ejercicio(s) de casa SIN dosis — complétalos antes de enviar.') : 'No hay ejercicios marcados como "Tarea para casa". Marca al menos uno antes de enviar.','warning'); return;
+  }
   if(!p.ejerciciosToken){ p.ejerciciosToken=generateToken(); p.ejerciciosLinkActivo=true; }
   if(p.ejerciciosLinkActivo===false){ showToast('El link está desactivado. Actívalo primero (🔓).','warning'); return; }
   var link=_rutinaLink(p.ejerciciosToken);
@@ -31035,14 +31069,19 @@ async function _abrirSelectorEnvioEjercicios(){
   _waEnvioSt={ pid:p.id, msg:msg, sel:_waDefaultId(p) };
   _waAbrirModal();
   var _tok=p.ejerciciosToken;
+  var _firmaEsper=_firmaRutinaCasa(p.ejercicios||[]);   // [REV01 P1] revisión que DEBE quedar publicada en la nube
   window._waPrep=(async function(){
     try{
       var v=await _validarLinkEjercicios(_tok);
-      if(v.ok) return {ok:true};
-      if(v.code===403) return {ok:false, code:403};
+      if(!v.ok && v.code===403) return {ok:false, code:403};
+      // [REV01 P1] verifica CONTENIDO, no solo que el token resuelva: si la nube ya tiene la revisión actual → ok.
+      if(v.ok && _firmaRutinaCasa(v.ejercicios)===_firmaEsper) return {ok:true};
+      // no coincide (o 404): re-sincroniza y reverifica UNA vez.
       try{ await saveDB('pts',[p],{camposHist:['ejercicios','ejerciciosToken','ejerciciosLinkActivo']}); }catch(e){}
       v=await _validarLinkEjercicios(_tok);
-      return v.ok?{ok:true}:{ok:false, code:v.code};
+      if(!v.ok) return {ok:false, code:v.code};
+      if(_firmaRutinaCasa(v.ejercicios)===_firmaEsper) return {ok:true};
+      return {ok:false, code:'stale'};   // la nube resuelve pero NO tiene la revisión actual → no enviar como actualizado
     }catch(e){ return {ok:false, code:'neterr'}; }
   })();
 }
@@ -31163,7 +31202,10 @@ async function _waEnviarSel(){
     var prep = window._waPrep ? await window._waPrep : {ok:true};   // asegurar que el link resuelve (normalmente ya listo al terminar de elegir número)
     if(prep && prep.ok===false){
       _intentarCopiar(_msg);
-      showToast(prep.code===403 ? 'El link está desactivado. Actívalo primero.' : '⚠️ El link aún no sincroniza con la nube. Te copié el mensaje; reintenta en unos segundos.','warning');
+      var _m=(prep.code===403) ? 'El link está desactivado. Actívalo primero.'
+        : (prep.code==='stale') ? '⚠️ La rutina en la nube aún no coincide con la versión actual. Te copié el mensaje; reintenta en unos segundos.'
+        : '⚠️ El link aún no sincroniza con la nube. Te copié el mensaje; reintenta en unos segundos.';
+      showToast(_m,'warning');
       return;
     }
     var idToken=(typeof getFirebaseIdToken==='function') ? await getFirebaseIdToken() : null;
@@ -31260,8 +31302,13 @@ function renderEjercicios(){
       const srcEj = ej.media ? (ej.media.url || ej.media.data || '') : '';
       const _pc = ej.paraCasa!==false; const _est = (ej.estado||'activo'); const _priv = ej.privado===true;
       const _chip = (txt,fg,bg) => `<span style="font-size:11px;font-weight:700;border-radius:10px;padding:2px 9px;background:${bg};color:${fg}">${txt}</span>`;
+      // [REV01 P0-02] casa SIN dosis (borrador o legacy) → chip claro "⚠️ Falta dosis — no se envía"
+      // (no publicable hasta completarla). Evita que un borrador aparezca como "🕒 Anterior".
+      const _faltaDosis = _pc && !_priv && (ej.pendienteDosis===true || _est==='borrador' || _ejDosisPendiente(ej));
       const _statusChip = _priv ? _chip('🔒 Privado (solo clínica)','#B91C1C','#FEE2E2')
-        : (!_pc ? _chip('📚 En tu biblioteca','#5A6478','#EEF1F5') : (_est==='activo' ? _chip('🎯 En rutina','#2E7D52','#E8F5E9') : _chip('🕒 Anterior','#1B3A6B','#EEF4FB')));
+        : (!_pc ? _chip('📚 En tu biblioteca','#5A6478','#EEF1F5')
+        : (_faltaDosis ? _chip('⚠️ Falta dosis — no se envía','#B45309','#FEF3C7')
+        : (_est==='activo' ? _chip('🎯 En rutina','#2E7D52','#E8F5E9') : _chip('🕒 Anterior','#1B3A6B','#EEF4FB'))));
       return `<div class="ejercicio-card">
         <div class="ejercicio-header">
           <div style="min-width:0;flex:1">
@@ -31567,6 +31614,7 @@ function verMediaEjercicio(idx){
 // ── NUEVO / EDITAR EJERCICIO ───────────────────────────────────────────────
 function showNuevoEjercicio(editIdx=null){
   limpiarDirty();
+  window._ejEditorSeq=(window._ejEditorSeq||0)+1;   // [REV01 P0-01] identidad del editor: una subida en vuelo que resuelva tras abrir OTRO editor NO debe adjuntarse aquí
   currentEjercicio = editIdx !== null ? {...currentPatient.ejercicios[editIdx], _editIdx: editIdx} : null;
   document.getElementById('nuevo-ej-title').textContent = editIdx !== null ? 'Editar ejercicio' : 'Nuevo ejercicio';
   screenStack.push('screen-nuevo-ejercicio');
@@ -31862,12 +31910,18 @@ async function handleEjMedia(ev, tipo){
 
   const preview = document.getElementById('ej-media-preview');
   const btnGuardar = document.getElementById('btn-guardar-ej');
+  const btnGuardarOtro = document.getElementById('btn-guardar-ej-otro');   // [REV01 P0-01]
 
-  // Deshabilitar guardar durante subida
+  // [REV01 P0-01] Deshabilitar AMBOS botones de guardar durante la subida + bandera programática:
+  // no se puede guardar (ni "agregar otro") un ejercicio mientras su media sigue subiendo → evita
+  // ejercicios sin media. Antes solo se deshabilitaba btn-guardar-ej; btn-guardar-ej-otro quedaba activo.
+  window._ejMediaSubiendo = true;
   if(btnGuardar) btnGuardar.disabled = true;
+  if(btnGuardarOtro) btnGuardarOtro.disabled = true;
   if(preview) preview.innerHTML = '<div style="padding:12px;color:var(--gray-400)">⏳ Subiendo archivo a la nube...</div>';
 
   const _pidEj = currentPatient && currentPatient.id;   // identidad al iniciar (la subida es async)
+  const _seqEj = window._ejEditorSeq||0;                // [REV01 P0-01] editor vigente al iniciar la subida
   let _mediaEj = null;
   try{
     if(file.type.startsWith('video/')||file.type.startsWith('image/')){
@@ -31908,6 +31962,13 @@ async function handleEjMedia(ev, tipo){
       showToast('Cambiaste de paciente — la media no se adjuntó','warning');
       return;
     }
+    // [REV01 P0-01] FUGA ENTRE EJERCICIOS del MISMO paciente: si se abrió OTRO editor (Guardar y agregar
+    // otro / editar otro) mientras subía, esta media es del ejercicio ANTERIOR → NO adjuntarla al editor
+    // nuevo. El binario queda en Storage pero jamás se cruza al ejercicio siguiente ni a su link público.
+    if((window._ejEditorSeq||0)!==_seqEj){
+      showToast('La media llegó tarde (ya abriste otro ejercicio) — no se adjuntó','warning');
+      return;
+    }
     tempEjMedia = _mediaEj;
     showToast('✅ Archivo subido correctamente','success');
     if(preview) preview.innerHTML = renderEjMediaPreview(tempEjMedia);
@@ -31920,7 +31981,9 @@ async function handleEjMedia(ev, tipo){
     tempEjMedia = null;
     if(preview) preview.innerHTML = '';
   } finally {
+    window._ejMediaSubiendo = false;
     if(btnGuardar) btnGuardar.disabled = false;
+    if(btnGuardarOtro) btnGuardarOtro.disabled = false;
     ev.target.value = '';
   }
 }
@@ -32358,6 +32421,12 @@ function _dbGuardarTodos(){
     e.dosisHoy=f.dHoy;
     if(f.indic) e.indicaciones=f.indic;
     e.paraCasa=(f.destino!=='clinica');
+    // [REV01 P0-02] casa sin dosis → borrador no publicable; con dosis → promover si era borrador.
+    var _casaSinDosis=(e.paraCasa && !String(f.dCasa||'').trim());
+    if(_casaSinDosis){ e.estado='borrador'; e.pendienteDosis=true; }
+    else if(e.estado==='borrador'){ e.estado='activo'; e.pendienteDosis=false; }
+    else if(e.pendienteDosis){ e.pendienteDosis=false; }
+    e.updatedAt=Date.now();
     n++;
   });
   var idxP=patientsDB.findIndex(function(x){return x.id===currentPatient.id;}); if(idxP>=0) patientsDB[idxP]=currentPatient;
@@ -32393,12 +32462,20 @@ function _dbGuardarSubida(){
   var materializados=[];
   listos.forEach(function(r){
     var nombre=r.nombre||('Ejercicio '+todayFmt());
+    var _paraCasa=(r.destino!=='clinica');
+    var _dCasa=String(r.dCasa||'').trim();
+    // [REV01 P0-02] casa SIN dosis → NO publicable: se guarda como BORRADOR (estado!=='activo' → ni el
+    // servidor getEjerciciosPublicos ni _ejEnRutina lo envían) + pendienteDosis:true para marcarlo en la
+    // lista ("⚠️ falta dosis"). NO se pierde: se conserva y se completa luego. "Solo clínica" sin dosis
+    // es normal (nunca se envía igual) → estado activo.
+    var _borrador=(_paraCasa && !_dCasa);
     currentPatient.ejercicios.push({
       id:r.nid, nombre:nombre, name:nombre,
       objetivo:'Ejercicio terapéutico indicado en plan de rehabilitación',
-      dosis:r.dCasa||'', dosisHoy:r.dHoy||'', series:'', repeticiones:'', tiempo:'', frecuencia:'', duracion:'',
+      dosis:_dCasa, dosisHoy:r.dHoy||'', series:'', repeticiones:'', tiempo:'', frecuencia:'', duracion:'',
       indicaciones:r.indic||'', precauciones:'', observaciones:'',
-      fecha:todayFmt(), terapeuta:r.ter||'', estado:'activo', paraCasa:(r.destino!=='clinica'), media:r.media
+      fecha:todayFmt(), terapeuta:r.ter||'', estado:(_borrador?'borrador':'activo'),
+      pendienteDosis:_borrador, paraCasa:_paraCasa, media:r.media, updatedAt:Date.now()
     });
     materializados.push(r.nid);
   });
@@ -32571,6 +32648,7 @@ function guardarEjercicio(continuar=false){
   const indicaciones = v('ej-indicaciones');
   if(!dosis){ showToast('Falta la dosificación','error'); return; }
   if(!indicaciones){ showToast('Faltan las indicaciones','error'); return; }
+  if(window._ejMediaSubiendo){ showToast('Espera: el video se está subiendo…','warning'); return; }   // [REV01 P0-01] no guardar con media en vuelo
 
   if(!currentPatient.ejercicios) currentPatient.ejercicios = [];
 
@@ -32614,12 +32692,20 @@ function guardarEjercicio(continuar=false){
 
   const esEdicion = (currentEjercicio && currentEjercicio._editIdx !== undefined);
   if(esEdicion){
-    // Conservar id original del ejercicio
-    if(currentPatient.ejercicios[currentEjercicio._editIdx]?.id){
-      ejData.id = currentPatient.ejercicios[currentEjercicio._editIdx].id;
-    }
-    currentPatient.ejercicios[currentEjercicio._editIdx] = ejData;
+    // [REV01 P0-03] NO reemplazar el objeto: FUSIONAR los campos editados SOBRE el original para CONSERVAR
+    // privado, paraCasa, estado, dosisHoy, origen, eliminado, pendienteDosis, updatedAt y cualquier metadato
+    // desconocido. Antes se perdían → un ejercicio privado / solo-clínica / pausado pasaba a ser elegible
+    // para el paciente (fuga de privacidad/destino) y un tombstone resucitaba. Solo se actualiza lo editado.
+    const _orig = currentPatient.ejercicios[currentEjercicio._editIdx] || {};
+    if(_orig.id) ejData.id = _orig.id;   // conservar id original
+    const _merged = Object.assign({}, _orig, ejData);
+    // Era un borrador "falta dosis" y aquí la dosis es obligatoria → promover a activo (publicable).
+    if(_merged.estado==='borrador') _merged.estado='activo';
+    if(_merged.pendienteDosis) _merged.pendienteDosis=false;
+    _merged.updatedAt = Date.now();   // el merge del backend toma la versión más nueva (anti-clobber)
+    currentPatient.ejercicios[currentEjercicio._editIdx] = _merged;
   } else {
+    ejData.updatedAt = Date.now();
     currentPatient.ejercicios.push(ejData);
   }
 

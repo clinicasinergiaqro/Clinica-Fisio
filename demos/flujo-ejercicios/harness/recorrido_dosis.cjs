@@ -198,13 +198,18 @@ function ok(cond, msg){ if(cond){ PASS++; console.log('  ✓ ' + msg); } else { 
       F: F?{nombre:F.nombre, dosis:F.dosis, dosisHoy:F.dosisHoy, indic:F.indicaciones, paraCasa:F.paraCasa}:null,
       rutinaN:rutina.length,
       rutinaTieneF:rutina.some(x=>x.id===errnid),
+      pendientes:e.filter(x=> x.pendienteDosis===true || x.estado==='borrador').length,
       fugaHoy:rutina.some(x=> String(x.dosis||'').indexOf('en consulta')>=0)
     };
   }, errnidBefore);
   ok(fin.total===10, 'tras reintento + guardar: los 10 ejercicios están (nada se perdió): '+fin.total);
   ok(fin.F && fin.F.nombre==='Puente de glúteo' && fin.F.dosis==='3×10 · diario' && fin.F.dosisHoy==='3×10 · en consulta' && fin.F.indic==='Sin dolor, rango cómodo', 'el video que falló conserva TODO lo tecleado: '+JSON.stringify(fin.F));
   ok(fin.F && fin.F.paraCasa===false, 'y su destino clínica (paraCasa:false)');
-  ok(fin.rutinaN===9 && !fin.rutinaTieneF, 'la rutina del paciente son 9 (excluye el de Solo clínica)');
+  // [REV01 P0-02] Antes este recorrido dejaba los 8 casa SIN dosis como publicables (rutinaN===9) → ESE
+  // era el defecto P0-02. Ahora casa-sin-dosis → borrador NO publicable: en la rutina queda solo el casa
+  // CON dosis (Row A). Aserción CORREGIDA (no relajada) + reforzada con el conteo de pendientes.
+  ok(fin.rutinaN===1 && !fin.rutinaTieneF, 'la rutina del paciente = solo casa CON dosis (1); excluye Solo clínica: '+fin.rutinaN);
+  ok(fin.pendientes===8, 'los 8 casa SIN dosis quedan pendientes (borrador, NO publicables): '+fin.pendientes);
   ok(!fin.fugaHoy, 'la dosis de HOY nunca se envía al paciente (solo e.dosis = casa)');
 
   // ===================================================== 7) PLANTILLA HSR REAL: cambiar frecuencia reemplaza 3×/sem

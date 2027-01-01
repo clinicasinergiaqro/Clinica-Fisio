@@ -1,0 +1,14 @@
+entorno,red,clip,tamano_MB,duracion_s,n_videos,concurrencia,base_candidato,metrica,valor_ms,estado
+Chromium headless (sandbox) · stub de subida,SIMULADA (stub stepMs=25,chunks=6),sintético 0.25MB/mp4,0.25,n/a,1,todas en paralelo (sin cola),candidato,T2_interactivo_tras_seleccionar,76,SIMULADO
+Chromium headless (sandbox) · stub de subida,SIMULADA (stub stepMs=25,chunks=6),sintético 0.25MB/mp4,0.25,n/a,1,todas en paralelo (sin cola),candidato,T4_guardar_a_siguiente,16,SIMULADO
+Chromium headless (sandbox) · stub de subida,SIMULADA (stub stepMs=25,chunks=6),sintético 0.25MB/mp4,0.25,n/a,1,todas en paralelo (sin cola),candidato,t_todas_subidas_OK_(stub,no_fisico),197,SIMULADO
+Chromium headless (sandbox) · stub de subida,SIMULADA (stub stepMs=25,chunks=6),sintético 0.25MB/mp4,0.25,n/a,4,todas en paralelo (sin cola),candidato,T2_interactivo_tras_seleccionar,18,SIMULADO
+Chromium headless (sandbox) · stub de subida,SIMULADA (stub stepMs=25,chunks=6),sintético 0.25MB/mp4,0.25,n/a,4,todas en paralelo (sin cola),candidato,T4_guardar_a_siguiente,3,SIMULADO
+Chromium headless (sandbox) · stub de subida,SIMULADA (stub stepMs=25,chunks=6),sintético 0.25MB/mp4,0.25,n/a,4,todas en paralelo (sin cola),candidato,t_todas_subidas_OK_(stub,no_fisico),173,SIMULADO
+Chromium headless (sandbox) · stub de subida,SIMULADA (stub stepMs=25,chunks=6),sintético 0.25MB/mp4,0.25,n/a,10,todas en paralelo (sin cola),candidato,T2_interactivo_tras_seleccionar,36,SIMULADO
+Chromium headless (sandbox) · stub de subida,SIMULADA (stub stepMs=25,chunks=6),sintético 0.25MB/mp4,0.25,n/a,10,todas en paralelo (sin cola),candidato,T4_guardar_a_siguiente,6,SIMULADO
+Chromium headless (sandbox) · stub de subida,SIMULADA (stub stepMs=25,chunks=6),sintético 0.25MB/mp4,0.25,n/a,10,todas en paralelo (sin cola),candidato,t_todas_subidas_OK_(stub,no_fisico),169,SIMULADO
+dispositivo/servicio físico,real,clip real,n/d,n/d,n/d,n/d,—,T1_abrir_camara_o_selector,,PENDIENTE (requiere hardware/servicio real)
+dispositivo/servicio físico,real,clip real,n/d,n/d,n/d,n/d,—,T5_inicio_subida_a_URL_Storage,,PENDIENTE (requiere hardware/servicio real)
+dispositivo/servicio físico,real,clip real,n/d,n/d,n/d,n/d,—,T6_ACK_persistencia_clinica,,PENDIENTE (requiere hardware/servicio real)
+dispositivo/servicio físico,real,clip real,n/d,n/d,n/d,n/d,—,T7_envio_proveedor_WhatsApp,,PENDIENTE (requiere hardware/servicio real)
