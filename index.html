@@ -1849,7 +1849,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2027-01-01c';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2027-01-01d';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -5795,11 +5795,17 @@ async function loadFromCloud(){
       }
       const MARGEN = 3000; // ms — margen contra relojes desfasados entre iPads
       const idsDeNube = new Set();
+      // RENDIMIENTO (arranque): índice id→local precomputado. Antes era local.find DENTRO del map
+      // = O(N²) (~259k comparaciones con 509 pacientes) congelando el hilo ~1-3s al llegar getPacientes.
+      // Primer match (igual que find). Snapshot de la cola una sola vez (no cambia en el map síncrono).
+      const _localPorId = new Map();
+      (Array.isArray(local)?local:[]).forEach(function(x){ if(x && x.id!=null){ var _k=String(x.id); if(!_localPorId.has(_k)) _localPorId.set(_k, x); } });
+      const _colaSyncSnap = (typeof getColaSync==='function') ? getColaSync() : [];
 
       const saneados=d.map(pNube=>{
         const pSano = sanearYRecalcularEdad(pNube);
         idsDeNube.add(pSano.id);
-        const pLocal = local.find(x=>x.id===pSano.id);
+        const pLocal = _localPorId.get(String(pSano.id));
         if(pLocal){
           // ── PIEZA 4: comparar versiones por updatedAt numérico ──
           // Si lo LOCAL es más reciente que Sheets por más del margen,
@@ -5828,7 +5834,7 @@ async function loadFromCloud(){
           // y —SOLO si el paciente tiene cambios pendientes en cola (no sincronizados)— también las
           // url-only. Así no se resucita una foto borrada en otro equipo (ese caso NO deja al paciente
           // en COLA_SYNC en este iPad). Mismo espíritu que el CLOBBER-FIX de SOAP.
-          var _pendMedia = (typeof getColaSync==='function') && getColaSync().indexOf(pSano.id)>=0;
+          var _pendMedia = _colaSyncSnap.indexOf(pSano.id)>=0;
           var _unirMediaLocal=function(local, nube){
             local=Array.isArray(local)?local:[]; nube=Array.isArray(nube)?nube:[];
             if(!local.length) return nube;
@@ -8534,8 +8540,12 @@ function showAgenda(){
   showScreen('screen-agenda');renderAgenda();
 }
 function renderAgenda(){
-  // Sanear toda la base antes de renderizar — evita crashes por datos corruptos
-  patientsDB = (Array.isArray(patientsDB)?patientsDB:[]).map(p=>{
+  // Sanear toda la base antes de renderizar — evita crashes por datos corruptos.
+  // RENDIMIENTO: in-place (forEach) en vez de .map — antes recreaba un array de ~509 objetos en CADA
+  // render de agenda (se llama 2-3 veces al arrancar). Muta las mismas referencias, mismo efecto.
+  if(!Array.isArray(patientsDB)) patientsDB=[];
+  patientsDB.forEach(p=>{
+    if(!p) return;
     if(!Array.isArray(p.soap)) p.soap=[];
     if(!Array.isArray(p.ejercicios)) p.ejercicios=[];
     if(!Array.isArray(p.fotos)) p.fotos=[];
@@ -8543,7 +8553,6 @@ function renderAgenda(){
     if(!Array.isArray(p.historialCambios)) p.historialCambios=[];
     if(typeof p.alergias!=='string') p.alergias='Ninguna';
     if(typeof p.dx!=='string') p.dx=(p.dx?.dxClinico||p.dx?.dxMedico||'Sin diagnóstico');
-    return p;
   });
   // ALL terapeutas see ALL patients of the day — no filter by terapeuta
   let pts = patientsDB.filter(p=>p.date===todayISO && !_activoEliminado(p.id));   // [BORRADO-ACTIVOS] D1-1: agenda del día
@@ -14483,13 +14492,13 @@ function actualizarFechasClinicas(paciente){
   }
 }
 
-function _renderSoapCard(s,p,readOnly){
+function _renderSoapCard(s,p,readOnly,_nsMap){
   var inc=!s.completa;
   // [NUM-SESIÓN] Número = posición por fecha en vivas (fuente única _numeroSesionMap), NUNCA s.num.
   // M = total de vivas (con episodios: dentro del episodio activo). El objetivo del plan
   // (planTto.sesiones) va como etiqueta APARTE, jamás conflado con la numeración (adiós "Sesión 7 de 5").
   var _tEp=Array.isArray(p&&p.motivosAnteriores)&&p.motivosAnteriores.length>0;
-  var _ns=_numeroSesionMap(obtenerSesionesVisibles(p)||[], _tEp)[String(s.id)];
+  var _ns=(_nsMap||_numeroSesionMap(obtenerSesionesVisibles(p)||[], _tEp))[String(s.id)];
   var _objPlan=parseInt(p.planTto&&p.planTto.sesiones);
   var _objTxt=(_objPlan&&_objPlan>0)?` <span style="font-size:11px;color:var(--gray-400);font-weight:400">· objetivo ${_objPlan}</span>`:'';
   var _sesTxt, expedienteLine='';
@@ -15073,6 +15082,9 @@ function renderExpediente(tab='historia'){
     // MODALIDAD: el swap filtra el historial. Nota SIN etiqueta (legacy) se muestra en AMBAS lentes para no esconder nada.
     const _dmS=(typeof _esDerma==='function')&&_esDerma(p);
     const soaps = _soapAll.filter(function(s){ var md=s&&s.modalidad; if(!md) return true; return _dmS?(md==='derma'):(md!=='derma'); });
+    // RENDIMIENTO: el mapa de numeración de sesiones es IGUAL para todas las tarjetas de este paciente.
+    // Calcularlo UNA vez aquí (antes era O(N²): cada _renderSoapCard reconstruía obtenerSesionesVisibles + _numeroSesionMap).
+    const _nsMapSoap=_numeroSesionMap(obtenerSesionesVisibles(p)||[], Array.isArray(p&&p.motivosAnteriores)&&p.motivosAnteriores.length>0);
     const _ocultasOtra = _soapAll.length - soaps.length;
     if(_ocultasOtra>0){
       html+=`<div style="margin:0 0 10px;padding:7px 12px;background:${_dmS?'#F3E8EF':'#EAF0F8'};border:1px solid ${_dmS?'#D9BBCB':'#C3D6EC'};border-radius:10px;font-size:11.5px;color:${_dmS?'#7A2F5D':'#1B3A6B'};font-weight:600">🔁 ${_ocultasOtra} nota(s) de ${_dmS?'🦴 Trauma/Orto':'🧴 Dermato'} ocultas en esta vista — toca el swap de modalidad de arriba para verlas.</div>`;
@@ -15104,7 +15116,7 @@ function renderExpediente(tab='historia'){
       if(!soapsCurrent.length){
         html+=`<div class="mtv-empty">Aún no hay sesiones en este motivo. Toca 📝 para la primera.</div>`;
       } else {
-        soapsCurrent.forEach(s=>{ html+=_renderSoapCard(s,p,false); });
+        soapsCurrent.forEach(s=>{ html+=_renderSoapCard(s,p,false,_nsMapSoap); });
       }
       html+=`</div></div>`;
       if(p.motivosAnteriores.length>0) html+=`<div class="mtv-seclabel">Motivos anteriores</div>`;
@@ -15126,7 +15138,7 @@ function renderExpediente(tab='historia'){
         if(!soapsEp.length){
           html+=`<div class="mtv-empty">Sin sesiones registradas para este motivo</div>`;
         } else {
-          soapsEp.forEach(s=>{ html+=_renderSoapCard(s,p,false); });
+          soapsEp.forEach(s=>{ html+=_renderSoapCard(s,p,false,_nsMapSoap); });
         }
         html+=`</div></div>`;
       }
@@ -15140,13 +15152,13 @@ function renderExpediente(tab='historia'){
             <span class="mtv-pv-right"><span class="mtv-count">${_mtvSesTxt(soapsLegacy.length)}</span> <span id="ep-legacy-arrow" class="mtv-chev">⌄</span></span>
           </div>
           <div class="mtv-prev-body" id="ep-legacy-body" style="display:none">`;
-        soapsLegacy.forEach(s=>{ html+=_renderSoapCard(s,p,false); });
+        soapsLegacy.forEach(s=>{ html+=_renderSoapCard(s,p,false,_nsMapSoap); });
         html+=`</div></div>`;
       }
     } else {
       // [SOAP EDITORIAL — Propuesta A] Motivo ÚNICO: encabezado navy SOLO si hay título real de motivo
       // (motivoConsulta/padecimiento; nunca dx ni fecha). Si no hay dato real → lista plana (igual que antes).
-      var _cardsU=''; soaps.forEach(s=>{ _cardsU+=_renderSoapCard(s,p,false); });
+      var _cardsU=''; soaps.forEach(s=>{ _cardsU+=_renderSoapCard(s,p,false,_nsMapSoap); });
       var _hdrU=(typeof _soapHeaderMotivoUnico==='function')?_soapHeaderMotivoUnico(p, soaps.length, _cardsU, 'activo'):null;
       html+= (_hdrU!=null) ? _hdrU : _cardsU;
     }
@@ -22028,25 +22040,23 @@ async function _guardarEdicionPaciente(pid){
   // Fecha de nacimiento manda sobre edad: si es válida, recalcular p.age (consistente con sanearYRecalcularEdad).
   if(fnacV){ var _edadFn = calcularEdadDesdeFechaNacimiento(fnacV); if(_edadFn!=null) p.age = _edadFn; }
   p.updatedAt = Date.now();
-  try{
-    var res = await _persistirDatosPaciente(p);
-    var ok = !!(res && res.ok);
-    // Invalidar el índice cacheado (24 h) para que lista/dashboard/buscador dejen de mostrar el nombre viejo.
-    if(ok && typeof window._FST_invalidarIndicePacientes==='function') window._FST_invalidarIndicePacientes();
-    var ov = document.getElementById('_edit-pac-ov'); if(ov) ov.remove();
-    var tn = document.getElementById('exp-topbar-name'); if(tn) tn.textContent = p.name.split(' ').slice(0,2).join(' ');
-    var tm = document.getElementById('exp-topbar-meta'); if(tm) tm.textContent = (p.age!=null?p.age+' años · ':'')+(p.terapeuta||'');
-    var av = document.getElementById('exp-avatar'); if(av) av.textContent = initials(p.name);
-    if(typeof renderExpediente==='function') renderExpediente(currentTab||'historia');
-    var _esHistPac = String(p.id||'').startsWith('mig_pac_');
-    if(ok){ showToast('✅ Datos actualizados','success'); }
-    else if(res && res.pendiente){ showToast('📴 Datos guardados — se sincronizarán al reconectar','warning'); }
-    else if(_esHistPac){ showToast('⚠️ La nube no confirmó — se reintentará solo','warning'); } // ya encolado (no se pierde)
-    else { showToast('⚠️ Guardado local, Sheets no confirmó','warning'); }
-  }catch(err){
-    console.error('editarPaciente:', err);
-    showToast('No se pudo guardar: '+((err&&err.message)||'error inesperado'), 'error');
-  }
+  // OPTIMISTA: los cambios ya están en p (memoria); cerrar el formulario y refrescar YA, y persistir en
+  // 2º plano. Antes: await bloqueante del POST (~1-3s) con el formulario abierto. El dato no se pierde:
+  // _persistirDatosPaciente → saveDB encola si la nube no confirma.
+  if(typeof window._FST_invalidarIndicePacientes==='function') window._FST_invalidarIndicePacientes();
+  var ov = document.getElementById('_edit-pac-ov'); if(ov) ov.remove();
+  var tn = document.getElementById('exp-topbar-name'); if(tn) tn.textContent = p.name.split(' ').slice(0,2).join(' ');
+  var tm = document.getElementById('exp-topbar-meta'); if(tm) tm.textContent = (p.age!=null?p.age+' años · ':'')+(p.terapeuta||'');
+  var av = document.getElementById('exp-avatar'); if(av) av.textContent = initials(p.name);
+  if(typeof renderExpediente==='function') renderExpediente(currentTab||'historia');
+  showToast('💾 Datos actualizados','success');
+  var _esHistPac = String(p.id||'').startsWith('mig_pac_');
+  Promise.resolve().then(function(){ return _persistirDatosPaciente(p); }).then(function(res){
+    if(res && res.ok) return;                                   // ya confirmado (toast optimista basta)
+    if(res && res.pendiente){ showToast('📴 Los datos se sincronizarán al reconectar','warning'); }
+    else if(_esHistPac){ showToast('⚠️ La nube no confirmó — se reintentará solo','warning'); }
+    else { showToast('⚠️ Se guardó en este equipo — la nube no confirmó, se reintentará','warning'); }
+  }).catch(function(err){ console.error('editarPaciente:', err); showToast('⚠️ Se guardó en este equipo — se reintentará','warning'); });
 }
 
 // [ESTUDIOS-THUMB] Clasifica un estudio para su recuadro de preview. Señal por EXTENSIÓN del
@@ -32353,10 +32363,12 @@ function _dbGuardarTodos(){
   var idxP=patientsDB.findIndex(function(x){return x.id===currentPatient.id;}); if(idxP>=0) patientsDB[idxP]=currentPatient;
   try{ if(typeof window._FST_invalidarVistaPacientes==='function') window._FST_invalidarVistaPacientes(); }catch(_){}
   var _idsG=ids.slice();
+  // OPTIMISTA: cerrar YA (dato en memoria + patientsDB; saveDB sincroniza/encola en 2º plano).
+  showToast('💾 '+n+' ejercicio'+(n!==1?'s':'')+' dosificado'+(n!==1?'s':''),'success');
+  _dbCerrar(true); _dbLiberarBlobs(_idsG); try{ renderEjercicios(); }catch(_){}
   saveDB('pts',[currentPatient],{camposHist:['ejercicios']}).then(function(res){
-    showToast((res&&res.ok?'✅ ':'⚠️ ')+n+' ejercicio'+(n!==1?'s':'')+(res&&res.ok?' dosificados':' guardados local'), res&&res.ok?'success':'warning');
-    _dbCerrar(true); _dbLiberarBlobs(_idsG); try{ renderEjercicios(); }catch(_){}
-  }).catch(function(){ showToast('⚠️ Guardado local — se subirá al reconectar','warning'); _dbCerrar(true); _dbLiberarBlobs(_idsG); try{ renderEjercicios(); }catch(_){} });
+    if(!(res&&res.ok)) showToast('⚠️ Se guardó en este equipo — se subirá al reconectar','warning');
+  }).catch(function(){ showToast('⚠️ Se guardó en este equipo — se subirá al reconectar','warning'); });
 }
 
 // Guarda las filas de SUBIDA que ya terminaron (estado ok). Las que siguen subiendo o fallaron se
@@ -32395,15 +32407,14 @@ function _dbGuardarSubida(){
   var ok=materializados.length;
   // Dejar en _dbRows SOLO las pendientes (para que el fisio las reintente/termine).
   window._dbRows=pendientes;
+  // OPTIMISTA: cerrar YA (el dato vive en currentPatient.ejercicios + patientsDB; saveDB sincroniza o
+  // encola en 2º plano). Antes el modal se quedaba abierto 1-3s esperando el POST a Apps Script.
+  showToast('💾 '+ok+' ejercicio'+(ok!==1?'s':'')+' guardado'+(ok!==1?'s':'')+(pendientes.length?(' · '+pendientes.length+' pendiente'+(pendientes.length!==1?'s':'')):''),'success');
+  _dbLiberarBlobs(materializados);
+  _dbCerrarTrasGuardar(pendientes);
   saveDB('pts',[currentPatient],{camposHist:['ejercicios']}).then(function(res){
-    showToast((res&&res.ok?'✅ ':'⚠️ ')+ok+' ejercicio'+(ok!==1?'s':'')+(res&&res.ok?' subido'+(ok!==1?'s':''):' guardados local')+(pendientes.length?(' · '+pendientes.length+' pendiente'+(pendientes.length!==1?'s':'')):''), res&&res.ok?'success':'warning');
-    _dbLiberarBlobs(materializados);
-    _dbCerrarTrasGuardar(pendientes);
-  }).catch(function(){
-    showToast('⚠️ '+ok+' guardados local — se subirán al reconectar','warning');
-    _dbLiberarBlobs(materializados);
-    _dbCerrarTrasGuardar(pendientes);
-  });
+    if(!(res&&res.ok)) showToast('⚠️ Se guardó en este equipo — se subirá al reconectar','warning');
+  }).catch(function(){ showToast('⚠️ Se guardó en este equipo — se subirá al reconectar','warning'); });
 }
 // Tras guardar en modo subida: si quedan pendientes, reabrir el dosificador con ellas; si no, cerrar.
 function _dbCerrarTrasGuardar(pendientes){
