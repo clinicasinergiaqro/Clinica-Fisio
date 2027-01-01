@@ -532,7 +532,7 @@
       // difieren se declara (la imagen se rotula con el valor real del cuadro, nunca con otro).
       var crudoPorI={}; s.serie.forEach(function(q){ crudoPorI[q.i]=q.v; });
       base.picos=picosIdx.map(function(r,n){ var fr=(acc && acc._fr && acc._fr[r.i])||null, vc=crudoPorI[r.i];
-        var pk={ rep:n+1, v:Math.round(r.v*10)/10, i:r.i, t:(fr&&fr.t!=null)?Math.round(fr.t*1000)/1000:null, tieneLm:!!(fr&&fr.lm) };
+        var pk={ rep:n+1, v:Math.round(r.v*10)/10, i:r.i, t:(fr&&fr.t!=null)?Math.round(fr.t*1000)/1000:null, tieneLm:!!(fr&&fr.lm), iIni:(serie[r.kIni]?serie[r.kIni].i:r.i), iFin:(serie[r.kFin]?serie[r.kFin].i:r.i) };   // F4.2: ventana de la repetición (para clasificar la tarea)
         if(vc!=null){ pk.vCuadro=Math.round(vc*10)/10; if(Math.abs(vc-r.v)>0.05) pk.filtrado=true; }
         return pk; });
       if(m.calc==='codo'){                            // codo: extensión = mínimo robusto (0°=extendido)
@@ -1429,6 +1429,32 @@
       '.bio-romv-btns .bio-gtool:disabled{opacity:.4}',
       '.bio-romv-btns .bio-gcap-btn{flex:1 1 auto}',
       '.bio-romv-foot{font-size:11px;color:#6F7A92;margin-top:10px;line-height:1.4}',
+      // F4.2 §3 — revisión de repeticiones (estados, tramos, acciones ≥44 px)
+      '.bio-rev-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 10px}',
+      '.bio-rev-cnt{font-size:13px;font-weight:800;color:#E7BB57}',
+      '.bio-rev-b{min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#E6EBF5;font-weight:800;font-family:inherit;font-size:12.5px;cursor:pointer}',
+      '.bio-rev-b.ok.on{background:#1F8A4C;border-color:#1F8A4C;color:#fff}.bio-rev-b.exc.on{background:#8A2E2E;border-color:#8A2E2E;color:#fff}',
+      '.bio-rev-sel{min-height:44px;border-radius:10px;border:1.5px solid rgba(255,255,255,.22);background:#14213A;color:#E6EBF5;font-family:inherit;font-size:12px;font-weight:700;padding:6px 8px;max-width:100%}',
+      '.bio-rev-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.bio-rev-btns.compact .bio-rev-b{padding:6px 8px;font-size:12px;flex:1 1 auto}.bio-rev-btns.compact .bio-rev-sel{flex:1 1 100%}',
+      '.bio-rev-card{flex:0 0 auto;width:176px;background:#0D1626;border:1.5px solid rgba(255,255,255,.14);border-radius:12px;padding:0 0 8px;display:flex;flex-direction:column}',
+      '.bio-rev-card .bio-rom-th{width:100%;border:none;border-radius:12px 12px 0 0}',
+      '.bio-rev-card.st-excluida .bio-rom-th img,.bio-rev-card.st-reclasificada .bio-rom-th img{opacity:.45;filter:grayscale(.6)}',
+      '.bio-rev-card.st-aceptada,.bio-rev-card.st-corregida{border-color:rgba(61,220,151,.55)}.bio-rev-card.st-excluida{border-color:rgba(255,120,120,.45)}.bio-rev-card.st-reclasificada{border-color:rgba(231,187,87,.55)}',
+      '.bio-rev-card .bio-rev-btns{padding:0 7px}.bio-rev-card .bio-rev-chip,.bio-rev-card .bio-rev-why{margin:6px 7px 0}',
+      '.bio-rev-chip{display:inline-block;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;letter-spacing:.2px;line-height:1.3}',
+      '.bio-rev-chip.pend{background:rgba(231,187,87,.18);color:#E7BB57}.bio-rev-chip.ok{background:rgba(61,220,151,.16);color:#3DDC97}.bio-rev-chip.exc{background:rgba(255,120,120,.16);color:#FF8A8A}.bio-rev-chip.rec{background:rgba(120,170,255,.18);color:#9FC2FF}.bio-rev-chip.man{background:rgba(231,187,87,.22);color:#FFD67A}',
+      '.bio-rev-why{font-size:10.5px;color:#9BA3B5;line-height:1.35}',
+      '.bio-rom-ev-h .pend{color:#E7BB57}',
+      '.bio-rev-tramo{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px;margin-bottom:12px}',
+      '.bio-rev-tramo-t{font-size:13px;font-weight:800;color:#fff}.bio-rev-tramo-s{font-size:11.5px;color:#9BA3B5;margin:3px 0 8px;line-height:1.4}.bio-rev-tramo-s.on{color:#3DDC97;font-weight:700;margin-top:8px}',
+      '.bio-rev-segs{display:flex;gap:6px;flex-wrap:wrap}',
+      '.bio-rev-seg{min-height:44px;padding:6px 10px;border-radius:10px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#E6EBF5;font-size:11.5px;font-weight:700;font-family:inherit;cursor:pointer;text-align:left}',
+      '.bio-rev-seg.warn{border-color:rgba(231,187,87,.45)}.bio-rev-seg.on{background:#1F8A4C;border-color:#1F8A4C;color:#fff}',
+      '.bio-rev-tramo-in{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:12px;color:#C9D2E8}',
+      '.bio-rev-tramo-in input{width:72px;min-height:44px;border-radius:10px;border:1.5px solid rgba(255,255,255,.22);background:#14213A;color:#fff;font-family:inherit;font-size:14px;padding:4px 8px;margin:0 4px}',
+      '.bio-romv-rev{margin-top:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px}',
+      '.bio-romv-rev-h{font-size:13px;font-weight:800;color:#fff;display:flex;gap:8px;align-items:center;flex-wrap:wrap}',
+      '.bio-rev-motivo{width:100%;box-sizing:border-box;min-height:44px;margin-top:8px;border-radius:10px;border:1.5px solid rgba(255,255,255,.22);background:#14213A;color:#fff;font-family:inherit;font-size:13px;padding:8px 10px}',
       // ── V3.1 (instrumento): lectura FUERA de la imagen (panel opaco), selector compacto, lateralidad
       // segmentada, UN botón primario dorado por etapa, barra de herramientas del visor, inspector lateral
       // en escritorio (grid visor ~70% + 300-340px), tipografía Inter/system-ui, sin emojis decorativos.
@@ -2404,6 +2430,18 @@
       var reps = m.reps ? (' · '+m.reps+(m.reps===1?' rep':' reps')) : '';
       var conf = (est==='baja') ? (' <span style="color:'+gris+';font-size:10px">⚠️ baja confianza</span>')
                : (est==='nd')   ? (' <span style="color:'+gris+';font-size:10px">confianza no determinada</span>') : '';
+      // F4.2 §3: con revisión por repetición, la MEDIA REVISADA es el valor clínico (verde si confiable); la
+      // automática se muestra en gris como dato de trazabilidad. Pendiente / sin aceptadas → sin valor clínico.
+      if(m.revision){
+        var rz=m.revisada, rvE=m.revision.estado;
+        var autoTxt='<span style="color:'+gris+';font-size:11px">automática '+principal+de+reps+'</span>';
+        if(rz && rz.media!=null && rvE==='revisada'){
+          var pr=(m.grupo==='Codo'&&m.min!=null)?(m.min+'°–'+rz.media+'°'):(rz.media+'°');
+          return '<b style="color:'+(noConf?gris:verde)+'">'+pr+'</b>'+(rz.de!=null?(' <span style="color:'+gris+'">±'+rz.de+'°</span>'):'')+'<span style="color:'+gris+';font-size:11px"> revisada · '+rz.n+(rz.n===1?' rep aceptada':' reps aceptadas')+'</span>'+conf+'<br>'+autoTxt;
+        }
+        var why=(rvE==='pendiente')?'pendiente de revisión':(rvE==='sin-aceptadas'?'sin repeticiones aceptadas':'sin revisar');
+        return '<b style="color:'+gris+'">—</b> <span style="color:#E7BB57;font-size:11px">'+why+'</span><br>'+autoTxt;
+      }
       return '<b style="color:'+(noConf?gris:verde)+'">'+principal+'</b>'+de
            + '<span style="color:'+gris+';font-size:11px"> máx '+m.mejor+'°'+reps+'</span>'+conf;
     }
@@ -2415,7 +2453,7 @@
     detenerCamaraStream(); detenerLoopCamara();
     // F4.1 B2: evidencia por repetición (cuadros exactos del motor) ANTES de pintar; mientras tanto se
     // muestra progreso. BIO._romMedidas permite al visor anotar medias corregidas.
-    BIO._romMedidas=medidas; BIO._romEv=null;
+    BIO._romMedidas=medidas; BIO._romEv=null; BIO._romSeg=null; BIO._romTramo=null;
     var acc=BIO.acc;
     var cont0=document.getElementById('bio-vista-resumen');
     if(cont0){ cont0.innerHTML='<h3>Resumen de la medición</h3><div style="color:#9BA3B5;font-size:13px">⏳ Preparando fotogramas clínicos por repetición…</div>'; mostrarVista('bio-vista-resumen'); }
@@ -2447,7 +2485,8 @@
       +   '<button class="bio-b-sec" id="bio-res-repetir">🔄 Repetir</button>'
       +   ((BIO.videoCola&&BIO.videoCola.length) ? '<button class="bio-b-sec" id="bio-res-saltar">⏭️ Saltar video ('+BIO.videoCola.length+')</button>' : '')
       +   (hayDato ? '<button class="bio-b-save" id="bio-res-guardar">'+((BIO.videoCola&&BIO.videoCola.length)?'💾 Guardar y siguiente ('+BIO.videoCola.length+')':'💾 Guardar en expediente')+'</button>' : '')
-      + '</div>';
+      + '</div>'
+      + (function(){ try{ var rv=hayDato&&BIO._romEv?_romRevisionSesion():null; if(rv&&rv.conteo&&rv.conteo.pendiente) return '<div style="color:#E7BB57;font-size:12px;margin-top:8px;line-height:1.4">⚠️ '+rv.conteo.pendiente+' repetición(es) pendiente(s) de revisión: se guardan como pendientes y el reporte mostrará la media automática como NO revisada (sin valor clínico revisado) hasta que las aceptes o excluyas.</div>'; if(rv&&rv.estado==='revisada') return '<div style="color:#3DDC97;font-size:12px;margin-top:8px">✓ Repeticiones revisadas: el reporte usará la media revisada.</div>'; }catch(_w){} return ''; })();
     mostrarVista('bio-vista-resumen');
     document.getElementById('bio-res-repetir').addEventListener('click', function(){ resetEstado(); mostrarVista('bio-vista-inicio'); });
     var _sk=document.getElementById('bio-res-saltar'); if(_sk) _sk.addEventListener('click', function(){ BIO_colaSiguiente(); });
@@ -2786,6 +2825,182 @@
       cerrar:function(){ try{ limpiarVideoSrc(v); }catch(_l){} try{ URL.revokeObjectURL(url); }catch(_u){} }
     };
   }
+  // ══════════════════════════════════════════════════════════════════════════════════════════════
+  // F4.2 §3 (P0 CLÍNICO) — REVISIÓN DE REPETICIONES DEL ROM DE BRAZOS
+  // Una grabación puede encadenar TAREAS distintas (elevación anterior, abducción, manos a la nuca, mano a la
+  // espalda, giros). El motor clasifica por frame la DIRECCIÓN dominante del brazo, así que un alcance
+  // funcional con el codo flexionado o una elevación anterior vista de frente pueden entrar como repetición
+  // de "abducción". La MEDIA AUTOMÁTICA se conserva intacta (trazabilidad), pero NO es un resultado clínico:
+  // el fisioterapeuta revisa cada repetición (pendiente → aceptada / excluida / reclasificada / corregida) y
+  // solo las aceptadas/corregidas entran a la MEDIA REVISADA. Sin aceptadas → sin resultado clínico revisado.
+  // El clasificador es GEOMÉTRICO y GENERALIZABLE (razones normalizadas al tronco/ancho de hombros; nunca
+  // tiempos de un video concreto) y solo SUGIERE: la confianza favorable del algoritmo nunca sustituye la
+  // verificación del movimiento realizado.
+  // ══════════════════════════════════════════════════════════════════════════════════════════════
+  var ROM_REV_ESTADOS=['pendiente','aceptada','excluida','reclasificada','corregida'];
+  var ROM_REV_UMBRAL={ perfil:0.30, nzEspalda:0.12, latLateral:0.33, latAnterior:0.20, lenCorto:0.22, manoCabeza:0.85, manoCabezaCodo:1.1, flexCabezaCodo:120, manoEspalda:0.95, flexFuncional:80, flexEspalda:60, elevActivo:40, mixto:0.3 };
+  // Rasgos 2D (aspecto corregido) de un cuadro: orientación del tronco + rasgos de cada brazo. Puro.
+  function _romRasgosCuadro(lm, ar){
+    if(!lm || !lm[11] || !lm[12] || !lm[23] || !lm[24]) return null;
+    ar=ar||_ANG_AR||1;
+    function P(i){ var p=lm[i]; return (p&&isFinite(p.x)&&isFinite(p.y))?{ x:p.x*ar, y:p.y, z:(p.z||0), v:(p.visibility==null?1:p.visibility) }:null; }
+    function d(a,b){ return Math.hypot(a.x-b.x, a.y-b.y); }
+    var s11=P(11), s12=P(12), h23=P(23), h24=P(24), n=P(0);
+    if(!(s11&&s12&&h23&&h24)) return null;
+    var mS={x:(s11.x+s12.x)/2, y:(s11.y+s12.y)/2, z:(s11.z+s12.z)/2}, mH={x:(h23.x+h24.x)/2, y:(h23.y+h24.y)/2};
+    var sw=d(s11,s12), tl=d(mS,mH); if(!(tl>1e-6)) return null;
+    var ratio=sw/tl, order=s11.x-s12.x, nz=(n?n.z-mS.z:null);
+    // Orientación: de FRENTE el hombro izquierdo del paciente (lm11) queda a la derecha de la imagen (orden > 0) y
+    // la nariz más cerca de la cámara que los hombros (z menor). De ESPALDAS ambas señales se invierten. Ancho
+    // de hombros pequeño respecto al tronco = perfil o giro. Señales en desacuerdo = orientación dudosa.
+    var orient;
+    if(ratio<ROM_REV_UMBRAL.perfil) orient='perfil';
+    else { var fO=(order>0), fZ=(nz==null)?null:(nz<-ROM_REV_UMBRAL.nzEspalda?true:(nz>ROM_REV_UMBRAL.nzEspalda?false:null));
+      if(fZ===null) orient=fO?'frontal':'espalda'; else if(fO===fZ) orient=fO?'frontal':'espalda'; else orient='dudosa'; }
+    var brazos={};
+    [['izq',11,13,15],['der',12,14,16]].forEach(function(b){
+      var S=P(b[1]), E=P(b[2]), Wr=P(b[3]); if(!(S&&E&&Wr)){ brazos[b[0]]=null; return; }
+      var v1={x:S.x-E.x,y:S.y-E.y}, v2={x:Wr.x-E.x,y:Wr.y-E.y}, m1=Math.hypot(v1.x,v1.y), m2=Math.hypot(v2.x,v2.y);
+      var flex=null; if(m1>1e-6&&m2>1e-6){ var c=(v1.x*v2.x+v1.y*v2.y)/(m1*m2); c=Math.max(-1,Math.min(1,c)); flex=180-Math.acos(c)*180/Math.PI; }
+      var dn={x:mH.x-mS.x,y:mH.y-mS.y}, arm={x:E.x-S.x,y:E.y-S.y}, md=Math.hypot(dn.x,dn.y), ma=Math.hypot(arm.x,arm.y), elev=null;
+      if(md>1e-6&&ma>1e-6){ var c2=(dn.x*arm.x+dn.y*arm.y)/(md*ma); c2=Math.max(-1,Math.min(1,c2)); elev=Math.acos(c2)*180/Math.PI; }
+      var cab=n?d(Wr,n)/Math.max(sw,1e-6):null, cad=d(Wr,mH)/Math.max(sw,1e-6);
+      brazos[b[0]]={ flex:flex, elev:elev, len:ma/tl, lat:Math.abs(E.x-S.x)/tl, manoCabeza:cab, manoCadera:cad, arriba:(Wr.y<S.y), vis:Math.min(S.v,E.v,Wr.v) };
+    });
+    return { orient:orient, ratio:ratio, order:order, nz:nz, sw:sw, tl:tl, brazos:brazos };
+  }
+  // Segmentos del video por ORIENTACIÓN y ACTIVIDAD (brazos elevados / neutro), a partir de los cuadros
+  // analizados. Runs menores de ~0.6 s se funden con el anterior. Puro (acc con _fr{i:{t,lm}}).
+  function _romSegmentos(acc, ar){
+    var fr=acc&&acc._fr; if(!fr) return [];
+    var keys=Object.keys(fr).map(Number).sort(function(a,b){return a-b;}), runs=[];
+    keys.forEach(function(i){ var f=fr[i]; if(!f||f.t==null||!f.lm) return; var r=_romRasgosCuadro(f.lm, ar); if(!r) return;
+      var ele=Math.max((r.brazos.izq&&r.brazos.izq.elev)||0,(r.brazos.der&&r.brazos.der.elev)||0);
+      var cab=Math.min((r.brazos.izq&&r.brazos.izq.manoCabeza!=null)?r.brazos.izq.manoCabeza:9,(r.brazos.der&&r.brazos.der.manoCabeza!=null)?r.brazos.der.manoCabeza:9);
+      var act=(ele>=ROM_REV_UMBRAL.elevActivo)?'brazos elevados':(cab<ROM_REV_UMBRAL.manoCabeza?'manos a la cabeza':'neutro');
+      var lab=r.orient+'|'+act, last=runs[runs.length-1];
+      if(last&&last.lab===lab){ last.tFin=f.t; last.iFin=i; last.n++; } else runs.push({ lab:lab, orient:r.orient, act:act, tIni:f.t, tFin:f.t, iIni:i, iFin:i, n:1 }); });
+    var out=[]; runs.forEach(function(r){ var dur=r.tFin-r.tIni, last=out[out.length-1];
+      if(last && (dur<0.6 || r.n<3)){ last.tFin=r.tFin; last.iFin=r.iFin; last.n+=r.n; if(r.orient!==last.orient) last.mixto=true; } else out.push(r); });
+    out.forEach(function(r,k){ r.idx=k; var o=(r.orient==='frontal'?'de frente':(r.orient==='espalda'?'de espaldas':(r.orient==='perfil'?'perfil / giro':'orientación dudosa')));
+      r.etq=_mmss(r.tIni)+'–'+_mmss(r.tFin)+' · '+o+(r.mixto?' (cambiante)':'')+' · '+r.act; delete r.lab; });
+    return out;
+  }
+  // Clasifica UNA repetición (pico pk de la medida m) por la geometría de su ventana de cuadros. Devuelve
+  // { tipo, sugerencia:'aceptar'|'revisar'|'excluir'|'reclasificar', hacia, razones[], orient, rasgos }.
+  function _romClasificarRep(acc, m, pk, ar){
+    var fr=acc&&acc._fr, out={ tipo:'indeterminada', sugerencia:'revisar', hacia:null, razones:[], orient:null, rasgos:{} };
+    if(!fr||!m||!pk||pk.i==null){ out.razones.push('sin cuadros analizados de la repetición'); return out; }
+    var lado=(String(m.lado).toLowerCase()==='izq')?'izq':'der', rPk=fr[pk.i]&&fr[pk.i].lm?_romRasgosCuadro(fr[pk.i].lm, ar):null;
+    if(!rPk||!rPk.brazos[lado]){ out.razones.push('puntos del brazo no visibles en el cuadro del pico'); return out; }
+    var bp=rPk.brazos[lado]; out.orient=rPk.orient;
+    var iA=(pk.iIni!=null?pk.iIni:pk.i)-6, iB=(pk.iFin!=null?pk.iFin:pk.i)+6, keys=Object.keys(fr).map(Number).sort(function(a,b){return a-b;});
+    var maxLat=0, minLen=Infinity, nFr=0, nNoFront=0;
+    keys.forEach(function(i){ if(i<iA||i>iB) return; var f=fr[i]; if(!f||!f.lm) return; var r=_romRasgosCuadro(f.lm, ar); if(!r) return; nFr++;
+      if(r.orient!=='frontal') nNoFront++; var b=r.brazos[lado]; if(!b) return;
+      if(b.elev!=null && b.elev>=ROM_REV_UMBRAL.elevActivo){ if(b.lat>maxLat) maxLat=b.lat; if(b.len<minLen) minLen=b.len; } });
+    if(!isFinite(minLen)) minLen=null;
+    out.rasgos={ maxLat:Math.round(maxLat*100)/100, minLen:(minLen==null?null:Math.round(minLen*100)/100), flex:(bp.flex==null?null:Math.round(bp.flex)), manoCabeza:(bp.manoCabeza==null?null:Math.round(bp.manoCabeza*100)/100), manoCadera:Math.round(bp.manoCadera*100)/100, arriba:bp.arriba, orient:rPk.orient, cuadrosVentana:nFr, noFrontal:nNoFront };
+    var U=ROM_REV_UMBRAL, funcional=null;
+    if(bp.manoCabeza!=null && bp.manoCabeza<U.manoCabeza && bp.flex!=null && bp.flex>U.flexFuncional && bp.arriba) funcional='funcional-cabeza';
+    else if(!bp.arriba && bp.flex!=null && bp.flex>U.flexEspalda && bp.manoCadera<U.manoEspalda && (rPk.orient!=='frontal' || nNoFront>nFr*0.3)) funcional='funcional-espalda';
+    if(m.calc==='cuello'){
+      if(rPk.orient!=='frontal'){ out.tipo='orientacion'; out.sugerencia='excluir'; out.razones.push('tronco girado o de espaldas en el cuadro: la inclinación nariz–hombros no es lateralización cervical'); }
+      else { out.tipo='coherente'; out.sugerencia='aceptar'; out.razones.push('de frente, cabeza y hombros visibles'); }
+      return out;
+    }
+    if(m.calc==='codo'){
+      var cabezaCodo=(bp.manoCabeza!=null && bp.manoCabeza<U.manoCabezaCodo && bp.flex!=null && bp.flex>U.flexCabezaCodo);
+      if(funcional || cabezaCodo){ out.tipo='codo-incidental'; out.sugerencia='revisar'; out.hacia='funcional'; out.razones.push((funcional==='funcional-espalda')?'codo flexionado con la mano detrás del tronco: flexión incidental de un alcance funcional':'codo flexionado con la mano en la cabeza/nuca: flexión incidental de un alcance funcional, no una prueba de codo'); }
+      else if(rPk.orient==='espalda' || rPk.orient==='dudosa'){ out.tipo='orientacion'; out.sugerencia='revisar'; out.razones.push('paciente de espaldas o con orientación dudosa en el cuadro'); }
+      else if(nFr && nNoFront>nFr*U.mixto && rPk.orient!=='perfil'){ out.tipo='orientacion'; out.sugerencia='revisar'; out.razones.push('cambio de orientación (giro) durante la repetición'); }
+      else if(rPk.orient==='perfil' && nFr && (nFr-nNoFront)>nFr*U.mixto){ out.tipo='orientacion'; out.sugerencia='revisar'; out.razones.push('el paciente estaba girando durante la repetición'); }
+      else { out.tipo='coherente'; out.sugerencia='aceptar'; out.razones.push(rPk.orient==='perfil'?'codo visto de perfil (plano sagital)':'brazo visible, flexión de codo medida en su plano'); }
+      return out;
+    }
+    // hombro
+    if(rPk.orient!=='frontal'){ out.tipo='orientacion'; out.sugerencia='revisar'; out.razones.push('el cuadro del pico no es de frente ('+rPk.orient+'): el ángulo de hombro en 2D no es fiable'); return out; }
+    if(funcional){ out.tipo=funcional; out.sugerencia='excluir'; out.hacia='funcional'; out.razones.push(funcional==='funcional-cabeza'?'mano en la cabeza/nuca con codo flexionado: alcance funcional (rotación externa + abducción), no ROM aislado de '+m.mov.toLowerCase():'mano detrás del tronco: alcance funcional (rotación interna), no ROM aislado'); return out; }
+    if(nFr && nNoFront>nFr*U.mixto){ out.tipo='orientacion'; out.sugerencia='revisar'; out.razones.push('cambio de orientación durante la repetición'); return out; }
+    // Trayectoria LATERAL = el codo se separó del tronco ≥33 % de su longitud en algún cuadro elevado (plano frontal).
+    // Trayectoria ANTERIOR = nunca se separó (≤20 %) o el brazo se acortó por perspectiva (≤22 %: apunta a la cámara).
+    var lateral=(maxLat>=U.latLateral), anterior=!lateral && (maxLat<=U.latAnterior || (minLen!=null && minLen<=U.lenCorto));
+    if(m.dir==='abd'){
+      if(lateral){ out.tipo='coherente'; out.sugerencia='aceptar'; out.razones.push('el brazo recorrió el plano frontal (se separó lateralmente del tronco)'); }
+      else if(anterior){ out.tipo='elevacion-anterior'; out.sugerencia='reclasificar'; out.hacia=m.key.replace('_abd_','_flex_'); out.razones.push('el brazo subió por delante sin separarse lateralmente (elevación anterior vista de frente): no es abducción'); }
+      else { out.tipo='indeterminada'; out.sugerencia='revisar'; out.razones.push('trayectoria intermedia entre frontal y sagital: confirmar el movimiento realizado'); }
+    } else {
+      if(lateral){ out.tipo='abduccion'; out.sugerencia='reclasificar'; out.hacia=m.key.replace(/_(flex|ext)_/,'_abd_'); out.razones.push('el brazo se separó lateralmente del tronco: la repetición pertenece a una abducción, no a '+m.mov.toLowerCase()); }
+      else if(anterior){ out.tipo='coherente'; out.sugerencia='aceptar'; out.razones.push('trayectoria anterior (vista de frente: estimación 3D, baja precisión por diseño)'); }
+      else { out.tipo='indeterminada'; out.sugerencia='revisar'; out.razones.push('trayectoria intermedia: confirmar el movimiento realizado'); }
+    }
+    return out;
+  }
+  function _romRevEtq(est){ return { pendiente:'Pendiente de revisión', aceptada:'Aceptada', excluida:'Excluida', reclasificada:'Reclasificada', corregida:'Corregida a mano' }[est]||est; }
+  function _romRevHacia(h){ if(!h) return ''; if(h==='funcional') return 'tarea funcional (sin grados de ROM aislado)'; if(h==='artefacto') return 'artefacto / fuera de plano'; var mm=_romMedida(h); return mm?(mm.grupo+' · '+mm.mov+' · '+(String(mm.lado).toLowerCase()==='izq'?'Izquierdo':'Derecho')):h; }
+  // Valor que una repetición aporta a la media REVISADA: corrección manual si existe, si no el valor que el
+  // motor usó para la media (el crudo del cuadro cuando no hubo filtro anti-chispazo).
+  function _romRevValor(e){ if(e.manual&&e.manual.val!=null) return e.manual.val; return (e.gradoEnMedia!=null)?e.gradoEnMedia:e.gradoAuto; }
+  // Media REVISADA de una medida = solo repeticiones ACEPTADAS o CORREGIDAS. Sin aceptadas → sin resultado
+  // clínico revisado (revisada=null, estado 'sin-aceptadas'). La media automática NO se toca.
+  function _romRecalcRevisada(key){
+    var evs=(BIO._romEv&&BIO._romEv[key])||[], med=(BIO._romMedidas||[]).filter(function(x){return x.key===key;})[0]; if(!med) return null;
+    var cnt={ pendiente:0, aceptada:0, excluida:0, reclasificada:0, corregida:0 }, vals=[], reps=[];
+    evs.forEach(function(e){ var st=(e.rev&&e.rev.estado)||'pendiente'; cnt[st]=(cnt[st]||0)+1; if(st==='aceptada'||st==='corregida'){ var v=_romRevValor(e); if(v!=null){ vals.push(v); reps.push(e.rep); } } });
+    var estado = cnt.pendiente ? 'pendiente' : (vals.length ? 'revisada' : (evs.length ? 'sin-aceptadas' : 'sin-reps'));
+    med.revision={ estado:estado, nPendientes:cnt.pendiente, nAceptadas:cnt.aceptada, nExcluidas:cnt.excluida, nReclasificadas:cnt.reclasificada, nCorregidas:cnt.corregida };
+    // Mientras queden repeticiones PENDIENTES no hay resultado revisado (solo un avance parcial informativo,
+    // nunca un valor clínico); con todas decididas y ≥1 aceptada/corregida, la revisada es el valor clínico.
+    var agg=null; if(vals.length){ var de=_desv(vals); agg={ media:Math.round(_media(vals)), de:(de!=null?Math.round(de):null), n:vals.length, reps:reps, mejor:Math.round(Math.max.apply(null,vals)), estado:estado }; }
+    if(estado==='revisada'){ med.revisada=agg; delete med.revisionParcial; } else { med.revisada=null; if(agg) med.revisionParcial=agg; else delete med.revisionParcial; }
+    return med.revision;
+  }
+  function _romRevAplicar(e, estado, opts){
+    opts=opts||{}; if(ROM_REV_ESTADOS.indexOf(estado)<0) return false;
+    var prev=e.rev||{};
+    e.rev={ estado:estado, motivo:(opts.motivo!=null?String(opts.motivo).slice(0,240):(prev.motivo||null)), hacia:(estado==='reclasificada'?(opts.hacia||prev.hacia||null):null),
+            por:(opts.por!=null?opts.por:usuarioActual()), en:new Date().toISOString(), procedencia:(opts.procedencia||'fisio'),
+            sugerencia:prev.sugerencia||null, tarea:prev.tarea||null, motivoAuto:prev.motivoAuto||null, antes:(prev.estado&&prev.estado!==estado)?prev.estado:(prev.antes||null) };
+    return true;
+  }
+  function BIO_romRevEstado(key, idx, estado, opts){
+    var evs=(BIO._romEv&&BIO._romEv[key])||[], e=evs[idx|0]; if(!e) return;
+    if(estado==='reclasificada' && !(opts&&opts.hacia)){ toast('Elige a qué movimiento o tarea se reclasifica','warning'); return; }
+    if(!_romRevAplicar(e, estado, opts||{})) return;
+    if(estado!=='corregida' && e.manual && estado!=='excluida' && estado!=='reclasificada'){ /* corrección conservada: el estado 'aceptada' con manual se reporta como corregida */ e.rev.estado='corregida'; }
+    _romRecalcRevisada(key); _romRevResumenRefrescar();
+  }
+  function BIO_romRevMotivo(key, idx, txt){ var evs=(BIO._romEv&&BIO._romEv[key])||[], e=evs[idx|0]; if(!e) return; e.rev=e.rev||{ estado:'pendiente', procedencia:'auto' }; e.rev.motivo=String(txt||'').slice(0,240)||null; if(e.rev.estado!=='pendiente'){ e.rev.por=usuarioActual(); e.rev.en=new Date().toISOString(); } }
+  function BIO_romRevAceptarCoherentes(){
+    var n=0, o=BIO._romEv||{};
+    Object.keys(o).forEach(function(k){ (o[k]||[]).forEach(function(e){ var st=(e.rev&&e.rev.estado)||'pendiente'; if(st==='pendiente' && e.rev && e.rev.sugerencia==='aceptar' && !_romFueraTramo(e)){ _romRevAplicar(e, e.manual?'corregida':'aceptada', { procedencia:'fisio-lote', motivo:'aceptada en lote: trayectoria coherente con el movimiento' }); n++; } }); _romRecalcRevisada(k); });
+    toast(n?('✓ '+n+' repetición(es) coherente(s) aceptada(s); las señaladas siguen pendientes de tu revisión'):'No hay repeticiones coherentes pendientes', n?'success':'info');
+    _romRevResumenRefrescar();
+  }
+  // Tramo de análisis elegido por el fisio (segundos). Las repeticiones FUERA quedan excluidas con procedencia
+  // 'fisio-tramo'; al ampliar el tramo recuperan su estado anterior. Nunca borra evidencia.
+  function _romFueraTramo(e){ var tr=BIO._romTramo; if(!tr||e.t==null) return false; return (e.t<tr.tIni-0.05 || e.t>tr.tFin+0.05); }
+  function BIO_romTramo(tIni, tFin){
+    tIni=parseFloat(tIni); tFin=parseFloat(tFin);
+    if(!(isFinite(tIni)&&isFinite(tFin)) || tFin<=tIni){ BIO._romTramo=null; } else BIO._romTramo={ tIni:Math.max(0,tIni), tFin:tFin };
+    var o=BIO._romEv||{};
+    Object.keys(o).forEach(function(k){ (o[k]||[]).forEach(function(e){
+      if(_romFueraTramo(e)){ if(!(e.rev&&e.rev.procedencia==='fisio-tramo')){ var ant=e.rev?JSON.parse(JSON.stringify(e.rev)):null; _romRevAplicar(e,'excluida',{ procedencia:'fisio-tramo', motivo:'fuera del tramo de análisis elegido ('+_mmss(BIO._romTramo.tIni)+'–'+_mmss(BIO._romTramo.tFin)+')' }); e.rev._antesTramo=ant; } }
+      else if(e.rev&&e.rev.procedencia==='fisio-tramo'){ var a=e.rev._antesTramo; e.rev=a||{ estado:'pendiente', sugerencia:(e.rev.sugerencia||null), tarea:(e.rev.tarea||null), motivoAuto:(e.rev.motivoAuto||null), procedencia:'auto' }; }
+    }); _romRecalcRevisada(k); });
+    _romRevResumenRefrescar();
+  }
+  function BIO_romTramoSeg(idx){ var sg=(BIO._romSeg||[])[idx|0]; if(!sg) return; BIO_romTramo(sg.tIni, sg.tFin); }
+  function BIO_romTramoQuitar(){ BIO_romTramo(NaN, NaN); }
+  function _romRevResumenRefrescar(){ var V=_romV(); if(V) _romVisorPintar(); var c=document.getElementById('bio-vista-resumen'); if(c && BIO._romResumenRefrescar && !V) BIO._romResumenRefrescar(); }
+  // Estado global de revisión de la sesión (para guardar, PDF, comparador).
+  function _romRevisionSesion(){
+    var o=BIO._romEv||{}, reps=[], cnt={ pendiente:0, aceptada:0, excluida:0, reclasificada:0, corregida:0 };
+    Object.keys(o).forEach(function(k){ (o[k]||[]).forEach(function(e){ var r=e.rev||{ estado:'pendiente' }; cnt[r.estado]=(cnt[r.estado]||0)+1;
+      reps.push({ key:k, rep:e.rep, frameId:e.frameId, tSeg:(e.tReal!=null?e.tReal:e.t), estado:r.estado, motivo:r.motivo||null, motivoAuto:r.motivoAuto||null, hacia:r.hacia||null, por:r.por||null, en:r.en||null, procedencia:r.procedencia||'auto', sugerencia:r.sugerencia||null, tarea:r.tarea||null, gradoAuto:e.gradoAuto, valorUsado:((r.estado==='aceptada'||r.estado==='corregida')?_romRevValor(e):null), sinImagen:!!e.sinImagen }); }); });
+    var estado = !reps.length ? 'sin-reps' : (cnt.pendiente ? 'pendiente' : 'revisada');
+    return { estado:estado, conteo:cnt, tramo:BIO._romTramo?{ tIni:BIO._romTramo.tIni, tFin:BIO._romTramo.tFin }:null, segmentos:(BIO._romSeg||[]).map(function(s){ return { tIni:s.tIni, tFin:s.tFin, orient:s.orient, act:s.act, etq:s.etq }; }), reps:reps, revisadoPor:usuarioActual(), revisadoEn:new Date().toISOString(), version:'f42-rev1' };
+  }
   // Construye la EVIDENCIA por repetición tras el análisis (antes del resumen). Video: decodifica el cuadro
   // en el t de la muestra del pico y dibuja los landmarks GUARDADOS de esa muestra (geometría exacta del
   // motor sobre el cuadro de ese instante). Cámara: usa el snapshot congelado cuando ese máximo se alcanzó
@@ -2826,31 +3041,81 @@
           if(ren){ e.annot=ren.annot; e.orig=ren.orig; e.pxPts=ren.pxPts; e.ptsNorm=ren.ptsNorm; e.dims=ren.dims; e.proyeccion2D=ren.proyeccion2D; e.coincide=ren.coincide; e.dibujado=ren.dibujado; }
         }
         if(!e.annot){ e.sinImagen=true; e.motivoSinImagen = !base ? (dec?'no se pudo decodificar el cuadro':(meta.fuente==='video'?'sin archivo de video conservado':'sin snapshot de ese máximo')) : 'sin landmarks del cuadro'; }
+        // F4.2 §3: clasificación geométrica de la tarea (solo SUGIERE) + estado de revisión inicial PENDIENTE.
+        try{ var cl=_romClasificarRep(acc, m, pk, _ANG_AR||1); e.tarea=cl; e.rev={ estado:'pendiente', sugerencia:cl.sugerencia, tarea:cl.tipo, hacia:null, motivo:null, motivoAuto:cl.razones.join('; '), procedencia:'auto', orient:cl.orient }; }
+        catch(_cl){ e.tarea={ tipo:'indeterminada', sugerencia:'revisar', razones:['clasificación no disponible'] }; e.rev={ estado:'pendiente', sugerencia:'revisar', tarea:'indeterminada', motivoAuto:'clasificación no disponible', procedencia:'auto' }; }
         ev[med.key].push(e);
         hechas++; if(typeof progreso==='function'){ try{ progreso(hechas,total); }catch(_p){} }
       }
     }
     if(dec) dec.cerrar();
     BIO._romEv=ev; BIO._romEvAcc=acc;   // acc se conserva para navegar cuadros adyacentes analizados
+    if(Array.isArray(medidas)) BIO._romMedidas=medidas;   // la revisión recalcula sobre ESTAS medidas
+    BIO._romTramo=null; try{ BIO._romSeg=_romSegmentos(acc, _ANG_AR||1); }catch(_sg){ BIO._romSeg=[]; }
+    Object.keys(ev).forEach(function(k){ _romRecalcRevisada(k); });
     return ev;
   }
   function _romEvLista(){ var o=BIO._romEv||{}, out=[]; FILAS.forEach(function(f){ ['izq','der'].forEach(function(ld){ var k=f[ld]; if(o[k]&&o[k].length) out.push({key:k, etq:f.etq, lado:(ld==='izq'?'Izq':'Der'), evs:o[k]}); }); }); return out; }
   function _romThumb(cv, w){ try{ var c=document.createElement('canvas'); var esc=w/cv.width; c.width=w; c.height=Math.round(cv.height*esc); c.getContext('2d').drawImage(cv,0,0,c.width,c.height); return c.toDataURL('image/jpeg',0.72); }catch(_e){ return null; } }
   // Sección "Fotogramas clínicos" del resumen: por movimiento, su media de máximos y las repeticiones.
+  // Opciones de reclasificación de una repetición: otros movimientos del MISMO lado + tarea funcional + artefacto.
+  function _romRevOpcionesHacia(key){
+    var m=_romMedida(key), out=[]; if(!m) return out;
+    MEDIDAS.forEach(function(q){ if(q.key!==key && q.lado===m.lado && q.calc==='hombro' && m.calc==='hombro') out.push({ v:q.key, t:q.grupo+' · '+q.mov }); });
+    out.push({ v:'funcional', t:'Tarea funcional (sin grados de ROM aislado)' }); out.push({ v:'artefacto', t:'Artefacto / fuera de plano' });
+    return out;
+  }
+  function _romRevChip(e){
+    var st=(e.rev&&e.rev.estado)||'pendiente', sug=(e.rev&&e.rev.sugerencia)||null;
+    var cls={ pendiente:'pend', aceptada:'ok', excluida:'exc', reclasificada:'rec', corregida:'man' }[st];
+    var txt=_romRevEtq(st); if(st==='pendiente' && sug && sug!=='aceptar') txt='Revisar: '+(sug==='excluir'?'posible exclusión':(sug==='reclasificar'?'posible reclasificación':'confirmar'));
+    if(st==='reclasificada' && e.rev.hacia) txt='→ '+_romRevHacia(e.rev.hacia);
+    return '<span class="bio-rev-chip '+cls+'">'+esc(txt)+'</span>';
+  }
+  function _romRevBotones(key, idx, e, compact){
+    var st=(e.rev&&e.rev.estado)||'pendiente', k=esc(key), opc=_romRevOpcionesHacia(key);
+    var sel='<select class="bio-rev-sel" aria-label="Reclasificar repetición" onchange="if(this.value){BIO_romRevEstado(\''+k+'\','+idx+',\'reclasificada\',{hacia:this.value});}"><option value="">↪ Reclasificar…</option>'+opc.map(function(o){ return '<option value="'+esc(o.v)+'"'+((e.rev&&e.rev.hacia===o.v)?' selected':'')+'>'+esc(o.t)+'</option>'; }).join('')+'</select>';
+    return '<div class="bio-rev-btns'+(compact?' compact':'')+'">'
+      + '<button class="bio-rev-b ok'+(st==='aceptada'||st==='corregida'?' on':'')+'" onclick="BIO_romRevEstado(\''+k+'\','+idx+',\''+(e.manual?'corregida':'aceptada')+'\')">✓ Aceptar</button>'
+      + '<button class="bio-rev-b exc'+(st==='excluida'?' on':'')+'" onclick="BIO_romRevEstado(\''+k+'\','+idx+',\'excluida\',{motivo:\'excluida por el fisioterapeuta\'})">✕ Excluir</button>'
+      + sel + '</div>';
+  }
+  // Tramos detectados del video (orientación + actividad) + tramo elegido por el fisio.
+  function _romTramoHTML(){
+    var segs=BIO._romSeg||[], tr=BIO._romTramo; if(!segs.length && !tr) return '';
+    var h='<div class="bio-rev-tramo"><div class="bio-rev-tramo-t">Tramos del video</div><div class="bio-rev-tramo-s">Toca un tramo para analizar SOLO ese intervalo (las repeticiones fuera quedan excluidas, nada se borra) o escribe los segundos a mano.</div><div class="bio-rev-segs">'
+      + segs.map(function(sg){ var on=tr && Math.abs(tr.tIni-sg.tIni)<0.05 && Math.abs(tr.tFin-sg.tFin)<0.05; return '<button class="bio-rev-seg'+(on?' on':'')+(sg.orient!=='frontal'?' warn':'')+'" onclick="BIO_romTramoSeg('+sg.idx+')">'+esc(sg.etq)+'</button>'; }).join('')
+      + '</div><div class="bio-rev-tramo-in"><label>de <input type="number" inputmode="decimal" min="0" step="0.1" id="bio-rev-tini" value="'+(tr?tr.tIni:'')+'" placeholder="0"> s</label><label>a <input type="number" inputmode="decimal" min="0" step="0.1" id="bio-rev-tfin" value="'+(tr?tr.tFin:'')+'" placeholder="fin"> s</label>'
+      + '<button class="bio-rev-b" onclick="BIO_romTramo(document.getElementById(\'bio-rev-tini\').value,document.getElementById(\'bio-rev-tfin\').value)">Aplicar tramo</button>'
+      + (tr?'<button class="bio-rev-b" onclick="BIO_romTramoQuitar()">Todo el video</button>':'')+'</div>'
+      + (tr?'<div class="bio-rev-tramo-s on">Tramo activo: '+_mmss(tr.tIni)+'–'+_mmss(tr.tFin)+'</div>':'')+'</div>';
+    return h;
+  }
+  // Sección "Fotogramas clínicos" del resumen: por movimiento, media automática vs REVISADA, y cada repetición
+  // con su estado de revisión y acciones (aceptar / excluir / reclasificar). Toca la imagen para el visor.
   function _romEvHTML(medidas){
     var by=medidasPorKey(medidas), lista=_romEvLista();
     if(!lista.length) return '';
-    var html='<div class="bio-rom-ev"><div class="bio-rom-ev-t">Fotogramas clínicos por repetición</div>'
-      + '<div class="bio-rom-ev-s">El valor de la tabla es la <b>media de los máximos</b> de cada repetición; cada imagen muestra el <b>pico de UNA repetición</b> con el ángulo de ESE cuadro (no el promedio). Toca una imagen para revisarla, cambiar de cuadro o ajustar los puntos.</div>';
+    var rv=_romRevisionSesion(), nPend=rv.conteo.pendiente||0, nCoh=0;
+    lista.forEach(function(g){ g.evs.forEach(function(e){ if(((e.rev&&e.rev.estado)||'pendiente')==='pendiente' && e.rev && e.rev.sugerencia==='aceptar' && !_romFueraTramo(e)) nCoh++; }); });
+    var html='<div class="bio-rom-ev"><div class="bio-rom-ev-t">Revisión de repeticiones</div>'
+      + '<div class="bio-rom-ev-s">Cada imagen es el <b>pico de UNA repetición</b> con el ángulo de ESE cuadro. Revisa qué movimiento hizo el paciente en cada una: <b>acepta</b> las correctas, <b>excluye</b> artefactos o <b>reclasifica</b> (otro movimiento / tarea funcional). Solo las aceptadas o corregidas entran a la <b>media revisada</b>; la media automática se conserva aparte y no es un resultado clínico.</div>'
+      + '<div class="bio-rev-bar"><span class="bio-rev-cnt">'+(nPend?(nPend+' pendiente'+(nPend===1?'':'s')+' de revisión'):'✓ Todas las repeticiones revisadas')+'</span>'
+      + (nCoh?('<button class="bio-rev-b ok" onclick="BIO_romRevAceptarCoherentes()">✓ Aceptar las coherentes ('+nCoh+')</button>'):'')+'</div>'
+      + _romTramoHTML();
     lista.forEach(function(g){
-      var m=by[g.key]||{};
-      html+='<div class="bio-rom-ev-g"><div class="bio-rom-ev-h">'+esc(g.etq)+' · '+g.lado+' — media de máximos <b>'+(m.media!=null?m.media+'°':'—')+'</b> ('+g.evs.length+' rep'+(g.evs.length===1?'':'s')+')'
-        +(m.manualMedia!=null?(' · corregida <b>'+m.manualMedia+'°</b>'):'')+'</div><div class="bio-rom-ev-row">';
+      var m=by[g.key]||{}, rvm=m.revision||{}, rz=m.revisada||null;
+      var revTxt = rz ? ('revisada <b>'+rz.media+'°</b> ('+rz.n+' aceptada'+(rz.n===1?'':'s')+(rz.de!=null?(' · ±'+rz.de+'°'):'')+')') : (rvm.estado==='pendiente'?('<span class="pend">revisada: pendiente ('+(rvm.nPendientes||0)+' por decidir'+(m.revisionParcial?('; avance '+m.revisionParcial.media+'° con '+m.revisionParcial.n+' aceptada'+(m.revisionParcial.n===1?'':'s')):'')+')</span>'):(rvm.estado==='sin-aceptadas'?'<span class="pend">sin repeticiones aceptadas → sin resultado clínico</span>':''));
+      html+='<div class="bio-rom-ev-g"><div class="bio-rom-ev-h">'+esc(g.etq)+' · '+g.lado+' — automática '+(m.media!=null?m.media+'°':'—')+' ('+g.evs.length+' rep'+(g.evs.length===1?'':'s')+') · '+revTxt
+        +(m.manualMedia!=null?(' · con correcciones <b>'+m.manualMedia+'°</b>'):'')+'</div><div class="bio-rom-ev-row">';
       g.evs.forEach(function(e,idx){
-        var du=e.annot?_romThumb(e.annot,220):null;
-        html+='<button class="bio-rom-th" data-key="'+esc(g.key)+'" data-idx="'+idx+'" onclick="BIO_romVisor(this.dataset.key,+this.dataset.idx)" aria-label="Revisar repetición '+e.rep+'">'
+        var du=e.annot?_romThumb(e.annot,220):null, st=(e.rev&&e.rev.estado)||'pendiente';
+        html+='<div class="bio-rev-card st-'+st+'"><button class="bio-rom-th" data-key="'+esc(g.key)+'" data-idx="'+idx+'" onclick="BIO_romVisor(this.dataset.key,+this.dataset.idx)" aria-label="Revisar repetición '+e.rep+'">'
           +(du?('<img src="'+du+'" alt="">'):'<div class="bio-rom-th-none">sin imagen<br><span>'+esc(e.motivoSinImagen||'')+'</span></div>')
-          +'<span class="bio-rom-th-c">Rep '+e.rep+' · '+(e.manual&&e.manual.val!=null?(Math.round(e.manual.val)+'° ✋'):(Math.round(e.gradoAuto)+'°'))+(e.t!=null?(' · '+_mmss(e.t)):'')+(e.cuadroExacto===false?' · ≈':'')+'</span></button>';
+          +'<span class="bio-rom-th-c">Rep '+e.rep+' · '+(e.manual&&e.manual.val!=null?(Math.round(e.manual.val)+'° ✋'):(Math.round(e.gradoAuto)+'°'))+(e.t!=null?(' · '+_mmss(e.t)):'')+(e.cuadroExacto===false?' · ≈':'')+'</span></button>'
+          + _romRevChip(e)
+          + ((st==='pendiente' && e.rev && e.rev.motivoAuto && e.rev.sugerencia!=='aceptar')?('<div class="bio-rev-why">'+esc(e.rev.motivoAuto)+'</div>'):'')
+          + _romRevBotones(g.key, idx, e, true) + '</div>';
       });
       html+='</div></div>';
     });
@@ -2900,7 +3165,13 @@
                   + (fij?'<button class="bio-gcap-btn" onclick="BIO_romUsarCuadro()">✓ Usar este cuadro como evidencia</button>':'')
                   + (e.manual?'<button class="bio-gtool" onclick="BIO_romAjusteQuitar()">↺ Quitar corrección</button>':'')))
       + '</div>'
-      + '<div class="bio-romv-foot">Estimación angular 2D pendiente de validación clínica formal. El valor de la repetición es el del motor; una corrección manual se guarda APARTE y nunca borra el automático.</div>';
+      + '<div class="bio-romv-rev"><div class="bio-romv-rev-h">Revisión de esta repetición · '+_romRevChip(e)+'</div>'
+      +   ((e.rev&&e.rev.motivoAuto)?('<div class="bio-rev-why">Análisis automático: '+esc(e.rev.motivoAuto)+'</div>'):'')
+      +   ((e.rev&&e.rev.motivo)?('<div class="bio-rev-why">Motivo: '+esc(e.rev.motivo)+(e.rev.por?(' · '+esc(e.rev.por)):'')+'</div>'):'')
+      +   _romRevBotones(e.key, V.idx, e, false)
+      +   '<input class="bio-rev-motivo" id="bio-rev-motivo" maxlength="240" placeholder="Motivo (opcional): p. ej. mano en la nuca, giro del tronco, repetición incompleta" value="'+esc((e.rev&&e.rev.motivo)||'')+'" onchange="BIO_romRevMotivo(\''+esc(e.key)+'\','+V.idx+',this.value)">'
+      + '</div>'
+      + '<div class="bio-romv-foot">Estimación angular 2D pendiente de validación clínica formal. El valor de la repetición es el del motor; una corrección manual se guarda APARTE y nunca borra el automático. La revisión del fisioterapeuta decide qué repeticiones cuentan; nada se borra.</div>';
     _romVisorDibujar();
     _romVisorBind();
   }
@@ -2960,13 +3231,14 @@
     _romVisorPintar();
   }
   function BIO_romAjusteCancelar(){ var V=_romV(); if(!V) return; V.ed=null; _romVisorPintar(); }
-  function BIO_romAjusteQuitar(){ var e=_romVisorEv(); if(!e) return; e.manual=null; _romRecalcManual(e.key); toast('Corrección manual retirada; queda el valor automático','info'); _romVisorPintar(); }
+  function BIO_romAjusteQuitar(){ var e=_romVisorEv(); if(!e) return; e.manual=null; _romRecalcManual(e.key); if(e.rev&&e.rev.estado==='corregida') _romRevAplicar(e,'aceptada',{ procedencia:'fisio', motivo:'corrección retirada; valor automático aceptado' }); _romRecalcRevisada(e.key); toast('Corrección manual retirada; queda el valor automático','info'); _romVisorPintar(); }
   function BIO_romAjusteUsar(){
     var V=_romV(), e=_romVisorEv(); if(!V||!e||!V.ed) return;
     var m=_romMedida(e.key), r=_romValorDesdePx(V.ed.pts, m);
     if(!r.ok){ toast('Los puntos no forman un ángulo medible (demasiado juntos)','warning'); return; }
     if(V.fij){ toast('Primero elige este cuadro como evidencia ("Usar este cuadro") y luego ajústalo','info'); return; }
     e.manual={ val:r.val, pxPts:JSON.parse(JSON.stringify(V.ed.pts)), por:usuarioActual(), en:new Date().toISOString(), gradoAutoConservado:e.gradoAuto };
+    _romRevAplicar(e,'corregida',{ procedencia:'fisio', motivo:(e.rev&&e.rev.motivo)||'corrección manual de los puntos anatómicos' }); _romRecalcRevisada(e.key);   // F4.2 §3
     var base=e.orig; if(base){ var ren=_romRenderAnotada(base, e.lm, m, r.val, { rep:e.rep, t:(e.tReal!=null?e.tReal:e.t), cuadro:e.cuadro, manual:true, manualPts:e.manual.pxPts }); if(ren){ e.annot=ren.annot; e.pxPts=ren.pxPts; } }
     V.ed=null; _romRecalcManual(e.key);
     toast('Corrección guardada para esta repetición (el automático se conserva)','success'); _romVisorPintar();
@@ -3046,11 +3318,15 @@
           en.cuadroExacto=e.cuadroExacto!==false; en.pxPts=e.pxPts||null; en.ptsNorm=e.ptsNorm||null; en.dims=e.dims||null;
           if(e.proyeccion2D!=null) en.proyeccion2D=e.proyeccion2D; if(e.coincide===false) en.arcoOmitido=true;
           if(e.manual){ en.manual={ val:e.manual.val, pxPts:e.manual.pxPts, por:e.manual.por, en:e.manual.en }; en.revision='manual'; }
+          if(e.rev){ en.rev={ estado:e.rev.estado, motivo:e.rev.motivo||null, motivoAuto:e.rev.motivoAuto||null, hacia:e.rev.hacia||null, por:e.rev.por||null, en:e.rev.en||null, procedencia:e.rev.procedencia||'auto', sugerencia:e.rev.sugerencia||null, tarea:e.rev.tarea||null }; }   // F4.2 §3
           imagenes.push(en); });
-        var sinImg=[]; Object.keys(BIO._romEv||{}).forEach(function(k){ (BIO._romEv[k]||[]).forEach(function(e){ if(e.sinImagen) sinImg.push({ key:k, rep:e.rep, motivo:e.motivoSinImagen||'sin imagen' }); }); });
-        if(sinImg.length) sesion.repeticionesSinImagen=sinImg;   // declaradas, nunca inventadas
       }
       sesion.imagenes=imagenes;
+      var sinImg=[]; Object.keys(BIO._romEv||{}).forEach(function(k){ (BIO._romEv[k]||[]).forEach(function(e){ if(e.sinImagen) sinImg.push({ key:k, rep:e.rep, motivo:e.motivoSinImagen||'sin imagen', rev:(e.rev?{ estado:e.rev.estado, motivo:e.rev.motivo||null, hacia:e.rev.hacia||null, sugerencia:e.rev.sugerencia||null, tarea:e.rev.tarea||null }:null) }); }); });
+      if(sinImg.length) sesion.repeticionesSinImagen=sinImg;   // declaradas, nunca inventadas (también cuando ninguna rep tuvo imagen)
+      // F4.2 §3: revisión clínica por repetición (estado, motivo, procedencia, tramo, segmentos). La media
+      // automática queda en medidas[].media; la REVISADA en medidas[].revisada (null si no hay aceptadas).
+      try{ Object.keys(BIO._romEv||{}).forEach(function(k){ _romRecalcRevisada(k); }); sesion.revision=_romRevisionSesion(); }catch(_rv){ sesion.revision={ estado:'pendiente', error:'no disponible' }; }
       // Original del video: staging durable ANTES de la red (REV06) y estado honesto de la fuente.
       var fte=BIO._fuenteActual||null, stg={ok:false};
       if(meta.fuente==='video' && fte && BIO.pendingVideo && BIO.pendingVideo.file){
@@ -7188,7 +7464,11 @@
         // goniometría: tipo de ROM, fuente, plano (frontal, no confirmado por el fisio) y confianza. Un ROM
         // dinámico no confirma "tope" → su Δ queda DESCRIPTIVO (sin color) salvo plena documentación; baja
         // confianza = bloqueo duro. Las sesiones ROM antiguas (sin traza) conservan el contrato legado.
-        if(m.traza){ row.comparabilidad={ protocolo:null, posicion:false, requiereRevision:(_romConfEstado(m)!=='ok'),
+        // F4.2 §3: si la sesión lleva revisión por repetición, el valor comparable es la MEDIA REVISADA; pendiente
+        // o sin aceptadas = bloqueo ('pendiente de revisión'). La media automática no se compara nunca sola.
+        var revOk=!!(m.revision && m.revision.estado==='revisada' && m.revisada && m.revisada.media!=null);
+        if(m.revision){ if(revOk){ row.num=m.revisada.media; row.disp=m.revisada.media+'°'+(m.grupo==='Codo'&&m.min!=null?(' ('+m.min+'°–'+m.revisada.media+'°)'):''); row.revisada=true; } else { row.disp=(m.media!=null?m.media+'° (automática, '+(m.revision.estado==='pendiente'?'pendiente de revisión':'sin repeticiones aceptadas')+')':'—'); row.revisionPendiente=true; } }
+        if(m.traza){ row.comparabilidad={ protocolo:null, posicion:false, requiereRevision:((_romConfEstado(m)!=='ok') || (!!m.revision && !revOk)),
           fuente:m.traza.fuente||s.fuente||null, tipoRom:m.traza.tipoRom||null, plano:m.traza.plano||'frontal', planoConfirmado:!!m.traza.planoConfirmado,
           requierePlano:true, extremoConfirmado:false, metaOk:true, romConf:_romConfEstado(m) }; }
         out.push(row); });
@@ -7847,8 +8127,9 @@
         data.seleccion=s.seleccion;
         data.estadoVideo=s.video&&s.video.estado;
         (s.imagenes||[]).forEach(function(im,i){
-          if(im)['rep','manual','gradoAuto','gradoEnMedia','filtrado','cuadro','cuadroExacto','arcoOmitido','revision'].forEach(function(k){if(im[k]!==undefined)data.imagenes[i][k]=im[k];});
+          if(im)['rep','manual','gradoAuto','gradoEnMedia','filtrado','cuadro','cuadroExacto','arcoOmitido','revision','rev'].forEach(function(k){if(im[k]!==undefined)data.imagenes[i][k]=im[k];});
         });
+        if(s.revision!==undefined) data.revision=s.revision;   // F4.2 §3: estados por repetición, tramo y medias revisadas entran a la vigencia
       }
       if(s.tipo==='goniometria')data.diseno='rev08-master43';
       var serial=JSON.stringify(data,function(k,v){
@@ -8600,6 +8881,7 @@
   window.BIO_romVisor = BIO_romVisor; window.BIO_romVisorCerrar = BIO_romVisorCerrar; window.BIO_romVisorNav = BIO_romVisorNav;
   window.BIO_romVisorCuadro = BIO_romVisorCuadro; window.BIO_romVisorZoom = BIO_romVisorZoom; window.BIO_romUsarCuadro = BIO_romUsarCuadro;
   window.BIO_romAjustar = BIO_romAjustar; window.BIO_romAjusteUsar = BIO_romAjusteUsar; window.BIO_romAjusteCancelar = BIO_romAjusteCancelar; window.BIO_romAjusteQuitar = BIO_romAjusteQuitar;
+  window.BIO_romRevEstado = BIO_romRevEstado; window.BIO_romRevMotivo = BIO_romRevMotivo; window.BIO_romRevAceptarCoherentes = BIO_romRevAceptarCoherentes; window.BIO_romTramo = BIO_romTramo; window.BIO_romTramoSeg = BIO_romTramoSeg; window.BIO_romTramoQuitar = BIO_romTramoQuitar;   // F4.2 §3
   // F4.1 B3 — entrada unificada
   window.BIO_uniSel = BIO_uniSel; window.BIO_uniFuente = BIO_uniFuente;
   window.BIO_comparar = BIO_comparar;
@@ -8632,6 +8914,8 @@
     nuevoAcumulador:nuevoAcumulador, acumular:acumular, finalizarMedidas:finalizarMedidas, romPtsAnat:_romPtsAnat, romValorDesdePx:_romValorDesdePx,
     romRenderAnotada:_romRenderAnotada, romPrepararEvidencias:_romPrepararEvidencias, romImgsParaSubir:_romImgsParaSubir, romEvHTML:_romEvHTML,
     guardarSesion:guardarSesion, MEDIDAS:MEDIDAS, romMedida:_romMedida,
+    // F4.2 §3 — revisión clínica de repeticiones (clasificador geométrico, estados, media revisada, tramo)
+    romRasgosCuadro:_romRasgosCuadro, romSegmentos:_romSegmentos, romClasificarRep:_romClasificarRep, romRecalcRevisada:_romRecalcRevisada, romRevAplicar:_romRevAplicar, romRevEstado:BIO_romRevEstado, romRevAceptarCoherentes:BIO_romRevAceptarCoherentes, romTramo:BIO_romTramo, romRevisionSesion:_romRevisionSesion, romRevValor:_romRevValor, ROM_REV_UMBRAL:ROM_REV_UMBRAL, calcularAngulos:calcularAngulos, ar:function(){ return _ANG_AR||1; },
     // F4.1 B3 — entrada unificada
     UNI_REGIONES:UNI_REGIONES, uniSel:function(){ return UNI_SEL; }, uniMotor:_uniMotor, uniMov:_uniMov, uniAplicar:_uniAplicarMotores, uniImportar:_uniImportar, uniRender:_uniRender, aplicarTipoMedicion:aplicarTipoMedicion,
     scoreVisGonio:_scoreVisGonio, contarVisGonio:_contarVisGonio,
