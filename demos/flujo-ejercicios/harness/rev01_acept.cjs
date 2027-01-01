@@ -48,7 +48,7 @@ function ok(c,m){ if(c){PASS++;console.log('  \u2713 '+m);} else {FAIL++;fails.p
   // ───────────────────────── A04: casa sin dosis no publicable · consulta sin dosis conserva destino
   console.log('\n[A04] Casa sin dosis no publicable · consulta sin dosis conserva su destino');
   await seed('pA04'); await subir(2,[]); await waitOk(2);
-  await page.evaluate(()=>{ var r=window._dbRows; _dbDestino(r[1].nid,'clinica'); /* r[0]=casa sin dosis, r[1]=clínica sin dosis */ _dbGuardarTodos(); });
+  await page.evaluate(async()=>{ var r=window._dbRows; _dbDestino(r[1].nid,'clinica'); /* r[0]=casa sin dosis, r[1]=clínica sin dosis */ await _dbGuardarSubida(); });
   await page.waitForTimeout(150);
   const a04=await page.evaluate(()=>{ var e=currentPatient.ejercicios; var casa=e.find(x=>x.paraCasa!==false), clin=e.find(x=>x.paraCasa===false);
     return { n:e.length, casaEnRutina:_ejEnRutina(casa), casaBorrador:casa&&(casa.estado==='borrador'||casa.pendienteDosis===true), clinDestino:clin&&clin.paraCasa===false, clinEnRutina:_ejEnRutina(clin) }; });
@@ -73,7 +73,7 @@ function ok(c,m){ if(c){PASS++;console.log('  \u2713 '+m);} else {FAIL++;fails.p
   await page.evaluate(()=>{ (window._dbRows||[]).forEach(function(r){ var c=document.getElementById('db-casa-'+r.nid); if(c) c.value='3x10 · diario'; }); });
   await page.evaluate(()=>{ window.__STUB.upload.failPaths=[]; var f=(window._dbRows||[]).find(r=>r.estado==='error'); _dbReintentarFila(f.nid); });
   await waitOk(3);
-  await page.evaluate(()=>{ _dbGuardarTodos(); }); await page.waitForTimeout(150);
+  await page.evaluate(async()=>{ await _dbGuardarSubida(); }); await page.waitForTimeout(150);
   const a08=await page.evaluate(()=>{ var e=currentPatient.ejercicios; var ids=e.map(x=>x.id); return { n:e.length, unicos:new Set(ids).size }; });
   ok(a08.n===3 && a08.unicos===3,'A08: 3 ejercicios, 3 ids únicos (sin duplicados por reintento): n='+a08.n+' únicos='+a08.unicos);
 
@@ -154,7 +154,7 @@ function ok(c,m){ if(c){PASS++;console.log('  \u2713 '+m);} else {FAIL++;fails.p
     await settle();
     if(fail.length){ await page.evaluate(()=>{ window.__STUB.upload.failPaths=[]; (window._dbRows||[]).filter(r=>r.estado==='error').forEach(function(r){ _dbReintentarFila(r.nid); }); }); await waitOk(n); }
     // dosificar todos a casa y guardar
-    await page.evaluate(()=>{ (window._dbRows||[]).forEach(function(r){ var c=document.getElementById('db-casa-'+r.nid); if(c) c.value='3x12 · diario'; }); _dbGuardarTodos(); });
+    await page.evaluate(async()=>{ (window._dbRows||[]).forEach(function(r){ var c=document.getElementById('db-casa-'+r.nid); if(c) c.value='3x12 · diario'; }); await _dbGuardarSubida(); });
     await page.waitForTimeout(90);
     const rp=await page.evaluate(a=>{ var e=currentPatient.ejercicios||[];
       var fuga=e.some(function(x){ return x.media && x.media.url && x.media.url.indexOf(encodeURIComponent('clinica/sinergia/'+a.pid+'/'))<0; });

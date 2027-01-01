@@ -63,7 +63,10 @@ function ok(cond, msg){ if(cond){ PASS++; console.log('  ✓ ' + msg); } else { 
   await seed('pA');
   await mkFiles(2,'EXA');
   await dispatch();
-  await page.waitForTimeout(60);   // el modal abre al instante; las subidas siguen
+  // [REV04] El staging se escribe (journal durable) ANTES de despachar la subida (R04-01). Una fila queda
+  // journaleada en cuanto sale de 'encolado'. Esperar a que AMBAS estén despachadas (subiendo/ok) garantiza
+  // que sus 2 entradas durables ya existen, sin depender de un timeout fijo.
+  await page.waitForFunction(()=> (window._dbRows||[]).length===2 && (window._dbRows||[]).every(r=>['subiendo','ok'].indexOf(r.estado)>=0), null, { timeout:8000 }).catch(()=>{});
   let j1 = await journal('pA');
   ok(j1.length===2, 'journal tiene 2 entradas durables ('+j1.length+')');
   ok(j1.every(e=>e.hasBlob && e.blobIsFile), 'cada entrada guarda el Blob/File del video (no base64 en doc)');

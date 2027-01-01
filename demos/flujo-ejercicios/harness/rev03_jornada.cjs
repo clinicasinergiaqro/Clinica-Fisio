@@ -89,8 +89,10 @@ function ok(c,m){ if(c){PASS++; console.log('  ✓ '+m);} else {FAIL++; console.
   await page.evaluate(()=>{ window.__enter('QA'); window._dbRows=[]; });
   await page.evaluate(()=> _exRecuperar('QA')); await page.waitForTimeout(160); await dosAll('A 3×15'); await save();
   let b1 = await page.evaluate(()=>({ a:(window.__pac['QA'].ejercicios||[]).length, b:(window.__pac['QB'].ejercicios||[]).length,
-    aSoloA:(window.__pac['QA'].ejercicios||[]).every(function(e){return /^VA_/.test((e.media&&e.media.name)||e.id)||true;}) }));
+    aSoloA:(window.__pac['QA'].ejercicios||[]).every(function(e){ var nm=(e.media&&e.media.name)||''; var u=(e.media&&e.media.url)||''; return /^VA_/.test(nm) || u.indexOf(encodeURIComponent('clinica/sinergia/QA/'))>=0; }),
+    bSoloB:(window.__pac['QB'].ejercicios||[]).every(function(e){ var nm=(e.media&&e.media.name)||''; var u=(e.media&&e.media.url)||''; return /^VB_/.test(nm) || u.indexOf(encodeURIComponent('clinica/sinergia/QB/'))>=0; }) }));
   ok(b1.a===3 && b1.b===2, 'traslape A→B→A: A=3 y B=2, sin mezcla ('+b1.a+'/'+b1.b+')');
+  ok(b1.aSoloA && b1.bSoloB, 'A→B→A: cada expediente contiene SOLO sus propios videos (QA=VA_, QB=VB_) — verificado por nombre y ruta (aserto real)');
 
   // B2 doble pulsación de guardar (idempotencia)
   await page.evaluate(()=>window.__full('QC')); await mk(2,'VC_'); await disp(); await waitOk(); await dosAll('C 3×12');
@@ -114,12 +116,21 @@ function ok(c,m){ if(c){PASS++; console.log('  ✓ '+m);} else {FAIL++; console.
   let b4 = await page.evaluate(()=> (window.__pac['QE'].ejercicios||[]).length);
   ok(b4===2, 'internet interrumpido + reintento → las 2 se guardan (QE='+b4+')');
 
-  // B5 almacenamiento lleno (idbSet=false) → journal NO durable, guardado NO borra respaldo local-only
-  await page.evaluate(()=>{ window.__IDB_REAL=idbSet; idbSet=async function(){ return false; }; window.__SAVE_FAIL=true; });
-  await page.evaluate(()=>window.__full('QF')); await mk(1,'VF_'); await disp(); await waitOk(); await dosAll('F 3×12'); await save();
-  let b5 = await page.evaluate(()=>{ var e=(window.__pac['QF'].ejercicios||[])[0]; return { ej:(window.__pac['QF'].ejercicios||[]).length, sync:e&&e._sync }; });
-  ok(b5.ej===1 && b5.sync==='error', 'storage lleno + saveDB falla → ejercicio local marcado error (no pérdida silenciosa)');
-  await page.evaluate(()=>{ idbSet=window.__IDB_REAL; window.__SAVE_FAIL=false; });
+  // B5 almacenamiento lleno (idbSet=false): el journal NO queda durable → R04-01 NO despacha la subida NI
+  // materializa nada (no se puede marcar _sync sobre algo que jamás se respaldó ni subió). Se AVISA claro
+  // (no pérdida silenciosa) y la fila queda 'error' con su Blob en memoria para reintentar al liberar espacio.
+  await page.evaluate(()=>window.__full('QF'));
+  await page.evaluate(()=>{ window.__IDB_REAL=idbSet; idbSet=async function(){ return false; }; window.__TOASTS=[]; window.showToast=function(m){ (window.__TOASTS=window.__TOASTS||[]).push(String(m||'')); }; });
+  await mk(1,'VF_'); await disp();
+  await page.waitForFunction(()=> (window._dbRows||[]).length===1 && window._dbRows[0].estado==='error', null,{timeout:9000}).catch(()=>{});
+  await dosAll('F 3×12'); await save();
+  let b5 = await page.evaluate(()=>{ var r=(window._dbRows||[])[0]||{}; return {
+    ej:(window.__pac['QF'].ejercicios||[]).length, estado:r.estado, journalFail:!!r._journalFail,
+    blob:!!(window._dbLocalBlobs && window._dbLocalBlobs[r.nid]),
+    aviso:(window.__TOASTS||[]).some(function(t){ return /no se pudo respaldar|almacenamiento lleno|no se subió/i.test(t); }) }; });
+  ok(b5.ej===0 && b5.estado==='error' && b5.journalFail && b5.aviso && b5.blob,
+     'storage lleno → NO materializa ni sube lo no respaldado; AVISA (no pérdida silenciosa) y el video queda recuperable (ej='+b5.ej+' estado='+b5.estado+' aviso='+b5.aviso+')');
+  await page.evaluate(()=>{ idbSet=window.__IDB_REAL; window.showToast=function(){}; });
 
   // B6 cierre + recuperación (journal sobrevive)
   await page.evaluate(()=>window.__full('QG')); await mk(2,'VG_'); await disp(); await waitOk(); await dosAll('G 3×12');

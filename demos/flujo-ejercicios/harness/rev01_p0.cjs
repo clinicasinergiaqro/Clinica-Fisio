@@ -98,7 +98,7 @@ function ok(cond, msg){ if(cond){ PASS++; console.log('  \u2713 ' + msg); } else
   });
   await page.waitForFunction(()=> (window._dbRows||[]).length>0 && window._dbRows.every(r=>r.estado==='ok'), { timeout:6000 });
   // NO se teclea ninguna dosis de casa; destino queda 'casa' (por defecto). Guardar.
-  await page.evaluate(()=>{ _dbGuardarTodos(); });
+  await page.evaluate(async()=>{ await _dbGuardarSubida(); });   // [REV04] materializa vía _dbGuardarSubida
   await page.waitForTimeout(150);
   const s2 = await page.evaluate(()=>{
     var ejs = currentPatient.ejercicios||[]; var e = ejs[0]||{};

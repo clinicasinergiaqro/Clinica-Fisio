@@ -1,0 +1,26 @@
+ID,Area,Que verifica,Harness / Prueba,Tipo,Resultado
+R04-01,P0 REV04,No despachar subida a Storage antes del ACK de staging; journal-fail avisa y NO sube,REV04_CHATGPT_FLUJO_REAL.cjs,Extraccion de funcion,PASS
+R04-02,P0 REV04,«Guardar y grabar siguiente» REAL: journaliza y abre la siguiente captura aun con un unico video subiendo (sin «aun no termina»),REV04_CHATGPT_FLUJO_REAL.cjs,Extraccion de funcion,PASS
+R04-03,P0 REV04,El dueno se fija al INICIAR la captura (click); cambiar de paciente antes de aceptar el archivo no lo reatribuye,REV04_CHATGPT_FLUJO_REAL.cjs,Extraccion de funcion,PASS
+R04-04,P0 REV04,Cambiar token/revision durante la preparacion invalida el envio previo (no hace POST; copia y avisa),REV04_CHATGPT_FLUJO_REAL.cjs,Extraccion de funcion,PASS
+R04-05,P1 REV04,Cancelar es TERMINAL: no revive en el journal al salir (flush) ni al recuperar,REV04_CHATGPT_FLUJO_REAL.cjs,Extraccion de funcion,PASS
+R04-06,P1 REV04,Recuperar dos veces no encola dos subidas del mismo opId (idempotente; guard en vuelo),REV04_CHATGPT_FLUJO_REAL.cjs,Extraccion de funcion,PASS
+R04-07,P0 REV04,Marcador (placeholder) en un campo estructurado (series/reps/tiempo/frecuencia/duracion) NO es dosis valida,REV04_CHATGPT_FLUJO_REAL.cjs,Extraccion de funcion,PASS
+R03-01a09,Regresion ChatGPT REV03,Los 9 checks de REV03 siguen verdes (contrato media / staging durable / dueno / idempotencia / cancelar),REV03_CHATGPT_REGRESIONES.cjs,Extraccion de funcion,PASS 9/9
+R02-01a08,Regresion ChatGPT REV02,Los 8 checks de REV02 siguen verdes,REV02_CHATGPT_REGRESIONES.cjs,Extraccion de funcion,PASS 8/8
+WA1-WA5,WhatsApp REV03,Cambio de paciente/pendientes/doble envio/aislamiento _waPac/stale no envian como verificado,rev03_whatsapp.cjs,Extraccion de funcion,PASS 5/5
+FIX-PUB,Backend (propuesto REV04),Filtro de publicacion espeja R04-07 por-campo (series:Pendiente / reps:— no publican; componente real si),fixtures_publicacion.test.cjs,Fixtures (sin deploy),PASS 21/21
+JORNADA,Jornada REV03/04,20 pacientes (1/4/10) + bordes; B1 ahora ASERTA dueno real (VA_/VB_ por nombre y ruta); B5 actualizado a R04-01 (journal-fail no materializa y AVISA),rev03_jornada.cjs,Navegador (stub),PASS 14/14
+EX1-EX8,Express REV02,Staging durable IDB (espera del ACK por-fila), cola limitada, grabar otro APPEND, cancelar, reintento, recuperacion, finalizar, publicacion,rev02_express.cjs,Navegador (stub),PASS 25/25
+AI1-AI5,Aislamiento REV02,Transferencias traslapadas A-B, recuperacion real A-B-A, fallos simultaneos,rev02_aislamiento.cjs,Navegador (stub),PASS 10/10
+P0-01a03,P0 REV01,Fuga de media/guardado sin media, casa-sin-dosis no publicable, editar conserva metadata,rev01_p0.cjs,Navegador (stub),PASS 16/16
+A04-A23,Aceptacion REV01,18 comprobaciones de aceptacion (materializacion via _dbGuardarSubida; A23 20 pacientes 0 perdidas 0 cruces),rev01_acept.cjs,Navegador (stub),PASS 18/18
+REC,Recorrido REV01,Subida de 10 videos dosificando mientras suben + reintento + guardia de paciente + grabar-desde-SOAP,recorrido.cjs,Navegador (stub),PASS 37/37
+REC-DOS,Dosificacion REV01,Atajos series/frecuencia + HSR + guardado parcial + recorrido 10 con 1 fallido,recorrido_dosis.cjs,Navegador (stub),PASS 51/51
+FLUJO,Spec flujo,Subida SIMULADA: 2 dosis, reintento, borrador, cambio de paciente/nota, MP4 por re-seleccionar,flujo.spec.cjs,Navegador (stub),PASS 64/64
+GUARD-NOTA,Guardia de nota SOAP,Grabar desde SOAP no contamina otra nota del mismo paciente,guard.test.cjs,Logica pura,PASS 6/6
+GUARD-REPLICA,Anti-replica,index.html sin mecanismos de replica; Master V2 clinico presente,guard-sin-replica.test.js,Estatico,PASS
+VMSCRIPT,Sintaxis inline,11 bloques <script> inline de index.html compilan,vm.Script,Sintaxis,PASS 11/0
+SWJS,Sintaxis sw.js,node --check sw.js,node --check,Sintaxis,PASS (sin cambios, sin bump)
+BENCH-T4,Benchmark REV04,T4-FULL «Guardar y grabar siguiente» = journal durable + siguiente captura lista, con subida AUN en curso (33-107 ms NAVEGADOR); T5/T6/pared SIMULADOS,rev04_bench.cjs,Navegador (stub) + SIMULADO,PASS
+PILOTO,Piloto navegable,Recorrido de 9 pasos con MP4 REAL que se reproduce (abrir/dosificar/guardar-siguiente/finalizar/ver rutina),piloto.html + smoke,Navegador (stub),PASS 8/8 0 pageerrors

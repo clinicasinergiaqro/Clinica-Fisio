@@ -17432,10 +17432,14 @@ function _ejPublicable(e){ return _ejEnRutina(e) && !_ejDosisPendiente(e); }
 // o un placeholder ("Por definir"/"Pendiente"). Se usa para marcar los ejercicios que faltan completar.
 function _ejDosisPendiente(ej){
   if(!ej) return false;
-  var d=String(ej.dosis||'').trim().toLowerCase();
-  var comp=[ej.series,ej.repeticiones,ej.tiempo,ej.frecuencia,ej.duracion].filter(Boolean).join(' ').trim();
-  if(!d && !comp) return true;
-  return (d==='por definir'||d==='pendiente'||d==='[pendiente]'||d==='—'||d==='-'||d==='n/a'||d==='na');
+  // [R04-07] Normaliza los marcadores en TODOS los campos (no solo el principal): una dosis con
+  // series:"Pendiente" o repeticiones:"—" NO es una dosis válida. Conserva las prescripciones antiguas
+  // válidas (por texto, o por componentes reales: series/reps/tiempo/frecuencia/duración).
+  var _ph=function(v){ var s=String(v==null?'':v).trim().toLowerCase(); return (s===''||s==='por definir'||s==='pendiente'||s==='[pendiente]'||s==='por confirmar'||s==='—'||s==='-'||s==='n/a'||s==='na'||s==='s/d'); };
+  var dReal=!_ph(ej.dosis);
+  var comp=[ej.series,ej.repeticiones,ej.tiempo,ej.frecuencia,ej.duracion].filter(function(x){ return !_ph(x); }).join(' ').trim();
+  if(!dReal && !comp) return true;   // ni dosis real ni componentes reales → pendiente
+  return false;
 }
 // Al EDITAR un ejercicio, un valor "placeholder" (Por definir / Pendiente / …) se muestra VACÍO para que
 // el campo enseñe su hint gris y el fisio escriba directo. Antes salía el texto literal y había que
@@ -31213,6 +31217,10 @@ async function _waEnviarSel(){
   window._waEnviando=true;
   try{
   var p=_waPac(); if(!p){ _waCerrarEnvio(); return; }
+  // [R04-04] Firma del CONTEXTO al iniciar el envío (token de la rutina + revisión/dosis de la rutina de
+  // casa). Se revalida JUSTO antes del POST: si cambió durante la preparación, se invalida el envío previo.
+  var _tok0=(p.ejerciciosToken||'');
+  var _firma0=(typeof _firmaRutinaCasa==='function')? (function(){ try{ return _firmaRutinaCasa(p); }catch(_){ return ''; } })() : '';
   // FIX UX: si el fisio ESCRIBIÓ un número en "Otro número" y NO tocó "Guardar número",
   // usar ESE (antes se ignoraba y el envío se iba al default = número del expediente/paciente).
   var _inpN=document.getElementById('wa-nuevo-tel');
@@ -31248,6 +31256,18 @@ async function _waEnviarSel(){
         : (prep.code==='stale') ? '⚠️ La rutina en la nube aún no coincide con la versión actual. Te copié el mensaje; reintenta en unos segundos.'
         : '⚠️ El link aún no sincroniza con la nube. Te copié el mensaje; reintenta en unos segundos.';
       showToast(_m,'warning');
+      return;
+    }
+    // [R04-04] Revalidación definitiva JUSTO antes del POST: paciente + token + revisión de la rutina.
+    // Si el paciente cambió, o el token/la dosis de la rutina cambiaron durante la preparación, se
+    // INVALIDA el envío previo (no se manda un enlace viejo) y se pide confirmar de nuevo.
+    var _pNow=_waPac();
+    if(!_pNow){ showToast('Cambiaste de paciente — envío cancelado','warning'); return; }
+    var _tokNow=(_pNow.ejerciciosToken||'');
+    var _firmaNow=(typeof _firmaRutinaCasa==='function')? (function(){ try{ return _firmaRutinaCasa(_pNow); }catch(_){ return ''; } })() : '';
+    if(_tokNow!==_tok0 || _firmaNow!==_firma0){
+      _intentarCopiar(_msg);
+      showToast('⚠️ La rutina cambió durante la preparación. Revísala y vuelve a enviar.','warning');
       return;
     }
     var idToken=(typeof getFirebaseIdToken==='function') ? await getFirebaseIdToken() : null;
@@ -32110,8 +32130,12 @@ async function _subirVariosEjercicios(ev){
   if(files.some(f=>f.type&&f.type.startsWith('video/')) && !navigator.onLine){
     showToast('Sin conexión. Conéctate para subir videos.','error'); return;
   }
-  const _pidEj = currentPatient.id;
-  const ter = (currentUser && currentUser.role==='terapeuta') ? currentUser.name : (currentPatient.terapeuta||'');
+  // [R04-03] El dueño se fija al INICIAR la captura (click del input/cámara), no cuando vuelve el archivo.
+  // Si el paciente activo cambió entre el click y el aceptar, el clip se conserva bajo su dueño ORIGINAL.
+  const _pidEj = (window._exCapturaPid!=null ? window._exCapturaPid : currentPatient.id);
+  window._exCapturaPid=null;   // consumir la marca de captura
+  const _pacDueno = (typeof patientsDB!=='undefined' && Array.isArray(patientsDB) ? (patientsDB.find(function(p){return p&&p.id===_pidEj;})||currentPatient) : currentPatient);
+  const ter = (currentUser && currentUser.role==='terapeuta') ? currentUser.name : ((_pacDueno&&_pacDueno.terapeuta)||currentPatient.terapeuta||'');
   window._dbLocalBlobs = window._dbLocalBlobs || {};
   let fallo=0; const validos=[];
   files.forEach(function(f){
@@ -32144,10 +32168,22 @@ async function _subirVariosEjercicios(ev){
     window._dbRows = rows;
     _abrirDosisBloque(null, {modo:'subida'});
   }
-  // Staging DURABLE de cada fila (IndexedDB) ANTES de subir → sobrevive recarga/cierre.
-  rows.forEach(function(r){ try{ _exJournalPut(r); }catch(_){} });
-  // Encolar las subidas (cola limitada, % real por archivo; cada una actualiza SU fila).
-  rows.forEach(function(r){ _dbSubirFila(r); });
+  // [R04-01] Staging DURABLE en IndexedDB ANTES de despachar la subida: se AWAIT-ea el resultado de la
+  // transacción. Solo se encola la subida de lo que SÍ quedó respaldado; si el respaldo falla
+  // (almacenamiento lleno / transacción abortada) se avisa CLARO y NO se anuncia un respaldo inexistente.
+  // El dosificador ya está abierto (arriba) → se puede dosificar de inmediato mientras esto ocurre.
+  for(var _i=0;_i<rows.length;_i++){
+    var _r=rows[_i];
+    var _okJ=false;
+    try{ _okJ=await _exJournalPut(_r); }catch(_e){ _okJ=false; }
+    if(_okJ===false){
+      _r.estado='error'; _r._journalFail=true;
+      try{ _dbPintarEstadoFila(_r.nid); }catch(_){}
+      showToast('⚠️ No se pudo respaldar "'+(_r.nombre||'video')+'" en este equipo (almacenamiento lleno). Libera espacio y reintenta; NO se subió.','error');
+      continue;   // no se despacha la subida de algo que no quedó respaldado
+    }
+    _dbSubirFila(_r);
+  }
   if(fallo){ showToast(fallo+' archivo(s) omitido(s)','warning'); }
 }
 
@@ -32529,7 +32565,20 @@ function _dbLiberarBlobs(ids){
 
 function _dbGuardarTodos(){
   if(!currentPatient){ _dbCerrar(true); return; }
-  if(window._dbMode==='subida'){ return _dbGuardarSubida(); }
+  if(window._dbMode==='subida'){
+    // [R04-02] «Guardar y grabar siguiente» REAL: conserva la INTENCIÓN clínica de las filas actuales en
+    // el journal durable (aunque el video siga subiendo) y ABRE de inmediato la siguiente captura, SIN
+    // esperar a Storage. Las filas siguen en window._dbRows subiendo en 2º plano; se materializan al
+    // «Finalizar y enviar». Antes esto llamaba _dbGuardarSubida y moría con «aún no termina de subir».
+    var rows=(window._dbRows||[]);
+    rows.forEach(function(r){
+      if(r.estado==='cancelado'||r._cancelado) return;
+      if(document.getElementById('db-nombre-'+r.nid)){ var f=_dbLeerFila(r.nid); r.nombre=f.nombre||r.nombre; r.dCasa=f.dCasa; r.dHoy=f.dHoy; r.indic=f.indic; r.destino=f.destino; }
+      try{ _exJournalPut(r); }catch(_){}
+    });
+    _exGrabarOtro();
+    return;
+  }
   // ── MODO EXISTENTE: actualizar los ejercicios ya guardados ──
   var ids=window._dbIds||[], n=0;
   ids.forEach(function(id){
@@ -32699,8 +32748,13 @@ async function _exJournalPend(pid){
 // ── Cola limitada de subida ──
 function _exEncolar(r){
   if(!r) return;
+  // [R04-06] idempotente: si ese nid ya está en la cola o subiendo, NO se vuelve a encolar (recuperar dos
+  // veces, doble pulsación o reintento no generan dos subidas del mismo opId).
+  if((window._exCola||[]).some(function(x){ return x.nid===r.nid; })) return;
+  if(window._exEnVuelo && window._exEnVuelo[r.nid]) return;
   delete window._exCancel[r.nid];
-  r.estado='encolado'; r.pct=0;
+  if(window._exCanceladosSesion) delete window._exCanceladosSesion[r.nid];   // reintento EXPLÍCITO limpia el estado terminal
+  r.estado='encolado'; r.pct=0; r._cancelado=false;
   try{ _exJournalPut(r); }catch(_){}
   try{ _dbPintarEstadoFila(r.nid); }catch(_){}
   window._exCola.push(r);
@@ -32716,6 +32770,7 @@ function _exDrenar(){
   }
 }
 async function _exSubirUna(r){
+  window._exEnVuelo=window._exEnVuelo||{}; window._exEnVuelo[r.nid]=true;   // [R04-06] marca de subida en vuelo (dedup)
   try{
     r.estado='subiendo'; r.pct=(r.pct||0);
     try{ _dbPintarEstadoFila(r.nid); }catch(_){}
@@ -32724,20 +32779,21 @@ async function _exSubirUna(r){
       shouldCancel:function(){ return !!window._exCancel[r.nid]; },
       onProgress:function(pct){ if(window._exCancel[r.nid]) return; r.pct=pct; r.estado='subiendo'; try{ _dbPintarEstadoFila(r.nid); }catch(_){} }
     });
-    if(window._exCancel[r.nid]){ r.estado='cancelado'; }
+    if(window._exCancel[r.nid] || (window._exCanceladosSesion&&window._exCanceladosSesion[r.nid])){ r.estado='cancelado'; r._cancelado=true; }   // [R04-05] un éxito TARDÍO no revive una fila cancelada
     else {
       // [R03-01] contrato COMPLETO de media: Storage devuelve {url,fbPath}; el tipo/nombre/tamaño/id salen
       // del File. rutina.html usa media.type para reconocer y reproducir el video → no basta con la URL.
       r.media={ url:(media&&media.url)||'', fbPath:(media&&media.fbPath)||'',
                 type:(r.file&&r.file.type)||(media&&media.type)||'', name:(r.file&&r.file.name)||(media&&media.name)||'',
-                size:(r.file&&r.file.size)||0, mediaId:r.nid, provider:'firebase-storage' };
+                size:(r.file&&r.file.size)||0, sizeBytes:(r.file&&r.file.size)||0, mediaId:r.nid, id:r.nid, storageProvider:'firebase-storage', provider:'firebase-storage' };
       r.estado='ok'; r.pct=100; try{ _exJournalPut(r); }catch(_){}
     }
   }catch(e){
-    r.estado = window._exCancel[r.nid] ? 'cancelado' : 'error';
+    r.estado = (window._exCancel[r.nid]||(window._exCanceladosSesion&&window._exCanceladosSesion[r.nid])) ? 'cancelado' : 'error';
     try{ console.warn('[EXPRESS] subida falló', r.nid, e && e.message); }catch(_){}
   } finally {
     window._exActivas=Math.max(0, window._exActivas-1);
+    try{ if(window._exEnVuelo) delete window._exEnVuelo[r.nid]; }catch(_){}
     try{ _dbPintarEstadoFila(r.nid); }catch(_){}
     _exDrenar();
   }
@@ -32748,10 +32804,11 @@ function _exCancelarFila(nid){
   // traiga de vuelta. «Reintentar» es una acción distinta y explícita (_dbReintentarFila → _exEncolar,
   // que limpia el flag de cancelación). «Eliminar» del expediente es otra acción aparte.
   window._exCancel[nid]=true;
+  window._exCanceladosSesion=window._exCanceladosSesion||{}; window._exCanceladosSesion[nid]=true;   // [R04-05] estado terminal persistente en la sesión
   window._exCola=(window._exCola||[]).filter(function(x){ return x.nid!==nid; });
   var r=(window._dbRows||[]).find(function(x){ return x.nid===nid; });
   if(r && r.estado!=='ok'){
-    r.estado='cancelado';
+    r.estado='cancelado'; r._cancelado=true;   // [R04-05] marca terminal: _exFlushTodo/_exRecuperar la saltan
     var _p=r.pid||(currentPatient&&currentPatient.id);
     try{ _exJournalDel(_p,nid); }catch(_){}
   }
@@ -32775,6 +32832,10 @@ function _exAsegurarInputs(){
   var mk=function(id,cap,mult){
     var i=document.createElement('input'); i.type='file'; i.id=id; i.accept='video/*,image/*';
     if(cap) i.setAttribute('capture','environment'); if(mult) i.multiple=true; i.style.display='none';
+    // [R04-03] Fijar el DUEÑO al INICIAR la captura (el click se dispara antes de abrir la cámara/galería):
+    // así, aunque el paciente activo cambie antes de aceptar el archivo, el clip se atribuye al paciente
+    // que estaba activo al empezar a grabar. Se usa onclick (también lo invocan los tests de integración).
+    i.onclick=function(){ try{ window._exCapturaPid=(typeof currentPatient!=='undefined'&&currentPatient)?currentPatient.id:null; window._exCapturaGen=(window._soapOpenSeq||0); }catch(_){ window._exCapturaPid=null; } };
     i.addEventListener('change', function(ev){ try{ _subirVariosEjercicios(ev); }catch(_){} });
     document.body.appendChild(i);
   };
@@ -32819,6 +32880,9 @@ async function _exRecuperar(pid){
     // [R03-05] re-validar el contexto DESPUÉS del await: si el usuario ya cambió de paciente, NO abrir
     // ni mostrar los videos de A sobre B. La recuperación de A solo procede si A sigue activo.
     if(!currentPatient || currentPatient.id!==pid){ return; }
+    // [R04-05] no recuperar filas terminadas como CANCELADAS.
+    recs=recs.filter(function(rec){ return rec && rec.meta && rec.meta.estado!=='cancelado' && !(window._exCanceladosSesion&&window._exCanceladosSesion[rec.meta.nid]); });
+    if(!recs.length){ return; }
     window._dbLocalBlobs=window._dbLocalBlobs||{};
     var rows=recs.map(function(rec){
       var m=rec.meta, file=null;
@@ -32830,6 +32894,7 @@ async function _exRecuperar(pid){
     if(!currentPatient || currentPatient.id!==pid){ return; }   // revalidar también tras construir filas
     window._dbRows=rows;
     _abrirDosisBloque(null,{modo:'subida'});
+    // [R04-06] encolar idempotente: _exEncolar ya evita duplicar un nid en cola/en vuelo.
     rows.forEach(function(r){ if(r.estado!=='ok' && r.file){ _exEncolar(r); } });
     try{ showToast('Recuperé '+rows.length+' video(s) a medio guardar','info'); }catch(_){}
   }catch(_){}
@@ -32853,6 +32918,8 @@ function _exFlushTodo(){
   try{
     if(window._dbMode!=='subida') return;
     (window._dbRows||[]).forEach(function(r){
+      // [R04-05] NO re-escribir en el journal una fila CANCELADA (su staging se descartó a propósito).
+      if(r.estado==='cancelado' || r._cancelado || (window._exCanceladosSesion&&window._exCanceladosSesion[r.nid])) return;
       if(document.getElementById('db-nombre-'+r.nid)){ var f=_dbLeerFila(r.nid); r.nombre=f.nombre||r.nombre; r.dCasa=f.dCasa; r.dHoy=f.dHoy; r.indic=f.indic; r.destino=f.destino; }
       _exJournalPut(r);
     });

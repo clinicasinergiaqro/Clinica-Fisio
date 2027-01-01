@@ -159,7 +159,7 @@ function ok(cond, msg){ if(cond){ PASS++; console.log('  ✓ ' + msg); } else { 
     return F.nid;
   });
   // GUARDAR → materializa 9, deja 1 pendiente, reabre con la pendiente
-  await page.evaluate(()=>{ _dbGuardarTodos(); });
+  await page.evaluate(async()=>{ await _dbGuardarSubida(); });   // [REV04] _dbGuardarTodos(subida)=grabar siguiente; materializa _dbGuardarSubida
   await page.waitForTimeout(250);
   const trasParcial = await page.evaluate((errnid)=>{
     var e=(currentPatient.ejercicios||[]);
@@ -187,7 +187,7 @@ function ok(cond, msg){ if(cond){ PASS++; console.log('  ✓ ' + msg); } else { 
   // REINTENTAR el fallido (ahora sin failPaths) → sube → Guardar de nuevo → 10 total, nada perdido
   await page.evaluate((errnid)=>{ window.__STUB.upload.failPaths=[]; _dbReintentarFila(errnid); }, errnidBefore);
   await page.waitForFunction(()=> (window._dbRows||[]).length>0 && window._dbRows[0].estado==='ok', { timeout:8000 });
-  await page.evaluate(()=>{ _dbGuardarTodos(); });
+  await page.evaluate(async()=>{ await _dbGuardarSubida(); });   // [REV04] _dbGuardarTodos(subida)=grabar siguiente; materializa _dbGuardarSubida
   await page.waitForTimeout(250);
   const fin = await page.evaluate((errnid)=>{
     var e=(currentPatient.ejercicios||[]);

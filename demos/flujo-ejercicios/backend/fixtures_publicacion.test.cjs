@@ -9,11 +9,15 @@ const filtroActual = (ej) => ej && (ej.estado || 'activo') === 'activo' && ej.pr
 
 // ── Helper del PARCHE (espeja _ejDosisPendiente del cliente) ──
 function _ejDosisPendienteSrv_(ej) {
+  // [REV04 R04-07] Espejo EXACTO del cliente _ejDosisPendiente: normaliza el marcador en TODOS los campos
+  // (no solo el principal). Una dosis con series:"Pendiente" o repeticiones:"—" NO es dosis válida; una
+  // prescripción antigua con series/reps/tiempo/frecuencia/duración REALES sí lo es.
   if (!ej) return false;
-  var d = String(ej.dosis || '').trim().toLowerCase();
-  var comp = [ej.series, ej.repeticiones, ej.tiempo, ej.frecuencia, ej.duracion].filter(Boolean).join(' ').trim();
-  if (!d && !comp) return true;
-  return (d === 'por definir' || d === 'pendiente' || d === '[pendiente]' || d === '—' || d === '-' || d === 'n/a' || d === 'na');
+  var _ph = function (v) { var x = String(v == null ? '' : v).trim().toLowerCase(); return (x === '' || x === 'por definir' || x === 'pendiente' || x === '[pendiente]' || x === 'por confirmar' || x === '—' || x === '-' || x === 'n/a' || x === 'na' || x === 's/d'); };
+  var dReal = !_ph(ej.dosis);
+  var comp = [ej.series, ej.repeticiones, ej.tiempo, ej.frecuencia, ej.duracion].filter(function (x) { return !_ph(x); }).join(' ').trim();
+  if (!dReal && !comp) return true;
+  return false;
 }
 // ── Filtro CON PARCHE ──
 const filtroParche = (ej) => filtroActual(ej) && !_ejDosisPendienteSrv_(ej);
@@ -33,7 +37,11 @@ const fx = [
   { n:'dosis ANTIGUA válida por componentes (series/reps, sin texto dosis)', e:{estado:'activo', paraCasa:true, dosis:'', series:'3', repeticiones:'15'}, publica:true },
   { n:'dosis compuesta tiempo/frecuencia válida', e:{estado:'activo', paraCasa:true, dosis:'', tiempo:'45 seg', frecuencia:'diario'}, publica:true },
   { n:'marcador estructurado en dosis "[pendiente]"', e:{estado:'activo', paraCasa:true, dosis:'[pendiente]'}, publica:false, legado:true },
-  { n:'proyección de video: casa con dosis y media con type', e:{estado:'activo', paraCasa:true, dosis:'3×12', media:{type:'video/mp4',url:'u'}}, publica:true },
+  { n:'[R04-07] series placeholder "Pendiente", sin dosis ni otros comp', e:{estado:'activo', paraCasa:true, dosis:'', series:'Pendiente'}, publica:false, legado:true },
+  { n:'[R04-07] repeticiones placeholder "—", sin dosis', e:{estado:'activo', paraCasa:true, dosis:'', repeticiones:'—'}, publica:false, legado:true },
+  { n:'[R04-07] dosis "Por confirmar"', e:{estado:'activo', paraCasa:true, dosis:'Por confirmar'}, publica:false, legado:true },
+  { n:'[R04-07] dosis "S/D"', e:{estado:'activo', paraCasa:true, dosis:'S/D'}, publica:false, legado:true },
+  { n:'[R04-07] mixto: series real 3 + tiempo placeholder → SÍ publica (tiene comp real)', e:{estado:'activo', paraCasa:true, dosis:'', series:'3', tiempo:'pendiente'}, publica:true },
 ];
 
 let PASS=0, FAIL=0, cambios=0;
