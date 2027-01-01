@@ -1849,7 +1849,7 @@ body.modo-oscuro .topbar{background:#141824}
 <body>
 <div id="sync-indicator" class="sync-indicator ok" style="display:none"></div>
 <div id="app-version-chip" title="Versión de la app en este equipo — toca para buscar actualización" onclick="try{_tapVersionChip()}catch(e){}"></div>
-<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2027-01-01a';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
+<script>/* VERSIÓN VISIBLE: refleja el index.html realmente cargado en ESTE equipo (se bumpea junto con sw.js). Así un iPad con versión vieja se ve de un vistazo. */window.APP_VERSION='v1-2027-01-01b';(function(){try{var c=document.getElementById('app-version-chip');if(c)c.textContent=window.APP_VERSION;}catch(e){}})();</script>
 <div class="toast" id="toast" aria-live="polite" aria-atomic="true"></div>
 
 <!-- LOGIN -->
@@ -31117,6 +31117,23 @@ async function _waGuardarNuevo(){
 async function _waEnviarSel(){
   var st=_waEnvioSt; if(!st) return;
   var p=_waPac(); if(!p){ _waCerrarEnvio(); return; }
+  // FIX UX: si el fisio ESCRIBIÓ un número en "Otro número" y NO tocó "Guardar número",
+  // usar ESE (antes se ignoraba y el envío se iba al default = número del expediente/paciente).
+  var _inpN=document.getElementById('wa-nuevo-tel');
+  var _telN=((_inpN&&_inpN.value)||'').trim();
+  if(_telN){
+    var _nn=_normalizarTelWA(_telN);
+    if(!_nn.valido){ showToast('El número que escribiste en "Otro número" no es válido (escribe 10 dígitos).','error'); return; }
+    var _cs=_waEnsureContactos(p);
+    var _lbl=(((document.getElementById('wa-nuevo-label')||{}).value)||'').trim();
+    var _ex=_cs.find(function(c){ return c&&c.tel&&_normalizarTelWA(c.tel).e164===_nn.e164; });
+    var _idN;
+    if(_ex){ if(_lbl) _ex.label=_lbl; _idN=_ex.id; }
+    else { _idN='wac_'+Date.now()+'_'+Math.random().toString(36).slice(2,6); _cs.push({id:_idN,label:_lbl||'Otro contacto',tel:_nn.e164.slice(2),preferido:false,creado:(typeof todayFmt==='function'?todayFmt():'')}); }
+    if(((document.getElementById('wa-nuevo-pref')||{}).checked)) _cs.forEach(function(c){ c.preferido=(c.id===_idN); });
+    st.sel=_idN;
+    try{ _waPersistir(p); }catch(_e){}   // guarda el contacto nuevo sin bloquear el envío
+  }
   var lista=_waContactosLista(p);
   var sel=lista.find(function(c){ return c.id===st.sel; }) || lista.find(function(c){ return c.valido; });
   if(!sel || !sel.valido){ showToast('Ese número no es válido. Elige otro o escribe uno de 10 dígitos en "Otro número".','error'); return; }
@@ -31133,7 +31150,7 @@ async function _waEnviarSel(){
     var d=await r.json();
     _waCerrarEnvio();
     if(d && d.ok){
-      showToast('✅ Enviado por WhatsApp desde la clínica'+(sel.esExpediente?'':' → '+_waEscTxt(sel.label)),'success');
+      showToast('✅ Enviado desde la clínica → '+_waFmtTel(sel.e164)+(sel.esExpediente?' (paciente)':' ('+_waEscTxt(sel.label)+')'),'success');
     } else {
       _intentarCopiar(st.msg);   // respaldo: deja el mensaje copiado por si hay que mandarlo a mano
       showToast('⚠️ No se pudo enviar ('+((d&&(d.error||d.msg))||'error')+'). Te copié el mensaje como respaldo.','error');
