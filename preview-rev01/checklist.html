@@ -52,6 +52,11 @@ a{color:#174a8c}
 <script>
 'use strict';
 var TAREAS=[
+  {id:'AI', t:'F4.3 · Goniómetro: abrir el medidor y confirmar que NINGÚN lado viene preseleccionado; la fuente (galería/cámara/en vivo) no aparece hasta elegir Derecho o Izquierdo.'},
+  {id:'AJ', t:'F4.3 · Ruta breve en iPhone: 1 foto de una articulación → medir → guardar → PDF A (resumen). Cronometrar toques, scroll y tiempo humano REAL (no el simulado).'},
+  {id:'AK', t:'F4.3 · Ruta completa en iPhone/Android: 2 videos (selección múltiple) → revisar por repetición → corregir a mano SIN re-subir → guardar → PDF B. Cronometrar aparte.'},
+  {id:'AL', t:'F4.3 · Reporte E (Anexo técnico) desde el botón real; verificar que una foto de otra región/lado/fuente NO se inserta (sale "Evidencia por verificar") y el original se conserva.'},
+  {id:'AM', t:'F4.3 · Comparativo: cambiar de expediente a mitad de la carga → se cancela; editar/cerrar/reabrir durante la carga → no exporta un PDF obsoleto.'},
  ['AE','F4.2.2 · Marca de DEMOSTRACIÓN en todos los informes','Genera desde la tarjeta el PDF resumen (A), el PDF completo (B), una ficha D y, desde ⚖️ Comparar, el PDF comparativo (C). En TODAS las páginas de A/B/C debe leerse «INFORME DE DEMOSTRACIÓN» arriba a la derecha (también en la ficha D). En Observaciones de A/B debe aparecer el aviso de revisiones SIMULADAS y la procedencia de la sesión; en C, la procedencia de AMBAS sesiones. Si algún PDF sale como «INFORME BIOMECÁNICO», anótalo: es defecto.'],
  ['AF','F4.2.2 · Visor de repetición y arrastre táctil (iPhone/Android)','Tras analizar un video, baja por el resumen y toca la ÚLTIMA miniatura de repetición (la más abajo). El visor debe abrir completo desde el borde superior (no recortado) y la foto verse entera. Toca ✋ Ajustar puntos y arrastra con el dedo el punto de la mano: debe moverse y el grado cambiar en vivo. ✓ Usar estos puntos. Repite en el goniómetro con una foto: al tocar ✋ la foto debe subir sola a la vista.'],
  ['AG','F4.2.2 · Comparativo C en tonos neutros','⚖️ Comparar dos sesiones con plano sin confirmar: cada tarjeta debe decir «Comparabilidad no determinada» y el cambio ir en GRIS como «DIFERENCIA DESCRIPTIVA» (sin barra verde). La última tarjeta «No comparable» y la nota «Cambio = Después menos Antes…» deben quedar en la MISMA página (sin una página final casi vacía).'],
@@ -89,8 +94,8 @@ var TAREAS=[
  ['J','Generar PDF desde el celular','Desde una tarjeta: 📄 Generar PDF y compártelo con las opciones del teléfono. (En el canal de preview sí funciona; en el artifact de Claude las descargas están bloqueadas.)'],
  ['K','Importar HEIC/HEVC','Foto HEIC y video HEVC/.MOV del carrete: ¿se leen? Si el navegador no los soporta, el aviso debe ser CLARO (incompatibilidad declarada, no un cuelgue).']
 ];
-var ST=JSON.parse(localStorage.getItem('f422chk')||'{}');
-function save(){ localStorage.setItem('f422chk', JSON.stringify(ST)); }
+var ST=JSON.parse(localStorage.getItem('f43chk')||'{}');
+function save(){ localStorage.setItem('f43chk', JSON.stringify(ST)); }
 function fmt(ms){ var s=Math.round(ms/1000); return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2); }
 function render(){
   var host=document.getElementById('tareas'); host.innerHTML='';
