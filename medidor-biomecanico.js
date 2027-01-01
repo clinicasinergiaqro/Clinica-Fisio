@@ -3309,7 +3309,7 @@
     var ren=_romRenderAnotada(f.base, f.lm, m, f.grado, { rep:e.rep, t:f.t, cuadro:'fijado' });
     if(!ren){ toast('No se pudo generar la imagen de ese cuadro','error'); return; }
     e.annot=ren.annot; e.orig=ren.orig; e.pxPts=ren.pxPts; e.ptsNorm=ren.ptsNorm; e.dims=ren.dims; e.lm=f.lm; e.i=f.i; e.frameId=f.i; e.t=f.t; e.tReal=f.t;
-    e.cuadro='fijado'; e.grado=f.grado; e.cuadroExacto=true; e.sinImagen=false; delete e.motivoSinImagen; e.manual=null;
+    e.cuadro='fijado'; e.grado=f.grado; e.cuadroExacto=true; e.sinImagen=false; delete e.motivoSinImagen; e.manual=null; delete e._antesAjuste;
     e.proyeccion2D=ren.proyeccion2D; e.coincide=ren.coincide;
     V.fij=null; toast('Cuadro elegido como evidencia de la repetición (el pico automático se conserva)','success'); _romVisorPintar();
   }
@@ -3322,15 +3322,21 @@
     _romVisorPintar();
   }
   function BIO_romAjusteCancelar(){ var V=_romV(); if(!V) return; V.ed=null; _romVisorPintar(); }
-  function BIO_romAjusteQuitar(){ var e=_romVisorEv(); if(!e) return; e.manual=null; _romRecalcManual(e.key); if(e.rev&&e.rev.estado==='corregida') _romRevAplicar(e,'aceptada',{ procedencia:'fisio', motivo:'corrección retirada; valor automático aceptado' }); _romRecalcRevisada(e.key); toast('Corrección manual retirada; queda el valor automático','info'); _romVisorPintar(); }
+  function BIO_romAjusteQuitar(){ var e=_romVisorEv(); if(!e||!e.manual)return;
+    if(!e._antesAjuste){toast('No se pudo recuperar el trazo anterior. Se conserva el ajuste.','warning');return;}
+    Object.assign(e,e._antesAjuste);delete e._antesAjuste;
+    e.manual=null; _romRecalcManual(e.key); if(e.rev&&e.rev.estado==='corregida') _romRevAplicar(e,'aceptada',{ procedencia:'fisio', motivo:'corrección retirada; valor automático aceptado' }); _romRecalcRevisada(e.key); toast('Corrección manual retirada; queda el valor automático','info'); _romVisorPintar(); }
   function BIO_romAjusteUsar(){
     var V=_romV(), e=_romVisorEv(); if(!V||!e||!V.ed) return;
     var m=_romMedida(e.key), r=_romValorDesdePx(V.ed.pts, m);
     if(!r.ok){ toast('Los puntos no forman un ángulo medible (demasiado juntos)','warning'); return; }
     if(V.fij){ toast('Primero elige este cuadro como evidencia ("Usar este cuadro") y luego ajústalo','info'); return; }
+    var ren=e.orig&&_romRenderAnotada(e.orig,e.lm,m,r.val,{rep:e.rep,t:(e.tReal!=null?e.tReal:e.t),cuadro:e.cuadro,manual:true,manualPts:V.ed.pts});
+    if(!ren||!ren.annot||!ren.dibujado){toast('No se pudo actualizar el trazo. Se conserva la lectura anterior.','warning');return;}
+    if(!e.manual)e._antesAjuste={annot:e.annot,pxPts:e.pxPts,coincide:e.coincide,proyeccion2D:e.proyeccion2D};
     e.manual={ val:r.val, pxPts:JSON.parse(JSON.stringify(V.ed.pts)), por:usuarioActual(), en:new Date().toISOString(), gradoAutoConservado:e.gradoAuto };
     _romRevAplicar(e,'corregida',{ procedencia:'fisio', motivo:(e.rev&&e.rev.motivo)||'corrección manual de los puntos anatómicos' }); _romRecalcRevisada(e.key);   // F4.2 §3
-    var base=e.orig; if(base){ var ren=_romRenderAnotada(base, e.lm, m, r.val, { rep:e.rep, t:(e.tReal!=null?e.tReal:e.t), cuadro:e.cuadro, manual:true, manualPts:e.manual.pxPts }); if(ren){ e.annot=ren.annot; e.pxPts=ren.pxPts; } }
+    e.annot=ren.annot; e.pxPts=ren.pxPts; e.coincide=ren.coincide; e.proyeccion2D=ren.proyeccion2D;
     V.ed=null; _romRecalcManual(e.key);
     toast('Corrección guardada para esta repetición (el automático se conserva)','success'); _romVisorPintar();
   }
@@ -6913,7 +6919,7 @@
         + '<div style="display:flex;gap:7px;justify-content:center;max-width:96px;flex-wrap:wrap">'
         +   (im.url?('<a href="javascript:void 0" onclick="BIO_gonioDescargarImagen(\''+esc(s.id)+'\','+ix+',\'anot\')" style="font-size:10px;color:var(--navy)">⬇️ anotada</a>'):'')
         +   (im.urlOrig?('<a href="javascript:void 0" onclick="BIO_gonioDescargarImagen(\''+esc(s.id)+'\','+ix+',\'orig\')" style="font-size:10px;color:var(--navy)">⬇️ original</a>'):'')
-        +   (im.url?('<a href="javascript:void 0" onclick="BIO_gonioFicha(\''+esc(s.id)+'\','+ix+')" style="font-size:10px;color:var(--navy);font-weight:700">🖼️ ficha</a>'):'')
+        +   ((im.url||im.urlOrig)?('<a href="javascript:void 0" onclick="BIO_gonioFicha(\''+esc(s.id)+'\','+ix+')" style="font-size:10px;color:var(--navy);font-weight:700">🖼️ ficha</a>'):'')
         + '</div></div>'; }).join('')
       + '</div></div>') : '';
     imgHTML += evChip;   // P0.02
@@ -7276,7 +7282,12 @@
     // photo(): inserta la imagen (recorte anatómico si crop=true y existe) y lleva el conteo REAL por objeto.
     function photo(im,x,y,w,h,badge,crop){
       var src=(crop&&im&&im.crop&&im.crop.dataUrl)?im.crop:im;
-      var ok=_rptImage(doc,src,x,y,w,h,badge);
+      var aviso=im&&im.sinPuntosManuales;
+      var ok=_rptImage(doc,src,x,y,w,aviso?h-20:h,badge);
+      if(ok&&aviso){
+        _rptText(doc,'Foto de referencia',x+w/2,y+h-10,7.5,RPT_AMBAR,true,'center');
+        _rptText(doc,'Sin puntos manuales',x+w/2,y+h-2,7.5,RPT_AMBAR,true,'center');
+      }
       if(ok){ inserted.add(im); } else if(im && !failedSet.has(im)){ failedSet.add(im); failed.push(im); }
       return ok;
     }
@@ -7528,7 +7539,19 @@
       if(rr.length){
         y2=need(y2,60,'Registro de revisión'); y2=section(y2,'Registro de revisión de repeticiones');
         if(_rptEsDemo(s,opts)) y2=paragraph('Revisión SIMULADA (demostración): las decisiones siguientes no son decisiones clínicas reales.',y2,9,RPT_AMBAR,true);   // F4.2.2 §2
-        rr.forEach(function(r){ var mm=by[r.key]||{}; y2=paragraph((mm.grupo||r.key)+(mm.mov?(' · '+mm.mov):'')+(mm.lado?(' · '+_rptLadoLargo(mm)):'')+' · rep '+(r.rep||'?')+(Number.isFinite(r.tSeg)?(' · '+_romTiempoFicha(r.tSeg)):'')+': '+_romRevEtq(r.estado)+(r.hacia?(' → '+_romRevHacia(r.hacia)):'')+(r.motivo?(' · motivo: '+r.motivo):(r.motivoAuto?(' · detección: '+r.motivoAuto):''))+' · '+(r.procedencia==='auto'?'automático':(r.procedencia==='fisio-lote'?'aceptada en lote':('fisioterapeuta'+(r.por?(' '+r.por):''))))+(r.confirmacionIndividual?' · confirmación individual'+(r.bajaConfianza?' (medición de baja confianza)':''):'')+(r.en?(' · '+String(r.en).slice(0,16).replace('T',' ')):''),y2,8.6,RPT_INK,false); });
+        rr.forEach(function(r){
+          var mm=by[r.key]||{};
+          var vinculadas=(s.imagenes||[]).filter(function(im){return im&&im.key===r.key&&im.rep===r.rep;});
+          var ev=vinculadas[0], aviso='';
+          if(vinculadas.length>1 || (ev&&((r.frameId!=null&&ev.frameId!=null&&r.frameId!==ev.frameId)||
+              (Number.isFinite(r.tSeg)&&Number.isFinite(ev.tSeg)&&Math.abs(r.tSeg-ev.tSeg)>0.001)))){
+            aviso='Cuadro por verificar. ';
+          }else if(ev&&((ev.rev&&ev.rev.estado&&ev.rev.estado!==r.estado) ||
+                   (ev.manual&&r.estado==='aceptada'&&r.procedencia==='auto') ||
+                   (r.estado==='corregida'&&Number.isFinite(r.valorUsado)&&Number.isFinite(ev.grado)&&Math.abs(r.valorUsado-ev.grado)>0.5))){
+            aviso='Revisión y evidencia discrepantes. Verificar antes de usar. ';
+          }
+          y2=paragraph(aviso+(mm.grupo||r.key)+(mm.mov?(' · '+mm.mov):'')+(mm.lado?(' · '+_rptLadoLargo(mm)):'')+' · rep '+(r.rep||'?')+(Number.isFinite(r.tSeg)?(' · '+_romTiempoFicha(r.tSeg)):'')+': '+_romRevEtq(r.estado)+(r.hacia?(' → '+_romRevHacia(r.hacia)):'')+(r.motivo?(' · motivo: '+r.motivo):(r.motivoAuto?(' · detección: '+r.motivoAuto):''))+' · '+(r.procedencia==='auto'?'automático':(r.procedencia==='fisio-lote'?'aceptada en lote':('fisioterapeuta'+(r.por?(' '+r.por):''))))+(r.confirmacionIndividual?' · confirmación individual'+(r.bajaConfianza?' (medición de baja confianza)':''):'')+(r.en?(' · '+String(r.en).slice(0,16).replace('T',' ')):''),y2,8.6,aviso?RPT_AMBAR:RPT_INK,!!aviso); });
         if(s.revision.tramo) y2=paragraph('Intervalo analizado restringido por el fisioterapeuta: '+_mmss(s.revision.tramo.tIni)+' – '+_mmss(s.revision.tramo.tFin)+'.',y2+2,8.6,RPT_MUT,false);
         y2+=6;
       }
@@ -7599,7 +7622,7 @@
       }catch(_e){ return null; }
     }
     async function leer(meta){
-      var base={ key:meta.key, rep:meta.rep, etq:meta.etq, grado:meta.grado, gradoAuto:meta.gradoAuto, gradoEnMedia:meta.gradoEnMedia, filtrado:!!meta.filtrado, tSeg:meta.tSeg, frameId:meta.frameId, sourceId:meta.sourceId, cuadro:meta.cuadro, cuadroExacto:meta.cuadroExacto, manual:!!meta.manual, arcoOmitido:!!meta.arcoOmitido,
+      var base={ key:meta.key, rep:meta.rep, etq:meta.etq, grado:meta.grado, gradoAuto:meta.gradoAuto, gradoEnMedia:meta.gradoEnMedia, filtrado:!!meta.filtrado, tSeg:meta.tSeg, frameId:meta.frameId, sourceId:meta.sourceId, cuadro:meta.cuadro, cuadroExacto:meta.cuadroExacto, manual:!!meta.manual, sinPuntosManuales:!!meta.manual&&!_bioPuntosValidos(meta.manual.pxPts,meta.dims), arcoOmitido:!!meta.arcoOmitido,
         rev:(meta.rev&&meta.rev.estado)?{ estado:meta.rev.estado, motivo:meta.rev.motivo||null, motivoAuto:meta.rev.motivoAuto||null, hacia:meta.rev.hacia||null, por:meta.rev.por||null, procedencia:meta.rev.procedencia||'auto' }:null, tarea:meta.tarea||null };   // F4.2 §3 estado de revisión por repetición
       if(!meta.url){ return Object.assign({ok:false, motivo:(meta.estadoAnot==='pendiente-subida'||meta.estado==='pendiente-subida')?'pendiente de subida':'sin URL disponible'},base); }
       if(!_romFotoConsistente(s,meta)){
@@ -7742,7 +7765,7 @@
                   return '<div style="flex:0 0 auto;width:104px"><a href="'+esc(th)+'" target="_blank" rel="noopener" style="text-decoration:none"><img src="'+esc(th)+'" alt="" style="width:104px;height:78px;object-fit:cover;border-radius:8px;border:1.5px solid var(--gray-200);display:block"></a>'
                     + '<div style="font-size:10.5px;color:var(--gray-500);text-align:center;margin-top:2px">Rep '+(im.rep||'?')+' · <b>'+(im.grado!=null?Math.round(im.grado)+'°':'—')+'</b>'+(im.manual?' ✋':'')+(im.tSeg!=null?(' · '+_mmss(im.tSeg)):'')+((im.rev&&im.rev.estado)?('<br><span style="font-weight:700;color:'+((im.rev.estado==='aceptada'||im.rev.estado==='corregida')?'#176D70':(im.rev.estado==='pendiente'?'#8A5E0C':'#B23B3B'))+'">'+esc(_romRevEtq(im.rev.estado))+'</span>'):'')+(im.estado&&im.estado!=='sincronizada'?' · <span style="color:#8A5E0C">'+esc(im.estado)+'</span>':'')+'</div>'
                     + '<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">'
-                    +   (im.url?('<a href="javascript:void 0" onclick="BIO_gonioFicha(\''+esc(s.id)+'\','+ix+')" style="font-size:10px;color:var(--navy);font-weight:700">🖼️ ficha</a>'):'')
+                    +   ((im.url||im.urlOrig)?('<a href="javascript:void 0" onclick="BIO_gonioFicha(\''+esc(s.id)+'\','+ix+')" style="font-size:10px;color:var(--navy);font-weight:700">🖼️ ficha</a>'):'')
                     +   (im.url?('<a href="javascript:void 0" onclick="BIO_gonioDescargarImagen(\''+esc(s.id)+'\','+ix+',\'anot\')" style="font-size:10px;color:var(--navy)">⬇️ anot.</a>'):'')
                     +   (im.urlOrig?('<a href="javascript:void 0" onclick="BIO_gonioDescargarImagen(\''+esc(s.id)+'\','+ix+',\'orig\')" style="font-size:10px;color:var(--navy)">⬇️ orig.</a>'):'')
                     + '</div></div>'; }).join('')
@@ -8496,6 +8519,13 @@
   //  - 'rerender' → sólo sobrevive el original, pero hay PUNTOS REALES guardados (pxPts + dims): el arco/segmentos
   //                 se re-dibujan a partir de ESOS puntos (no del grado).
   //  - 'sin-trazo'→ ni imagen anotada ni puntos guardados → "sin anotación verificable" (no se inventa trazo).
+  function _bioPuntosValidos(pts,d){
+    if(!pts||!d||!Number.isFinite(d.w)||!Number.isFinite(d.h)||d.w<=0||d.h<=0)return false;
+    var a=pts.P||pts.A, v=pts.V||pts.B, c=pts.C;
+    return [a,v,c].every(function(p){
+      return p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.y>=0&&p.x<=d.w&&p.y<=d.h;
+    }) && Math.hypot(a.x-v.x,a.y-v.y)>=1 && Math.hypot(c.x-v.x,c.y-v.y)>=1;
+  }
   function _bioAnotProcedencia(im, fuenteEsOriginal){
     if(!im) return { modo:'sin-trazo', verificable:false, razon:'sin evidencia' };
     // Mostrando la variante ANOTADA (im.url): el pipeline de captura SIEMPRE horneó el trazo del motor en ella
@@ -8503,14 +8533,15 @@
     // que de hecho trae el trazo.
     if(fuenteEsOriginal!==true && im.anotada!==false && im.url) return { modo:'anotada', verificable:true };
     // Mostrando el ORIGINAL (o la anotada no existe): re-dibujar el arco SÓLO si hay puntos reales guardados.
-    var pts = (im.manual && im.manual.pxPts) || im.pxPts || null;
-    if(pts && im.dims && Number(im.dims.w)>0 && Number(im.dims.h)>0) return { modo:'rerender', verificable:true, pts:pts };
+    var pts = (im.manual && typeof im.manual==='object') ? im.manual.pxPts : im.pxPts;
+    if(_bioPuntosValidos(pts, im.dims)) return { modo:'rerender', verificable:true, pts:pts };
     return { modo:'sin-trazo', verificable:false, razon:'foto sin trazo (no se reconstruye desde el grado)' };
   }
   // Re-dibuja, sobre el canvas de la ficha, los 3 puntos A/V/C y sus 2 segmentos a partir de los PUNTOS REALES
   // guardados (pxPts en el espacio de im.dims), escalados a la caja donde se dibujó la foto. Honesto: usa sólo
   // coordenadas guardadas, nunca el grado. Devuelve true si dibujó.
-  function _bioReTrazarPuntos(x, pts, dims, box){
+  function _bioReTrazarPuntos(x, pts, dims, box, arco){
+    if(!_bioPuntosValidos(pts,dims))return false;
     try{
       var P=pts.P||pts.A, V=pts.V||pts.B, C=pts.C; if(!P||!V||!C) return false;
       if(!(Number(dims.w)>0&&Number(dims.h)>0)) return false;
@@ -8521,6 +8552,12 @@
       x.lineWidth=Math.max(2,box.dw*0.008); x.lineCap='round'; x.lineJoin='round';
       x.strokeStyle='rgba(16,40,61,.55)'; x.beginPath(); x.moveTo(p.x,p.y); x.lineTo(v.x,v.y); x.lineTo(c.x,c.y); x.stroke();
       x.strokeStyle='#F4FAFF'; x.lineWidth=Math.max(1.2,box.dw*0.004); x.beginPath(); x.moveTo(p.x,p.y); x.lineTo(v.x,v.y); x.lineTo(c.x,c.y); x.stroke();
+      // El arco sale de la geometría de los tres puntos. El grado solo puede vetarlo.
+      if(arco && arco.ok && Math.abs(arco.sweep)>0.008){
+        var r=0.34*Math.min(Math.hypot(p.x-v.x,p.y-v.y),Math.hypot(c.x-v.x,c.y-v.y));
+        x.beginPath();x.arc(v.x,v.y,r,arco.a1,arco.a1+arco.sweep,arco.sweep<0);
+        x.lineWidth=3;x.strokeStyle='#10283D';x.stroke();x.lineWidth=1.6;x.strokeStyle='#E7BB57';x.stroke();
+      }
       [p,v,c].forEach(function(pt,i){ x.beginPath(); x.arc(pt.x,pt.y,Math.max(3,box.dw*0.012),0,Math.PI*2); x.fillStyle=i===1?'#E7BB57':'#F4FAFF'; x.fill(); x.lineWidth=1.4; x.strokeStyle='#10283D'; x.stroke(); });
       x.restore(); return true;
     }catch(_e){ return false; }
@@ -8570,11 +8607,27 @@
     // "SIN ANOTACIÓN VERIFICABLE" y NO se inventa arco alguno.
     var _prov=_bioAnotProcedencia(im, opts.fuenteOriginal), _box={x:xx,y:yy,dw:b.dw,dh:b.dh};
     if(_prov.modo==='rerender'){
-      if(_bioReTrazarPuntos(x,_prov.pts,im.dims,_box)) txt('Trazo re-dibujado de los puntos guardados',xx+8,yy+b.dh-8,8,'#10283D',true);
+      var pts=_prov.pts, geo=null;
+      if(Math.abs(imgEl.naturalWidth*im.dims.h/(imgEl.naturalHeight*im.dims.w)-1)>0.005) _prov.verificable=false;
+      if(esRom && _prov.verificable && pts.P && pts.V && pts.C && md && ['Hombro','Codo','Cuello'].indexOf(md.grupo)>=0){
+        var gp=_romGeomPts(pts,{calc:md.grupo.toLowerCase()});
+        geo=_GX.geom(gp.A,gp.V,gp.C,'straight');
+        if(!geo.ok || im.arcoOmitido || !Number.isFinite(im.grado) || Math.abs(geo.degrees-im.grado)>1.5){
+          geo=null; if(im.manual)_prov.verificable=false;
+        }
+      }
+      if(_prov.verificable&&_bioReTrazarPuntos(x,_prov.pts,im.dims,_box,geo)){
+        rect(M,hy+hh+1,C,11,'#173451',null,3);
+        txt('Trazo re-dibujado de los puntos guardados',W/2,hy+hh+9,8,'#fff',true,'center');
+      }
       else _prov.verificable=false;
     }
+    if(esRom && im.manual && !_bioPuntosValidos(im.manual.pxPts,im.dims) && _prov.modo==='anotada'){
+      rect(M,yy+b.dh-23,C,21,'#173451',null,5);
+      txt('Foto de referencia · corrección sin puntos manuales verificables',W/2,yy+b.dh-9,9,'#fff',true,'center');
+    }
     if(!_prov.verificable){
-      var _wb=Math.min(C-20,Math.max(170,b.dw-14));
+      var _wb=Math.min(C-20,Math.max(254,b.dw-14));
       rect(xx+(b.dw-_wb)/2, yy+b.dh-30, _wb, 22, 'rgba(179,38,30,.92)', null, 6);
       txt('SIN ANOTACIÓN VERIFICABLE · foto sin trazo', xx+b.dw/2, yy+b.dh-15, 9.2, '#fff', true, 'center');
     }
@@ -8605,18 +8658,31 @@
     var s=(p.biomecanica||[]).find(function(x){return x.id===sid;}); if(!s||!Array.isArray(s.imagenes)) return;
     // O71 §5: si la anotada no existe pero sí el original, la ficha se construye del ORIGINAL y re-dibuja el arco
     // de los puntos reales guardados (fuenteOriginal=true). Sin ninguna de las dos, no hay evidencia que mostrar.
+    function firmaActual(){return _reporteFirma(s,p)+JSON.stringify(s.imagenes&&s.imagenes[idx]);}
+    var uidFicha=_bioUid(), selloFicha=_bioSello, firmaFicha=firmaActual();
+    function vigente(){
+      return firmaFicha && _bioUid()===uidFicha && _bioSello===selloFicha && currentPatient===p &&
+        (p.biomecanica||[]).indexOf(s)>=0 && !s.eliminado && s.imagenes && s.imagenes[idx]===im &&
+        firmaFicha===firmaActual();
+    }
     var im=s.imagenes[idx]; var _fuenteOrig=false; var _src=(im&&im.url)||null;
     if(im && !im.url && im.urlOrig){ _src=im.urlOrig; _fuenteOrig=true; }
     if(!im||!_src){ toast('Esa evidencia no está disponible para la ficha','warning'); return; }
     toast('Generando ficha…','');
     try{
-      var imgEl=await _bioCargarImg(_src);
+      if(!vigente())return;
+      var imgEl;
+      try{imgEl=await _bioCargarImg(_src);}
+      catch(error){
+        if(!vigente()||_fuenteOrig||!im.urlOrig||im.urlOrig===_src) throw error;
+        _fuenteOrig=true; imgEl=await _bioCargarImg(im.urlOrig);
+      }
       var logoEl=null; try{ if(window.BIO_LOGO_DATAURL) logoEl=await _bioCargarImg(window.BIO_LOGO_DATAURL); }catch(_l){}
       var fontLoaded=await _rptCanvasFont();
-      if(currentPatient!==p || (p.biomecanica||[]).find(function(q){return q===s&&!q.eliminado;})!==s){toast('El expediente cambió. Vuelve a abrir la ficha.','warning');return;}
+      if(!vigente()){toast('El expediente cambió. Vuelve a abrir la ficha.','warning');return;}
       var cv=_bioFichaCanvas(s, im, imgEl, {p:p, logo:logoEl, fontLoaded:fontLoaded, fuenteOriginal:_fuenteOrig});
       var blob=await _bioCanvasBlobPng(cv);
-      if(currentPatient!==p || (p.biomecanica||[]).find(function(q){return q===s&&!q.eliminado;})!==s){toast('El expediente cambió. Vuelve a abrir la ficha.','warning');return;}
+      if(!vigente()){toast('El expediente cambió. Vuelve a abrir la ficha.','warning');return;}
       var fname='ficha_'+((im.etq||'medicion').replace(/[^a-z0-9]+/gi,'_'))+(im.grado!=null?('_'+Math.round(im.grado)+'deg'):'')+'.png';
       if(blob && typeof navigator!=='undefined' && navigator.share && navigator.canShare){
         try{ var f=new File([blob],fname,{type:'image/png'}); if(navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:'Ficha de medición — Clínica Sinergia'}); toast('✅ Ficha lista para compartir','success'); return; } }catch(_sh){}
@@ -8666,6 +8732,8 @@
       data.video=s.video?{url:s.video.url,reusado:s.video.reusado}:null;
       if(s.tipo==='rom'){
         data.diseno='rom-f43-visual';
+        if(s.revision&&s.revision.reps&&s.imagenes&&s.imagenes.length)data.registroEvidencia=1;
+        if((s.imagenes||[]).some(function(im){return im&&im.manual&&!_bioPuntosValidos(im.manual.pxPts,im.dims);})) data.avisoPuntosManual=true;
         data.repeticionesSinImagen=s.repeticionesSinImagen;
         data.seleccion=s.seleccion;
         data.estadoVideo=s.video&&s.video.estado;
