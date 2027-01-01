@@ -95,13 +95,13 @@ chk('T3 cuadro filtrado (chispazo) declara el valor usado en la media; conteo HO
   assert.match(t,/insertadas realmente en el PDF: 7\./);
   assert.match(t,/Evidencia NO recuperable o pendiente \(2\)/);   // rep2 der (no recuperable) + rep3 izq (no insertable)
   assert.match(t,/se decodificó pero jsPDF no la pudo insertar/);
-  assert.match(t,/1 repetición\(es\) sin imagen disponible/);
+  assert.match(t,/1 repetición sin imagen disponible/   /* F4.2.2 §3: singular correcto, ya no "(es)" */);
   assert.match(t,/Sin fotograma disponible para este movimiento/);  // codo sin evidencia
 });
 chk('T4 leyenda de honestidad + límites tri-estado + trazabilidad (fuente, motor, plano no confirmado) en B; A resumen con evidencia principal del objetivo',()=>{
   const log=[]; A.construirPDFrom(sesion(),pac,recPdf(log),loaded(sesion()),{}); const t=txt(log);
   assert.match(t,/Estimación angular 2D pendiente de validación clínica formal\. No sustituye la goniometría manual ni certifica precisión/);
-  assert.match(t,/1 medición\(es\) con baja confianza o confianza no determinada: no usar como rango máximo/);
+  assert.match(t,/1 medición con baja confianza o confianza no determinada: no usar como rango máximo/   /* F4.2.2 §3 */);
   assert.match(t,/Fuente: video importado · 20 s · 120 cuadros válidos · motor bio-2d-test · plano frontal no confirmado/);
   assert.match(t,/Video original conservado/); assert.match(t,/Obs de prueba/);
   assert.doesNotMatch(t,/normalidad confirmada|mejoría clínica demostrada/i);

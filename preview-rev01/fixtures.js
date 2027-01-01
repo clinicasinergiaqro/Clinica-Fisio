@@ -11,6 +11,7 @@
   function sesion(id,fecha,medidas,extra){ return Object.assign({ id:id, tipo:'goniometria', fuente:'foto',
     fecha:fecha, horaCreacion:'10:0'+(id.length%10), fechaHoraISO:'2026-'+fecha.split('/')[1]+'-'+fecha.split('/')[0]+'T10:00:00.000Z',
     terapeuta:'FISIO DEMO', convencion:'clinica', plano:'sagital', medidas:medidas,
+    demo:true, demoOrigen:'Fixture ficticio del preview (datos inventados, sin paciente real)',   // F4.2.2 §2: marca persistente
     hallazgos:[], cita:'', calidad:{nMedidas:medidas.length,algoVersion:'preview'}, imagenes:[], video:null,
     reportePdf:null, eliminado:false, _estadoSync:'sincronizada' }, extra||{}); }
 

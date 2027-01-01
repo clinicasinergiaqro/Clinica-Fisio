@@ -131,7 +131,11 @@ chk('[DIF] recorte anatómico: caja 1:1 dentro de la imagen, excluye la barra de
 chk('[DIF] C: el veredicto de comparabilidad se imprime ANTES de los números',()=>{
   const l0=sesion(); l0.id='L0'; l0.fecha='2026-12-01'; const l1=sesion(); l1.id='L1';
   const lg=[]; A.construirPDFcomparativo(l0,l1,pac,recPdf(lg),[],{}); const t=txt(lg);
-  const iV=t.indexOf('Comparabilidad clínica:'), iN=t.indexOf('CAMBIO'); assert.ok(iV>0 && iN>iV,'veredicto antes del cambio: '+iV+' < '+iN);
+  // F4.2.2 (parche 66): con comparabilidad indeterminada el rótulo es 'DIFERENCIA DESCRIPTIVA' (gris), no 'CAMBIO'.
+  // El contrato de ORDEN (veredicto antes del número) se conserva y ahora se exige además que NO aparezca 'CAMBIO' en verde para un par indeterminado.
+  const iV=t.indexOf('Comparabilidad clínica:'), iC=t.indexOf('CAMBIO'), iD=t.indexOf('DIFERENCIA DESCRIPTIVA');
+  const iN=(iD>=0)?iD:iC; assert.ok(iV>0 && iN>iV,'veredicto antes del cambio: '+iV+' < '+iN);
+  assert.ok(t.includes('Comparabilidad no determinada') && iD>0 && iC<0,'par indeterminado: DIFERENCIA DESCRIPTIVA sin CAMBIO');
 });
 chk('[DIF] goniómetro B: bloques Derecho | Izquierdo por movimiento+tipo; activo y pasivo nunca en el mismo bloque',()=>{
   const a={key:'cod_flex',grupo:'Codo',mov:'Flexión',lado:'der',grado:110,estadoAnatomico:'revisada-fisio',traza:{fuente:'foto',tipoRom:'activo',extremoRango:'confirmado',plano:'sagital-2d',planoConfirmado:true}};

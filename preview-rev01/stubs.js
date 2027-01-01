@@ -30,6 +30,9 @@
     await new Promise(function(r){ setTimeout(r, window.__SIM.lento?1200:60); });
     if(window.__SIM.offline){ window.__SIM.nota('📴 saveDB SIMULADO: sin conexión → pendiente'); return {pendiente:true}; }
     window.__SIM.saves++; window.__SIM.nota('💾 saveDB SIMULADO ok (#'+window.__SIM.saves+') → memoria local de la pestaña');
+    // F4.2.2 §2: toda sesión biomecánica guardada en el PREVIEW queda marcada demo:true de forma PERSISTENTE
+    // (sobrevive recargas y viaja en el export JSON); nunca se deduce por nombre.
+    try{ (arr||[]).forEach(function(p){ (p&&p.biomecanica||[]).forEach(function(s){ if(s&&s.demo!==true){ s.demo=true; if(!s.demoOrigen) s.demoOrigen='Sesión creada en el preview de pruebas (servicios simulados, sin paciente real)'; } }); }); }catch(e){}
     try{ localStorage.setItem('__preview_fixture__', JSON.stringify(window.__FIX.pacientes)); }catch(e){}
     return {ok:true,guardados:(arr&&arr.length)||1};
   };
