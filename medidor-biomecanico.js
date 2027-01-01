@@ -2657,10 +2657,12 @@
       procesarVideo(_n);
       return;
     }
-    // (REV02 P2) Varias mediciones SIN volver a entrar: tras guardar una goniometría se ofrece seguir
-    // midiendo al MISMO paciente (el sello de apertura se conserva). _confirmar es fail-closed → en
-    // entornos sin diálogos (suites) se cierra igual que siempre.
-    if(BIO.tipoMedicion==='gonio' && _confirmar('✅ Guardada en el expediente.\n\n¿Medir OTRA articulación de este paciente ahora mismo?')){
+    // (REV02 P2 → F4.2 §11) Varias mediciones SIN volver a entrar: tras guardar una goniometría la app
+    // vuelve al inicio del medidor del MISMO paciente (sello conservado) SIN preguntar: no hay decisión
+    // clínica ni riesgo de pérdida en "¿medir otra?", así que no se interrumpe con un modal; cerrar es
+    // un toque (×) y el expediente ya muestra la medición. En entornos sin DOM de inicio se cierra.
+    if(BIO.tipoMedicion==='gonio' && document.getElementById('bio-vista-inicio')){
+      toast('✅ Guardada en el expediente. Puedes medir otra articulación o cerrar (×).','success');
       try{
         BIO.accG=nuevoAccGonio(); BIO.pendingVideo=null; BIO.videoCola=[]; BIO._fuentesSesion=null; BIO._fuenteActual=null;
         BIO.modo=null; BIO._estaticoBase=null; BIO._estaticoLm=null; BIO._estaticoImg=null; BIO._estaticoFuente=null;
