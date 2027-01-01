@@ -1,4 +1,18 @@
-# Preview REV01 — Medidor biomecánico (entorno de prueba AISLADO)
+# Preview FASE 4.1 — Medidor biomecánico (entorno de prueba AISLADO)
+
+## Novedades FASE 4.1 (2027-01-01)
+- **Entrada unificada** («Nueva evaluación biomecánica»): región → movimiento → lado → tipo de ROM → fuente
+  (galería primero · tomar foto/video · en vivo). El fisio no elige motor.
+- **Fotogramas clínicos por repetición** en el ROM de brazos: cuadro exacto del pico de cada rep (grado del
+  cuadro, tiempo, frameId), visor con cuadro anterior/siguiente, zoom, «usar este cuadro» y ✋ ajuste manual
+  conservando el automático; evidencia anotada + original por rep guardada con estados honestos.
+- **Reportes ROM A/B/C/D** (modelo 43): PDF resumen (A), PDF completo con cuadro anotado + original por rep (B),
+  comparativo con comparabilidad honesta (C), ficha PNG por repetición (D).
+- Postura sintética nueva: «Hombro abducción ~150° (ROM brazos)» para recorrer el flujo ROM completo.
+- `index.html?motor=real` (solo versión SERVIDA, con internet): carga MediaPipe real desde su CDN en vez del
+  detector sintético. Dentro del artifact de Claude no está disponible.
+- Checklist físico ampliado con las tareas R/S/T/U (entrada unificada, fotogramas, reportes ROM, video multi-gesto).
+
 
 Entorno navegable para la revisión independiente (ChatGPT + Carlos) del candidato REV01.
 **NO toca Firebase/Sheets de producción. NO contiene datos de pacientes reales** (3 expedientes

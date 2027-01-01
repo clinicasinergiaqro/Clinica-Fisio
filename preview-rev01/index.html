@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SINERGIA · Preview REV06 — Biomecánica (entorno de prueba aislado)</title>
+<title>SINERGIA · Preview FASE 4.1 — Biomecánica (entorno de prueba aislado)</title>
 <meta name="claude:search" content="Entorno de prueba aislado del medidor biomecánico de Clínica Sinergia (candidato REV01 vs versión actual). Permite medir ángulos articulares con fotos o videos sintéticos, revisar mediciones en la herramienta V4 manual, comparar sesiones, simular fallos de almacenamiento y cambio de paciente. Todos los pacientes son ficticios y los servicios simulados; nada se conecta a producción. También llamado: preview biomecánica, goniómetro de prueba, sandbox del medidor.-">
 <style>
   :root{ --navy:#1B3A6B; --navy-dark:#10283D; --gold:#C9A84C; --green:#1F8A4C; --white:#fff;
@@ -25,7 +25,7 @@
   .btn.warn{ background:#8a2b2b; }
   .tabs{ display:flex; gap:8px; flex-wrap:wrap; } .tab{ padding:8px 12px; border-radius:10px; border:1.5px solid var(--gray-200); background:#fff; cursor:pointer; font-size:13px; font-weight:700; }
   .tab.on{ background:var(--navy); color:#fff; border-color:var(--navy); }
-  .tgl{ display:inline-flex; align-items:center; gap:6px; font-size:12.5px; margin-right:14px; }
+  .tgl{ display:inline-flex; align-items:center; gap:6px; font-size:12.5px; margin-right:14px; max-width:100%; flex-wrap:wrap; }
   #toasts{ position:fixed; left:12px; right:12px; bottom:14px; z-index:200000; display:flex; flex-direction:column; gap:6px; pointer-events:none; }
   .toast{ background:#15253c; color:#fff; border-radius:10px; padding:10px 12px; font-size:12.5px; box-shadow:0 6px 18px rgba(0,0,0,.25); }
   .toast.error{ background:#7A1F1F; } .toast.warning{ background:#8a5e0c; } .toast.success{ background:#1F6B44; }
@@ -42,6 +42,7 @@
   .bio-new{ width:100%; background:var(--navy); color:#fff; border:none; border-radius:10px; padding:12px; font-weight:800; display:flex; gap:8px; justify-content:center; align-items:center; cursor:pointer; }
   .bio-panel-foot{ font-size:11px; color:var(--gray-400); margin-top:6px; }
   .bio-cmp{ width:100%; margin-bottom:12px; font-size:14px; font-weight:800; border:none; border-radius:12px; padding:12px; cursor:pointer; background:var(--navy); color:#fff; }
+  select{ max-width:100%; }
   .bio-empty{ text-align:center; color:var(--gray-400); padding:18px; } .bio-hist-label{ margin-top:12px; }
   @media (max-width:560px){ .field-row{ flex-direction:column; gap:2px; } .bio-tools{ grid-template-columns:repeat(2,1fr); } }
 </style>
@@ -49,13 +50,26 @@
 <body>
 <div class="ban">🧪 ENTORNO DE PRUEBA AISLADO · servicios SIMULADOS (sin Firebase/Sheets reales) · pacientes 100% FICTICIOS · nada sale de esta pestaña · <a href="./checklist.html" style="color:#FFE7A9;font-weight:800">📋 Checklist de pruebas físicas</a></div>
 <div class="top">
-  <b>SINERGIA · Medidor biomecánico — Preview REV06</b>
+  <b>SINERGIA · Medidor biomecánico — Preview FASE 4.1</b>
   <span class="chipver" id="chip-ver">…</span>
   <span style="flex:1"></span>
   <button class="btn ghost" style="padding:6px 10px;font-size:12px" onclick="__PREVIEW.cambiarVersion()">⇄ Cambiar versión (actual ↔ candidato)</button>
 </div>
 <div class="wrap">
 
+  <div class="card" style="border-color:#1B3A6B;background:#F4F7FC">
+    <h3 style="color:#1B3A6B">🆕 FASE 4.1 — qué probar aquí (entrada unificada + fotogramas por repetición + reportes ROM)</h3>
+    <div style="font-size:12.5px;color:#49536a;line-height:1.5">
+      <b>Entrada unificada:</b> «Nueva evaluación biomecánica» → elige <b>región → movimiento → lado → tipo de ROM</b> y la fuente (<b>galería</b> primero, tomar foto/video, en vivo). El fisio no elige motor: la app lo decide. Meta: ≤3 toques hasta el selector de archivo.<br>
+      <b>Fotogramas clínicos del ROM de brazos:</b> sube un video (detección sintética aquí: postura «Hombro abducción») → el resumen muestra <b>una miniatura por repetición</b> con el grado DE ESE CUADRO (no la media), tiempo y cuadro; toca una para abrir el <b>visor</b> (cuadro anterior/siguiente, zoom, «usar este cuadro», ✋ ajustar puntos conservando el automático). La media de máximos se conserva aparte.<br>
+      <b>Guardar:</b> la tarjeta muestra «Fotogramas por repetición» (grado · tiempo · ✋ si fue corregido), estados de subida honestos y el objetivo de la sesión. Con «⛔ Storage falla» las imágenes quedan pendientes (preservadas), nunca «éxito falso».<br>
+      <b>Reportes ROM (modelo 43):</b> «PDF resumen» (A: tarjetas + resumen bilateral + evidencia principal), «📄 Generar PDF» (B: cada repetición con cuadro anotado + original, trazabilidad archivo+tiempo+cuadro, automático vs manual), ⚖️ comparador → «PDF comparativo» (C: Δ descriptivo; baja confianza = No comparable), 🖼️ ficha (D) por repetición. Todo rotulado «estimación angular 2D pendiente de validación clínica formal».<br>
+      <b>Video con varios movimientos:</b> si un solo clip mezcla gestos, la fila del objetivo se marca ★ y las demás quedan como «también detectado»; la guía pide un video por movimiento.
+    </div>
+    <div style="font-size:11.5px;color:#1B3A6B;margin-top:8px;line-height:1.45">
+      <b>Motor:</b> aquí la detección es <b>sintética</b> (rotulada). En la versión <i>servida</i> del ZIP portable puedes abrir <code>index.html?motor=real</code> para cargar <b>MediaPipe real desde su CDN</b> (requiere internet y un navegador con WebGL; no disponible dentro del artifact de Claude).
+    </div>
+  </div>
   <div class="card" style="border-color:#C9A84C;background:#FFFCF4">
     <h3 style="color:#8A5E0C">🆕 REV06 — qué probar aquí (conservación durable + recuperación)</h3>
     <div style="font-size:12.5px;color:#49536a;line-height:1.5">
@@ -85,6 +99,7 @@
     <label class="tgl"><input type="checkbox" checked onchange="__SIM.confirmAceptar=this.checked;__SIM.nota('confirmaciones → '+(this.checked?'ACEPTAR':'CANCELAR'))"> ❓ Confirmaciones = Aceptar (el sandbox bloquea los diálogos nativos; la pregunta queda en la bitácora)</label>
     <label class="tgl">Postura sintética:
       <select id="det-sel" onchange="__PREVIEW.setDet(this.value)">
+        <option value="Hombro:150">Hombro abducción ~150° (ROM brazos)</option>
         <option value="Codo:110">Codo flexión ~110°</option>
         <option value="Rodilla:90">Rodilla flexión ~90°</option>
         <option value="Cadera:70">Cadera flexión ~70°</option>
@@ -103,7 +118,8 @@
   <div class="card">
     <h3>3 · Instrumentos</h3>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn gold" onclick="abrirMedidorBiomecanico('gonio')">Goniómetro (foto/video sintético)</button>
+      <button class="btn gold" onclick="abrirMedidorBiomecanico()">🆕 Nueva evaluación (entrada unificada)</button>
+      <button class="btn" onclick="abrirMedidorBiomecanico('gonio')">Goniómetro (foto/video sintético)</button>
       <button class="btn" id="btn-v4" onclick="__PREVIEW.abrirV4()">Revisión anatómica V4 (manual, real)</button>
       <button class="btn ghost" onclick="BIO_comparar&&BIO_comparar()">⚖️ Comparador</button>
     </div>
@@ -145,6 +161,16 @@
     function dir(phi){ return { x:Math.sin(phi*Math.PI/180), y:-Math.cos(phi*Math.PI/180) }; }   // phi desde "arriba", horario
     function X(cx,dx){ return cx+dx/(AR||1); }
     var sh={x:0.52,y:0.20}, hip={x:0.50,y:0.48};
+    if(__DET.grupo==='Hombro'){
+      // ROM de brazos: ambos brazos ABDUCEN (plano frontal) oscilando hasta el objetivo → el motor ve varias
+      // repeticiones y congela el cuadro-pico de cada una. Foto = objetivo fijo.
+      var fa = modoFoto ? __DET.target : Math.round(15 + (__DET.target-15)*(0.5-0.5*Math.cos(__DET.tick/6)) + 2*Math.sin(__DET.tick/3));
+      var shL={x:0.40,y:0.22}, shR={x:0.60,y:0.22}, hipL={x:0.43,y:0.52}, hipR={x:0.57,y:0.52};
+      put(0,{x:0.5,y:0.10}); put(11,shL); put(12,shR); put(23,hipL); put(24,hipR); put(25,{x:0.44,y:0.78}); put(26,{x:0.56,y:0.78}); put(27,{x:0.44,y:0.98}); put(28,{x:0.56,y:0.98});
+      function brazo(sh,s){ var ph=(180-fa)*Math.PI/180; var dx=Math.sin(ph)*s, dy=Math.cos(ph); var co={x:X(sh.x,dx*0.13),y:sh.y+dy*0.13}, mu={x:X(co.x,dx*0.12),y:co.y+dy*0.12}, ix={x:X(mu.x,dx*0.04),y:mu.y+dy*0.04}; return [co,mu,ix]; }
+      var bl=brazo(shL,-1), br=brazo(shR,1); put(13,bl[0]); put(15,bl[1]); put(19,bl[2]); put(14,br[0]); put(16,br[1]); put(20,br[2]);
+      return L;
+    }
     var fCodo=(__DET.grupo==='Codo')?f:20, fRod=(__DET.grupo==='Rodilla')?f:12, fCad=(__DET.grupo==='Cadera')?f:8, fTob=(__DET.grupo==='Tobillo')?f:5;
     // tronco
     put(11,sh); put(12,sh); put(23,hip); put(24,hip); put(0,{x:sh.x,y:sh.y-0.09});
@@ -166,6 +192,7 @@
     put(25,rod); put(26,rod); put(27,tob); put(28,tob); put(31,pie); put(32,pie); put(29,tal); put(30,tal);
     return L;
   }
+  if(/[?&]motor=real\b/.test(location.search)){ window.__MOTOR_REAL=true; } else {
   window.Pose=function(){ this._cb=null; };
   Pose.prototype.setOptions=function(){}; Pose.prototype.reset=function(){}; Pose.prototype.close=function(){};
   Pose.prototype.onResults=function(cb){ this._cb=cb; };
@@ -174,7 +201,10 @@
     var w=(img&&(img.videoWidth||img.width))||640, h=(img&&(img.videoHeight||img.height))||480;
     var modoFoto = !!(window.__BIO_FR && window.__BIO_FR.BIO && window.__BIO_FR.BIO.modo==='foto');
     return new Promise(function(res){ setTimeout(function(){
-      try{ self._cb && self._cb({ image:img, poseLandmarks:__lmSintetico(w/h, modoFoto) }); }catch(e){ console.warn(e); }
+      try{ var __lm=__lmSintetico(w/h, modoFoto);
+        // ROM de brazos usa poseWorldLandmarks (3D): el esqueleto sintético es plano (z=0) → mismas direcciones.
+        var __world=__lm.map(function(q){ return { x:(q.x-0.5)*0.9*(w/h||1), y:(q.y-0.5)*0.9, z:0, visibility:q.visibility }; });
+        self._cb && self._cb({ image:img, poseLandmarks:__lm, poseWorldLandmarks:__world }); }catch(e){ console.warn(e); }
       res();
     }, 5); });
   };
@@ -183,6 +213,7 @@
   Hands.prototype.onResults=function(cb){ this._cb=cb; };
   Hands.prototype.send=function(){ var s=this; return new Promise(function(res){ setTimeout(function(){
     try{ s._cb && s._cb({ multiHandLandmarks:[], multiHandedness:[] }); }catch(e){} res(); },5); }); };
+  }
 </script>
 <script>
   // Versión bajo prueba: candidato (REV01) o actual (producción main). Carga síncrona para que
@@ -199,7 +230,7 @@
   'use strict';
   var fix = (function(){ try{ var s=localStorage.getItem('__preview_fixture__'); if(s){ var p=JSON.parse(s); if(p&&p.A){ window.__FIX.pacientes=p; __SIM.nota('↩︎ fixture recuperado de la sesión anterior (Reiniciar lo limpia)'); return p; } } }catch(e){} return window.__FIX.reset(); })();
   window.currentPatient = fix.A;
-  var chip=document.getElementById('chip-ver'); chip.textContent = (window.__VER==='actual') ? 'VERSIÓN ACTUAL (producción main)' : 'CANDIDATO REV01';
+  var chip=document.getElementById('chip-ver'); chip.textContent = ((window.__VER==='actual') ? 'VERSIÓN ACTUAL (producción main)' : 'CANDIDATO FASE 4.1') + (window.__MOTOR_REAL?' · MOTOR REAL (CDN)':' · detección sintética');
   if(window.__VER==='actual'){ var b4=document.getElementById('btn-v4'); if(b4){ b4.disabled=true; b4.textContent='V4 no existe en la versión actual'; b4.className='btn ghost'; } }
 
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
