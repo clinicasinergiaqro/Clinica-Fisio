@@ -6874,6 +6874,11 @@
   // badge del ángulo, puntos/eje y condiciones; registro completo; estado de revisión; observaciones del
   // fisio; alcance). Conserva TODA la honestidad REV06: ROM activo/pasivo independientes, estados de
   // evidencia, nunca inventa normalidad/diagnóstico/precisión/mejoría/máximos, paginación dinámica.
+  // Marca persistente y explícita para exportaciones de prueba. No inferir por nombre.
+  function _rptEsDemo(s,opts){
+    return !!((opts&&opts.demo)||(s&&s.demo===true)||
+      (typeof window!=='undefined'&&window.__SIM&&typeof window.__SIM.nota==='function'));
+  }
   function BIO_construirPDF_gonio(s,p,jsPDFCtor,imgs,opts){
     opts=opts||{}; imgs=Array.isArray(imgs)?imgs:[]; s=s||{};
     jsPDFCtor=jsPDFCtor||(window.jspdf&&window.jspdf.jsPDF)||window.jsPDF;
@@ -6881,7 +6886,7 @@
     _rptInit(doc);
     var W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=35,C=W-2*M,L=H-85;
     var med=(s.medidas||[]).filter(function(m){return m&&Number.isFinite(m.grado);});
-    var mark=opts.demo?'INFORME DE DEMOSTRACIÓN':'INFORME BIOMECÁNICO', resum=!!opts.resumen;
+    var mark=_rptEsDemo(s,opts)?'INFORME DE DEMOSTRACIÓN':'INFORME BIOMECÁNICO', resum=!!opts.resumen;
     var used=new Set(), inserted=new Set(), failed=[];
     function page(title,sub,first){if(!first)doc.addPage();return _rptPage(doc,W,M,title,sub,p,s,mark)+30;}
     function cont(title){return page(title||'Evaluación biomecánica','Registro clínico · continuación',false);}
@@ -7122,7 +7127,7 @@
     var W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=35,C=W-2*M,L=H-85;
     var medTodas=(s.medidas||[]).filter(function(m){ return m && m.key; });
     var med=medTodas.filter(function(m){ return m.media!=null; });
-    var mark=opts.demo?'INFORME DE DEMOSTRACIÓN':'INFORME BIOMECÁNICO', resum=!!opts.resumen;
+    var mark=_rptEsDemo(s,opts)?'INFORME DE DEMOSTRACIÓN':'INFORME BIOMECÁNICO', resum=!!opts.resumen;
     var inserted=new Set(), failed=[], failedSet=new Set(), used=new Set();
     var by=medidasPorKey(medTodas);
     function page(title,sub,first){if(!first)doc.addPage();return _rptPage(doc,W,M,title,sub,p,s,mark)+30;}
@@ -7792,7 +7797,7 @@
     jsPDFCtor=jsPDFCtor||(window.jspdf&&window.jspdf.jsPDF)||window.jsPDF;
     var doc=new jsPDFCtor({unit:'pt',format:'a4',compress:true,putOnlyUsedFonts:true});_rptInit(doc);
     var W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=35,C=W-2*M,L=H-85;
-    function page(title,first){if(!first)doc.addPage();return _rptPage(doc,W,M,title||'Seguimiento comparativo','C · Evolución entre dos sesiones',p,B,opts&&opts.demo?'INFORME DE DEMOSTRACIÓN':'INFORME BIOMECÁNICO')+33;}
+    function page(title,first){if(!first)doc.addPage();return _rptPage(doc,W,M,title||'Seguimiento comparativo','C · Evolución entre dos sesiones',p,B,(_rptEsDemo(A,opts)||_rptEsDemo(B,opts))?'INFORME DE DEMOSTRACIÓN':'INFORME BIOMECÁNICO')+33;}
     var y=page(null,true);
     function need(h,title){if(y+h>L)y=page(title,false);}
     function sec(txt){_rptText(doc,txt,M,y,13,RPT_NAVY,true);y+=12;}
@@ -7835,7 +7840,7 @@
       _rptBox(doc,M,cy,C,h,RPT_CARD,RPT_LINE,12);
       _rptText(doc,_rptDate(A&&A.fecha),ix,cy+23,9.5,RPT_MUT,true);
       _rptText(doc,_rptDate(B&&B.fecha),ix+w3,cy+23,9.5,RPT_MUT,true);
-      _rptText(doc,'CAMBIO',ix+2*w3,cy+23,9,RPT_VERDE,true);
+      _rptText(doc,unc?'DIFERENCIA DESCRIPTIVA':'CAMBIO',ix+2*w3,cy+23,9,unc?RPT_MUT:RPT_VERDE,true);
       _rptText(doc,display(a),ix,cy+50,26,RPT_NAVY,true);
       _rptText(doc,display(b),ix+w3,cy+50,26,RPT_NAVY,true);
       _rptWrap(doc,conf(a,A),ix,cy+63,w3-10,7.6,RPT_MUT,false,9);
@@ -7846,7 +7851,7 @@
       var hi=deg?Math.max(150,Math.ceil(Math.max(0,a.num,b.num)/30)*30):Math.max(1,Math.ceil(Math.max(0,a.num,b.num)*1.1));
       var lo=deg?Math.min(0,Math.floor(Math.min(a.num,b.num)/30)*30):Math.min(0,Math.floor(Math.min(a.num,b.num)*1.1));
       var gx=M+74,gw=C-104;_rptText(doc,'Antes',ix,cy+93,9,RPT_INK,true);_rptText(doc,'Después',ix,cy+115,9,RPT_INK,true);
-      _rptGauge(doc,gx,cy+84,gw,a.num,lo,hi,RPT_MUT);_rptGauge(doc,gx,cy+106,gw,b.num,lo,hi,RPT_VERDE);
+      _rptGauge(doc,gx,cy+84,gw,a.num,lo,hi,RPT_MUT);_rptGauge(doc,gx,cy+106,gw,b.num,lo,hi,dc);
       for(var t=0;t<=5;t++){var v=lo+(hi-lo)*t/5;_rptText(doc,(Math.round(v*10)/10)+(deg?'°':''),gx+gw*t/5,cy+129,7.6,RPT_MUT,false,'center');}
       _rptText(doc,'Escala gráfica común, sin umbrales de normalidad.',ix,cy+142,8,RPT_MUT,false);
       y=cy+h+18;
@@ -8261,7 +8266,7 @@
     x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle=navy;x.fillRect(0,0,W,90);x.fillStyle='#C4A34F';x.fillRect(0,90,W,3);
     if(opts.logo)x.drawImage(opts.logo,M,25,52,52);
     txt('CLÍNICA SINERGIA',M+64,31,11,'#fff',true);txt('Fisioterapia y rehabilitación',M+64,46,9,'#D2E0E8');
-    txt('LABORATORIO DE MOVIMIENTO',W-M,32,8.5,'#D2E0E8',true,'right');txt(opts.demo?'INFORME DE DEMOSTRACIÓN':'FICHA VISUAL DE MEDICIÓN',W-M,47,7.8,'#F4D89A',true,'right');
+    txt('LABORATORIO DE MOVIMIENTO',W-M,32,8.5,'#D2E0E8',true,'right');txt(_rptEsDemo(s,opts)?'INFORME DE DEMOSTRACIÓN':'FICHA VISUAL DE MEDICIÓN',W-M,47,7.8,'#F4D89A',true,'right');
     txt('Ficha visual de medición',M,127,23,navy,true);txt('D · Exportación individual para compartir',M,148,10,mut);rule(166);
     var z=wrap((opts.p&&opts.p.name)||'Paciente no consignado',M,183,C-175,10,dark,true,13);
     txt('Evaluación '+_rptDate(s.fecha),W-M,183,10,dark,true,'right');
@@ -8347,6 +8352,7 @@
         'observaciones','hallazgos','sinImagenAutorizada','medidas','articulaciones','calidad',
         'calibracion','porRep','vistas','trayectorias','videoEstado'];
       var data={ version:'rev08.2', paciente:{id:p&&p.id,name:p&&p.name,age:p&&p.age,sexo:p&&p.sexo} };
+      if(_rptEsDemo(s)) data.demo=true;
       fields.forEach(function(k){if(s[k]!==undefined)data[k]=s[k];});
       data.imagenes=(s.imagenes||[]).map(function(im){
         if(!im)return null;
