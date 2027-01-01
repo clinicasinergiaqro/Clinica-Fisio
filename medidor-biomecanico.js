@@ -1326,6 +1326,26 @@
       '.bio-uni-go small{font-size:11.5px;font-weight:600;opacity:.85}',
       '.bio-uni-v4{width:100%;min-height:46px;margin-top:8px;background:rgba(255,255,255,.08);color:#e6ebf5;border:1.5px solid rgba(255,255,255,.22);border-radius:12px;font-weight:800;font-family:inherit;cursor:pointer}',
       '.bio-uni-adv-t{display:block;width:100%;margin-top:14px;background:none;border:none;color:#8FA1B8;font-size:12.5px;font-weight:700;text-decoration:underline;cursor:pointer;font-family:inherit;min-height:44px}',
+      '#bio-overlay .bio-inicio{padding:10px 12px max(14px,env(safe-area-inset-bottom));gap:6px;scroll-padding-bottom:90px}',
+      '#bio-uni{flex:none;max-width:540px;box-sizing:border-box}',
+      '#bio-uni .bio-uni-step{font-size:13px;margin:8px 0 4px;gap:6px}',
+      '#bio-uni .bio-uni-row,.bio-uni-capture{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}',
+      '#bio-uni .bio-uni-movs,.bio-uni-capture{grid-template-columns:repeat(2,minmax(0,1fr))}',
+      '#bio-uni .bio-uni-chip{min-width:0;min-height:44px;padding:5px 3px;font-size:13px;line-height:1.16;overflow-wrap:anywhere}',
+      '#bio-uni .bio-uni-chip:only-child{grid-column:1/-1}',
+      '#bio-uni .bio-uni-echo{margin-top:7px;padding:6px 9px;font-size:13px}',
+      '#bio-uni .bio-uni-go{margin:0;min-width:0;min-height:46px;padding:7px 5px;font-size:14px;line-height:1.2;box-sizing:border-box}',
+      '#bio-uni .bio-uni-import{position:sticky;bottom:0;z-index:3;padding:5px 0 max(5px,env(safe-area-inset-bottom));background:#0d1626}',
+      '#bio-uni .bio-uni-import button{min-height:52px;background:#edc76f;color:#10283d;max-width:none}',
+      '#bio-uni .bio-uni-capture{margin-top:5px}',
+      '#bio-uni .bio-uni-capture button{max-width:none}',
+      '#bio-uni .bio-uni-capture button:only-child{grid-column:1/-1}',
+      '#bio-uni .bio-uni-capture button:nth-child(3){grid-column:1/-1}',
+      '#bio-uni button:focus-visible{outline:3px solid #fff;outline-offset:1px}',
+      '#bio-overlay .bio-acciones .bio-pdf-fast{flex-basis:100%;min-height:46px;background:#edc76f;color:#10283d}',
+      '#bio-overlay .bio-acciones button:disabled{opacity:.55}',
+      '@media(max-width:355px){#bio-uni .bio-uni-chip{font-size:12px}}',
+      '@media(min-width:700px){#bio-uni .bio-uni-movs{grid-template-columns:repeat(2,minmax(0,1fr))}}',
       '.bio-canvas-wrap{position:relative;width:100%;flex:1;min-height:0;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}',
       '#bio-cam-src{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#000}',
       '#bio-canvas{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;display:block}',
@@ -1600,9 +1620,26 @@
     document.getElementById('bio-tipo-sent').addEventListener('click', function(){ aplicarTipoMedicion('sent'); });
     document.getElementById('bio-tipo-marcha').addEventListener('click', function(){ aplicarTipoMedicion('marcha'); });
     document.getElementById('bio-tipo-gonio').addEventListener('click', function(){ aplicarTipoMedicion('gonio'); });
-    document.getElementById('bio-go-cam').addEventListener('click', iniciarCamara);
-    document.getElementById('bio-go-vid').addEventListener('click', function(){ document.getElementById('bio-file').click(); });
+    // La galería nativa puede devolver archivos después de cambiar de expediente o de objetivo.
+    function fuentePermitida(){
+      if(_bioSelloRoto()) return false;
+      if(BIO.tipoMedicion!=='gonio'||UNI_SEL.confirmado)return true;
+      toast('Elige Derecho o Izquierdo antes de continuar','warning'); return false;
+    }
+    function contextoFuente(){return JSON.stringify([_bioUid(),BIO.tipoMedicion,UNI_SEL.region,UNI_SEL.mov,UNI_SEL.lado,UNI_SEL.tipoRom]);}
+    ['bio-file','bio-file-uni','bio-file-foto','bio-file-tomar','bio-file-tomar-vid'].forEach(function(id){
+      var input=document.getElementById(id);
+      if(input)input.addEventListener('click',function(){input._origenBio={sello:_bioSello,clave:contextoFuente()};});
+    });
+    function vigente(input){
+      var o=input._origenBio; input._origenBio=null;
+      if((!o||(o.sello===_bioSello&&o.clave===contextoFuente()))&&fuentePermitida())return true;
+      input.value='';toast('La selección cambió. Vuelve a elegir el archivo.','warning');return false;
+    }
+    document.getElementById('bio-go-cam').addEventListener('click', function(){ if(fuentePermitida()) iniciarCamara(); });
+    document.getElementById('bio-go-vid').addEventListener('click', function(){ if(fuentePermitida()) document.getElementById('bio-file').click(); });
     document.getElementById('bio-file').addEventListener('change', function(ev){
+      if(!vigente(ev.target))return;
       var files = Array.prototype.slice.call(ev.target.files||[]); ev.target.value='';
       if(!files.length) return;
       if(BIO.tipoMedicion==='gonio'){ _bioImportarLoteGonio(files); return; }
@@ -1616,23 +1653,27 @@
       }
       procesarVideo(files[0]);
     });
-    document.getElementById('bio-go-foto').addEventListener('click', function(){ document.getElementById('bio-file-foto').click(); });
+    document.getElementById('bio-go-foto').addEventListener('click', function(){ if(fuentePermitida()) document.getElementById('bio-file-foto').click(); });
     // REV02 P2: "Tomar foto ahora" — abre la CÁMARA del teléfono directo (input capture) y analiza esa foto.
-    document.getElementById('bio-go-tomar').addEventListener('click', function(){ document.getElementById('bio-file-tomar').click(); });
+    document.getElementById('bio-go-tomar').addEventListener('click', function(){ if(fuentePermitida()) document.getElementById('bio-file-tomar').click(); });
     document.getElementById('bio-file-tomar').addEventListener('change', function(ev){
+      if(!vigente(ev.target))return;
       var f=ev.target.files && ev.target.files[0]; ev.target.value='';
       if(f) procesarFoto(f);
     });
     document.getElementById('bio-file-foto').addEventListener('change', function(ev){
+      if(!vigente(ev.target))return;
       var files=Array.prototype.slice.call(ev.target.files||[]); ev.target.value='';
       if(files.length) _bioImportarLoteGonio(files);
     });
     // F4.1 B3 — galería unificada (fotos y/o videos) y grabación directa: enruta al motor elegido.
     document.getElementById('bio-file-uni').addEventListener('change', function(ev){
+      if(!vigente(ev.target))return;
       var files=Array.prototype.slice.call(ev.target.files||[]); ev.target.value='';
       if(files.length) _uniImportar(files);
     });
     document.getElementById('bio-file-tomar-vid').addEventListener('change', function(ev){
+      if(!vigente(ev.target))return;
       var f=ev.target.files && ev.target.files[0]; ev.target.value='';
       if(f) _uniImportar([f]);
     });
@@ -1698,7 +1739,11 @@
     _bioSellar();   // P0.01: el destino clínico queda sellado desde la apertura
     construirOverlay();
     resetEstado();
-    aplicarTipoMedicion(tipoInicial || BIO.tipoMedicion || 'rom');
+    // No heredar lado, tipo ni objetivo al cambiar de expediente o reabrir.
+    UNI_SEL={region:'Hombro',mov:'Abducción',lado:'',tipoRom:'',avanzado:false};
+    BIO._romObjetivo=null; BIO._romTipoRom=null;
+    aplicarTipoMedicion(tipoInicial || 'rom');
+    var inicio=document.getElementById('bio-vista-inicio'); if(inicio)inicio.scrollTop=0;
     // Precargar estatura desde la última sentadilla guardada de ESTE paciente (si la hubo).
     var est=document.getElementById('bio-estatura');
     if(est){
@@ -1789,28 +1834,29 @@
     if(motor==='gonio' && m && m.gKey){
       if(!BIO.accG) BIO.accG=nuevoAccGonio();
       var g=BIO.accG; if(!g.sel) _gonioSelDefault(g);
-      if(UNI_SEL.lado==='ambos') UNI_SEL.lado='der';   // el goniómetro mide UN lado por captura
+      if(UNI_SEL.lado==='ambos'){ UNI_SEL.lado='der'; UNI_SEL.confirmado=false; }   // el goniómetro mide UN lado por captura
       var cambio=(g.sel.grupo!==UNI_SEL.region || g.sel.mov!==m.id || g.sel.lado!==UNI_SEL.lado);
       if(cambio){ _bumpGen(); g.sel.grupo=UNI_SEL.region; g.sel.mov=m.id; g.sel.lado=UNI_SEL.lado; _gonioSelDefault(g); BIO._ed=null; BIO._gxHyst=null; _ensureHandsSiMuneca(); }
       g.sel.tipoRom=(UNI_SEL.tipoRom==='activo'||UNI_SEL.tipoRom==='pasivo')?UNI_SEL.tipoRom:null;
       try{ pintarGonioInicio(); }catch(_pg){}
     }
     if(motor==='rom'){
+      if(!UNI_SEL.confirmado&&UNI_SEL.lado==='der') UNI_SEL.lado='';
       BIO._romTipoRom=(UNI_SEL.tipoRom==='activo'||UNI_SEL.tipoRom==='pasivo')?UNI_SEL.tipoRom:null;
-      BIO._romObjetivo={ grupo:UNI_SEL.region, mov:(m?m.id:null), lado:UNI_SEL.lado };   // el ROM dinámico es bilateral: el objetivo solo RESALTA y se sella en la traza
+      BIO._romObjetivo={ grupo:UNI_SEL.region, mov:(m?m.id:null), lado:UNI_SEL.lado||'ambos' };   // el ROM dinámico es bilateral: el objetivo solo RESALTA y se sella en la traza
     } else { BIO._romObjetivo=null; }
   }
   function BIO_uniSel(kind, val){
-    if(kind==='region'){ UNI_SEL.region=val; UNI_SEL.mov=_uniRegion().movs[0].id; }
+    if(kind==='region'){ if(val!==UNI_SEL.region&&UNI_SEL.lado!=='ambos'){UNI_SEL.confirmado=false;UNI_SEL.lado='';} UNI_SEL.region=val; UNI_SEL.mov=_uniRegion().movs[0].id; }
     else if(kind==='mov'){ UNI_SEL.mov=val; }
-    else if(kind==='lado'){ UNI_SEL.lado=val; }
+    else if(kind==='lado'){ UNI_SEL.lado=val; UNI_SEL.confirmado=val==='der'||val==='izq'; }
     else if(kind==='tiporom'){ UNI_SEL.tipoRom=val||''; }
     else if(kind==='avanzado'){ UNI_SEL.avanzado=!UNI_SEL.avanzado; }
     _uniAplicarMotores(); _uniRender();
   }
   function _uniEcoTxt(){
     var m=_uniMov(), r=_uniRegion();
-    var lado=(r.motor==='sent'||r.motor==='marcha')?'':(UNI_SEL.lado==='ambos'?' · ambos lados':(UNI_SEL.lado==='izq'?' · Izquierdo':(UNI_SEL.lado==='der'?' · Derecho':' · (elige lado)')));   // F4.3 §3
+    var lado=(_uniMotor()==='gonio'&&!UNI_SEL.confirmado)?' · (elige lado)':(r.motor==='sent'||r.motor==='marcha')?'':(UNI_SEL.lado==='ambos'?' · ambos lados':(UNI_SEL.lado==='izq'?' · Izquierdo':(UNI_SEL.lado==='der'?' · Derecho':' · (elige lado)')));   // F4.3 §3
     return r.etq+' · '+(m?m.id:'')+lado+(UNI_SEL.tipoRom?(' · ROM '+UNI_SEL.tipoRom):'');
   }
   // Si el motor cambió por FUERA de la entrada unificada (botones del modo avanzado, apertura directa
@@ -1823,7 +1869,7 @@
       if(s && s.grupo){
         var reg=null; for(var i=0;i<UNI_REGIONES.length;i++){ if(UNI_REGIONES[i].id===s.grupo) reg=UNI_REGIONES[i]; }
         if(reg){ UNI_SEL.region=s.grupo; var ok=reg.movs.some(function(m){ return m.id===s.mov && m.gKey; }); UNI_SEL.mov= ok ? s.mov : reg.movs[0].id; }
-        if(s.lado==='izq'||s.lado==='der') UNI_SEL.lado=s.lado;
+        if(UNI_SEL.confirmado&&(s.lado==='izq'||s.lado==='der')) UNI_SEL.lado=s.lado;
         UNI_SEL.tipoRom=s.tipoRom||'';
       } else if(_uniMotor()!=='gonio'){ UNI_SEL.region='Codo'; UNI_SEL.mov='Flexión'; }
     } else if(_uniMotor()!==t){
@@ -1833,6 +1879,7 @@
     }
   }
   function _uniRender(){
+    if(BIO._uniAplicando)return;
     var host=document.getElementById('bio-uni'); if(!host) return;
     _uniSincronizarDesdeMotor();
     var r=_uniRegion(), m=_uniMov(), motor=_uniMotor();
@@ -1847,20 +1894,21 @@
     host.innerHTML =
       _bioIdPacHTML()
       + '<div class="bio-uni-step"><span class="bio-uni-n">1</span>¿Qué región?</div><div class="bio-uni-row">'+chips(UNI_REGIONES,UNI_SEL.region,'region')+'</div>'
-      + '<div class="bio-uni-step"><span class="bio-uni-n">2</span>¿Qué movimiento?</div><div class="bio-uni-row">'+chips(r.movs,UNI_SEL.mov,'mov')+'</div>'
+      + '<div class="bio-uni-step"><span class="bio-uni-n">2</span>¿Qué movimiento?</div><div class="bio-uni-row bio-uni-movs">'+chips(r.movs,UNI_SEL.mov,'mov')+'</div>'
       + (noMed ? '<div class="bio-uni-nm">⚠️ '+esc(noMed)+'</div>' : '')
-      + (sinLado ? '' : '<div class="bio-uni-step"><span class="bio-uni-n">3</span>Lado'+(bilateral?' <small>(el análisis dinámico mide ambos; el elegido se resalta)</small>':'')+'</div><div class="bio-uni-row">'
-          + chips([{id:'der',etq:'Derecho'},{id:'izq',etq:'Izquierdo'}].concat(bilateral?[{id:'ambos',etq:'Ambos'}]:[]),UNI_SEL.lado,'lado')+'</div>')
+      + (sinLado ? '' : '<div class="bio-uni-step"><span class="bio-uni-n">3</span>Lado'+(bilateral?' <small>(se miden ambos lados)</small>':'')+'</div><div class="bio-uni-row">'
+          + chips([{id:'der',etq:'Derecho'},{id:'izq',etq:'Izquierdo'}].concat(bilateral?[{id:'ambos',etq:'Ambos'}]:[]),motor==='gonio'&&!UNI_SEL.confirmado?'':UNI_SEL.lado,'lado')+'</div>')
       + (motor==='sent'||motor==='marcha' ? '' : '<div class="bio-uni-step"><span class="bio-uni-n">'+(sinLado?3:4)+'</span>Tipo de ROM</div><div class="bio-uni-row">'
           + chips([{id:'',etq:'No especificado'},{id:'activo',etq:'Activo'},{id:'pasivo',etq:'Pasivo'}],UNI_SEL.tipoRom,'tiporom')+'</div>')
       + (noMed ? '' : '<div class="bio-uni-echo" aria-live="polite">Vas a medir: <b>'+esc(_uniEcoTxt())+'</b></div>')
       + (guia ? '<div class="bio-guia">Colocación: '+esc(guia)+'</div>' : '')
-      + (noMed ? '' : (motor==='gonio' && !(UNI_SEL.lado==='izq'||UNI_SEL.lado==='der') ?
+      + (noMed ? '' : (motor==='gonio' && !(UNI_SEL.confirmado&&(UNI_SEL.lado==='izq'||UNI_SEL.lado==='der')) ?
           '<div class="bio-uni-nm">👉 Elige el lado (Derecho o Izquierdo) para continuar. El goniómetro mide un lado por captura y no se preselecciona, para no medir el lado equivocado.</div>' :
           '<div class="bio-uni-step"><span class="bio-uni-n">'+(sinLado?4:5)+'</span>¿Cómo?</div>'
-          + '<button class="bio-modo-btn bio-modo-cam bio-uni-go" onclick="BIO_uniFuente(\'galeria\')">🖼️ Elegir de la galería<small>'+(motor==='gonio'?'foto(s) o video(s)':'video(s)')+'</small></button>'
-          + '<button class="bio-modo-btn bio-modo-foto bio-uni-go" onclick="BIO_uniFuente(\'tomar\')">📸 Tomar '+(motor==='gonio'?'foto':'video')+' ahora<small>cámara del teléfono</small></button>'
-          + '<button class="bio-modo-btn bio-modo-vid bio-uni-go" onclick="BIO_uniFuente(\'vivo\')">🎥 Análisis en vivo<small>medición con la cámara abierta</small></button>'
+          + '<div class="bio-uni-import"><button type="button" class="bio-modo-btn bio-modo-cam bio-uni-go" onclick="BIO_uniFuente(\'galeria\')">Elegir de la galería<small>'+(motor==='gonio'?'Fotos y videos':'Uno o varios videos')+'</small></button></div>'
+          + '<div class="bio-uni-capture"><button type="button" class="bio-modo-btn bio-modo-foto bio-uni-go" onclick="BIO_uniFuente(\'tomar\')">Tomar '+(motor==='gonio'?'foto':'video')+' ahora</button>'
+          + (motor==='gonio'?'<button type="button" class="bio-modo-btn bio-modo-vid bio-uni-go" onclick="BIO_uniFuente(\'video\')">Grabar video</button>':'')
+          + '<button type="button" class="bio-modo-btn bio-modo-vid bio-uni-go" onclick="BIO_uniFuente(\'vivo\')">Análisis en vivo</button></div>'
           + (motor==='gonio' ? '<button class="bio-gtool bio-uni-v4" onclick="BIO_v4ImportarParaRevisar()">📐 Colocar los puntos a mano (revisión V4)</button>' : '')))
       + (cola ? '<button class="bio-gtool" style="width:100%;margin-top:8px;background:#0d47a1;border-color:#0d47a1;color:#fff" onclick="BIO_colaSiguiente()">Siguiente archivo ('+cola+' en cola)</button>' : '')
       + (capsG ? '<button class="bio-gfin-btn" style="width:100%;margin-top:8px" onclick="BIO_gonioFinish()">Guardar al expediente ('+capsG+' medición'+(capsG===1?'':'es')+')</button>' : '')
@@ -1869,11 +1917,15 @@
   // Fuente elegida en la entrada unificada → abre el selector/cámara correspondiente al motor activo.
   function BIO_uniFuente(f){
     if(_bioSelloRoto()){ toast('🛑 El expediente activo cambió. Reabre el medidor desde el expediente del paciente.','error'); return; }
+    if(_uniMov().noMedible)return;
     _uniAplicarMotores();
     var motor=_uniMotor();
-    if(motor==='gonio' && !(UNI_SEL.lado==='izq'||UNI_SEL.lado==='der')){ toast('Elige el lado (Derecho o Izquierdo) antes de continuar','warning'); return; }   // F4.3 §3: sin lado no se captura en goniómetro
+    if(motor==='gonio' && !(UNI_SEL.confirmado&&(UNI_SEL.lado==='izq'||UNI_SEL.lado==='der'))){ toast('Elige el lado (Derecho o Izquierdo) antes de continuar','warning'); return; }   // F4.3 §3: sin lado no se captura en goniómetro
     if(f==='vivo'){ iniciarCamara(); return; }
     if(f==='galeria'){ var inp=document.getElementById('bio-file-uni'); if(inp){ inp.accept=(motor==='gonio')?'image/*,video/*':'video/*'; inp.click(); } return; }
+    if(f==='video'&&motor==='gonio'){
+      var cam=document.getElementById('bio-file-tomar-vid');if(cam)cam.click();return;
+    }
     if(f==='tomar'){
       if(motor==='gonio'){ var it=document.getElementById('bio-file-tomar'); if(it) it.click(); }
       else { var iv=document.getElementById('bio-file-tomar-vid'); if(iv) iv.click(); }
@@ -2491,6 +2543,7 @@
       +   '<button class="bio-b-sec" id="bio-res-repetir">🔄 Repetir</button>'
       +   ((BIO.videoCola&&BIO.videoCola.length) ? '<button class="bio-b-sec" id="bio-res-saltar">⏭️ Saltar video ('+BIO.videoCola.length+')</button>' : '')
       +   (hayDato ? '<button class="bio-b-save" id="bio-res-guardar">'+((BIO.videoCola&&BIO.videoCola.length)?'💾 Guardar y siguiente ('+BIO.videoCola.length+')':'💾 Guardar en expediente')+'</button>' : '')
+      + (hayDato&&!(BIO.videoCola&&BIO.videoCola.length)?'<button type="button" class="bio-pdf-fast" id="bio-rom-pdf-fast">Guardar y descargar resumen PDF</button>':'')
       + '</div>'
       + (function(){ try{ var rv=hayDato&&BIO._romEv?_romRevisionSesion():null; if(rv&&rv.conteo&&rv.conteo.pendiente) return '<div style="color:#E7BB57;font-size:12px;margin-top:8px;line-height:1.4">⚠️ '+rv.conteo.pendiente+' repetición(es) pendiente(s) de revisión: se guardan como pendientes y el reporte mostrará la media automática como NO revisada (sin valor clínico revisado) hasta que las aceptes o excluyas.</div>'; if(rv&&rv.estado==='revisada') return '<div style="color:#3DDC97;font-size:12px;margin-top:8px">✓ Repeticiones revisadas: el reporte usará la media revisada.</div>'; }catch(_w){} return ''; })();
     mostrarVista('bio-vista-resumen');
@@ -2498,6 +2551,8 @@
     var _sk=document.getElementById('bio-res-saltar'); if(_sk) _sk.addEventListener('click', function(){ BIO_colaSiguiente(); });
     var g=document.getElementById('bio-res-guardar');
     if(g) g.addEventListener('click', function(){ guardarSesion(medidas, meta); });
+    var rapido=document.getElementById('bio-rom-pdf-fast');
+    if(rapido) rapido.addEventListener('click',function(){guardarSesion(medidas,meta,true);});
   }
 
   // Sube el clip pendiente (cámara o archivo) a Storage. Devuelve el objeto video o null.
@@ -2618,7 +2673,7 @@
   }
   // Persistencia común: push a p.biomecanica + historial + saveDB + cierre y re-render.
   async function _persistirSesion(p, sesion, btn, accionTxt, onAckClinico){
-    var _apPersist=_bioSello;
+    var _apPersist=_bioSello, confirmado=false;
     // P0.01 (REV01): defensa en profundidad — jamás persistir a un expediente distinto del sellado.
     if(_bioSello && _bioSello.id && p && String(p.id)!==String(_bioSello.id)){
       toast('🛑 Guardado BLOQUEADO: la sesión no corresponde al expediente sellado ('+(_bioSello.name||_bioSello.id)+'). No se escribió nada.','error');
@@ -2644,10 +2699,12 @@
     p.fechaActualizacion=fechaHoy(); p.ultimoUsuario=usuarioActual();
     try{
       var res = (typeof saveDB==='function') ? await saveDB('pts',[p]) : {ok:false};
+      confirmado=!!(res && res.ok===true && Number(res.guardados)>0);
       if(res && res.ok===true && Number(res.guardados)>0 && typeof onAckClinico==='function'){ try{ await onAckClinico(); }catch(_ackOriginal){} }
-      toast(res && res.ok ? '✅ Medición guardada en el expediente' : '⚠️ Guardada local, Sheets pendiente', res && res.ok ? 'success' : 'warning');
+      if(!confirmado) toast('Guardado sin confirmar. Revisa la sincronización del expediente.','warning');
+      else if(BIO.tipoMedicion!=='gonio') toast('✅ Medición guardada en el expediente','success');
     }catch(e){
-      toast('⚠️ Sin conexión — guardada local, se sincronizará','warning');
+      toast('Sin conexión. Guardado sin confirmar. Revisa el expediente.','warning');
     }
     // Espejo cross-device de la sesión completa a Firestore (unión por id). Best-effort: la medición ya
     // quedó durable en local por saveDB; si falla o las reglas no están, se sube en la próxima apertura.
@@ -2659,7 +2716,7 @@
     // consume su cola ANTES de "Terminar y guardar", así que ahí sí cierra normal.)
     if(BIO.tipoMedicion!=='gonio' && BIO.videoCola && BIO.videoCola.length){
       var _n=BIO.videoCola.shift();
-      toast('✅ Guardada. 📹 Siguiente video ('+BIO.videoCola.length+' en cola tras este)…','info');
+      toast('📹 Siguiente video ('+BIO.videoCola.length+' en cola tras este)…','info');
       procesarVideo(_n);
       return;
     }
@@ -2668,18 +2725,20 @@
     // clínica ni riesgo de pérdida en "¿medir otra?", así que no se interrumpe con un modal; cerrar es
     // un toque (×) y el expediente ya muestra la medición. En entornos sin DOM de inicio se cierra.
     if(BIO.tipoMedicion==='gonio' && document.getElementById('bio-vista-inicio')){
-      toast('✅ Guardada en el expediente. Puedes medir otra articulación o cerrar (×).','success');
+      if(confirmado) toast('✅ Guardada en el expediente. Puedes medir otra articulación o cerrar (×).','success');
       try{
         BIO.accG=nuevoAccGonio(); BIO.pendingVideo=null; BIO.videoCola=[]; BIO._fuentesSesion=null; BIO._fuenteActual=null;
         BIO.modo=null; BIO._estaticoBase=null; BIO._estaticoLm=null; BIO._estaticoImg=null; BIO._estaticoFuente=null;
         BIO._ed=null; BIO._gxHyst=null;
         if(typeof renderExpediente==='function') renderExpediente('biomecanica');
-        mostrarVista('bio-vista-inicio'); pintarGonioInicio();
-        return;
+        UNI_SEL.lado=''; UNI_SEL.confirmado=false; UNI_SEL.tipoRom='';
+        pintarGonioInicio(); mostrarVista('bio-vista-inicio');
+        return confirmado;
       }catch(_cont){}
     }
     cerrarMedidor();
     if(typeof renderExpediente==='function') renderExpediente('biomecanica');
+    return confirmado;
   }
   // ══════════════════════════════════════════════════════════════════════════════════════════════
   // F4.1 BLOQUE 2 — FOTOGRAMAS CLÍNICOS DEL ROM DE BRAZOS (equipara el modo dinámico al goniómetro).
@@ -3303,11 +3362,26 @@
         grado:((e.manual&&e.manual.val!=null)?e.manual.val:e.grado), etq:(m.grupo+' '+m.mov+' '+m.lado+' · rep '+e.rep), _ev:e }; n++; }); });
     return { imgs:imgs, n:n };
   }
-  async function guardarSesion(medidas, meta){
+  // Sólo la sesión recién confirmada puede iniciar su resumen. Nunca repetir el guardado para reintentar PDF.
+  function _bioTrasGuardar(p,descargar,id){
+    var boton=document.getElementById(id), sello=_bioSello, uid=_bioUid(), pid=p.id;
+    if(boton)boton.disabled=true;
+    return {
+      fin:function(){if(boton&&sello===_bioSello)boton.disabled=false;},
+      resumen:async function(s,ok){
+        if(descargar!==true||sello!==_bioSello||uid!==_bioUid()||typeof currentPatient==='undefined'||currentPatient!==p||
+           p.id!==pid||!s||s.eliminado||(p.biomecanica||[]).indexOf(s)<0)return;
+        if(ok!==true){toast('Resumen no descargado. Revisa la sincronización antes de abrir el PDF desde el expediente.','warning');return;}
+        await BIO_pdfResumen(s.id);
+      }
+    };
+  }
+  async function guardarSesion(medidas, meta, descargar){
     var p = _bioPacConSello('Esta medición');   // P0.01: identidad clínica sellada al abrir
     if(!p){ return; }
     if(BIO._romGuardando){ toast('Ya hay un guardado en curso','warning'); return; }
     BIO._romGuardando=true;
+    var finalROM=_bioTrasGuardar(p,descargar,'bio-rom-pdf-fast');
     var btn=document.getElementById('bio-res-guardar'); if(btn){ btn.disabled=true; btn.textContent='⏳ Guardando…'; }
     var _ap=_bioSello, _pid=String(p.id);
     function _sigue(){ return _ap===_bioSello && !_bioSelloRoto() && (typeof currentPatient==='undefined' || !currentPatient || String(currentPatient.id)===_pid); }
@@ -3380,8 +3454,9 @@
         sesion.videoEstado = sesion.video ? 'sincronizada' : (stg.ok ? 'pendiente-subida' : ((meta.fuente==='video')?'error-subida':null));
       }catch(_ff){}
       sesion.evidenciaEstado=_bioEvidenciaEstado(sesion);
-      await _persistirSesion(p, sesion, btn, 'Medición ROM ('+sesion.fuente+')');
-    } finally { BIO._romGuardando=false; }
+      var guardada=await _persistirSesion(p, sesion, btn, 'Medición ROM ('+sesion.fuente+')');
+      await finalROM.resumen(sesion,guardada);
+    } finally { BIO._romGuardando=false; finalROM.fin(); }
   }
 
   // ── Sentadilla: panel vivo, esqueleto, gate, resumen y guardado ────────────
@@ -5921,6 +5996,7 @@
     } finally { BIO._evLock=false; }
   }
   function BIO_gonioSel(kind, val){
+    if(kind==='lado')UNI_SEL.confirmado=val==='izq'||val==='der';
     if(!BIO.accG) BIO.accG=nuevoAccGonio();
     var g=BIO.accG; if(!g.sel) _gonioSelDefault(g);
     // P1.05 (REV01): tipo de ROM (activo/pasivo) no cambia la detección ni descarta cuadros en vuelo.
@@ -5961,7 +6037,7 @@
       toast('Sube otra foto o video para medir '+g.sel.grupo+' '+g.sel.mov,'info'); return;
     }
     if(BIO.modo==='camara'){ pintarGonioCtrl(); return; }
-    pintarGonioInicio();   // pantalla de inicio
+    pintarGonioInicio(); _uniRender();   // pantalla de inicio
   }
   function BIO_gonioVolverInicio(){
     BIO.modo=null; BIO._estaticoBase=null; BIO._estaticoLm=null; BIO._estaticoImg=null; BIO._estaticoFuente=null;
@@ -6365,10 +6441,11 @@
       + '<div style="font-size:11px;color:#9BA3B5;margin-top:8px;font-style:italic">Referencia: '+esc(GONIO_CITA)+' · Rangos de referencia de ADULTO, orientativos (no diagnóstico; en pediatría difieren) · Medición 2D (cribado); estimación angular 2D pendiente de validación clínica formal, no validado contra goniómetro físico.'
       +   ' · Muñeca: proxy computacional (3.er MCP) o lateral clásico (5.º MCP, revisado) — NO intercambiables.'
       +   ' · <b style="color:#E8C96A">⚠rev = medición NO VALIDADA, requiere revisión manual del fisioterapeuta</b> (posición mostrada sin tope confirmado o calidad limitada); ✋ = puntos revisados/confirmados por el fisio.</div>'
-      + '<div style="color:#9BA3B5;font-size:12px;margin-top:10px">Se escribirá en el campo <b>ROM</b> de la Valoración y quedará en Biomecánica.</div>'
+      + '<div style="color:#9BA3B5;font-size:12px;margin-top:10px">Se guardará en Biomecánica. Tú decides si también agregas los grados al campo <b>ROM</b> de la valoración.</div>'
       + '<div class="bio-acciones" style="padding-top:14px">'
       +   '<button class="bio-b-sec" onclick="BIO_gonioVolver()">← Seguir midiendo</button>'
       +   '<button class="bio-b-save" id="bio-gonio-guardar" onclick="BIO_gonioGuardar()">💾 Guardar en el expediente</button>'
+      + (!(BIO.videoCola&&BIO.videoCola.length)?'<button type="button" class="bio-pdf-fast" id="bio-gonio-pdf-fast" onclick="BIO_gonioGuardar(true)">Guardar y descargar resumen PDF</button>':'')
       + '</div>';
     mostrarVista('bio-vista-resumen');
   }
@@ -6456,14 +6533,15 @@
       return {url:url,fbPath:path,mime:mime};
     }catch(e){ return null; }
   }
-  async function guardarSesionGonio(){
+  async function guardarSesionGonio(descargar){
     var p=_bioPacConSello('Esta goniometría'); if(!p){ return; }   // P0.01: identidad clínica sellada al abrir
     var g=BIO.accG, arr=_gonioMedidasArr(g);
     if(!arr.length){ toast('Sin medidas que guardar','warning'); return; }
     // REV06 R06.04 / concurrencia: marca de guardado EN CURSO. Bloquea re-entrada (doble toque) y hace que
     // un archivo elegido mientras tanto NO se absorba en esta sesión (queda como borrador independiente).
-    if(BIO._gonioGuardando){ toast('Ya hay un guardado en curso; espera a que termine.','warning'); if(btn){} return; }
+    if(BIO._gonioGuardando){ toast('Ya hay un guardado en curso; espera a que termine.','warning'); return; }
     BIO._gonioGuardando=true;
+    var finalG=_bioTrasGuardar(p,descargar,'bio-gonio-pdf-fast');
     var btn=document.getElementById('bio-gonio-guardar'); if(btn){ btn.disabled=true; btn.textContent='⏳ Guardando…'; }
     try{
     // Congelar la apertura y las fuentes ANTES del primer await. Nunca leer los
@@ -6629,12 +6707,13 @@
       }
     }catch(e){}
     try{ sesion.calidad.requierenRevision = arr.filter(function(m){ return m.estadoAnatomico==='requiere-revision'; }).length; }catch(_q){}
-    await _persistirSesion(p, sesion, btn, 'Goniometría sagital (cámara)', async function(){
+    var guardada=await _persistirSesion(p, sesion, btn, 'Goniometría sagital (cámara)', async function(){
       // Storage y ACK clínico verificables, no borrar el único staging antes de ambos.
       if(_uidGuardado==='anon'||_bioUid()!==_uidGuardado) return;
       for(var i=0;i<_ftes.length;i++){var f=_ftes[i]; if(_bioUid()!==_uidGuardado)return; if(f.estado==='sincronizada'&&f.url&&f._stage&&f._stage.ok) await _bioBorrarStaging(f._stage.key);}
     });
-    } finally { BIO._gonioGuardando=false; }   // REV06: libera la marca de guardado en curso en TODA salida (return/throw/éxito)
+    await finalG.resumen(sesion,guardada);
+    } finally { BIO._gonioGuardando=false; finalG.fin(); }   // REV06: libera la marca de guardado en curso en TODA salida (return/throw/éxito)
   }
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -7291,11 +7370,7 @@
       var items=med.map(function(m){
         var tr=m.traza||{};
         var im=_romRptImgsDe(m,imgs).find(function(q){
-          return q.ok && q.dataUrl && q.sourceId && tr.sourceId===q.sourceId &&
-            q.frameId!=null && Number.isFinite(q.grado) && q.cuadroExacto===true &&
-            (!(s.revision||m.revision||q.rev) || (q.rev && ['aceptada','corregida'].includes(q.rev.estado) &&
-              (!m.revisada||!Array.isArray(m.revisada.reps)||m.revisada.reps.includes(q.rep)))) &&
-            (s.fuente!=='video'||Number.isFinite(q.tSeg));
+          return q.ok && q.dataUrl && _romCandidatoPortada(s,m,q);
         });
         return {m:m,tr:tr,im:im,lado:_romLadoKey(m)};
       });
@@ -7459,10 +7534,45 @@
     return doc;
   }
   // Recupera las evidencias de una sesión ROM (anotada + original por repetición) para el PDF; declara lo no recuperable.
-  async function _romImgsParaPdf(s){
-    var list=((s&&s.imagenes)||[]).filter(Boolean), out=[];
+  function _romCandidatoPortada(s,m,q){
+    var tr=m.traza||{};
+    return q.sourceId && tr.sourceId===q.sourceId &&
+            q.frameId!=null && Number.isFinite(q.grado) && q.cuadroExacto===true &&
+            (!(s.revision||m.revision||q.rev) || (q.rev && ['aceptada','corregida'].includes(q.rev.estado) &&
+              (!m.revisada||!Array.isArray(m.revisada.reps)||m.revisada.reps.includes(q.rep)))) &&
+            (s.fuente!=='video'||Number.isFinite(q.tSeg));
+  }
+  // Dos trabajos simultáneos como máximo. Conservar el orden incluso con red irregular.
+  async function _bioMapaPdf(lista,cargar){
+    var siguiente=0, salida=new Array(lista.length);
+    async function tarea(){
+      while(siguiente<lista.length){
+        var i=siguiente++;
+        salida[i]=await cargar(lista[i],i);
+      }
+    }
+    await Promise.all([tarea(),tarea()]);
+    return salida;
+  }
+  async function _bioLeerFotoPdf(url){
+    var ctrl=typeof AbortController==='function'?new AbortController():null, timer;
+    try{
+      return await Promise.race([
+        fetch(url,ctrl?{signal:ctrl.signal}:{}).then(function(q){
+          if(!q.ok)throw new Error('http '+q.status);
+          return q.blob();
+        }),
+        new Promise(function(resolve,reject){timer=setTimeout(function(){
+          if(ctrl)ctrl.abort();
+          reject(new Error('timeout'));
+        },8000);})
+      ]);
+    }finally{clearTimeout(timer);}
+  }
+  async function _romImgsParaPdf(s,modo){
+    var list=((s&&s.imagenes)||[]).filter(Boolean);
     async function carga(url){
-      var blob=await Promise.race([ fetch(url).then(function(q){ if(!q.ok) throw new Error('http '+q.status); return q.blob(); }), new Promise(function(_r,rej){ setTimeout(function(){ rej(new Error('timeout')); },8000); }) ]);
+      var blob=await _bioLeerFotoPdf(url);
       var du=await new Promise(function(res,rej){ var fr=new FileReader(); fr.onload=function(){ res(fr.result); }; fr.onerror=rej; fr.readAsDataURL(blob); });
       var dim=await new Promise(function(res){ var im=new Image(); im.onload=function(){ res({w:im.naturalWidth,h:im.naturalHeight,el:im}); }; im.onerror=function(){ res(null); }; im.src=du; });
       if(!(du&&dim&&dim.w)) throw new Error('no legible');
@@ -7477,34 +7587,47 @@
         return _rptRecorteDataUrl(a._el, box);
       }catch(_e){ return null; }
     }
-    for(var i=0;i<list.length;i++){
-      var meta=list[i], base={ key:meta.key, rep:meta.rep, etq:meta.etq, grado:meta.grado, gradoAuto:meta.gradoAuto, gradoEnMedia:meta.gradoEnMedia, filtrado:!!meta.filtrado, tSeg:meta.tSeg, frameId:meta.frameId, sourceId:meta.sourceId, cuadro:meta.cuadro, cuadroExacto:meta.cuadroExacto, manual:!!meta.manual, arcoOmitido:!!meta.arcoOmitido,
+    async function leer(meta){
+      var base={ key:meta.key, rep:meta.rep, etq:meta.etq, grado:meta.grado, gradoAuto:meta.gradoAuto, gradoEnMedia:meta.gradoEnMedia, filtrado:!!meta.filtrado, tSeg:meta.tSeg, frameId:meta.frameId, sourceId:meta.sourceId, cuadro:meta.cuadro, cuadroExacto:meta.cuadroExacto, manual:!!meta.manual, arcoOmitido:!!meta.arcoOmitido,
         rev:(meta.rev&&meta.rev.estado)?{ estado:meta.rev.estado, motivo:meta.rev.motivo||null, motivoAuto:meta.rev.motivoAuto||null, hacia:meta.rev.hacia||null, por:meta.rev.por||null, procedencia:meta.rev.procedencia||'auto' }:null, tarea:meta.tarea||null };   // F4.2 §3 estado de revisión por repetición
-      if(!meta.url){ out.push(Object.assign({ok:false, motivo:(meta.estadoAnot==='pendiente-subida'||meta.estado==='pendiente-subida')?'pendiente de subida':'sin URL disponible'},base)); continue; }
+      if(!meta.url){ return Object.assign({ok:false, motivo:(meta.estadoAnot==='pendiente-subida'||meta.estado==='pendiente-subida')?'pendiente de subida':'sin URL disponible'},base); }
       if(!_romFotoConsistente(s,meta)){
-        out.push(Object.assign({},base,{ok:false,grado:null,etq:'Evidencia por verificar',motivo:'Asociación de imagen inconsistente'}));continue;
+        return Object.assign({},base,{ok:false,grado:null,etq:'Evidencia por verificar',motivo:'Asociación de imagen inconsistente'});
       }
       try{ var a=await carga(meta.url); var e=Object.assign({ok:true},base,a); e.crop=recorte(a,meta); delete e._el;
-        if(meta.urlOrig){ try{ var o=await carga(meta.urlOrig); e.orig=Object.assign({ok:true, etq:(meta.etq||'')+' · original'},o); e.orig.crop=recorte(o,meta); delete e.orig._el; }catch(_o){ e.orig=null; } }
-        out.push(e);
-      }catch(_e){ out.push(Object.assign({ok:false, motivo:'no recuperable'},base)); }
+        if(!modo&&meta.urlOrig){ try{ var o=await carga(meta.urlOrig); e.orig=Object.assign({ok:true, etq:(meta.etq||'')+' · original'},o); e.orig.crop=recorte(o,meta); delete e.orig._el; }catch(_o){ e.orig=null; } }
+        return e;
+      }catch(_e){ return Object.assign({ok:false, motivo:'no recuperable'},base); }
     }
-    return out;
+    if(modo==='resumen'){
+      var medidas=(s.medidas||[]).filter(function(m){return m&&m.key&&m.media!=null;});
+      var objetivos=medidas.filter(function(m){return m.traza&&m.traza.objetivo;});
+      var familias=objetivos.map(function(m){return m.key.replace(/_(der|izq)$/i,'');});
+      var candidatas=medidas.filter(function(m){
+        return !familias.length||familias.indexOf(m.key.replace(/_(der|izq)$/i,''))>=0;
+      });
+      var fotos=await _bioMapaPdf(candidatas,async function(m){
+        var orden=_romRptImgsDe(m,list);
+        for(var k=0;k<orden.length;k++){
+          var q=orden[k]; if(!q.url||!_romCandidatoPortada(s,m,q))continue;
+          var im=await leer(q); if(im.ok)return im;
+        }
+        return null;
+      });
+      return fotos.filter(Boolean);
+    }
+    return _bioMapaPdf(list,leer);
   }
 
   // REV04 R04.04: incluye TODAS las evidencias seleccionadas (ya no se trunca a 6). Cada imagen que no se
   // pueda recuperar (fetch/lectura falla) se DECLARA como entrada {ok:false,motivo} en vez de omitirse en
   // silencio; BIO_construirPDF_gonio la pagina igual mostrando "evidencia no recuperable". Nunca truena.
   async function _gonioImgsParaPdf(s){
-    var list=((s&&s.imagenes)||[]).filter(Boolean), out=[];
-    for(var i=0;i<list.length;i++){
-      var meta=list[i];
-      if(!meta.url){ out.push({ok:false,key:meta.key,rep:meta.rep,tSeg:meta.tSeg,frameId:meta.frameId,sourceId:meta.sourceId,etq:meta.etq,grado:meta.grado,motivo:meta.estadoAnot==='pendiente-subida'||meta.estado==='pendiente-subida'?'pendiente de subida':'sin URL disponible'}); continue; }
+    var list=((s&&s.imagenes)||[]).filter(Boolean);
+    return _bioMapaPdf(list,async function(meta){
+      if(!meta.url){ return {ok:false,key:meta.key,rep:meta.rep,tSeg:meta.tSeg,frameId:meta.frameId,sourceId:meta.sourceId,etq:meta.etq,grado:meta.grado,motivo:meta.estadoAnot==='pendiente-subida'||meta.estado==='pendiente-subida'?'pendiente de subida':'sin URL disponible'}; }
       try{
-        var blob=await Promise.race([
-          fetch(list[i].url).then(function(q){ if(!q.ok) throw new Error('http '+q.status); return q.blob(); }),
-          new Promise(function(_res, rej){ setTimeout(function(){ rej(new Error('timeout')); }, 8000); })
-        ]);
+        var blob=await _bioLeerFotoPdf(meta.url);
         var du=await new Promise(function(res, rej){ var fr=new FileReader(); fr.onload=function(){ res(fr.result); }; fr.onerror=rej; fr.readAsDataURL(blob); });
         var dim=await new Promise(function(res){ var im=new Image(); im.onload=function(){ res({ w:im.naturalWidth, h:im.naturalHeight, el:im }); }; im.onerror=function(){ res(null); }; im.src=du; });
         if(du && dim && dim.w){
@@ -7512,12 +7635,11 @@
           // F4.2 §8: recorte anatómico (ventana 1:1 alrededor de los puntos A/V/C de la medida vinculada; no deforma)
           try{ var mm=((s&&s.medidas)||[]).filter(function(m){ return m && m.traza && m.traza.pxPts && ((m.key+'_'+String(m.lado||'').toLowerCase()+(m.traza.tipoRom?('_'+m.traza.tipoRom):''))===meta.key || (m.key+'_'+String(m.lado||'').toLowerCase())===meta.key); });
             if(mm.length===1){ var bx=_rptRecorteBox(_rptPtsLista(mm[0].traza.pxPts), e.w, e.h, mm[0].traza.dims, 0.84); if(bx) e.crop=_rptRecorteDataUrl(dim.el, bx); } }catch(_c){}
-          out.push(e);
+          return e;
         }
-        else out.push({ ok:false, key:meta.key, etq:meta.etq, grado:meta.grado, motivo:'no legible' });
-      }catch(_e){ out.push({ ok:false, key:meta.key, etq:meta.etq, grado:meta.grado, motivo:'no recuperable' }); }
-    }
-    return out;
+        else return { ok:false, key:meta.key, etq:meta.etq, grado:meta.grado, motivo:'no legible' };
+      }catch(_e){ return { ok:false, key:meta.key, etq:meta.etq, grado:meta.grado, motivo:'no recuperable' }; }
+    });
   }
 
   function renderPestana(p){
@@ -8020,17 +8142,17 @@
     if(!A||!B){ toast('Elige las dos mediciones','warning'); return; }
     var jsC=(window.jspdf && window.jspdf.jsPDF) || window.jsPDF; if(!jsC){ toast('jsPDF no disponible','error'); return; }
     toast('Generando comparativo…','');
-    var seleccion=BIO.cmp, firmaA=_reporteFirma(A,p),firmaB=_reporteFirma(B,p);
+    var uidComparador=_bioUid(), seleccion=BIO.cmp, firmaA=_reporteFirma(A,p),firmaB=_reporteFirma(B,p);
     function vigentes(){
-      if(currentPatient!==p||!BIO.cmp||BIO.cmp!==seleccion||BIO.cmp.idA!==A.id||BIO.cmp.idB!==B.id)return false;
+      if(_bioUid()!==uidComparador||currentPatient!==p||!BIO.cmp||BIO.cmp!==seleccion||BIO.cmp.idA!==A.id||BIO.cmp.idB!==B.id)return false;
       var actuales=_cmpSesiones();
       return actuales.indexOf(A)>=0&&actuales.indexOf(B)>=0&&firmaA&&firmaB&&
         firmaA===_reporteFirma(A,p)&&firmaB===_reporteFirma(B,p);
     }
     var pares=[]; try{
-      var ia=await (A.tipo==='rom'?_romImgsParaPdf(A):_gonioImgsParaPdf(A));
+      var ia=await (A.tipo==='rom'?_romImgsParaPdf(A,'comparativo'):_gonioImgsParaPdf(A));
       if(!vigentes()){toast('Cambió la selección. Genera de nuevo el comparativo.','warning');return;}
-      var ib=await (B.tipo==='rom'?_romImgsParaPdf(B):_gonioImgsParaPdf(B));
+      var ib=await (B.tipo==='rom'?_romImgsParaPdf(B,'comparativo'):_gonioImgsParaPdf(B));
       pares=_cmpParesEvidencia(ia,ib);
     }catch(_e){toast('No se pudo comprobar la evidencia. Intenta de nuevo.','warning');return;}
     if(!vigentes()){toast('Cambió la selección. Genera de nuevo el comparativo.','warning');return;}
@@ -8539,8 +8661,8 @@
     var jsG=(window.jspdf&&window.jspdf.jsPDF)||window.jsPDF;
     if(!s||!jsG){toast('Resumen PDF no disponible','warning');return;}
     toast('Generando resumen…','');
-    try{var esRom=(s.tipo==='rom'); var firmaInicio=_reporteFirma(s,p), imgs=esRom?await _romImgsParaPdf(s):await _gonioImgsParaPdf(s);   // F4.1 B4: resumen A también para ROM
-      if(!firmaInicio || firmaInicio!==_reporteFirma(s,p)){toast('Los datos cambiaron. Vuelve a generar el resumen.','warning');return;}
+    try{var uidInicio=_bioUid(),apertura=_bioSello,esRom=(s.tipo==='rom'); var firmaInicio=_reporteFirma(s,p), imgs=esRom?await _romImgsParaPdf(s,'resumen'):await _gonioImgsParaPdf(s);   // F4.1 B4: resumen A también para ROM
+      if(uidInicio!==_bioUid()||apertura!==_bioSello||!firmaInicio || firmaInicio!==_reporteFirma(s,p)){toast('Los datos cambiaron. Vuelve a generar el resumen.','warning');return;}
       if(currentPatient!==p || (p.biomecanica||[]).find(function(q){return q===s&&!q.eliminado;})!==s){toast('El expediente cambió. Vuelve a generar el resumen.','warning');return;}
       (esRom?BIO_construirPDF_rom(s,p,jsG,imgs,{resumen:true}):BIO_construirPDF_gonio(s,p,jsG,imgs,{resumen:true})).save((esRom?'rom_resumen_':'goniometria_resumen_')+Date.now()+'.pdf');}
     catch(e){toast('No se pudo exportar el resumen PDF','error');}
