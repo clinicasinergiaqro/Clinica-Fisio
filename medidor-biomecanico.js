@@ -1412,12 +1412,16 @@
       '.bio-rom-th-none{height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#9BA3B5;font-size:11px;text-align:center;padding:4px}',
       '.bio-rom-th-none span{font-size:10px;color:#6F7A92}',
       '.bio-rom-th-c{display:block;font-size:11.5px;font-weight:700;padding:5px 7px;font-variant-numeric:tabular-nums}',
-      '.bio-romv{position:absolute;inset:0;background:#0D1626;z-index:30;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 10px);overflow:auto}',
+      // F4.2.2 §5: el visor se ancla al VIEWPORT (fixed). Con position:absolute dentro de la vista desplazable, al abrirlo
+      // desde una miniatura situada abajo del resumen quedaba pintado por ENCIMA de la pantalla (canvas inalcanzable en iPhone).
+      '.bio-romv{position:fixed;inset:0;background:#0D1626;z-index:2147483000;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 10px);overflow:auto;overscroll-behavior:contain}',
       '.bio-romv-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;color:#fff}',
       '.bio-romv-top b{font-size:15px}',
       '.bio-romv-sub{font-size:12px;color:#9BA3B5;flex:1}',
       '.bio-romv-top .bio-x{margin-left:auto}',
-      '.bio-romv-wrap{background:#000;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;max-height:52vh;min-height:180px}',
+      // F4.2.2 §5: flex:0 0 auto → el contenedor de la foto NO se encoge cuando el visor no cabe (antes quedaba en ~210 px
+      // con el canvas de 52vh centrado y RECORTADO por arriba: en iPhone el punto distal era inalcanzable). El resto desplaza.
+      '.bio-romv-wrap{background:#000;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;max-height:52vh;min-height:180px;flex:0 0 auto}',
       '.bio-romv-wrap canvas{max-width:100%;max-height:52vh;object-fit:contain;touch-action:none}',
       '.bio-romv-read{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end;padding:10px 4px 4px}',
       '.bio-romv-big{font-size:clamp(34px,8vw,46px);font-weight:700;color:#fff;font-variant-numeric:tabular-nums;line-height:1}',
@@ -5142,6 +5146,8 @@
               auto:{ A:cp(ini.A), V:cp(ini.V), C:cp(ini.C), mode:ini.mode } };
     _edBindPointer();
     pintarGonioCtrl(); _recalcEstatico();
+    // F4.2.2 §5: en móvil el botón está debajo del visor → llevar la imagen (con sus asas) a la vista para arrastrar de inmediato
+    try{ var _w=document.querySelector('#bio-vista-camara .bio-canvas-wrap'); if(_w&&_w.scrollIntoView) _w.scrollIntoView({block:'start',behavior:'smooth'}); }catch(_s){}
   }
   function BIO_gonioAjustarOk(){
     var ed=BIO._ed; if(!ed || !ed.on) return;
@@ -7214,7 +7220,9 @@
       if(_rptEsDemo(s,opts)){ var dp=_rptDemoProcedencia(s,''); extra=(extra?extra+'\n':'')+RPT_DEMO_AVISO+(dp?(' '+dp):''); }   // F4.2.2 §2
       var ll=_rptLines(doc,obs+(extra?'\n'+extra:''),C-26,9.5,false,RPT_INK), start=0;
       do{ var cabe=Math.floor((L-y-72)/13); if(cabe<2){ y=cont('Observaciones clínicas'); cabe=Math.floor((L-y-72)/13); }
-        var n=Math.max(1,Math.min(cabe,ll.length-start)), ht=Math.max(58,n*13+40);
+        var n=Math.max(1,Math.min(cabe,ll.length-start));
+        if(n>=3 && (ll.length-start-n)===1) n-=1;   // F4.2.2 §3: nunca dejar UNA sola línea huérfana en la página siguiente
+        var ht=Math.max(58,n*13+40);
         y=section(y,start?'Observaciones clínicas (continuación)':'Observaciones clínicas');
         _rptBox(doc,M,y,C,ht,[255,255,255],RPT_LINE,9);
         ll.slice(start,start+n).forEach(function(l,i){ _rptText(doc,l,M+13,y+18+i*13,9.5,RPT_INK,false); });
@@ -9208,7 +9216,7 @@
     reporteFirma:_reporteFirma, reportePdfVigente:_reportePdfVigente, reportePdfRef:_reportePdfRef, hashStr:_bioHashStr,
     // REV07: hooks de presentación de reportes (sin red; para pruebas/preview).
     fichaCanvas:_bioFichaCanvas, tarjetaGonio:tarjetaGonioHTML, rptImgDe:_rptImgDe,
-    construirPDFgonio:BIO_construirPDF_gonio, construirPDFcomparativo:BIO_construirPDF_comparativo, cmpParesEvidencia:_cmpParesEvidencia, construirPDFrom:BIO_construirPDF_rom, romImgsParaPdf:_romImgsParaPdf, romRptEstado:_romRptEstado,
+    construirPDFgonio:BIO_construirPDF_gonio, construirPDFcomparativo:BIO_construirPDF_comparativo, cmpParesEvidencia:_cmpParesEvidencia, rptClip:_rptClip, rptDemoProcedencia:_rptDemoProcedencia, pl:_pl, construirPDFrom:BIO_construirPDF_rom, romImgsParaPdf:_romImgsParaPdf, romRptEstado:_romRptEstado,
     nuevaFuente:_bioNuevaFuente, v4Guardar:_v4Guardar, v4Recibir:_v4Recibir, v4Abrir:BIO_v4Abrir,   // REV02 (P1.01/P1.05/P0.01)
     // REV01 P1.05/P1.06: hooks de prueba de etiquetas y ROM granular no destructivo.
     gonioEtiquetasExtra:_gonioEtiquetasExtra, gonioLineaMedidaROM:_gonioLineaMedidaROM,
