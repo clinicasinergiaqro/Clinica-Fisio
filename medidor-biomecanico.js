@@ -7050,8 +7050,7 @@
         });
       }
       y=observations(y);y=alerts(y);
-      if(anexo)y2=paragraph("Este anexo no incluye imágenes. Consulte el informe completo para comprobar los fotogramas.",y2,9,RPT_MUT,false);
-      if(!anexo&&imgs.length){
+      if(imgs.length){
         var rec=imgs.filter(function(im){return im&&im.ok&&im.dataUrl;});
         y=paragraph(rec.length+' evidencia(s) con imagen recuperada de '+imgs.length+' seleccionada(s).',y,10,RPT_NAVY,true);
         var extra=rec.filter(function(im){return !used.has(im);});
