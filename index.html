@@ -32406,10 +32406,10 @@ function _abrirDosisBloque(ids, opts){
   var rowsHTML=rows.map(function(r){ return _dbRowHTML(r, inpCss); }).join('');
   var titulo=(modo==='subida')?('📥 Subiendo y dosificando · '+rows.length):('💊 Dosificación rápida · '+rows.length);
   var sub=(modo==='subida')?'<div style="font-size:12px;color:var(--gray-400);margin:-4px 0 6px">Dosifica MIENTRAS suben. Cada fila avisa cuando terminó ✅ (o 🔄 reintenta).</div><div id="db-resumen" style="font-size:12px;font-weight:800;margin:0 0 10px"></div>':'';
-  ov.innerHTML='<div style="max-width:620px;margin:0 auto;background:white;border-radius:14px;padding:14px;padding-bottom:84px">'
-    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div style="font-size:17px;font-weight:800;color:var(--navy)">'+titulo+'</div><button onclick="_dbCerrar()" style="background:none;border:none;font-size:22px;color:var(--gray-400);cursor:pointer">×</button></div>'
-    +sub
-    +'<div style="background:#EEF4FB;border:1px solid #C7D8EE;border-radius:12px;padding:10px;margin-bottom:12px">'
+  // [REV03 UX] Contenido del panel de dosificación GRUPAL (mismos ids → _dbAplicar/_dbSetTgt/_dbMarcar
+  // intactos). En modo SUBIDA va COLAPSADO y DESPUÉS de las tarjetas (el ejercicio activo va primero);
+  // en modo EXISTENTE (dosificar lo ya guardado) va abierto y primero.
+  var _grupoInner=''
       +'<div style="font-size:12px;font-weight:800;color:var(--navy);margin-bottom:6px">✍️ Aplicar una dosis a varios</div>'
       +_dbTgtBtns('all')
       +'<input id="db-all-dosis" placeholder="Escribe aquí: ej. 3×12 y al finalizar mantén la postura" style="'+inpCss+';margin-bottom:6px">'
@@ -32420,12 +32420,20 @@ function _abrirDosisBloque(ids, opts){
         +'<button type="button" onclick="_dbAplicar(false)" style="flex:1;background:var(--navy);color:white;border:none;border-radius:12px;padding:10px;font-weight:800;cursor:pointer;font-family:inherit">📋 A TODOS</button>'
         +'<button type="button" id="db-btn-sel" onclick="_dbAplicar(true)" disabled style="flex:1;background:#2E7D52;color:white;border:none;border-radius:12px;padding:10px;font-weight:800;cursor:pointer;font-family:inherit">✓ A seleccionados (<span id="db-sel-count">0</span>)</button>'
       +'</div>'
-      +'<div style="display:flex;gap:10px;justify-content:center;margin-top:7px"><button type="button" onclick="_dbMarcar(true)" style="background:none;border:none;color:var(--navy);font-size:12px;font-weight:700;cursor:pointer">Marcar todos</button><span style="color:var(--gray-200)">·</span><button type="button" onclick="_dbMarcar(false)" style="background:none;border:none;color:var(--gray-400);font-size:12px;font-weight:700;cursor:pointer">Desmarcar</button></div>'
-    +'</div>'
-    +'<div id="db-rows">'+rowsHTML+'</div>'
-    +((modo==='subida') ? '<button type="button" onclick="_exGrabarOtro()" style="width:100%;background:#EEF4FB;color:var(--navy);border:1.5px dashed var(--navy);border-radius:14px;padding:11px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;margin-top:4px">📹 Grabar / subir otro</button>' : '')
-    +'<button type="button" onclick="_dbGuardarTodos()" style="width:100%;background:var(--green);color:white;border:none;border-radius:14px;padding:12px;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit;margin-top:8px">💾 '+((modo==='subida')?'Guardar y grabar siguiente':'Guardar todos')+' ('+rows.length+')</button>'
-    +((modo==='subida') ? '<button type="button" onclick="_exFinalizarYEnviar()" style="width:100%;background:#25D366;color:white;border:none;border-radius:14px;padding:11px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;margin-top:8px">✅ Finalizar y enviar rutina</button>' : '')
+      +'<div style="display:flex;gap:10px;justify-content:center;margin-top:7px"><button type="button" onclick="_dbMarcar(true)" style="background:none;border:none;color:var(--navy);font-size:12px;font-weight:700;cursor:pointer">Marcar todos</button><span style="color:var(--gray-200)">·</span><button type="button" onclick="_dbMarcar(false)" style="background:none;border:none;color:var(--gray-400);font-size:12px;font-weight:700;cursor:pointer">Desmarcar</button></div>';
+  var _grupoCaja='<div style="background:#EEF4FB;border:1px solid #C7D8EE;border-radius:12px;padding:10px;margin-bottom:12px">'+_grupoInner+'</div>';
+  var _grupoDet='<details style="margin-top:12px;background:#EEF4FB;border:1px solid #C7D8EE;border-radius:12px"><summary style="cursor:pointer;padding:10px 12px;font-size:12.5px;font-weight:800;color:var(--navy);list-style:none">⚙️ Dosificar varios a la vez (opcional)</summary><div style="padding:0 10px 10px">'+_grupoInner+'</div></details>';
+  var _rowsBlock='<div id="db-rows">'+rowsHTML+'</div>';
+  var _btnGrabarOtro='<button type="button" onclick="_exGrabarOtro()" style="width:100%;background:#EEF4FB;color:var(--navy);border:1.5px dashed var(--navy);border-radius:14px;padding:11px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;margin-top:4px">📹 Grabar / subir otro</button>';
+  var _btnGuardar='<button type="button" onclick="_dbGuardarTodos()" style="width:100%;background:var(--green);color:white;border:none;border-radius:14px;padding:12px;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit;margin-top:8px">💾 '+((modo==='subida')?'Guardar y grabar siguiente':'Guardar todos')+' ('+rows.length+')</button>';
+  var _btnFinalizar='<button type="button" onclick="_exFinalizarYEnviar()" style="width:100%;background:#25D366;color:white;border:none;border-radius:14px;padding:11px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;margin-top:8px">✅ Finalizar y enviar rutina</button>';
+  var _cuerpo=(modo==='subida')
+    ? (_rowsBlock + _btnGrabarOtro + _btnGuardar + _btnFinalizar + _grupoDet)
+    : (_grupoCaja + _rowsBlock + _btnGuardar);
+  ov.innerHTML='<div style="max-width:620px;margin:0 auto;background:white;border-radius:14px;padding:14px;padding-bottom:84px">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div style="font-size:17px;font-weight:800;color:var(--navy)">'+titulo+'</div><button onclick="_dbCerrar()" style="background:none;border:none;font-size:22px;color:var(--gray-400);cursor:pointer">×</button></div>'
+    +sub
+    +_cuerpo
     +'<button type="button" onclick="_dbCerrar()" style="width:100%;background:white;border:1.5px solid var(--gray-200);color:var(--gray-600);border-radius:14px;padding:10px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:8px">Cerrar</button>'
     +'<div style="height:12px"></div></div>'
     // Barra FIJA para dosificar seleccionados sin bajar por toda la lista.
