@@ -3591,7 +3591,7 @@
       var val=esRatio?m.media.toFixed(2):(_r1(m.media)+suf);
       var ext=(m.extremo!=null)?(' <span style="color:#9BA3B5;font-size:11px">'+etqExt+' '+(esRatio?m.extremo.toFixed(2):(_r1(m.extremo)+suf))+'</span>'):'';
       var de=(m.de!=null)?(' <span style="color:#9BA3B5">±'+_r1(m.de)+'</span>'):'';
-      var conf=m.confiable?'':' <span style="color:#E8C96A;font-size:11px">⚠️ baja confianza</span>';
+      var conf=(_romConfEstado(m)==='ok')?'':' <span style="color:#E8C96A;font-size:11px">⚠️ baja confianza</span>';  // O761 §1: coherente con evidenciaPico del cuadro
       return '<b style="color:#3DDC97">'+val+'</b>'+de+ext+conf;
     }
     var q=res.calidad||{}, avisos=[];
@@ -3686,7 +3686,7 @@
     var by={}; (res.medidas||[]).forEach(function(m){ by[m.key]=m; });
     function fmt(m){ if(!m || m.valor==null) return '<span style="color:#9BA3B5">—</span>';
       var u=(m.unidad==='m')?' m':(m.unidad==='%'?'%':(m.unidad==='pasos/min'?'':'°'));
-      var conf=m.confiable?'':' <span style="color:#E8C96A;font-size:11px">⚠️ baja conf.</span>';
+      var conf=(_romConfEstado(m)==='ok')?'':' <span style="color:#E8C96A;font-size:11px">⚠️ baja conf.</span>';  // O761 §1: coherente (marcha sin picoEvid = idéntico)
       return '<b style="color:#3DDC97">'+m.valor+u+'</b>'+conf; }
     function simTxt(v){ if(v==null) return '—'; var c=(v>=90)?'#3DDC97':(v>=80?'#E8C96A':'#E8836A'); return '<b style="color:'+c+'">'+v+'%</b>'; }
     var q=res.calidad||{}, avisos=[];
@@ -4101,7 +4101,7 @@
       var esRatio=(m.unidad==='ratio'), suf=esRatio?'':(m.unidad==='%'?'%':'°');
       var val=esRatio?m.media.toFixed(2):(_r1(m.media)+suf);
       var ext=(m.extremo!=null)?(' <span style="color:var(--gray-400);font-size:11px">'+etqExt+' '+(esRatio?m.extremo.toFixed(2):(_r1(m.extremo)+suf))+'</span>'):'';
-      var conf=m.confiable?'':' <span style="color:#B45309;font-size:11px">⚠️</span>';
+      var conf=(_romConfEstado(m)==='ok')?'':' <span style="color:#B45309;font-size:11px">⚠️</span>';
       return '<b style="color:var(--green)">'+val+'</b>'+ext+conf;
     }
     function fila(etq, izq, der){
@@ -4150,7 +4150,7 @@
     var by={}; (s.medidas||[]).forEach(function(m){ by[m.key]=m; });
     function fmtM(m){ if(!m||m.valor==null) return '<span style="color:var(--gray-400)">—</span>';
       var u=(m.unidad==='m')?' m':(m.unidad==='%'?'%':(m.unidad==='pasos/min'?'':'°'));
-      var conf=m.confiable?'':' <span style="color:#B45309;font-size:11px">⚠️</span>';
+      var conf=(_romConfEstado(m)==='ok')?'':' <span style="color:#B45309;font-size:11px">⚠️</span>';
       return '<b style="color:var(--green)">'+m.valor+u+'</b>'+conf; }
     function fila(etq, izq, der){
       return '<div class="field-row"><div class="field-label">'+etq+'</div><div class="field-value" style="display:flex;gap:14px;flex-wrap:wrap">'
@@ -8509,8 +8509,8 @@
     filas.forEach(function(f,i){
       if(i%2===1){ doc.setFillColor(245,247,250); doc.rect(M,y,W-2*M,rowH,'F'); }
       doc.setFont('helvetica','bold'); doc.setTextColor(45,51,68); doc.text(f.et,cEt,y+15); doc.setFont('helvetica','normal');
-      function celda(m,cx){ var col=(m&&!m.confiable)?GRIS:VERDE; doc.setFont('helvetica','bold'); doc.setTextColor(col[0],col[1],col[2]); doc.text(val(m),cx,y+14); doc.setFont('helvetica','normal');
-        doc.setTextColor(GRIS[0],GRIS[1],GRIS[2]); doc.setFontSize(7.5); doc.text(extTxt(m,f.e),cx,y+21); if(m&&m.media!=null&&!m.confiable){ doc.setTextColor(180,83,9); doc.text('baja conf.',cx+40,y+21); } doc.setFontSize(9.5); }
+      function celda(m,cx){ var col=(m&&_romConfEstado(m)!=='ok')?GRIS:VERDE; doc.setFont('helvetica','bold'); doc.setTextColor(col[0],col[1],col[2]); doc.text(val(m),cx,y+14); doc.setFont('helvetica','normal');
+        doc.setTextColor(GRIS[0],GRIS[1],GRIS[2]); doc.setFontSize(7.5); doc.text(extTxt(m,f.e),cx,y+21); if(m&&m.media!=null&&_romConfEstado(m)!=='ok'){ doc.setTextColor(180,83,9); doc.text('baja conf.',cx+40,y+21); } doc.setFontSize(9.5); }
       if(f.u!==undefined) celda(f.u,cIz); else { celda(f.iz,cIz); celda(f.de,cDe); }
       doc.setTextColor(GRIS[0],GRIS[1],GRIS[2]); doc.text(f.ref||'—',cRef,y+14);
       doc.setDrawColor(230,233,239); doc.line(M,y+rowH,W-M,y+rowH); y+=rowH;
