@@ -520,11 +520,17 @@
     if(m.calc==='cuello') return { pts:[0,11,12],                                   segs:[[11,12]] };
     return { pts:[], segs:[] };
   }
-  function _lmVisMin(lm, idxs){   // mínima visibilidad entre los puntos necesarios (1 si el modelo no la da; 0 si falta o es NaN)
-    var mn=1; for(var k=0;k<idxs.length;k++){ var p=lm&&lm[idxs[k]];
-      if(!p||!isFinite(p.x)||!isFinite(p.y)) return 0;
-      var v=(p.visibility==null?1:p.visibility); if(v<mn) mn=v; }
-    return mn;
+  function _lmVisMin(lm, idxs){
+    if(!idxs || !idxs.length) return null;
+    var mn=1, incompleta=false;
+    for(var k=0;k<idxs.length;k++){
+      var p=lm&&lm[idxs[k]];
+      if(!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return 0;
+      var v=p.visibility;
+      if(!Number.isFinite(v)||v<0||v>1) incompleta=true;
+      else if(v<mn) mn=v;
+    }
+    return incompleta && mn>=VIS_MIN ? null : mn;
   }
   // Evalúa el(los) fotograma(s) del pico reportado: peor visibilidad de puntos necesarios + segmentos no
   // degenerados. Devuelve numbers reproducibles; evaluable=false cuando no hay landmarks del pico.
@@ -533,12 +539,12 @@
     var out={ visMin:null, picosConLm:conLm.length, picosSinLm:picos.length-conLm.length, segOk:true, evaluable:false };
     if(!conLm.length || !acc || !acc._fr) return out;
     var need=_romPtsNecesarios(m), peor=1, algo=false, segOk=true;
-    conLm.forEach(function(pk){ var fr=acc._fr[pk.i]; if(!fr||!fr.lm) return; algo=true;
-      var vm=_lmVisMin(fr.lm, need.pts); if(vm<peor) peor=vm;
+    conLm.forEach(function(pk){ var fr=acc._fr[pk.i]; if(!fr||!fr.lm){out.picosConLm--;out.picosSinLm++;return;} algo=true;
+      var vm=_lmVisMin(fr.lm, need.pts); if(vm===null) out.visIncompleta=true; else if(vm<peor) peor=vm;
       need.segs.forEach(function(sg){ var a=fr.lm[sg[0]], b=fr.lm[sg[1]]; if(!a||!b||_seg2D(a,b)<0.03) segOk=false; });
     });
     if(!algo) return out;
-    out.evaluable=true; out.visMin=Math.round(peor*100)/100; out.segOk=segOk;
+    out.evaluable=true; out.visMin=out.visIncompleta && peor>=VIS_MIN ? null : peor; out.segOk=segOk;
     return out;
   }
   // Clasificador de 5 estados (O76 B4) para UI/reportes. SEPARA la confianza ALGORÍTMICA (confiable +
@@ -595,7 +601,8 @@
       // O76 B4 (P0): evidencia del FOTOGRAMA del pico. Solo puede BAJAR confiable; si no hay lm del pico, no decide.
       var ev=_romEvidenciaPico(m, base, acc); base.picoEvid=ev;
       if(ev.evaluable){
-        if(ev.visMin < VIS_MIN || !ev.segOk){ base.confiable=false; base.evidenciaPico='requiere-revision'; }
+        if((ev.visMin!==null && ev.visMin < VIS_MIN) || !ev.segOk){ base.confiable=false; base.evidenciaPico='requiere-revision'; }
+        else if(ev.picosSinLm || ev.visIncompleta) base.evidenciaPico="no-determinada";
         else base.evidenciaPico = base.confiable ? 'favorable' : 'requiere-revision';
       } else {
         base.evidenciaPico = 'no-determinada';   // hay media pero sin landmarks del pico para juzgar el cuadro elegido
@@ -8330,6 +8337,10 @@
   function _romConfEstado(d){
     if(!d) return 'nd';
     if(d.confiable===false) return 'baja';
+    // La cobertura de la serie no sustituye la evidencia de sus picos.
+    if(d.evidenciaPico==='requiere-revision') return 'baja';
+    if(d.evidenciaPico && d.evidenciaPico!=='favorable') return 'nd';
+    if(d.picoEvid && (d.picoEvid.picosSinLm || d.picoEvid.visIncompleta || d.picoEvid.evaluable===false)) return 'nd';
     if(d.confiable===true)  return 'ok';
     return 'nd';
   }
