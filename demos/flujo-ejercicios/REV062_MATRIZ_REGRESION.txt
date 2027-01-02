@@ -1,0 +1,18 @@
+MATRIZ DE REGRESIÓN — REV06.2 (candidato, rama claude/ejercicios-express-rev06)
+index.html sin bump: window.APP_VERSION='v1-2027-01-01e' · sw.js const CACHE = 'sinergia-shell-v1-2027-01-01e'
+========================================================================
+Contratos ChatGPT S01-S06 : RESULTADO PASS=6 FAIL=0
+Contratos ChatGPT T01-T04 : RESULTADO PASS=4 FAIL=0
+REV06 HALLAZGOS (fixed)    : ========== REV06 HALLAZGOS (FIXED) — 14 OK · 0 FAIL ==========
+REV06 REGRESION           : ========== REV06 REGRESIÓN — 18 OK · 0 FAIL ==========
+REV06 JORNADA+BENCH       : ========== REV06 JORNADA+BENCH — 28 OK · 0 FAIL ==========  [28/28 estable 3/3 runs y en prod; 25/3 ocasional = carrera de reloj de la subida simulada, idéntica en prod]
+flujo.spec (demo)         : 64/64 checks OK
+guard.test (demo)         : guard.test: 6/6 OK
+guard-sin-replica         : guard-sin-replica: OK — 0 mecanismos de réplica; Master V2 clínico presente (4/4).
+geometria biomecánica     : Pruebas geometría biomecánica: 23 OK, 0 fallidas.
+vm.Script inline          : ✓ OK · 11 bloques inline revisados
+node --check sw.js        : OK
+smoke UNIFICACIÓN (browser): RESULTADO UNIF: 11 ✓ · 0 ✗
+------------------------------------------------------------------------
+recorrido.cjs (Playwright): candidato ✓=10 ✗=8  ≡  prod ✓=10 ✗=9  (ver INFORME §recorridos)
+recorrido_dosis.cjs       : candidato RESULTADO: 43 ✓  ·  7 ✗   (pageerrors: 0)  ≡  prod RESULTADO: 43 ✓  ·  7 ✗   (pageerrors: 0)

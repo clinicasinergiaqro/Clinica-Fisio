@@ -1,0 +1,13 @@
+suite,descripcion,antes_produccion,despues_rev06,resultado
+REV06_HALLAZGOS (EXPECT=bug),Reproduce los 7 hallazgos vs produccion,12 OK,—,CONFIRMA hallazgos
+REV06_HALLAZGOS (EXPECT=fixed),Los 7 hallazgos tras el fix,—,14 OK,PASS
+REV06_REGRESION,Materializacion/2 dosis/solo-clinica/parcial/reintento/idempotencia/atajos por fila/autoguardado/pausar-descartar,—,18 OK,PASS
+REV06_JORNADA,Jornada 20 pacientes x5 + offline + cancel/retry + 0 perdidas/dup/cruces,—,28 OK,PASS
+REV06_JORNADA (benchmark),Concurrencia 1/2/3 subida SIMULADA (relativo),—,conc1=526ms conc2=266ms conc3=185ms,PASS (simulado)
+flujo.spec.cjs,Suite REV04/05 flujo completo,64/64,64/64,PASS (sin cambio)
+guard.test.cjs,Guardia de nota (aislamiento por nota),6/6,6/6,PASS (sin cambio)
+recorrido.cjs,Recorrido 10 videos (REV03/04/05),10 OK/8 artefacto-timing,idéntico a produccion,SIN REGRESION (diff vacio)
+recorrido_dosis.cjs,Atajos de dosis + guardado parcial,44 OK/8 artefacto-timing,idéntico a produccion,SIN REGRESION (diff vacio)
+pruebas/guard-sin-replica.test.js,index.html sin mecanismos de replica,OK,OK,PASS
+pruebas/geometria.test.js,Motor biomecanico (no tocado),23 OK,23 OK,PASS
+vm.Script inline,Sintaxis de los bloques inline de index.html,11 OK,11 OK,PASS

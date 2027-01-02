@@ -31712,6 +31712,9 @@ let tempEjMedia = null;
 
 function renderNuevoEjercicioForm(){
   const ej = currentEjercicio || {};
+  // [REV06.2 §2] ¿Estamos EDITANDO un ejercicio ya guardado? Si sí, la captura reemplaza su media EN SU
+  // LUGAR (handleEjMedia, comportamiento sin cambios). Si es captura NUEVA, se unifica hacia Express.
+  const _esEdit = !!(currentEjercicio && currentEjercicio._editIdx!==undefined);
   const c = document.getElementById('content-nuevo-ejercicio');
   const ter = currentUser.role === 'terapeuta' ? currentUser.name : (currentPatient.terapeuta || '');
   const fechaHoy = todayFmt();
@@ -31719,25 +31722,35 @@ function renderNuevoEjercicioForm(){
   c.innerHTML = `
   <div class="form-section">
     <div class="form-section-title">🎥 Video o foto del ejercicio</div>
+    ${_esEdit ? `
+    <!-- [REV06.2 §2] EDICIÓN de ejercicio existente: reemplaza la media EN SU LUGAR (handleEjMedia).
+         Comportamiento SIN cambios respecto a antes. -->
     <input type="file" id="ej-inp-video" accept="video/*" capture="environment" style="display:none" onchange="handleEjMedia(event,'video')">
     <input type="file" id="ej-inp-foto" accept="image/*" capture="environment" style="display:none" onchange="handleEjMedia(event,'foto')">
     <input type="file" id="ej-inp-galeria" accept="video/*,image/*" style="display:none" onchange="handleEjMedia(event,'galeria')">
-    <input type="file" id="ej-inp-multi" accept="video/*,image/*" multiple style="display:none" onchange="_subirVariosEjercicios(event)">
     <div id="ej-media-preview" style="margin-bottom:10px">
       ${ej.media ? renderEjMediaPreview(ej.media) : ''}
     </div>
     <div class="media-btn-row">
-      <button class="media-btn" onclick="document.getElementById('ej-inp-video').click()">
-        <span class="media-icon">🎥</span>Grabar video
-      </button>
-      <button class="media-btn" onclick="document.getElementById('ej-inp-foto').click()">
-        <span class="media-icon">📷</span>Tomar foto
-      </button>
-      <button class="media-btn" onclick="document.getElementById('ej-inp-galeria').click()">
-        <span class="media-icon">🖼️</span>Galería
-      </button>
+      <button class="media-btn" onclick="document.getElementById('ej-inp-video').click()"><span class="media-icon">🎥</span>Grabar video</button>
+      <button class="media-btn" onclick="document.getElementById('ej-inp-foto').click()"><span class="media-icon">📷</span>Tomar foto</button>
+      <button class="media-btn" onclick="document.getElementById('ej-inp-galeria').click()"><span class="media-icon">🖼️</span>Galería</button>
     </div>
-    ${(currentEjercicio && currentEjercicio._editIdx!==undefined) ? '' : `<div style="padding:0 14px 4px"><button type="button" onclick="_exGrabarOtro()" style="width:100%;background:var(--navy);color:#fff;border:none;border-radius:var(--radius);padding:12px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;margin-bottom:8px">🎬 Modo Clínico Express · grabar y dosificar varios</button><button type="button" onclick="document.getElementById('ej-inp-multi').click()" style="width:100%;background:#EEF4FB;color:var(--navy);border:1.5px dashed var(--navy);border-radius:var(--radius);padding:11px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit">📥 Subir varios de la galería</button><div style="font-size:11px;color:var(--gray-400);margin-top:4px;line-height:1.4">Express: graba un clip, dosifica y “grabar siguiente” sin esperar a que suba — al final, “Finalizar y enviar”. Todo se respalda en este equipo aunque cierres la app.</div></div>`}
+    ` : `
+    <!-- [REV06.2 §2] UNIFICACIÓN: toda captura NUEVA (grabar video · tomar foto · galería uno o varios)
+         entra a Express → se respalda en el journal durable, se dosifica al instante y permite «grabar
+         siguiente» sin esperar a Storage. El DUEÑO se fija al TAP (onclick → _exCapturaPid, R04-03). -->
+    <input type="file" id="ej-inp-video" accept="video/*" capture="environment" style="display:none" onchange="_subirVariosEjercicios(event)">
+    <input type="file" id="ej-inp-foto" accept="image/*" capture="environment" style="display:none" onchange="_subirVariosEjercicios(event)">
+    <input type="file" id="ej-inp-galeria" accept="video/*,image/*" multiple style="display:none" onchange="_subirVariosEjercicios(event)">
+    <div id="ej-media-preview" style="margin-bottom:10px"></div>
+    <div class="media-btn-row">
+      <button class="media-btn" onclick="window._exCapturaPid=(currentPatient||{}).id;window._exCapturaGen=(window._soapOpenSeq||0);document.getElementById('ej-inp-video').click()"><span class="media-icon">🎥</span>Grabar video</button>
+      <button class="media-btn" onclick="window._exCapturaPid=(currentPatient||{}).id;window._exCapturaGen=(window._soapOpenSeq||0);document.getElementById('ej-inp-foto').click()"><span class="media-icon">📷</span>Tomar foto</button>
+      <button class="media-btn" onclick="window._exCapturaPid=(currentPatient||{}).id;window._exCapturaGen=(window._soapOpenSeq||0);document.getElementById('ej-inp-galeria').click()"><span class="media-icon">🖼️</span>Galería<span class="media-sub">uno o varios</span></button>
+    </div>
+    <div style="padding:8px 14px 4px"><button type="button" onclick="_exGrabarOtro()" style="width:100%;background:var(--navy);color:#fff;border:none;border-radius:var(--radius);padding:12px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;margin-bottom:6px">🎬 Modo Clínico Express · grabar y dosificar varios</button><div style="font-size:11px;color:var(--gray-400);line-height:1.4">Graba o elige (uno o varios), dosifica al instante con atajos individuales y grupales, y “grabar siguiente” sin esperar a que suba. Acceso fijo a grabar siguiente, finalizar y “guardar pendientes y terminar”. Todo se respalda en este equipo aunque cierres la app o no haya internet.</div></div>
+    `}
   </div>
 
   <div class="form-section">
@@ -32127,9 +32140,11 @@ async function _subirVariosEjercicios(ev){
   ev.target.value='';
   if(!files.length) return;
   if(!currentPatient){ showToast('No hay paciente activo','error'); return; }
-  if(files.some(f=>f.type&&f.type.startsWith('video/')) && !navigator.onLine){
-    showToast('Sin conexión. Conéctate para subir videos.','error'); return;
-  }
+  // [REV06 §3 H5 · §4] SIN conexión NO se rechaza: la captura se ACEPTA, se respalda en el journal durable
+  // (IndexedDB) y se ENCOLA; al reconectar se sube sola (_exReanudarOffline). Antes se rechazaban los
+  // videos offline ANTES del respaldo → se perdía la captura. Si no hay red se avisa, pero se conserva.
+  var _offlineAlCapturar=(typeof navigator!=='undefined' && navigator.onLine===false);
+  if(_offlineAlCapturar){ showToast('📴 Sin conexión: se respalda en este equipo y se subirá al reconectar','info'); }
   // [R04-03] El dueño se fija al INICIAR la captura (click del input/cámara), no cuando vuelve el archivo.
   // Si el paciente activo cambió entre el click y el aceptar, el clip se conserva bajo su dueño ORIGINAL.
   const _pidEj = (window._exCapturaPid!=null ? window._exCapturaPid : currentPatient.id);
@@ -32196,6 +32211,10 @@ async function _subirVariosEjercicios(ev){
       showToast('⚠️ No se pudo respaldar "'+(_r.nombre||'video')+'" en este equipo (almacenamiento lleno). Libera espacio y reintenta; NO se subió.','error');
       continue;   // no se despacha la subida de algo que no quedó respaldado
     }
+    // [REV06.1 S04] Descarte TERMINAL durante el respaldo inicial: si la fila fue descartada/cancelada
+    // MIENTRAS se await-eaba el journal (ACK tardío), NO se despacha la subida. El estado terminal gana →
+    // un respaldo que resuelve tarde no revive ni encola algo que el fisio ya descartó.
+    if(_r.estado==='cancelado' || _r._cancelado || window._exCancel[_r.nid] || (window._exCanceladosSesion&&window._exCanceladosSesion[_r.nid])){ continue; }
     _dbSubirFila(_r);
   }
   if(fallo){ showToast(fallo+' archivo(s) omitido(s)','warning'); }
@@ -32224,26 +32243,37 @@ function _dbPintarEstadoFila(nid){
   var r=(window._dbRows||[]).find(function(x){return x.nid===nid;});
   var el=document.getElementById('db-estado-'+nid); if(!el) return;
   if(!r){ el.innerHTML=''; return; }
-  var cancelBtn=' <button type="button" onclick="_exCancelarFila(\''+escapeAttr_(nid)+'\')" title="Cancelar" style="background:none;border:none;color:var(--gray-400);font-size:12px;cursor:pointer;font-family:inherit">✕ cancelar</button>';
-  if(r.estado==='encolado'){ el.innerHTML='<span style="color:var(--gray-400);font-size:12px">⏳ en cola…</span>'+cancelBtn; }
-  else if(r.estado==='subiendo'){ el.innerHTML='<span style="color:var(--gray-400);font-size:12px">☁️ subiendo'+((r.pct!=null&&r.pct>0)?(' '+r.pct+'%'):'…')+'</span>'+cancelBtn; }
+  // [REV06 §4/§5] Botones por estado: ⏸ Pausar (conserva, reanudable) · 🗑️ Descartar (irreversible, confirma)
+  // · 🔄 Reintentar/▶ Reanudar. Estados inequívocos y por archivo.
+  var na=escapeAttr_(nid);
+  var bPausar=' <button type="button" onclick="_exPausarFila(\''+na+'\')" title="Pausar (no se pierde)" style="background:none;border:none;color:var(--gray-500);font-size:12px;cursor:pointer;font-family:inherit">⏸ pausar</button>';
+  var bDesc=' <button type="button" onclick="_exDescartarFila(\''+na+'\')" title="Descartar definitivamente" style="background:none;border:none;color:var(--gray-400);font-size:12px;cursor:pointer;font-family:inherit">🗑️ descartar</button>';
+  var bReint=function(txt){ return ' <button type="button" onclick="_dbReintentarFila(\''+na+'\')" style="background:#C0392B;color:#fff;border:none;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">'+txt+'</button>'; };
+  var bReanudar=' <button type="button" onclick="_dbReintentarFila(\''+na+'\')" style="background:var(--navy);color:#fff;border:none;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">▶ Reanudar</button>';
+  if(r.estado==='encolado'){ el.innerHTML='<span style="color:var(--gray-400);font-size:12px">⏳ en cola…</span>'+bPausar+bDesc; }
+  else if(r.estado==='subiendo'){ el.innerHTML='<span style="color:var(--gray-400);font-size:12px">☁️ subiendo'+((r.pct!=null&&r.pct>0)?(' '+r.pct+'%'):'…')+'</span>'+bPausar+bDesc; }
+  else if(r.estado==='offline'){ el.innerHTML='<span style="color:#8A5E0C;font-size:12px;font-weight:800">📴 pendiente de conexión</span> <span style="color:var(--gray-400);font-size:11px">se subirá al reconectar</span>'+bDesc; }
+  else if(r.estado==='pausado'){ el.innerHTML='<span style="color:var(--gray-500);font-size:12px;font-weight:800">⏸ pausado</span>'+bReanudar+bDesc; }
   else if(r.estado==='ok'){ el.innerHTML='<span style="color:#2E7D52;font-size:12px;font-weight:800">✅ subido</span>'; }
-  else if(r.estado==='cancelado'){ el.innerHTML='<span style="color:#C0392B;font-size:12px;font-weight:800">✕ cancelado</span> <button type="button" onclick="_dbReintentarFila(\''+escapeAttr_(nid)+'\')" style="background:#C0392B;color:#fff;border:none;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">🔄 Reintentar</button>'; }
-  else { el.innerHTML='<span style="color:#C0392B;font-size:12px;font-weight:800">⚠️ no subió</span> <button type="button" onclick="_dbReintentarFila(\''+escapeAttr_(nid)+'\')" style="background:#C0392B;color:#fff;border:none;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">🔄 Reintentar</button>'; }
+  else if(r.estado==='cancelado'){ el.innerHTML='<span style="color:#C0392B;font-size:12px;font-weight:800">🗑️ descartado</span>'+bReint('🔄 Reintentar'); }
+  else { el.innerHTML='<span style="color:#C0392B;font-size:12px;font-weight:800">⚠️ no subió</span>'+bReint('🔄 Reintentar')+bDesc; }
   try{ _exActualizarResumen(); }catch(_){}
+  try{ _exIndicadorGlobal(); }catch(_){}
 }
 // [REV02 visual] Resumen listos/subiendo/en cola/error del dosificador (modo subida).
 function _exActualizarResumen(){
   var el=document.getElementById('db-resumen'); if(!el) return;
   var rows=(window._dbRows||[]);
-  var listos=0,sub=0,cola=0,err=0,canc=0;
-  rows.forEach(function(r){ if(r.estado==='ok')listos++; else if(r.estado==='subiendo')sub++; else if(r.estado==='encolado')cola++; else if(r.estado==='cancelado')canc++; else err++; });
+  var listos=0,sub=0,cola=0,off=0,paus=0,err=0,canc=0;
+  rows.forEach(function(r){ if(r.estado==='ok')listos++; else if(r.estado==='subiendo')sub++; else if(r.estado==='encolado')cola++; else if(r.estado==='offline')off++; else if(r.estado==='pausado')paus++; else if(r.estado==='cancelado')canc++; else err++; });
   var parts=[];
   parts.push('<span style="color:#2E7D52">✅ '+listos+' listo'+(listos!==1?'s':'')+'</span>');
   if(sub)  parts.push('<span style="color:var(--gray-500)">☁️ '+sub+' subiendo</span>');
   if(cola) parts.push('<span style="color:var(--gray-400)">⏳ '+cola+' en cola</span>');
+  if(off)  parts.push('<span style="color:#8A5E0C">📴 '+off+' pendiente'+(off!==1?'s':'')+' de conexión</span>');
+  if(paus) parts.push('<span style="color:var(--gray-500)">⏸ '+paus+' pausado'+(paus!==1?'s':'')+'</span>');
   if(err)  parts.push('<span style="color:#C0392B">⚠️ '+err+' con error</span>');
-  if(canc) parts.push('<span style="color:#C0392B">✕ '+canc+' cancelado'+(canc!==1?'s':'')+'</span>');
+  if(canc) parts.push('<span style="color:#C0392B">🗑️ '+canc+' descartado'+(canc!==1?'s':'')+'</span>');
   el.innerHTML=parts.join(' · ');
 }
 
@@ -32307,14 +32337,20 @@ function _dbComponerDosis(tid, v, kind){
   }
   segs.unshift(v); a.value=segs.join(' · '); _dbFocoFin(a);      // 4) sin volumen que tocar → antepone las series
 }
-window._dbPonerVol=function(v,tid){ _dbComponerDosis(tid,v,'vol'); };
-window._dbPonerFrec=function(v,tid){ _dbComponerDosis(tid,v,'frec'); };
+// [REV06.1 S01] Autoguardado INTEGRAL: los atajos/HSR/copia fijan .value POR CÓDIGO → el evento `oninput`
+// NO se dispara, así que un cambio de dosis por chip/grupal/HSR/copia no llegaba al journal durable. Este
+// helper extrae el nid del id del campo (db-casa-<nid> / db-hoy-<nid> / …) y respalda esa fila (solo en modo
+// subida; en el panel grupal `db-all-dosis` / barra fija `db-sh-dose` no hay nid → no-op, el respaldo ocurre
+// por fila en _dbAplicarA al distribuir).
+function _dbAutoTid(tid){ if(window._dbMode!=='subida') return; var m=/^db-(?:casa|hoy|indic|nombre)-(.+)$/.exec(String(tid||'')); if(m){ try{ _exAutoguardarFila(m[1]); }catch(_){} } }
+window._dbPonerVol=function(v,tid){ _dbComponerDosis(tid,v,'vol'); _dbAutoTid(tid); };
+window._dbPonerFrec=function(v,tid){ _dbComponerDosis(tid,v,'frec'); _dbAutoTid(tid); };
 // HSR = prescripción COMPLETA → reemplaza el campo entero; si ya hay texto distinto, confirma (no borra en silencio).
 window._dbPonerFull=function(v,tid){
   var a=document.getElementById(tid||'db-all-dosis'); if(!a) return;
   var cur=String(a.value||'').trim();
   if(cur!=='' && cur!==v && !window.confirm('La dosis actual:\n\n«'+cur+'»\n\nse reemplazará por:\n\n«'+v+'»\n\n¿Continuar?')){ _dbFocoFin(a); return; }
-  a.value=v; _dbFocoFin(a);
+  a.value=v; _dbFocoFin(a); _dbAutoTid(tid);
 };
 // Picker de dosis COMPARTIDO (misma lógica en subida, dosificación múltiple, barra fija y edición individual).
 // tid = id del <input> destino. Compacto: 6 favoritos + frecuencia visibles; más/tiempo/HSR plegados.
@@ -32386,6 +32422,10 @@ function _dbRowHTML(r, inpCss){
   var ic=isVid?'🎥':((r.media&&r.media.type&&r.media.type.indexOf('image')===0)?'🖼️':'📝');
   var subida=(window._dbMode==='subida');
   var ds='font-size:13.5px;padding:7px 9px;border:1.5px solid var(--gray-200);border-radius:9px;font-family:inherit;box-sizing:border-box';
+  // [REV06 §4] Autoguardado incremental: en modo subida cada cambio de dosificación se vuelca al journal
+  // durable (debounce) → si la app se cierra a media edición, lo tecleado sobrevive. En modo existente no
+  // hay journal (el ejercicio ya está guardado) → no se ata el handler.
+  var onin = subida ? (' oninput="_exAutoguardarFila(\''+escapeAttr_(r.nid)+'\')"') : '';
   var estadoHTML = subida ? '<div id="db-estado-'+r.nid+'" style="min-height:20px;margin:2px 0 6px"></div>' : '';
   // Destino: 🏠 A casa / 🔒 Solo clínica (controla paraCasa). Hidden db-dest-<nid>.
   var destCasa=(r.destino!=='clinica');
@@ -32394,7 +32434,7 @@ function _dbRowHTML(r, inpCss){
     +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'
       +'<input type="checkbox" id="db-sel-'+r.nid+'" onchange="_dbActualizarContadorSel()" style="width:20px;height:20px;flex-shrink:0;accent-color:var(--navy)">'
       +'<span style="font-size:18px">'+ic+'</span>'
-      +'<input id="db-nombre-'+r.nid+'" value="'+escapeAttr_(r.nombre||'')+'" data-init="'+escapeAttr_(r.nombre||'')+'" placeholder="Nombre del ejercicio" onfocus="try{this.select()}catch(_){}" style="flex:1;min-width:0;font-weight:700;'+ds+'">'
+      +'<input id="db-nombre-'+r.nid+'" value="'+escapeAttr_(r.nombre||'')+'" data-init="'+escapeAttr_(r.nombre||'')+'" placeholder="Nombre del ejercicio" onfocus="try{this.select()}catch(_){}"'+onin+' style="flex:1;min-width:0;font-weight:700;'+ds+'">'
     +'</div>'
     +_dbPreviewHTML(r)
     +estadoHTML
@@ -32403,20 +32443,26 @@ function _dbRowHTML(r, inpCss){
     // DOS dosis independientes
     +'<div style="display:flex;align-items:center;gap:6px;margin-bottom:5px">'
       +'<span style="font-size:12px;font-weight:800;color:var(--navy);width:52px;flex-shrink:0">🏠 Casa</span>'
-      +'<input id="db-casa-'+r.nid+'" value="'+escapeAttr_(r.dCasa||'')+'" data-init="'+escapeAttr_(r.dCasa||'')+'" placeholder="Dosis que SÍ se envía (ej: 3×15 · diario)" style="flex:1;min-width:0;'+ds+'">'
+      +'<input id="db-casa-'+r.nid+'" value="'+escapeAttr_(r.dCasa||'')+'" data-init="'+escapeAttr_(r.dCasa||'')+'" placeholder="Dosis que SÍ se envía (ej: 3×15 · diario)"'+onin+' style="flex:1;min-width:0;'+ds+'">'
       +'<button type="button" title="Copiar la de casa a hoy" onclick="_dbCopyDose(\''+escapeAttr_(r.nid)+'\',\'c2h\')" style="background:none;border:none;font-size:15px;cursor:pointer;color:var(--navy);flex-shrink:0">⇄</button>'
     +'</div>'
+    // [REV06 §2 · H3] ATAJOS DE DOSIS POR FILA: sin obligar a escribir, el fisio toca un favorito (series) y
+    // la frecuencia para ESTA fila (escribe en db-casa-<nid>). Colapsado → tarjetas compactas. Misma lógica
+    // compartida (_dbPickerDosisHTML) que el panel grupal/barra fija/edición individual (un solo motor).
+    +'<details style="margin:0 0 6px"><summary style="cursor:pointer;font-size:11.5px;font-weight:800;color:var(--navy);list-style:none;padding:3px 0">💊 Atajos de dosis (casa)</summary><div style="padding-top:4px">'+_dbPickerDosisHTML('db-casa-'+r.nid)+'</div></details>'
     +'<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">'
       +'<span style="font-size:12px;font-weight:800;color:#8A5E0C;width:52px;flex-shrink:0">🏥 Hoy</span>'
-      +'<input id="db-hoy-'+r.nid+'" value="'+escapeAttr_(r.dHoy||'')+'" data-init="'+escapeAttr_(r.dHoy||'')+'" placeholder="Dosis de consulta (NO se envía al paciente)" style="flex:1;min-width:0;'+ds+'">'
+      +'<input id="db-hoy-'+r.nid+'" value="'+escapeAttr_(r.dHoy||'')+'" data-init="'+escapeAttr_(r.dHoy||'')+'" placeholder="Dosis de consulta (NO se envía al paciente)"'+onin+' style="flex:1;min-width:0;'+ds+'">'
     +'</div>'
-    +'<input id="db-indic-'+r.nid+'" value="'+escapeAttr_(r.indic||'')+'" data-init="'+escapeAttr_(r.indic||'')+'" placeholder="Indicaciones (opcional)" style="width:100%;'+ds+'">'
+    +'<input id="db-indic-'+r.nid+'" value="'+escapeAttr_(r.indic||'')+'" data-init="'+escapeAttr_(r.indic||'')+'" placeholder="Indicaciones (opcional)"'+onin+' style="width:100%;'+ds+'">'
     +'</div>';
 }
 
 function _dbCopyDose(nid, dir){
   var c=document.getElementById('db-casa-'+nid), h=document.getElementById('db-hoy-'+nid); if(!c||!h) return;
   if(dir==='c2h'){ h.value=c.value; } else { c.value=h.value; }
+  // [REV06.1 S01] copia casa↔hoy por código → respaldar la fila (oninput no dispara con .value programático).
+  if(window._dbMode==='subida'){ try{ _exAutoguardarFila(nid); }catch(_){} }
 }
 function _dbDestino(nid,val){
   var hid=document.getElementById('db-dest-'+nid); if(hid) hid.value=val;
@@ -32425,6 +32471,8 @@ function _dbDestino(nid,val){
     var on=(v===val);
     b.style.background=on?'var(--navy)':'#fff'; b.style.color=on?'#fff':'var(--gray-600)'; b.style.borderColor=on?'var(--navy)':'var(--gray-200)';
   });
+  // [REV06 §4] cambio de destino también se respalda de inmediato (autoguardado incremental).
+  if(window._dbMode==='subida'){ try{ _exAutoguardarFila(nid); }catch(_){} }
 }
 function _dbSetTgt(scope,val){
   window._dbTgt[scope]=val;
@@ -32492,8 +32540,11 @@ function _abrirDosisBloque(ids, opts){
   var _btnGrabarOtro='<button type="button" onclick="_exGrabarOtro()" style="width:100%;background:#EEF4FB;color:var(--navy);border:1.5px dashed var(--navy);border-radius:14px;padding:11px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;margin-top:4px">📹 Grabar / subir otro</button>';
   var _btnGuardar='<button type="button" onclick="_dbGuardarTodos()" style="width:100%;background:var(--green);color:white;border:none;border-radius:14px;padding:12px;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit;margin-top:8px">💾 '+((modo==='subida')?'Guardar y grabar siguiente':'Guardar todos')+' ('+rows.length+')</button>';
   var _btnFinalizar='<button type="button" onclick="_exFinalizarYEnviar()" style="width:100%;background:#25D366;color:white;border:none;border-radius:14px;padding:11px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;margin-top:8px">✅ Finalizar y enviar rutina</button>';
+  // [REV06.1 S06] Concluir conservando TODO lo respaldado (sin enviar ni descartar) → pasar al siguiente
+  // paciente aunque no haya internet ni nada "listo" aún. Se sube y envía al reconectar/reabrir.
+  var _btnTerminar='<button type="button" onclick="_exTerminarYSiguiente()" style="width:100%;background:#EEF4FB;color:var(--navy);border:1.5px solid var(--navy);border-radius:14px;padding:10px;font-weight:800;font-size:13.5px;cursor:pointer;font-family:inherit;margin-top:8px">🗂️ Guardar pendientes y terminar</button>';
   var _cuerpo=(modo==='subida')
-    ? (_rowsBlock + _btnGrabarOtro + _btnGuardar + _btnFinalizar + _grupoDet)
+    ? (_rowsBlock + _btnGrabarOtro + _btnGuardar + _btnFinalizar + _btnTerminar + _grupoDet)
     : (_grupoCaja + _rowsBlock + _btnGuardar);
   ov.innerHTML='<div style="max-width:620px;margin:0 auto;background:white;border-radius:14px;padding:14px;padding-bottom:84px">'
     +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div style="font-size:17px;font-weight:800;color:var(--navy)">'+titulo+'</div><button onclick="_dbCerrar()" style="background:none;border:none;font-size:22px;color:var(--gray-400);cursor:pointer">×</button></div>'
@@ -32533,6 +32584,9 @@ function _dbAplicarA(targets, d, ind, tgt){
     }
     if(ind){ var ie=document.getElementById('db-indic-'+id); if(ie) ie.value=ind; }
   });
+  // [REV06.1 S01] "Aplicar a todos/seleccionados" fija .value por código → respaldar CADA fila afectada
+  // (oninput no dispara). Así la dosificación grupal también queda en el journal durable sin pulsar Guardar.
+  if(window._dbMode==='subida'){ targets.forEach(function(id){ try{ _exAutoguardarFila(id); }catch(_){} }); }
 }
 // Barra fija → hoja compacta para dosificar los seleccionados SIN subir al panel de arriba.
 function _dbSheetSel(){
@@ -32571,6 +32625,20 @@ function _dbLeerFila(nid){
   var g=function(p){ var el=document.getElementById(p+nid); return el?String(el.value||'').trim():''; };
   return { nombre:g('db-nombre-'), dCasa:g('db-casa-'), dHoy:g('db-hoy-'), indic:g('db-indic-'), destino:(g('db-dest-')||'casa') };
 }
+// [REV06 §4] Autoguardado incremental de la dosificación (modo subida). Cada cambio en una fila se vuelca
+// al journal durable (debounce 600ms) para no perder lo tecleado si el equipo se cierra/recarga/desaloja a
+// media edición. Sólo aplica a filas de SUBIDA (tienen pid + journal); las de modo existente no se tocan.
+window._exAutoT=window._exAutoT||{};
+function _exAutoguardarFila(nid){
+  try{ clearTimeout(window._exAutoT[nid]); }catch(_){}
+  window._exAutoT[nid]=setTimeout(function(){
+    var r=(window._dbRows||[]).find(function(x){return x&&x.nid===nid;}); if(!r || !r.pid) return;
+    if(!document.getElementById('db-nombre-'+nid)) return;
+    var f=_dbLeerFila(nid); r.nombre=f.nombre||r.nombre; r.dCasa=f.dCasa; r.dHoy=f.dHoy; r.indic=f.indic; r.destino=f.destino;
+    try{ _exJournalPut(r); }catch(_){}
+  }, 600);
+}
+window._exAutoguardarFila=_exAutoguardarFila;
 
 function _dbCerrar(force){
   // No cerrar perdiendo nombres/dosis tecleados sin «Guardar todos».
@@ -32586,25 +32654,42 @@ function _dbCerrar(force){
   var ov=document.getElementById('dosis-bloque-overlay'); if(ov) ov.remove();
   try{ if(window._dbBlobURLs){ Object.keys(window._dbBlobURLs).forEach(function(k){ try{ URL.revokeObjectURL(window._dbBlobURLs[k]); }catch(_){} }); window._dbBlobURLs={}; } }catch(_){}
   // En subida, cerrar sin guardar descarta las filas (currentPatient.ejercicios nunca se tocó).
-  if(window._dbMode==='subida'){ var _idsC=(window._dbRows||[]).map(function(r){return r.nid;}); var _pidC=((window._dbRows||[])[0]&&window._dbRows[0].pid)||(currentPatient&&currentPatient.id); try{ _dbLiberarBlobs(_idsC); }catch(_){} try{ _idsC.forEach(function(nid){ _exJournalDel(_pidC,nid); }); }catch(_){} window._dbRows=[]; window._dbMode='existente'; }
+  if(window._dbMode==='subida'){ var _idsC=(window._dbRows||[]).map(function(r){return r.nid;}); var _pidC=((window._dbRows||[])[0]&&window._dbRows[0].pid)||(currentPatient&&currentPatient.id); try{ _dbLiberarBlobs(_idsC); }catch(_){} try{ _idsC.forEach(function(nid){ _exJournalDel(_pidC,nid); }); }catch(_){} window._exColaOffline=(window._exColaOffline||[]).filter(function(x){ return _idsC.indexOf(x.nid)<0; }); window._dbRows=[]; window._dbMode='existente'; }
+  try{ _exIndicadorGlobal(); }catch(_){}
 }
 function _dbLiberarBlobs(ids){
   try{ if(window._dbLocalBlobs){ (ids||Object.keys(window._dbLocalBlobs)).forEach(function(id){ delete window._dbLocalBlobs[id]; }); } }catch(_){}
 }
 
-function _dbGuardarTodos(){
+async function _dbGuardarTodos(){
   if(!currentPatient){ _dbCerrar(true); return; }
   if(window._dbMode==='subida'){
     // [R04-02] «Guardar y grabar siguiente» REAL: conserva la INTENCIÓN clínica de las filas actuales en
-    // el journal durable (aunque el video siga subiendo) y ABRE de inmediato la siguiente captura, SIN
-    // esperar a Storage. Las filas siguen en window._dbRows subiendo en 2º plano; se materializan al
-    // «Finalizar y enviar». Antes esto llamaba _dbGuardarSubida y moría con «aún no termina de subir».
+    // el journal durable (aunque el video siga subiendo) y ABRE la siguiente captura SIN esperar a Storage.
+    // [REV06 §3 H6 · §4] CONFIRMACIÓN POSITIVA antes de avanzar: se AWAIT-ea el journal de CADA fila y sólo
+    // se abre la siguiente captura si TODAS confirmaron durabilidad (=== true). Si alguna no se pudo
+    // respaldar (cuota/almacenamiento lleno) NO se avanza — así nunca se pierde lo dosificado al pasar al
+    // siguiente ejercicio. Antes era fire-and-forget (avanzaba sin confirmar).
+    var _pid0=currentPatient.id;   // [REV06.1 S05] dueño al INICIAR: se revalida tras cada await
     var rows=(window._dbRows||[]);
-    rows.forEach(function(r){
-      if(r.estado==='cancelado'||r._cancelado) return;
+    var pend=rows.filter(function(r){ return !(r.estado==='cancelado'||r._cancelado); });
+    pend.forEach(function(r){
       if(document.getElementById('db-nombre-'+r.nid)){ var f=_dbLeerFila(r.nid); r.nombre=f.nombre||r.nombre; r.dCasa=f.dCasa; r.dHoy=f.dHoy; r.indic=f.indic; r.destino=f.destino; }
-      try{ _exJournalPut(r); }catch(_){}
     });
+    var _okAll=true, _falla=null;
+    for(var _i=0;_i<pend.length;_i++){
+      var _ok=false;
+      try{ _ok=await _exJournalPut(pend[_i]); }catch(_e){ _ok=false; }
+      if(_ok!==true){ _okAll=false; pend[_i]._journalFail=true; _falla=pend[_i]; try{ _dbPintarEstadoFila(pend[_i].nid); }catch(_){} }
+    }
+    if(!_okAll){
+      showToast('⚠️ No se pudo respaldar "'+((_falla&&_falla.nombre)||'la dosificación')+'" en este equipo (almacenamiento lleno). Libera espacio; NO se avanzó para no perderla.','error');
+      return;
+    }
+    // [REV06.1 S05] Cambio de paciente DURANTE la confirmación: si el paciente activo cambió mientras se
+    // await-eaba el journal, NO abrir la siguiente cámara (sería bajo otro paciente). El respaldo de las
+    // filas de _pid0 ya quedó durable; se recuperan cuando ese paciente vuelva a su expediente.
+    if(!currentPatient || currentPatient.id!==_pid0){ try{ _exIndicadorGlobal(); }catch(_){} return; }
     _exGrabarOtro();
     return;
   }
@@ -32689,9 +32774,12 @@ async function _dbGuardarSubida(){
   // [R03-02] NO se borra el journal ni se liberan blobs aquí: el staging durable se conserva HASTA
   // confirmar persistencia durable (saveDB ok o encolado). Antes del ACK el ejercicio vive como 'local'.
   window._dbRows=pendientes;
-  showToast('💾 '+ok+' ejercicio'+(ok!==1?'s':'')+' guardado'+(ok!==1?'s':'')+(pendientes.length?(' · '+pendientes.length+' pendiente'+(pendientes.length!==1?'s':'')):''),'success');
+  // [REV06 §3 H7 · §5] SIN VERDE PREMATURO: antes del ACK de saveDB el estado es NEUTRO ("respaldado en
+  // este equipo — sincronizando…"), NO un ✅ verde. El verde "sincronizado en el expediente" se emite SOLO
+  // cuando saveDB confirma (ok && guardados≠0). Así un "✅" nunca significa un guardado que aún no ocurrió.
+  showToast('💾 '+ok+' respaldado'+(ok!==1?'s':'')+' en este equipo — sincronizando…'+(pendientes.length?(' · '+pendientes.length+' pendiente'+(pendientes.length!==1?'s':'')):''),'info');
   _dbCerrarTrasGuardar(pendientes);
-  // Persistencia durable: recién al confirmarla se retira el staging (journal + blobs).
+  // Persistencia durable: recién al confirmarla se retira el staging (journal + blobs) y se da el ✅ verde.
   var _res=null;
   try{ _res=await saveDB('pts',[currentPatient],{camposHist:['ejercicios']}); }
   catch(_e){ _res={ok:false}; }
@@ -32701,13 +32789,22 @@ async function _dbGuardarSubida(){
     var e=(currentPatient.ejercicios||[]).find(function(x){ return x && x.id===nid; });
     if(e) e._sync=(_synced?'sincronizado':(_durable?'pendiente':'error'));
   });
-  if(_durable){
+  if(_synced){
+    // ACK real → recién aquí el verde y el retiro del respaldo durable.
+    showToast('✅ '+ok+' sincronizado'+(ok!==1?'s':'')+' en el expediente','success');
+    materializados.forEach(function(nid){ try{ _exJournalDel(_pid,nid); }catch(_){} });
+    try{ _dbLiberarBlobs(materializados); }catch(_){}
+  } else if(_durable){
+    // Encolado en cola durable local (sin red): honesto, NO verde; el respaldo del journal se retira porque
+    // la cola durable ya tiene el dato y lo subirá al reconectar.
+    showToast('⚠️ '+ok+' respaldado'+(ok!==1?'s':'')+' en este equipo — se subirá al reconectar','warning');
     materializados.forEach(function(nid){ try{ _exJournalDel(_pid,nid); }catch(_){} });
     try{ _dbLiberarBlobs(materializados); }catch(_){}
   } else {
     showToast('⚠️ Se guardó en este equipo — pendiente de subir; NO se borró el respaldo','warning');
   }
   try{ renderEjercicios(); }catch(_){}
+  try{ _exIndicadorGlobal(); }catch(_){}
 }
 // Tras guardar en modo subida: si quedan pendientes, reabrir el dosificador con ellas; si no, cerrar.
 function _dbCerrarTrasGuardar(pendientes){
@@ -32775,14 +32872,39 @@ async function _exJournalPend(pid){
   }catch(_){ return []; }
 }
 // ── Cola limitada de subida ──
+window._exColaOffline = window._exColaOffline || [];   // [REV06 §4] filas respaldadas esperando conexión
+window._exPausa = window._exPausa || {};               // [REV06 §4] nid → true (pausa NO terminal, reanudable)
+// [REV06 §3 H5 · §4] Al reconectar, reanudar automáticamente las capturas respaldadas offline.
+function _exReanudarOffline(){
+  var pend=(window._exColaOffline||[]); window._exColaOffline=[];
+  pend.forEach(function(r){ if(r && r.estado==='offline' && !r._cancelado && !window._exPausa[r.nid]){ try{ _exEncolar(r); }catch(_){} } });
+  try{ _exIndicadorGlobal(); }catch(_){}
+}
+try{ if(!window._exOnlineBound && typeof window.addEventListener==='function'){ window.addEventListener('online', _exReanudarOffline); window._exOnlineBound=true; } }catch(_){}
 function _exEncolar(r){
   if(!r) return;
   // [R04-06] idempotente: si ese nid ya está en la cola o subiendo, NO se vuelve a encolar (recuperar dos
   // veces, doble pulsación o reintento no generan dos subidas del mismo opId).
   if((window._exCola||[]).some(function(x){ return x.nid===r.nid; })) return;
-  if(window._exEnVuelo && window._exEnVuelo[r.nid]) return;
+  // [REV06 §4] Si la subida de ESE nid sigue EN VUELO (p.ej. reintentar/reanudar una fila que se canceló o
+  // pausó mientras subía), NO se arranca una 2a subida (idempotencia R04-06) PERO se registra un
+  // RE-ENCOLADO DIFERIDO: cuando la tarea en vuelo termine (quedará 'cancelado'/'pausado'/'error'), el
+  // finally la vuelve a encolar → el reintento NUNCA se pierde. Antes el guard descartaba el reintento.
+  if(window._exEnVuelo && window._exEnVuelo[r.nid]){ window._exReencolar=window._exReencolar||{}; window._exReencolar[r.nid]=r; return; }
   delete window._exCancel[r.nid];
+  delete window._exPausa[r.nid];                                              // reanudar/reintentar limpia la pausa
   if(window._exCanceladosSesion) delete window._exCanceladosSesion[r.nid];   // reintento EXPLÍCITO limpia el estado terminal
+  window._exColaOffline=(window._exColaOffline||[]).filter(function(x){ return x.nid!==r.nid; });
+  // [REV06 §3 H5 · §4] SIN conexión: respaldar durablemente + estado "📴 pendiente de conexión" y NO
+  // despachar (se reanuda solo en el evento 'online'). El Blob/metadatos quedan a salvo en el journal.
+  if(typeof navigator!=='undefined' && navigator.onLine===false){
+    r.estado='offline'; r.pct=0; r._cancelado=false;
+    try{ _exJournalPut(r); }catch(_){}
+    try{ _dbPintarEstadoFila(r.nid); }catch(_){}
+    if(!(window._exColaOffline||[]).some(function(x){ return x.nid===r.nid; })) window._exColaOffline.push(r);
+    try{ _exIndicadorGlobal(); }catch(_){}
+    return;
+  }
   r.estado='encolado'; r.pct=0; r._cancelado=false;
   try{ _exJournalPut(r); }catch(_){}
   try{ _dbPintarEstadoFila(r.nid); }catch(_){}
@@ -32813,7 +32935,8 @@ async function _exSubirUna(r){
       shouldCancel:function(){ return !!window._exCancel[r.nid]; },
       onProgress:function(pct){ if(window._exCancel[r.nid]) return; r.pct=pct; r.estado='subiendo'; try{ _sync(); }catch(_){} try{ _dbPintarEstadoFila(r.nid); }catch(_){} }
     });
-    if(window._exCancel[r.nid] || (window._exCanceladosSesion&&window._exCanceladosSesion[r.nid])){ r.estado='cancelado'; r._cancelado=true; }   // [R04-05] un éxito TARDÍO no revive una fila cancelada
+    if(window._exPausa && window._exPausa[r.nid]){ r.estado='pausado'; r._cancelado=false; }   // [REV06 §4] PAUSA NO terminal: conserva el journal; Reanudar la re-sube
+    else if(window._exCancel[r.nid] || (window._exCanceladosSesion&&window._exCanceladosSesion[r.nid])){ r.estado='cancelado'; r._cancelado=true; }   // [R04-05] un éxito TARDÍO no revive una fila cancelada
     else {
       // [R03-01] contrato COMPLETO de media: Storage devuelve {url,fbPath}; el tipo/nombre/tamaño/id salen
       // del File. rutina.html usa media.type para reconocer y reproducir el video → no basta con la URL.
@@ -32824,7 +32947,12 @@ async function _exSubirUna(r){
     }
     try{ _sync(); }catch(_){}
   }catch(e){
-    r.estado = (window._exCancel[r.nid]||(window._exCanceladosSesion&&window._exCanceladosSesion[r.nid])) ? 'cancelado' : 'error';
+    // [REV06 §4] Prioridad: pausa (no terminal) → cancelación (terminal) → caída de red (offline, se reanuda
+    // sola al reconectar, el journal ya respaldó el Blob) → error recuperable.
+    if(window._exPausa && window._exPausa[r.nid]){ r.estado='pausado'; r._cancelado=false; }
+    else if(window._exCancel[r.nid]||(window._exCanceladosSesion&&window._exCanceladosSesion[r.nid])){ r.estado='cancelado'; r._cancelado=true; }
+    else if(typeof navigator!=='undefined' && navigator.onLine===false){ r.estado='offline'; try{ _exJournalPut(r); }catch(_){} if(!(window._exColaOffline||[]).some(function(x){ return x.nid===r.nid; })) (window._exColaOffline=window._exColaOffline||[]).push(r); }
+    else r.estado='error';
     try{ console.warn('[EXPRESS] subida falló', r.nid, e && e.message); }catch(_){}
     try{ _sync(); }catch(_){}
   } finally {
@@ -32832,6 +32960,10 @@ async function _exSubirUna(r){
     try{ if(window._exEnVuelo) delete window._exEnVuelo[r.nid]; }catch(_){}
     try{ _dbPintarEstadoFila(r.nid); }catch(_){}
     _exDrenar();
+    // [REV06 §4] Honrar un RE-ENCOLADO DIFERIDO pedido mientras esta tarea estaba en vuelo (reintentar/
+    // reanudar de una fila que se canceló/pausó a media subida). Sólo si no quedó ya 'ok' (no re-subir algo
+    // que terminó bien). Así un reintento disparado mid-flight NUNCA se pierde.
+    try{ if(window._exReencolar && window._exReencolar[r.nid]){ var _rr=window._exReencolar[r.nid]; delete window._exReencolar[r.nid]; if(_rr && _rr.estado!=='ok'){ _exEncolar(_rr); } } }catch(_){}
   }
 }
 function _exCancelarFila(nid){
@@ -32841,7 +32973,10 @@ function _exCancelarFila(nid){
   // que limpia el flag de cancelación). «Eliminar» del expediente es otra acción aparte.
   window._exCancel[nid]=true;
   window._exCanceladosSesion=window._exCanceladosSesion||{}; window._exCanceladosSesion[nid]=true;   // [R04-05] estado terminal persistente en la sesión
+  try{ delete window._exPausa[nid]; }catch(_){}
+  try{ if(window._exReencolar) delete window._exReencolar[nid]; }catch(_){}   // [REV06] descartar anula un re-encolado diferido pendiente
   window._exCola=(window._exCola||[]).filter(function(x){ return x.nid!==nid; });
+  window._exColaOffline=(window._exColaOffline||[]).filter(function(x){ return x.nid!==nid; });   // [REV06 §4] descartar saca también de la espera offline
   var r=(window._dbRows||[]).find(function(x){ return x.nid===nid; });
   if(r && r.estado!=='ok'){
     r.estado='cancelado'; r._cancelado=true;   // [R04-05] marca terminal: _exFlushTodo/_exRecuperar la saltan
@@ -32849,7 +32984,64 @@ function _exCancelarFila(nid){
     try{ _exJournalDel(_p,nid); }catch(_){}
   }
   try{ _dbPintarEstadoFila(nid); }catch(_){}
+  try{ _exIndicadorGlobal(); }catch(_){}
 }
+// [REV06 §4] Distinción PAUSAR / REINTENTAR / DESCARTAR:
+//  · ⏸ Pausar: detiene la transferencia en curso PERO conserva la fila y su respaldo durable (journal) →
+//    reanudable con ▶ Reanudar (= _dbReintentarFila). NO es terminal, NO borra nada.
+//  · 🔄 Reintentar / ▶ Reanudar: re-encola (limpia pausa/cancelación) y vuelve a subir.
+//  · 🗑️ Descartar: acción IRREVERSIBLE (borra el respaldo de este equipo) → SIEMPRE pide confirmación.
+function _exPausarFila(nid){
+  window._exPausa=window._exPausa||{}; window._exPausa[nid]=true;
+  try{ if(window._exReencolar) delete window._exReencolar[nid]; }catch(_){}   // pausar anula un re-encolado diferido
+  window._exCancel[nid]=true;   // aborta la transferencia en vuelo (shouldCancel); NO marca terminal de sesión
+  window._exCola=(window._exCola||[]).filter(function(x){ return x.nid!==nid; });
+  window._exColaOffline=(window._exColaOffline||[]).filter(function(x){ return x.nid!==nid; });
+  var r=(window._dbRows||[]).find(function(x){ return x.nid===nid; });
+  if(r && r.estado!=='ok'){ r.estado='pausado'; r._cancelado=false; try{ _exJournalPut(r); }catch(_){} }   // conserva el respaldo
+  try{ _dbPintarEstadoFila(nid); }catch(_){}
+  try{ _exIndicadorGlobal(); }catch(_){}
+}
+window._exPausarFila=_exPausarFila;
+function _exDescartarFila(nid){
+  if(!confirm('¿Descartar definitivamente este ejercicio?\n\nSe borra el respaldo de ESTE equipo y NO se podrá recuperar.\n\n(Para solo detener la subida sin perderlo, usa «⏸ Pausar».)')) return;
+  _exCancelarFila(nid);
+}
+window._exDescartarFila=_exDescartarFila;
+// [REV06 §5] Indicador GLOBAL de pendientes (chip flotante) cuando el dosificador está cerrado y hay
+// subidas en 2º plano. SÓLO cuenta operaciones del PACIENTE ACTIVO (nunca expone a otro paciente).
+function _exIndicadorGlobal(){
+  try{
+    var pid=(typeof currentPatient!=='undefined'&&currentPatient)?currentPatient.id:null;
+    var ov=document.getElementById('dosis-bloque-overlay');
+    var old=document.getElementById('ex-pend-global');
+    // Si el dosificador está abierto, su propio resumen basta → no duplicar el chip.
+    var pools=[].concat(window._dbRows||[], window._exCola||[], window._exColaOffline||[]);
+    var seen={}, sub=0, cola=0, off=0, err=0, paus=0;
+    pools.forEach(function(r){ if(!r||!r.nid||seen[r.nid]) return; if(pid && r.pid && r.pid!==pid) return; seen[r.nid]=1;
+      if(r.estado==='subiendo')sub++; else if(r.estado==='encolado')cola++; else if(r.estado==='offline')off++; else if(r.estado==='pausado')paus++; else if(r.estado==='error'||r._journalFail)err++; });
+    var total=sub+cola+off+err;   // pausados NO cuentan como "pendiente de sistema" (decisión del fisio)
+    if(ov || total<=0){ if(old) old.remove(); return; }
+    var parts=[]; if(sub)parts.push('☁️ '+sub); if(cola)parts.push('⏳ '+cola); if(off)parts.push('📴 '+off); if(err)parts.push('⚠️ '+err);
+    var chip=old||document.createElement('div'); chip.id='ex-pend-global';
+    chip.style.cssText='position:fixed;left:12px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:9500;background:var(--navy);color:#fff;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,.28);cursor:pointer;font-family:inherit';
+    chip.title='Subidas de ejercicio en curso de este paciente';
+    // [REV06.1 S03] Aislamiento por dueño: el chip SOLO abre el dosificador si TODAS las filas abiertas
+    // pertenecen al paciente activo; nunca muestra filas de otro paciente sobre el contexto actual. Si
+    // _dbRows trae filas de otro dueño (o está vacío), se recupera desde el JOURNAL del paciente activo
+    // (_exRecuperar revalida dueño y solo abre lo suyo).
+    chip.onclick=function(){ try{
+      var cp=(typeof currentPatient!=='undefined'&&currentPatient)?currentPatient.id:null;
+      var rows=(window._dbRows||[]);
+      var todasMias=rows.length>0 && rows.every(function(r){ return !r||!r.pid||r.pid===cp; });
+      if(todasMias){ _abrirDosisBloque(null,{modo:'subida'}); }
+      else { _exRecuperar(cp); }
+    }catch(_){} };
+    chip.textContent='Ejercicios: '+parts.join(' · ');
+    if(!old) document.body.appendChild(chip);
+  }catch(_){}
+}
+window._exIndicadorGlobal=_exIndicadorGlobal;
 // Re-render de las filas del dosificador abierto (flujo «grabar siguiente») preservando lo tecleado.
 function _exReRenderFilas(){
   var cont=document.getElementById('db-rows'); if(!cont) return;
@@ -32892,11 +33084,71 @@ function _exGrabarOtro(){
     +'</div>';
   document.body.appendChild(d);
 }
+// [REV06.1 S06] Concluir la consulta CONSERVANDO lo respaldado (no descarta): sella cada fila pendiente en
+// su journal durable (y en la espera offline), sale del modo subida y deja el expediente → el fisio atiende
+// al siguiente paciente aunque NO haya internet; al reconectar/reabrir se sube y se envía. No obliga a
+// esperar ni a descartar. NO materializa ni borra respaldos.
+// [REV06.2 T01·T02·T04] Concluir la consulta conservando TODO lo pendiente (sin enviar ni descartar).
+// T02 — SNAPSHOT del DOM por fila ANTES de respaldar: captura la última dosis tecleada aunque el
+//       autoguardado (debounce 600ms) no haya disparado todavía.
+// T01 — ACK POSITIVO por fila: se await-ea _exJournalPut de CADA fila y sólo se concluye/cierra si TODAS
+//       confirmaron durabilidad (=== true). Si alguna no se pudo respaldar (cuota/almacenamiento lleno),
+//       la UI queda ABIERTA con las filas intactas y se avisa honestamente; NUNCA se anuncia éxito sobre
+//       un respaldo que no ocurrió.
+// T04 — aviso VERAZ: distingue respaldo local (hecho) · subida a la nube (al reconectar) · envío al
+//       paciente (queda pendiente de que el profesional lo confirme). No se promete envío automático.
+async function _exTerminarConservando(pend){
+  var filas=(pend||[]).filter(function(r){ return r && r.estado!=='cancelado' && !r._cancelado; });
+  // T02 — snapshot del DOM antes de respaldar (independiente del debounce del autoguardado).
+  filas.forEach(function(r){ try{ if(document.getElementById('db-nombre-'+r.nid)){ var f=_dbLeerFila(r.nid); r.nombre=f.nombre||r.nombre; r.dCasa=f.dCasa; r.dHoy=f.dHoy; r.indic=f.indic; r.destino=f.destino; } }catch(_){} });
+  // Concluir la subida de forma OPTIMISTA y SÍNCRONA (antes de await-ear el journal): así un _dbCerrar
+  // concurrente ve el modo ya en 'existente' y NO descarta el staging como si fuera una subida sin guardar.
+  // Si el ACK de abajo falla, se RESTAURA el estado (modo 'subida' + filas) para no perder lo dosificado.
+  var _prevRows=window._dbRows, _prevMode=window._dbMode;
+  window._dbRows=[]; window._dbMode='existente';
+  // T01 — ACK positivo por fila. Si alguna falla, restaurar la UI + las filas y avisar (sin éxito, sin cerrar).
+  var _okAll=true, _falla=null;
+  for(var _i=0;_i<filas.length;_i++){
+    var _ok=false; try{ _ok=await _exJournalPut(filas[_i]); }catch(_e){ _ok=false; }
+    if(_ok!==true){ _okAll=false; _falla=filas[_i]; filas[_i]._journalFail=true; try{ _dbPintarEstadoFila(filas[_i].nid); }catch(_){} }
+  }
+  if(!_okAll){
+    window._dbRows=_prevRows; window._dbMode=_prevMode;   // restaurar: la UI sigue abierta con las filas intactas
+    try{ showToast('⚠️ No se pudo respaldar "'+((_falla&&_falla.nombre)||'la dosificación')+'" en este equipo (almacenamiento lleno). Libera espacio; NO se cerró para no perderla.','error'); }catch(_){}
+    return false;
+  }
+  // Respaldo confirmado: una fila offline queda en cola a la espera de conexión (se sube al reconectar).
+  filas.forEach(function(r){ if(r.estado==='offline' && !(window._exColaOffline||[]).some(function(x){return x.nid===r.nid;})) (window._exColaOffline=window._exColaOffline||[]).push(r); });
+  try{ _dbSheetCerrar(); }catch(_){}
+  try{ var ov=document.getElementById('dosis-bloque-overlay'); if(ov) ov.remove(); }catch(_){}
+  var n=filas.length;
+  try{ showToast('✅ Consulta terminada — '+n+' ejercicio'+(n!==1?'s':'')+' respaldado'+(n!==1?'s':'')+' en este equipo. Se subirá'+(n!==1?'n':'')+' a la nube al reconectar; el envío al paciente queda pendiente de que lo confirmes.','success'); }catch(_){}
+  try{ renderEjercicios(); }catch(_){}
+  try{ _exIndicadorGlobal(); }catch(_){}
+  try{ goBack(); }catch(_){}
+  return true;
+}
+// Botón «Guardar pendientes y terminar»: respalda lo tecleado y concluye conservando TODO (sin enviar ni
+// descartar). Sirve estés online u offline y no haya nada "listo" todavía.
+window._exTerminarYSiguiente=function(){
+  // [REV06.2 T01] Devuelve la promesa → el llamador puede await-ear el ACK del respaldo. El snapshot del
+  // DOM (T02) y la confirmación positiva por fila (T01) viven en _exTerminarConservando: una sola ruta de
+  // cierre, para que «Guardar pendientes y terminar» y la finalización sin listos se comporten igual.
+  var rows=(window._dbRows||[]).slice();
+  return _exTerminarConservando(rows);
+};
 function _exFinalizarYEnviar(){
   var rows=(window._dbRows||[]);
   var listos=rows.filter(function(r){ return r.estado==='ok' && r.media; });
   var pend=rows.filter(function(r){ return r.estado!=='ok' || !r.media; });
-  if(!listos.length){ showToast('Aún no hay ningún ejercicio listo para enviar','warning'); return; }
+  if(!listos.length){
+    // [REV06.1 S06 · REV06.2 T01·T02] Nada listo para enviar AHORA (sin conexión / aún subiendo). Si hay
+    // pendientes, CONCLUIR conservándolos: _exTerminarConservando hace el snapshot del DOM (T02, sin esperar
+    // al debounce del autoguardado) y confirma el respaldo por fila (T01, no cierra si alguno falla). Se
+    // devuelve su promesa para poder await-earla; no se descarta nada ni se obliga a esperar.
+    if(pend.length){ return _exTerminarConservando(pend); }
+    showToast('Aún no hay ningún ejercicio listo para enviar','warning'); return;
+  }
   // [R03-06] finalización parcial: el terapeuta CONFIRMA enviar los listos; los pendientes quedan en su
   // journal (recuperables). El envío se abre SIEMPRE (no se condiciona a _dbMode), y el reabrir del
   // dosificador se SUPRIME con _exFinalizando para que el modal no bloquee ni provoque envíos automáticos.
@@ -32923,15 +33175,32 @@ async function _exRecuperar(pid){
     var rows=recs.map(function(rec){
       var m=rec.meta, file=null;
       try{ if(rec.blob){ file=rec.blob; window._dbLocalBlobs[m.nid]=rec.blob; } }catch(_){}
-      return { nid:m.nid, opId:m.opId||m.nid, nombre:m.nombre||'', estado:(m.estado==='ok'&&m.media?'ok':'encolado'),
+      // [REV06.1 S02] CONSERVAR el estado respaldado: una fila 'pausado' (detenida a propósito por el fisio)
+      // u 'offline' (esperando conexión) se recupera TAL CUAL; no se degrada a 'encolado'. Antes cualquier
+      // estado ≠ ok se volvía 'encolado' → la recuperación reanudaba una pausa sin autorización.
+      var _est=(m.estado==='ok'&&m.media)?'ok':(m.estado==='pausado'?'pausado':(m.estado==='offline'?'offline':'encolado'));
+      return { nid:m.nid, opId:m.opId||m.nid, nombre:m.nombre||'', estado:_est,
                file:file, media:(m.media||null), dCasa:m.dCasa||'', dHoy:m.dHoy||'', indic:m.indic||'',
                destino:m.destino||'casa', ter:m.ter||'', pid:pid, idx:m.idx||0 };
     });
     if(!currentPatient || currentPatient.id!==pid){ return; }   // revalidar también tras construir filas
     window._dbRows=rows;
     _abrirDosisBloque(null,{modo:'subida'});
-    // [R04-06] encolar idempotente: _exEncolar ya evita duplicar un nid en cola/en vuelo.
-    rows.forEach(function(r){ if(r.estado!=='ok' && r.file){ _exEncolar(r); } });
+    // [REV06.1 S02] Reanudación SOLO de lo que estaba activamente en cola/error; una fila PAUSADA se queda
+    // pausada (marcar _exPausa) y NO se sube sin acción expresa (▶ Reanudar); una OFFLINE queda a la espera
+    // del evento 'online' (no se despacha aquí). [R04-06] _exEncolar ya es idempotente (no duplica nid).
+    rows.forEach(function(r){
+      if(r.estado==='ok' || !r.file) return;
+      if(r.estado==='pausado'){ window._exPausa=window._exPausa||{}; window._exPausa[r.nid]=true; return; }
+      if(r.estado==='offline'){
+        // [REV06.2 T03] Si el equipo YA está conectado al reabrir, NO esperar un evento 'online' que nunca
+        // llegará (ya está online) → reanudar la subida de inmediato. Sin conexión, queda en la cola a la
+        // espera. Una pausa explícita del fisio (_exPausa) se respeta: no se reanuda sin ▶ Reanudar.
+        if(typeof navigator!=='undefined' && navigator.onLine!==false && !(window._exPausa&&window._exPausa[r.nid])){ _exEncolar(r); return; }
+        if(!(window._exColaOffline||[]).some(function(x){return x.nid===r.nid;})) (window._exColaOffline=window._exColaOffline||[]).push(r); return;
+      }
+      _exEncolar(r);
+    });
     try{ showToast('Recuperé '+rows.length+' video(s) a medio guardar','info'); }catch(_){}
   }catch(_){}
 }
