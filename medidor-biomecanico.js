@@ -506,6 +506,54 @@
   // Un valor con muy pocos frames visibles (p.ej. hombro ext 174° a 8% de visibilidad) NO es confiable aunque
   // haya cruzado 12 muestras. Solo puede BAJAR confiable, nunca re-habilitarla. Pura para pruebas.
   function _romConfiable(reps, muestras, visPct){ return (reps>=1 && muestras>=12 && visPct>=25); }
+  // ═════ O76 B4 (P0): CALIDAD DE LA EVIDENCIA DEL FOTOGRAMA ELEGIDO ═════
+  // visPct mide la COBERTURA GLOBAL del video (muestras/frames). NO dice si el FOTOGRAMA del que sale el
+  // número reportado (el pico de la repetición) tiene bien detectados los puntos que DEFINEN el ángulo.
+  // Una serie muy visible en conjunto puede reportar su valor desde un pico con un punto necesario ocluido
+  // → antes salía confiable:true (defecto que ChatGPT pidió probar). Este gate evalúa EL pico y SOLO puede
+  // BAJAR confiable (nunca re-habilitarla); si NO hay landmarks del pico para juzgarlo, NO decide (respeta
+  // el confiable de _romConfiable) y marca 'no-determinada'. No inventa porcentajes de precisión.
+  function _romPtsNecesarios(m){
+    if(m.calc==='codo')   return { pts:(m.pts||[]).slice(),                         segs:[[m.pts[0],m.pts[1]],[m.pts[1],m.pts[2]]] };
+    if(m.calc==='hombro'){ var o=(m.hombro===11?12:11), cad=(m.hombro===11?23:24);
+                          return { pts:[m.hombro,m.codo,o,cad],                     segs:[[m.hombro,m.codo],[m.hombro,o]] }; }
+    if(m.calc==='cuello') return { pts:[0,11,12],                                   segs:[[11,12]] };
+    return { pts:[], segs:[] };
+  }
+  function _lmVisMin(lm, idxs){   // mínima visibilidad entre los puntos necesarios (1 si el modelo no la da; 0 si falta o es NaN)
+    var mn=1; for(var k=0;k<idxs.length;k++){ var p=lm&&lm[idxs[k]];
+      if(!p||!isFinite(p.x)||!isFinite(p.y)) return 0;
+      var v=(p.visibility==null?1:p.visibility); if(v<mn) mn=v; }
+    return mn;
+  }
+  // Evalúa el(los) fotograma(s) del pico reportado: peor visibilidad de puntos necesarios + segmentos no
+  // degenerados. Devuelve numbers reproducibles; evaluable=false cuando no hay landmarks del pico.
+  function _romEvidenciaPico(m, base, acc){
+    var picos=(base&&base.picos)||[], conLm=picos.filter(function(p){return p.tieneLm;});
+    var out={ visMin:null, picosConLm:conLm.length, picosSinLm:picos.length-conLm.length, segOk:true, evaluable:false };
+    if(!conLm.length || !acc || !acc._fr) return out;
+    var need=_romPtsNecesarios(m), peor=1, algo=false, segOk=true;
+    conLm.forEach(function(pk){ var fr=acc._fr[pk.i]; if(!fr||!fr.lm) return; algo=true;
+      var vm=_lmVisMin(fr.lm, need.pts); if(vm<peor) peor=vm;
+      need.segs.forEach(function(sg){ var a=fr.lm[sg[0]], b=fr.lm[sg[1]]; if(!a||!b||_seg2D(a,b)<0.03) segOk=false; });
+    });
+    if(!algo) return out;
+    out.evaluable=true; out.visMin=Math.round(peor*100)/100; out.segOk=segOk;
+    return out;
+  }
+  // Clasificador de 5 estados (O76 B4) para UI/reportes. SEPARA la confianza ALGORÍTMICA (confiable +
+  // evidencia del pico) de la ACEPTACIÓN PROFESIONAL (d.rev con procedencia fisio). 'revisado-manual' gana
+  // cuando el fisio ya aceptó/corrigió; si no, mapea desde la evidencia del pico / confiable.
+  //  'no-medible' · 'no-determinada' · 'requiere-revision' · 'favorable' · 'revisado-manual'
+  function _romConfClase(d){
+    if(!d) return 'no-medible';
+    if(d.rev && (d.rev.estado==='aceptada' || d.rev.estado==='corregida') && (d.rev.procedencia==='fisio'||d.rev.procedencia==='fisio-lote')) return 'revisado-manual';
+    if(d.media==null) return 'no-medible';
+    if(d.evidenciaPico) return d.evidenciaPico;            // fijado por finalizarMedidas
+    if(d.confiable===false) return 'requiere-revision';
+    if(d.confiable===true)  return 'favorable';
+    return 'no-determinada';
+  }
   function finalizarMedidas(acc){
     return MEDIDAS.map(function(m){
       var s = acc && acc[m.key];
@@ -515,7 +563,8 @@
       var base = { key:m.key, grupo:m.grupo, mov:m.mov, lado:m.lado,
                    media:null, mejor:null, de:null, reps:0, ext:null,
                    min:null, max:null, rango:null, muestras:(s&&s.muestras)||0,
-                   visPct:0, confiable:false, margen:margen };
+                   visPct:0, confiable:false, margen:margen,
+                   evidenciaPico:'no-medible', picoEvid:null };   // O76 B4
       if(!s || s.muestras<6 || !s.serie || !s.serie.length) return base;   // <6 muestras = incidental
       var serie=_quitaChispazos(s.serie);               // quita glitches de 1 frame sin recortar picos reales
       var picosIdx=_detPicosIdx(serie, m.calc==='codo'?20:15, 8);
@@ -543,6 +592,14 @@
       }
       base.visPct = (acc && acc._frame) ? Math.round(base.muestras/acc._frame*100) : 0;
       base.confiable = _romConfiable(base.reps, base.muestras, base.visPct);   // (i) ≥1 rep, ≥12 muestras y ≥25% visibilidad
+      // O76 B4 (P0): evidencia del FOTOGRAMA del pico. Solo puede BAJAR confiable; si no hay lm del pico, no decide.
+      var ev=_romEvidenciaPico(m, base, acc); base.picoEvid=ev;
+      if(ev.evaluable){
+        if(ev.visMin < VIS_MIN || !ev.segOk){ base.confiable=false; base.evidenciaPico='requiere-revision'; }
+        else base.evidenciaPico = base.confiable ? 'favorable' : 'requiere-revision';
+      } else {
+        base.evidenciaPico = 'no-determinada';   // hay media pero sin landmarks del pico para juzgar el cuadro elegido
+      }
       return base;
     });
   }
@@ -9530,6 +9587,7 @@
     setHandsMeta:function(m){ BIO._handsMeta=m||null; },
     cadenciaDudosa:_cadenciaDudosa, gonioFmtGrado:_gonioFmtGrado, gonioAlerta:_gonioAlerta,
     gonioFueraRango:_gonioFueraRango, romConfiable:_romConfiable, romConfEstado:_romConfEstado, fmtMedida:_fmtMedida,
+    romEvidenciaPico:_romEvidenciaPico, romConfClase:_romConfClase, romPtsNecesarios:_romPtsNecesarios, lmVisMin:_lmVisMin,   // O76 B4
     // F4.1 B2 — fotogramas clínicos del ROM de brazos
     nuevoAcumulador:nuevoAcumulador, acumular:acumular, finalizarMedidas:finalizarMedidas, romPtsAnat:_romPtsAnat, romValorDesdePx:_romValorDesdePx,
     romRenderAnotada:_romRenderAnotada, romPrepararEvidencias:_romPrepararEvidencias, romImgsParaSubir:_romImgsParaSubir, romEvHTML:_romEvHTML,
