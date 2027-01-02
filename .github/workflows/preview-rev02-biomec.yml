@@ -1,0 +1,86 @@
+# REV02 — PREVIEW NAVEGABLE del medidor biomecánico en un CANAL de Firebase Hosting del proyecto de
+# PRUEBAS (sinergiapruebas-b3206). URL HTTPS pública SIN login, para que Carlos y ChatGPT revisen
+# desde el celular/navegador. 100% AISLADO:
+#  - proyecto de PRUEBAS, nunca producción (guard: 0 projectId/exec de producción en el dist);
+#  - CANAL de preview (hosting:channel:deploy) → NO toca el sitio vivo del entorno de pruebas
+#    (que sirve el candidato de valoración de la otra línea de trabajo);
+#  - solo archivos del preview: módulo real + mocks rotulados + 3 pacientes FICTICIOS, sin PHI.
+# Reusa la autenticación WIF del entorno de pruebas (vars WIF_*_PRUEBAS); sin ellas se OMITE sin error.
+name: Preview REV02 medidor (canal de pruebas)
+
+# SOLO workflow_dispatch: la condición de atributo del WIF de pruebas hoy autoriza únicamente la rama
+# del entorno de pruebas, así que en esta rama el auth falla. Para activarlo: (a) ampliar en GCP la
+# condición del provider gh-provider para incluir refs/heads/claude/medidor-rev01-candidato, o
+# (b) copiar este archivo (aditivo) a la rama autorizada. Hasta entonces, el preview navegable es el
+# artifact privado de Carlos (él puede compartirlo con enlace desde la página del artifact).
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  id-token: write   # WIF/OIDC
+
+jobs:
+  deploy-canal:
+    runs-on: ubuntu-latest
+    env:
+      HAS_WIF: ${{ vars.WIF_PROVIDER_PRUEBAS != '' && vars.WIF_SERVICE_ACCOUNT_PRUEBAS != '' }}
+      PID: sinergiapruebas-b3206
+      CANAL: rev02-biomec
+    steps:
+      - name: Aviso si no hay WIF
+        if: env.HAS_WIF != 'true'
+        run: echo "WIF no configurado (vars WIF_PROVIDER_PRUEBAS / WIF_SERVICE_ACCOUNT_PRUEBAS) — se OMITE el deploy del canal (NO es error)."
+      - uses: actions/checkout@v4
+        if: env.HAS_WIF == 'true'
+      - name: Armar el dist del preview (plano) + medidor ACTUAL de main para comparar
+        if: env.HAS_WIF == 'true'
+        run: |
+          mkdir -p preview-dist/biomecanica-v4
+          cp preview-rev01/*.html preview-rev01/*.js preview-dist/ 2>/dev/null || true
+          cp medidor-biomecanico.js SINERGIA_V4_WIDGET.js preview-dist/
+          cp biomecanica-v4/index.html biomecanica-v4/app.js biomecanica-v4/geometry.js biomecanica-v4/styles.css preview-dist/biomecanica-v4/
+          git fetch origin main --depth 1
+          git show origin/main:medidor-biomecanico.js > preview-dist/medidor_actual.js
+          ls -la preview-dist
+      - name: GUARD de aislamiento (0 producción, 0 PHI)
+        if: env.HAS_WIF == 'true'
+        run: |
+          set -e
+          ! grep -rl "clinicasinergia-ec2cf" preview-dist/ || { echo "::error::FUGA: projectId de producción en el preview"; exit 1; }
+          ! grep -rl "AKfycb" preview-dist/ || { echo "::error::FUGA: exec de producción en el preview"; exit 1; }
+          ! grep -rl "script.google.com" preview-dist/ || { echo "::error::FUGA: backend de producción en el preview"; exit 1; }
+          grep -q "FICTICIO" preview-dist/fixtures.js || { echo "::error::el preview no trae los pacientes FICTICIOS"; exit 1; }
+          grep -q "ENTORNO DE PRUEBA AISLADO" preview-dist/index.html || { echo "::error::falta el banner de aislamiento"; exit 1; }
+          echo "ok  aislamiento verificado"
+      - name: Auth a GCP por Workload Identity Federation (sin llaves)
+        if: env.HAS_WIF == 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER_PRUEBAS }}
+          service_account: ${{ vars.WIF_SERVICE_ACCOUNT_PRUEBAS }}
+      - name: Deploy al CANAL de preview (no toca el sitio vivo de pruebas)
+        if: env.HAS_WIF == 'true'
+        run: |
+          cat > firebase.preview.json <<'JSON'
+          { "hosting": { "public": "preview-dist", "ignore": [], "headers": [
+            { "source": "**", "headers": [ { "key": "Cache-Control", "value": "no-cache, must-revalidate" } ] } ] } }
+          JSON
+          npx -y firebase-tools@13.29.1 hosting:channel:deploy "$CANAL" \
+            --expires 30d --config firebase.preview.json --project "$PID" --non-interactive | tee deploy.log
+          URL=$(grep -oE "https://$PID--$CANAL-[a-z0-9]+\.web\.app" deploy.log | head -1)
+          test -n "$URL" || { echo "::error::no se pudo leer la URL del canal"; exit 1; }
+          echo "PREVIEW_URL=$URL" >> "$GITHUB_ENV"
+          echo "### 🔗 Preview REV02: $URL" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verificar EN VIVO (200 + banner + candidato + 0 producción)
+        if: env.HAS_WIF == 'true'
+        run: |
+          echo "GET $PREVIEW_URL/"
+          BODY=$(curl -fsSL --retry 5 --retry-delay 4 --retry-all-errors "$PREVIEW_URL/")
+          echo "$BODY" | grep -q "ENTORNO DE PRUEBA AISLADO" && echo "ok  banner de aislamiento EN VIVO" || { echo "::error::sin banner"; exit 1; }
+          echo "$BODY" | grep -q "clinicasinergia-ec2cf" && { echo "::error::FUGA de producción EN VIVO"; exit 1; } || echo "ok  0 producción"
+          MOD=$(curl -fsSL "$PREVIEW_URL/medidor-biomecanico.js")
+          echo "$MOD" | grep -q "_gonioActualizarROMGranular" && echo "ok  módulo CANDIDATO en vivo" || { echo "::error::el módulo del canal no es el candidato"; exit 1; }
+          echo "$MOD" | grep -q "_bioNuevaFuente" && echo "ok  REV02 P1.01 en vivo" || { echo "::error::el módulo no trae REV02"; exit 1; }
+          curl -fsSL "$PREVIEW_URL/checklist.html" | grep -q "Checklist de dispositivos físicos" && echo "ok  checklist físico EN VIVO" || { echo "::error::sin checklist"; exit 1; }
+          echo "PREVIEW VERIFICADO: $PREVIEW_URL"

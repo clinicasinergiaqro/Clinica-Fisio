@@ -45,8 +45,11 @@ if (!T || typeof T.cmpTablaHTML !== 'function') { console.error('FALLO: __BIO_TE
 
 var pass = 0, fail = 0;
 function chk(cond, id, msg){ if(cond){ pass++; console.log('  ✓ '+id+' '+msg); } else { fail++; console.log('  ✗ '+id+' '+msg); } }
+// F3.1 P0#5: el color del Δ exige mediciones plenamente documentadas (tipo de ROM + extremo + plano
+// confirmado). H4 prueba la frontera del MARGEN, no el gate de comparabilidad → fixture documentada.
 function gonio(grado, algoVer){ return { tipo:'goniometria', calidad:(algoVer?{algoVersion:algoVer}:undefined),
-  medidas:[{ key:'rod_flex', lado:'der', grupo:'Rodilla', mov:'Flexión', grado:grado }] }; }
+  medidas:[{ key:'rod_flex', lado:'der', grupo:'Rodilla', mov:'Flexión', grado:grado,
+    traza:{ tipoRom:'activo', extremoRango:'confirmado', plano:'sagital-2d', planoConfirmado:true } }] }; }
 function sent(media){ return { tipo:'sentadilla', medidas:[{ key:'fppa_der', media:media, unidad:'°' }] }; }
 
 console.log('\n== FASE 6 — comparador honesto (P2-12/13) ==');

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FASE 4.2.2 · Checklist de pruebas físicas — Medidor biomecánico</title>
+<style>
+:root{--navy:#10283D;--navy2:#16324e;--oro:#E7BB57;--ok:#1F8A4C;--bad:#B3261E;--amb:#8A5E0C;--g:#8FA0B5}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,sans-serif;background:#F2F5F9;color:#1c2b3a;padding-bottom:max(28px,env(safe-area-inset-bottom))}
+header{background:var(--navy);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 14px}
+header h1{margin:0;font-size:17px}header p{margin:4px 0 0;font-size:12px;color:#C9D4E0}
+.warn{background:#7A1C1C;color:#fff;font:600 12px/1.45 system-ui;padding:9px 14px}
+main{max-width:760px;margin:0 auto;padding:14px}
+.meta,.task{background:#fff;border:1px solid #DCE4EC;border-radius:14px;padding:13px 14px;margin-bottom:12px}
+.meta label{font:700 11px system-ui;color:var(--g);text-transform:uppercase;display:block;margin:8px 0 2px}
+.meta input,.task textarea,.task input[type=number]{width:100%;border:1.5px solid #DCE4EC;border-radius:10px;padding:10px;font:14px system-ui}
+.task h3{margin:0 0 4px;font-size:14.5px;color:var(--navy)}
+.task .desc{font-size:12.5px;color:#43566b;margin:0 0 8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+button{min-height:44px;border:none;border-radius:11px;font:700 13px system-ui;padding:9px 14px;cursor:pointer}
+.crono{background:var(--navy2);color:#fff;min-width:118px}
+.res button{background:#EEF2F7;color:#43566b;flex:1}
+.res button.on-ok{background:var(--ok);color:#fff}.res button.on-bad{background:var(--bad);color:#fff}
+.res button.on-par{background:#C98A00;color:#fff}.res button.on-na{background:#5B6B7D;color:#fff}
+.task textarea{min-height:52px;margin-top:6px}
+.tiempo{font:700 14px ui-monospace,monospace;color:var(--navy)}
+.foot{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.foot .p{background:var(--oro);color:#2A2008;flex:1}.foot .s{background:var(--navy);color:#fff;flex:1}
+.num{width:90px !important}
+.hint{font-size:11px;color:var(--g)}
+a{color:#174a8c}
+</style></head><body>
+<div class="warn">🧪 PRUEBAS FÍSICAS FASE 4.1 — usar SOLO el entorno de prueba aislado (pacientes FICTICIOS). Capturas SIN información clínica real. No inventar resultados: lo no probado se deja en blanco o "No aplica".</div>
+<header><h1>Checklist de dispositivos físicos · Medidor biomecánico</h1>
+<p>Tareas de la orden FASE 4.1 (entrada unificada, fotogramas por repetición, reportes ROM) + las de REV06 que siguen vigentes. El cronómetro y el contador de toques se registran por tarea; al final toca «Copiar informe» y pégalo en el chat/Drive.</p></header>
+<main>
+<div class="meta" id="meta">
+  <label>Dispositivo (modelo)</label><input id="m-disp" placeholder="p. ej. iPhone 13 / Pixel 7 / iPad 9ª gen">
+  <label>Navegador y modo</label><input id="m-nav" placeholder="Safari pestaña / PWA instalada / Chrome Android…">
+  <label>Versión del sistema</label><input id="m-os" placeholder="iOS 18.x / Android 15…">
+  <label>Red</label><input id="m-red" placeholder="Wi-Fi / datos celulares">
+  <div class="hint" id="m-ua"></div>
+  <div class="hint" style="margin-top:6px">Entorno a probar: <b>la URL del preview FASE 4.1</b> (aislado; nada toca producción). <a href="./index.html">Abrir el preview</a></div>
+</div>
+<div id="tareas"></div>
+<div class="foot">
+  <button class="p" onclick="copiar()">📋 Copiar informe</button>
+  <button class="s" onclick="compartir()">📤 Compartir</button>
+  <button class="s" style="background:#5B6B7D" onclick="reiniciar()">↺ Reiniciar</button>
+</div>
+<div class="hint">Los avances se guardan en este dispositivo (localStorage). El informe incluye dispositivo, tiempos, toques, problemas y resultado por tarea.</div>
+</main>
+<script>
+'use strict';
+var TAREAS=[
+  {id:'AI', t:'F4.3 · Goniómetro: abrir el medidor y confirmar que NINGÚN lado viene preseleccionado; la fuente (galería/cámara/en vivo) no aparece hasta elegir Derecho o Izquierdo.'},
+  {id:'AJ', t:'F4.3 · Ruta breve en iPhone: 1 foto de una articulación → medir → guardar → PDF A (resumen). Cronometrar toques, scroll y tiempo humano REAL (no el simulado).'},
+  {id:'AK', t:'F4.3 · Ruta completa en iPhone/Android: 2 videos (selección múltiple) → revisar por repetición → corregir a mano SIN re-subir → guardar → PDF B. Cronometrar aparte.'},
+  {id:'AL', t:'F4.3 · Reporte E (Anexo técnico) desde el botón real; verificar que una foto de otra región/lado/fuente NO se inserta (sale "Evidencia por verificar") y el original se conserva.'},
+  {id:'AM', t:'F4.3 · Comparativo: cambiar de expediente a mitad de la carga → se cancela; editar/cerrar/reabrir durante la carga → no exporta un PDF obsoleto.'},
+ ['AE','F4.2.2 · Marca de DEMOSTRACIÓN en todos los informes','Genera desde la tarjeta el PDF resumen (A), el PDF completo (B), una ficha D y, desde ⚖️ Comparar, el PDF comparativo (C). En TODAS las páginas de A/B/C debe leerse «INFORME DE DEMOSTRACIÓN» arriba a la derecha (también en la ficha D). En Observaciones de A/B debe aparecer el aviso de revisiones SIMULADAS y la procedencia de la sesión; en C, la procedencia de AMBAS sesiones. Si algún PDF sale como «INFORME BIOMECÁNICO», anótalo: es defecto.'],
+ ['AF','F4.2.2 · Visor de repetición y arrastre táctil (iPhone/Android)','Tras analizar un video, baja por el resumen y toca la ÚLTIMA miniatura de repetición (la más abajo). El visor debe abrir completo desde el borde superior (no recortado) y la foto verse entera. Toca ✋ Ajustar puntos y arrastra con el dedo el punto de la mano: debe moverse y el grado cambiar en vivo. ✓ Usar estos puntos. Repite en el goniómetro con una foto: al tocar ✋ la foto debe subir sola a la vista.'],
+ ['AG','F4.2.2 · Comparativo C en tonos neutros','⚖️ Comparar dos sesiones con plano sin confirmar: cada tarjeta debe decir «Comparabilidad no determinada» y el cambio ir en GRIS como «DIFERENCIA DESCRIPTIVA» (sin barra verde). La última tarjeta «No comparable» y la nota «Cambio = Después menos Antes…» deben quedar en la MISMA página (sin una página final casi vacía).'],
+ ['AH','F4.2.2 · Cierre editorial B (iPhone y iPad)','Abre el PDF B en el teléfono y en la tablet: el «Resumen bilateral» no debe dejar UNA sola fila en la página siguiente; los pies de foto largos terminan en «…»; «1 rep»/«1 medición» en singular; la portada dice «Revisada (valor superior)» sin repetir el grado. En el B de goniometría la foto debe verse grande y sin deformar.'],
+
+ ['AA','F4.2.1 · Confirmación individual (iPhone/Android)','Analiza un video mezclado (Hombro · Abducción). En «Revisión de repeticiones» toca ✓ Aceptar sobre una repetición marcada como «revisar» o de una medición con «baja confianza»: debe pedir el MOTIVO; si cancelas, sigue pendiente. «Aceptar las coherentes» no debe aceptar las de baja confianza. Anota toques y si el teclado tapó el cuadro de texto.'],
+ ['AB','F4.2.1 · Trazabilidad por cuadro en PDF B','Genera el PDF completo desde la tarjeta. Por cada repetición comprueba: tiempo m:ss.mmm, nº de cuadro, archivo de origen (nombre real del video), estado de revisión y, si corregiste a mano, «corregido a mano; automático N°». Ábrelo en el iPhone: ¿se lee sin zoom? ¿alguna foto deformada o cortada?'],
+ ['AC','F4.2.1 · Ficha D y comparativo C','Toca 🖼️ ficha de una repetición: la tarjeta inferior debe mostrar UNA sola vez el grado del cuadro y, en el subtítulo, «media automática» y «media revisada» por separado; método rotulado (2D/3D/manual). Luego ⚖️ Comparar → PDF comparativo: sin movimientos que ninguna sesión midió, veredicto antes del número, evidencia antes/después de la MISMA repetición.'],
+ ['AD','F4.2.1 · Profesional y sesión antigua','Con una sesión guardada sin fisioterapeuta registrado, el PDF no debe mostrar «Profesional responsable». Abre una sesión ROM antigua (sin fotogramas): el PDF debe generarse, declarar «Sin fotograma disponible» y no inventar 0° ni «revisada».'],
+
+ ['V','Revisión de repeticiones del ROM (F4.2)','Sube un video que mezcle elevación anterior, abducción y manos a la nuca con objetivo «Hombro · Abducción». En el resumen: ¿cada repetición sale PENDIENTE con su sugerencia y motivo? Acepta las coherentes, excluye las de manos a la nuca, reclasifica la elevación anterior → Flexión. ¿La media revisada cambia y la automática sigue visible rotulada? Deja una pendiente y guarda: el PDF debe decir «pendiente de revisión» para ese movimiento, sin valor revisado.'],
+ ['W','Intervalo y segmentos (F4.2)','En un video con giro (frente → espaldas → perfil): ¿aparecen los segmentos detectados? Restringe el intervalo a un segmento y verifica que las repeticiones fuera quedan marcadas y excluidas de la media revisada; quita el intervalo y verifica que vuelven a «pendiente»/su estado.'],
+ ['X','Reportes bilaterales definitivos A/B/C/D (F4.2)','Genera A (¿1–2 páginas, sin duplicar?), B (¿Derecho | Izquierdo por movimiento, todas las repeticiones con su estado, recorte legible, anexo de originales?), C (¿el veredicto de comparabilidad aparece ANTES de los números? ¿ninguna mejoría destacada si no es comparable?) y D (¿el número aparece una sola vez?). Mide tiempos de generación en iPhone/iPad/Android.'],
+ ['Y','Goniómetro bilateral (F4.2)','Mide codo derecho e izquierdo (mismo tipo de ROM) y genera B: ¿salen lado a lado? Mide solo un lado: ¿el otro dice «No evaluado»? Mide activo y pasivo del mismo lado: ¿quedan en bloques separados, nunca mezclados?'],
+ ['Z','Sin modal tras guardar goniometría (F4.2)','Guarda una goniometría: la app debe volver al inicio del mismo paciente con el aviso «Guardada…» y sin preguntar «¿medir otra?». Cierra con × y comprueba la tarjeta en el expediente.'],
+ ['R','Entrada unificada: llegar al selector de archivo en ≤3 toques (F4.1)','Expediente ficticio → 🦴 Biomecánica → «Nueva evaluación» → región/movimiento/lado/tipo de ROM → «Elegir de la galería». Cuenta los toques reales hasta que se abre el selector del sistema. ¿Botones ≥44 px? ¿Algo se repite o sobra?'],
+ ['S','Fotogramas por repetición del ROM de brazos (F4.1)','Sube un video de abducción/flexión de hombro (o graba uno corto). En el resumen: ¿aparece una miniatura por repetición con SU grado, tiempo y cuadro? Abre el visor: cuadro anterior/siguiente, zoom, «Usar este cuadro», ✋ ajustar puntos (el automático se conserva). Guarda: la tarjeta debe listar «Fotogramas por repetición» con ✋ donde corrijas.'],
+ ['T','Reportes ROM A/B/C/D desde el celular (F4.1)','En la tarjeta ROM: «PDF resumen» (A) y «📄 Generar PDF» (B, con cuadro anotado + original por repetición); ⚖️ Comparar dos sesiones ROM → «PDF comparativo» (C); 🖼️ ficha (D) de una repetición y compártela. ¿Se leen los grados grandes? ¿La leyenda de honestidad aparece? ¿Tiempos de generación?'],
+ ['U','Video con varios movimientos (F4.1)','Sube un clip que mezcle gestos (p. ej. flexión y luego abducción) con objetivo «Abducción»: la fila objetivo debe marcarse ★ y las demás quedar como «también detectado», sin inventar grados para lo no evaluado. Después prueba un video por movimiento.'],
+ ['A','Tomar una foto, medir y guardar','Expediente ficticio A → Goniómetro → 📸 Tomar foto ahora → captura → guardar. ¿Cuántos toques? ¿Dónde dudaste?'],
+ ['B','Grabar un video y seleccionar un cuadro','Graba en vivo o sube un video; usa la línea de tiempo para fijar un cuadro distinto del pico.'],
+ ['C','Ajustar un ángulo manualmente (táctil)','✋ Ajustar puntos: arrastra los 3 puntos con el dedo. ¿La LUPA ayuda? ¿Los puntos se distinguen? ¿Botones ≥44 px? Probar en iPhone, iPad y Android.'],
+ ['D','Registrar ROM activo y pasivo','Mismo movimiento/lado: captura con Tipo de ROM=activo y luego =pasivo. Verifica que queden LAS DOS (tarjeta y PDF, filas independientes).'],
+ ['E','Añadir varios VIDEOS de una vez','🖼️ Videos de la galería → selecciona 2–3 de una sola vez; verifica la cola «Siguiente archivo (N)» y que cada medición diga su fuente.'],
+ ['L','Original crudo PENDIENTE + reintento idempotente (REV06)','Con Storage CAÍDO (o modo avión) mide por foto/video y guarda. La fuente debe quedar «Original pendiente de subida» (NO «error») y el archivo CRUDO preservado en el equipo. Vuelve la red → «☁️ Subir ahora» en la tarjeta (o reabrir el expediente) → pasa a «Original sincronizado». Tócalo dos veces: no debe volver a subir (idempotente).'],
+ ['M','Abrir el ORIGINAL crudo sincronizado (REV06)','Tras subir, en la tarjeta → «Archivos fuente» → «Abrir foto/video original»: abre el archivo CRUDO (HEIC/MOV con su MIME), no el JPEG anotado.'],
+ ['F','Cortar internet durante el guardado','Activa modo avión en plena subida: la evidencia debe quedar PENDIENTE (no perdida, no éxito falso) y subir sola al volver la red.'],
+ ['G','Cerrar y recuperar una sesión','Cierra la app/pestaña a media medición y reabre: ¿qué se recuperó? ¿algo afirmó estar guardado sin estarlo?'],
+ ['H','Cambiar de paciente durante el análisis','Abre el goniómetro con A, cambia al expediente C e intenta capturar/guardar: debe BLOQUEARSE sin escribir nada.'],
+ ['N','A→B→A y reapertura durante subida (REV06)','Empieza a guardar en A; a mitad de la subida cambia a B; luego vuelve a A. Nada de A debe aparecer en B ni al revés; el ROM de cada uno queda intacto. Repite reabriendo el MISMO paciente a media subida: no debe duplicar.'],
+ ['P','NO cerrar una sesión perdiendo el original (REV06)','Con Storage caído Y sin espacio local, al guardar el medidor PREGUNTA si guardar sin conservar el original. Cancela → la sesión NO se finaliza (no aparece en 🦴 ni en el ROM). Acepta → se guarda y queda registrado «sin original conservado».'],
+ ['Q','Archivo nuevo DURANTE una subida (REV06)','Con un guardado/subida en curso, elige otra foto/video de la galería. NO debe absorberse en la sesión en vuelo ni desaparecer: queda como borrador independiente (aviso accesible), para abrirlo al terminar.'],
+ ['I','Revisar mediciones anteriores','Pestaña 🦴: tarjetas, estados de evidencia, comparador (condición visible junto al Δ, sin hover).'],
+ ['O','Los 4 formatos de reporte (REV06)','Desde una tarjeta: 📄 Generar PDF (completo, modelo 24) · «PDF resumen» (formato A) · ⚖️ Comparar → «📄 PDF comparativo» (activo vs pasivo = «No comparable») · ⬇️ «anotada» y «sin anotaciones» bajo cada miniatura. Revisa que se vean bien en el celular.'],
+ ['J','Generar PDF desde el celular','Desde una tarjeta: 📄 Generar PDF y compártelo con las opciones del teléfono. (En el canal de preview sí funciona; en el artifact de Claude las descargas están bloqueadas.)'],
+ ['K','Importar HEIC/HEVC','Foto HEIC y video HEVC/.MOV del carrete: ¿se leen? Si el navegador no los soporta, el aviso debe ser CLARO (incompatibilidad declarada, no un cuelgue).']
+];
+var ST=JSON.parse(localStorage.getItem('f43chk')||'{}');
+function save(){ localStorage.setItem('f43chk', JSON.stringify(ST)); }
+function fmt(ms){ var s=Math.round(ms/1000); return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2); }
+function render(){
+  var host=document.getElementById('tareas'); host.innerHTML='';
+  TAREAS.forEach(function(t){
+    var id=t[0], st=ST[id]||(ST[id]={t:0,run:null,taps:0,res:'',notas:''});
+    var d=document.createElement('div'); d.className='task'; d.id='task-'+id;
+    d.innerHTML='<h3>'+id+' · '+t[1]+'</h3><p class="desc">'+t[2]+'</p>'
+      +'<div class="row"><button class="crono" data-id="'+id+'">'+(st.run?'⏸ Parar':'▶ Cronómetro')+'</button>'
+      +'<span class="tiempo" id="tm-'+id+'">'+fmt(st.t)+'</span>'
+      +'<label class="hint">Toques:</label><input class="num" type="number" min="0" inputmode="numeric" value="'+(st.taps||0)+'" data-taps="'+id+'"></div>'
+      +'<div class="row res" data-res="'+id+'">'
+      + ['Logrado','Parcial','Falló','No aplica'].map(function(r){ var cls=(st.res===r)?({'Logrado':'on-ok','Parcial':'on-par','Falló':'on-bad','No aplica':'on-na'})[r]:''; return '<button class="'+cls+'" data-v="'+r+'">'+r+'</button>'; }).join('')
+      +'</div>'
+      +'<textarea placeholder="Problemas de interacción, pasos confusos, resultado real…" data-n="'+id+'">'+(st.notas||'')+'</textarea>';
+    host.appendChild(d);
+  });
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('button'); if(!b) return;
+  if(b.dataset.id){ var st=ST[b.dataset.id];
+    if(st.run){ st.t+=Date.now()-st.run; st.run=null; } else { st.run=Date.now(); }
+    save(); render(); tic(); return; }
+  var wrap=b.closest('[data-res]'); if(wrap && b.dataset.v){ ST[wrap.dataset.res].res=b.dataset.v; save(); render(); }
+});
+document.addEventListener('input',function(ev){
+  var e=ev.target;
+  if(e.dataset.n){ ST[e.dataset.n].notas=e.value; save(); }
+  if(e.dataset.taps){ ST[e.dataset.taps].taps=parseInt(e.value||'0',10)||0; save(); }
+  if(/^m-/.test(e.id)){ ST._meta=ST._meta||{}; ST._meta[e.id]=e.value; save(); }
+});
+var ticI=null;
+function tic(){ if(ticI) clearInterval(ticI);
+  ticI=setInterval(function(){ var any=false; TAREAS.forEach(function(t){ var st=ST[t[0]]; if(st&&st.run){ any=true; var el=document.getElementById('tm-'+t[0]); if(el) el.textContent=fmt(st.t+(Date.now()-st.run)); } }); if(!any){ clearInterval(ticI); ticI=null; } },500); }
+function informe(){
+  var m=ST._meta||{};
+  var out=['INFORME DE PRUEBAS FÍSICAS — MEDIDOR BIOMECÁNICO FASE 4.1','Fecha: '+new Date().toLocaleString(),
+    'Dispositivo: '+(m['m-disp']||'—')+' · Navegador: '+(m['m-nav']||'—')+' · SO: '+(m['m-os']||'—')+' · Red: '+(m['m-red']||'—'),
+    'UserAgent: '+navigator.userAgent,''];
+  TAREAS.forEach(function(t){ var st=ST[t[0]]||{};
+    out.push(t[0]+' · '+t[1]);
+    out.push('  Resultado: '+(st.res||'(sin probar)')+' · Tiempo: '+fmt((st.t||0)+(st.run?Date.now()-st.run:0))+' · Toques: '+(st.taps||0));
+    if(st.notas) out.push('  Notas: '+st.notas.replace(/\n/g,' / '));
+  });
+  out.push('','(Capturas sin información clínica real. Resultados no probados quedan sin marcar.)');
+  return out.join('\n');
+}
+function copiar(){ var txt=informe();
+  (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt):Promise.reject())
+    .then(function(){ alert('Informe copiado. Pégalo en el chat o en Drive.'); },
+          function(){ prompt('Copia el informe:', txt); }); }
+function compartir(){ var txt=informe();
+  if(navigator.share){ navigator.share({title:'Pruebas físicas FASE 4.1', text:txt}).catch(function(){}); } else copiar(); }
+function reiniciar(){ if(confirm('¿Borrar los avances del checklist en este dispositivo?')){ ST={}; save(); render(); } }
+document.getElementById('m-ua').textContent='Detectado: '+navigator.userAgent;
+['m-disp','m-nav','m-os','m-red'].forEach(function(id){ var v=(ST._meta||{})[id]; if(v) document.getElementById(id).value=v; });
+render(); tic();
+</script></body></html>
