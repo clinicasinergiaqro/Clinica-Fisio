@@ -4915,12 +4915,23 @@
             + (editando
                ? '<div class="bio-gbtns" id="bio-ed-actions">'
                  + '<button class="bio-ged-ok" onclick="BIO_gonioAjustarOk()">Usar estos puntos</button>'
-                 + '<button class="bio-ged-undo" onclick="BIO_gonioAjustarUndo()" aria-label="Deshacer ajuste">Deshacer</button>'
+                 + '<button class="bio-ged-undo" onclick="BIO_gonioAjustarUndo()" aria-label="Deshacer ajuste">Deshacer · restaurar detección</button>'
                  + '<button class="bio-ged-no" onclick="BIO_gonioAjustarCancelar()" aria-label="Cancelar ajuste">Cancelar</button>'
+                 + '</div>'
+                 + '<div class="bio-gbtns" id="bio-ed-precise" style="margin-top:6px;align-items:center;gap:5px">'   // O761 §3: ajuste preciso por flechas
+                 +   '<span style="font-size:11px;color:#9BA3B5">Punto:</span>'
+                 +   '<button class="bio-gtool" id="bio-ed-pt-A" onclick="BIO_gonioSelPunto(\'A\')" aria-pressed="'+(((BIO._ed&&BIO._ed.sel)||'V')==='A'?'true':'false')+'">Prox</button>'
+                 +   '<button class="bio-gtool" id="bio-ed-pt-V" onclick="BIO_gonioSelPunto(\'V\')" aria-pressed="'+(((BIO._ed&&BIO._ed.sel)||'V')==='V'?'true':'false')+'">Vértice</button>'
+                 +   '<button class="bio-gtool" id="bio-ed-pt-C" onclick="BIO_gonioSelPunto(\'C\')" aria-pressed="'+(((BIO._ed&&BIO._ed.sel)||'V')==='C'?'true':'false')+'">Distal</button>'
+                 +   '<button class="bio-gtool" onclick="BIO_gonioNudge(-1,0)" aria-label="Mover izquierda">←</button>'
+                 +   '<button class="bio-gtool" onclick="BIO_gonioNudge(0,-1)" aria-label="Mover arriba">↑</button>'
+                 +   '<button class="bio-gtool" onclick="BIO_gonioNudge(0,1)" aria-label="Mover abajo">↓</button>'
+                 +   '<button class="bio-gtool" onclick="BIO_gonioNudge(1,0)" aria-label="Mover derecha">→</button>'
                  + '</div>'
                : '')
           : '')
       + '<div class="bio-gbtns">'
+      +   (esEstC ? ('<button class="bio-gtool" id="bio-gtrazo" onclick="BIO_gonioTrazoToggle()" aria-pressed="'+(BIO._sinTrazo?'false':'true')+'" title="Alterna entre la foto con trazos y la foto original">'+(BIO._sinTrazo?'Solo foto':'Con trazos')+'</button>') : '')   // O761 §3: vista original sin trazos / anotada
       +   '<button class="bio-gcap-btn" onclick="BIO_gonioCapturar()" aria-label="Capturar medición">Capturar medición</button>'
       +   (esEstC ? '' : '<button class="bio-gact-btn" onclick="BIO_gonioCapturarActual()" title="Captura el cuadro que se ve ahora (no el mejor rango)" aria-label="Capturar el cuadro actual">Cuadro actual</button>')
       + '</div>'
@@ -5079,7 +5090,7 @@
       _dibujarPanelAnat(ctx, cv);
       g.peak = valMostrar;
     } else if(valMostrar!=null){
-      _trazarGonio(ctx, cv.width, cv.height, BIO._estaticoLm, g.sel.grupo, g.sel.lado, valMostrar, r,
+      if(!BIO._sinTrazo) _trazarGonio(ctx, cv.width, cv.height, BIO._estaticoLm, g.sel.grupo, g.sel.lado, valMostrar, r,   // O761 §3: toggle "Solo foto" apaga SOLO la vista del trazo; la captura usa la tupla
                    usandoManual ? { manual:ed.pts } : undefined);
       g.peak = valMostrar;
     } else { g.peak=null; if(usandoManual && ed.on) _edDibujarSolo(ctx, cv, ed); }
@@ -5313,6 +5324,19 @@
   function BIO_gonioAjustarCancelar(){
     BIO._ed=null; pintarGonioCtrl(); _recalcEstatico();
   }
+  // O761 §3: ajuste PRECISO por flechas sobre el punto seleccionado (proximal/vértice/distal), recálculo
+  // instantáneo. Nunca obliga a repetir la toma por un error corregible: se resuelve sobre la MISMA foto.
+  function _ajusteBotonesRefresh(){ try{ var sel=(BIO._ed&&BIO._ed.sel)||'V'; ['A','V','C'].forEach(function(k){ var b=document.getElementById('bio-ed-pt-'+k); if(b) b.setAttribute('aria-pressed', sel===k?'true':'false'); }); }catch(_e){} }
+  function BIO_gonioSelPunto(which){ var ed=BIO._ed; if(!ed||!ed.on) return; if(which==='A'||which==='V'||which==='C'){ ed.sel=which; _ajusteBotonesRefresh(); } }
+  function BIO_gonioNudge(dx,dy){
+    var ed=BIO._ed; if(!ed||!ed.on) return; var k=ed.sel||'V'; var p=ed.pts[k]; if(!p) return;
+    var cv=BIO.canvas, W=(cv&&cv.width)||100000, H=(cv&&cv.height)||100000;
+    p.x=Math.max(0,Math.min(W, p.x+(+dx||0))); p.y=Math.max(0,Math.min(H, p.y+(+dy||0)));
+    ed.ok=false; _recalcEstatico();
+  }
+  // O761 §3: toggle "Con trazos / Solo foto" — vista original sin trazos vs anotada. Solo afecta la vista
+  // de revisión; la captura compone su propia imagen desde la tupla (no depende de este estado).
+  function BIO_gonioTrazoToggle(){ BIO._sinTrazo=!BIO._sinTrazo; _recalcEstatico(); try{ var b=document.getElementById('bio-gtrazo'); if(b){ b.textContent=BIO._sinTrazo?'Solo foto':'Con trazos'; b.setAttribute('aria-pressed', BIO._sinTrazo?'false':'true'); } }catch(_e){} }
   // Zoom/pan (CSS transform sobre el canvas; las coordenadas de puntero se invierten con el rect REAL,
   // incluyendo el letterbox de object-fit:contain → válido con y sin zoom, en touch y mouse).
   function _zoomReset(){
@@ -5408,7 +5432,7 @@
       if(ed && ed.on){
         var hit=null, hd=34/Math.max(p.esc,1e-6);   // radio de agarre ≈34 px CSS, en px de bitmap
         ['A','V','C'].forEach(function(kk){ var q=ed.pts[kk]; var d=Math.hypot(q.x-p.x, q.y-p.y); if(d<hd && (!hit || d<hit.d)) hit={ k:kk, d:d }; });
-        if(hit){ ed.drag=hit.k; try{ cv.setPointerCapture(ev.pointerId); }catch(_c){} ev.preventDefault(); return; }
+        if(hit){ ed.drag=hit.k; ed.sel=hit.k; try{ cv.setPointerCapture(ev.pointerId); }catch(_c){} _ajusteBotonesRefresh(); ev.preventDefault(); return; }
       }
       var z=BIO._zoom||{s:1};
       if(z.s>1){ BIO._pan={ x:ev.clientX, y:ev.clientY, tx:z.tx, ty:z.ty }; ev.preventDefault(); }
@@ -9551,6 +9575,9 @@
   window.BIO_gonioAjustarOk = BIO_gonioAjustarOk;
   window.BIO_gonioAjustarUndo = BIO_gonioAjustarUndo;
   window.BIO_gonioAjustarCancelar = BIO_gonioAjustarCancelar;
+  window.BIO_gonioSelPunto = BIO_gonioSelPunto;                 // O761 §3: ajuste preciso por flechas
+  window.BIO_gonioNudge = BIO_gonioNudge;
+  window.BIO_gonioTrazoToggle = BIO_gonioTrazoToggle;           // O761 §3: vista con trazos / solo foto
   window.BIO_gonioZoomReset = BIO_gonioZoomReset;               // V3: zoom/pan de la vista estática
   window.BIO_gonioZoomMas = BIO_gonioZoomMas;                   // V3.1: barra de herramientas del visor
   window.BIO_gonioZoomMenos = BIO_gonioZoomMenos;
@@ -9964,6 +9991,7 @@
     gonioFueraRango:_gonioFueraRango, romConfiable:_romConfiable, romConfEstado:_romConfEstado, fmtMedida:_fmtMedida,
     romEvidenciaPico:_romEvidenciaPico, romConfClase:_romConfClase, romPtsNecesarios:_romPtsNecesarios, lmVisMin:_lmVisMin,   // O76 B4
     rev75Grupos:_rev75Grupos, rev75Pagina:_rev75Pagina, rev75Titulo:_rev75Titulo, rev75Subtitulo:_rev75Subtitulo, rev75Estado:_rev75Estado, rev75Pares:_rev75Pares, rev75MejorImg:_rev75MejorImg, construirPDFrom75:BIO_construirPDF_rom75, construirPDFgonio75:BIO_construirPDF_gonio75, construirPDFcomparativo75:BIO_construirPDF_comparativo75, construirPDFficha75:BIO_construirPDF_ficha75,   // O761 REV75
+    gonioNudge:BIO_gonioNudge, gonioSelPunto:BIO_gonioSelPunto, gonioTrazoToggle:BIO_gonioTrazoToggle, gonioValorDesdePx:_gonioValorDesdePx,   // O761 §3: ajuste preciso + trazo
     // F4.1 B2 — fotogramas clínicos del ROM de brazos
     nuevoAcumulador:nuevoAcumulador, acumular:acumular, finalizarMedidas:finalizarMedidas, romPtsAnat:_romPtsAnat, romValorDesdePx:_romValorDesdePx,
     romRenderAnotada:_romRenderAnotada, romPrepararEvidencias:_romPrepararEvidencias, romImgsParaSubir:_romImgsParaSubir, romEvHTML:_romEvHTML,
