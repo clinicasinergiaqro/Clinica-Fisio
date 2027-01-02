@@ -31712,6 +31712,9 @@ let tempEjMedia = null;
 
 function renderNuevoEjercicioForm(){
   const ej = currentEjercicio || {};
+  // [REV06.2 §2] ¿Estamos EDITANDO un ejercicio ya guardado? Si sí, la captura reemplaza su media EN SU
+  // LUGAR (handleEjMedia, comportamiento sin cambios). Si es captura NUEVA, se unifica hacia Express.
+  const _esEdit = !!(currentEjercicio && currentEjercicio._editIdx!==undefined);
   const c = document.getElementById('content-nuevo-ejercicio');
   const ter = currentUser.role === 'terapeuta' ? currentUser.name : (currentPatient.terapeuta || '');
   const fechaHoy = todayFmt();
@@ -31719,25 +31722,35 @@ function renderNuevoEjercicioForm(){
   c.innerHTML = `
   <div class="form-section">
     <div class="form-section-title">🎥 Video o foto del ejercicio</div>
+    ${_esEdit ? `
+    <!-- [REV06.2 §2] EDICIÓN de ejercicio existente: reemplaza la media EN SU LUGAR (handleEjMedia).
+         Comportamiento SIN cambios respecto a antes. -->
     <input type="file" id="ej-inp-video" accept="video/*" capture="environment" style="display:none" onchange="handleEjMedia(event,'video')">
     <input type="file" id="ej-inp-foto" accept="image/*" capture="environment" style="display:none" onchange="handleEjMedia(event,'foto')">
     <input type="file" id="ej-inp-galeria" accept="video/*,image/*" style="display:none" onchange="handleEjMedia(event,'galeria')">
-    <input type="file" id="ej-inp-multi" accept="video/*,image/*" multiple style="display:none" onchange="_subirVariosEjercicios(event)">
     <div id="ej-media-preview" style="margin-bottom:10px">
       ${ej.media ? renderEjMediaPreview(ej.media) : ''}
     </div>
     <div class="media-btn-row">
-      <button class="media-btn" onclick="document.getElementById('ej-inp-video').click()">
-        <span class="media-icon">🎥</span>Grabar video
-      </button>
-      <button class="media-btn" onclick="document.getElementById('ej-inp-foto').click()">
-        <span class="media-icon">📷</span>Tomar foto
-      </button>
-      <button class="media-btn" onclick="document.getElementById('ej-inp-galeria').click()">
-        <span class="media-icon">🖼️</span>Galería
-      </button>
+      <button class="media-btn" onclick="document.getElementById('ej-inp-video').click()"><span class="media-icon">🎥</span>Grabar video</button>
+      <button class="media-btn" onclick="document.getElementById('ej-inp-foto').click()"><span class="media-icon">📷</span>Tomar foto</button>
+      <button class="media-btn" onclick="document.getElementById('ej-inp-galeria').click()"><span class="media-icon">🖼️</span>Galería</button>
     </div>
-    ${(currentEjercicio && currentEjercicio._editIdx!==undefined) ? '' : `<div style="padding:0 14px 4px"><button type="button" onclick="_exGrabarOtro()" style="width:100%;background:var(--navy);color:#fff;border:none;border-radius:var(--radius);padding:12px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;margin-bottom:8px">🎬 Modo Clínico Express · grabar y dosificar varios</button><button type="button" onclick="document.getElementById('ej-inp-multi').click()" style="width:100%;background:#EEF4FB;color:var(--navy);border:1.5px dashed var(--navy);border-radius:var(--radius);padding:11px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit">📥 Subir varios de la galería</button><div style="font-size:11px;color:var(--gray-400);margin-top:4px;line-height:1.4">Express: graba un clip, dosifica y “grabar siguiente” sin esperar a que suba — al final, “Finalizar y enviar”. Todo se respalda en este equipo aunque cierres la app.</div></div>`}
+    ` : `
+    <!-- [REV06.2 §2] UNIFICACIÓN: toda captura NUEVA (grabar video · tomar foto · galería uno o varios)
+         entra a Express → se respalda en el journal durable, se dosifica al instante y permite «grabar
+         siguiente» sin esperar a Storage. El DUEÑO se fija al TAP (onclick → _exCapturaPid, R04-03). -->
+    <input type="file" id="ej-inp-video" accept="video/*" capture="environment" style="display:none" onchange="_subirVariosEjercicios(event)">
+    <input type="file" id="ej-inp-foto" accept="image/*" capture="environment" style="display:none" onchange="_subirVariosEjercicios(event)">
+    <input type="file" id="ej-inp-galeria" accept="video/*,image/*" multiple style="display:none" onchange="_subirVariosEjercicios(event)">
+    <div id="ej-media-preview" style="margin-bottom:10px"></div>
+    <div class="media-btn-row">
+      <button class="media-btn" onclick="window._exCapturaPid=(currentPatient||{}).id;window._exCapturaGen=(window._soapOpenSeq||0);document.getElementById('ej-inp-video').click()"><span class="media-icon">🎥</span>Grabar video</button>
+      <button class="media-btn" onclick="window._exCapturaPid=(currentPatient||{}).id;window._exCapturaGen=(window._soapOpenSeq||0);document.getElementById('ej-inp-foto').click()"><span class="media-icon">📷</span>Tomar foto</button>
+      <button class="media-btn" onclick="window._exCapturaPid=(currentPatient||{}).id;window._exCapturaGen=(window._soapOpenSeq||0);document.getElementById('ej-inp-galeria').click()"><span class="media-icon">🖼️</span>Galería<span class="media-sub">uno o varios</span></button>
+    </div>
+    <div style="padding:8px 14px 4px"><button type="button" onclick="_exGrabarOtro()" style="width:100%;background:var(--navy);color:#fff;border:none;border-radius:var(--radius);padding:12px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;margin-bottom:6px">🎬 Modo Clínico Express · grabar y dosificar varios</button><div style="font-size:11px;color:var(--gray-400);line-height:1.4">Graba o elige (uno o varios), dosifica al instante con atajos individuales y grupales, y “grabar siguiente” sin esperar a que suba. Acceso fijo a grabar siguiente, finalizar y “guardar pendientes y terminar”. Todo se respalda en este equipo aunque cierres la app o no haya internet.</div></div>
+    `}
   </div>
 
   <div class="form-section">
@@ -33075,36 +33088,65 @@ function _exGrabarOtro(){
 // su journal durable (y en la espera offline), sale del modo subida y deja el expediente → el fisio atiende
 // al siguiente paciente aunque NO haya internet; al reconectar/reabrir se sube y se envía. No obliga a
 // esperar ni a descartar. NO materializa ni borra respaldos.
-function _exTerminarConservando(pend){
-  try{ (pend||[]).forEach(function(r){
-    if(!r || r.estado==='cancelado' || r._cancelado) return;
-    try{ _exJournalPut(r); }catch(_){}
-    if(r.estado==='offline' && !(window._exColaOffline||[]).some(function(x){return x.nid===r.nid;})) (window._exColaOffline=window._exColaOffline||[]).push(r);
-  }); }catch(_){}
+// [REV06.2 T01·T02·T04] Concluir la consulta conservando TODO lo pendiente (sin enviar ni descartar).
+// T02 — SNAPSHOT del DOM por fila ANTES de respaldar: captura la última dosis tecleada aunque el
+//       autoguardado (debounce 600ms) no haya disparado todavía.
+// T01 — ACK POSITIVO por fila: se await-ea _exJournalPut de CADA fila y sólo se concluye/cierra si TODAS
+//       confirmaron durabilidad (=== true). Si alguna no se pudo respaldar (cuota/almacenamiento lleno),
+//       la UI queda ABIERTA con las filas intactas y se avisa honestamente; NUNCA se anuncia éxito sobre
+//       un respaldo que no ocurrió.
+// T04 — aviso VERAZ: distingue respaldo local (hecho) · subida a la nube (al reconectar) · envío al
+//       paciente (queda pendiente de que el profesional lo confirme). No se promete envío automático.
+async function _exTerminarConservando(pend){
+  var filas=(pend||[]).filter(function(r){ return r && r.estado!=='cancelado' && !r._cancelado; });
+  // T02 — snapshot del DOM antes de respaldar (independiente del debounce del autoguardado).
+  filas.forEach(function(r){ try{ if(document.getElementById('db-nombre-'+r.nid)){ var f=_dbLeerFila(r.nid); r.nombre=f.nombre||r.nombre; r.dCasa=f.dCasa; r.dHoy=f.dHoy; r.indic=f.indic; r.destino=f.destino; } }catch(_){} });
+  // Concluir la subida de forma OPTIMISTA y SÍNCRONA (antes de await-ear el journal): así un _dbCerrar
+  // concurrente ve el modo ya en 'existente' y NO descarta el staging como si fuera una subida sin guardar.
+  // Si el ACK de abajo falla, se RESTAURA el estado (modo 'subida' + filas) para no perder lo dosificado.
+  var _prevRows=window._dbRows, _prevMode=window._dbMode;
   window._dbRows=[]; window._dbMode='existente';
+  // T01 — ACK positivo por fila. Si alguna falla, restaurar la UI + las filas y avisar (sin éxito, sin cerrar).
+  var _okAll=true, _falla=null;
+  for(var _i=0;_i<filas.length;_i++){
+    var _ok=false; try{ _ok=await _exJournalPut(filas[_i]); }catch(_e){ _ok=false; }
+    if(_ok!==true){ _okAll=false; _falla=filas[_i]; filas[_i]._journalFail=true; try{ _dbPintarEstadoFila(filas[_i].nid); }catch(_){} }
+  }
+  if(!_okAll){
+    window._dbRows=_prevRows; window._dbMode=_prevMode;   // restaurar: la UI sigue abierta con las filas intactas
+    try{ showToast('⚠️ No se pudo respaldar "'+((_falla&&_falla.nombre)||'la dosificación')+'" en este equipo (almacenamiento lleno). Libera espacio; NO se cerró para no perderla.','error'); }catch(_){}
+    return false;
+  }
+  // Respaldo confirmado: una fila offline queda en cola a la espera de conexión (se sube al reconectar).
+  filas.forEach(function(r){ if(r.estado==='offline' && !(window._exColaOffline||[]).some(function(x){return x.nid===r.nid;})) (window._exColaOffline=window._exColaOffline||[]).push(r); });
   try{ _dbSheetCerrar(); }catch(_){}
   try{ var ov=document.getElementById('dosis-bloque-overlay'); if(ov) ov.remove(); }catch(_){}
-  var n=(pend||[]).filter(function(r){ return r && r.estado!=='cancelado' && !r._cancelado; }).length;
-  try{ showToast('✅ Consulta terminada — '+n+' ejercicio'+(n!==1?'s':'')+' respaldado'+(n!==1?'s':'')+'; se subirá'+(n!==1?'n':'')+' y enviará'+(n!==1?'n':'')+' al reconectar','success'); }catch(_){}
+  var n=filas.length;
+  try{ showToast('✅ Consulta terminada — '+n+' ejercicio'+(n!==1?'s':'')+' respaldado'+(n!==1?'s':'')+' en este equipo. Se subirá'+(n!==1?'n':'')+' a la nube al reconectar; el envío al paciente queda pendiente de que lo confirmes.','success'); }catch(_){}
   try{ renderEjercicios(); }catch(_){}
   try{ _exIndicadorGlobal(); }catch(_){}
   try{ goBack(); }catch(_){}
+  return true;
 }
 // Botón «Guardar pendientes y terminar»: respalda lo tecleado y concluye conservando TODO (sin enviar ni
 // descartar). Sirve estés online u offline y no haya nada "listo" todavía.
 window._exTerminarYSiguiente=function(){
+  // [REV06.2 T01] Devuelve la promesa → el llamador puede await-ear el ACK del respaldo. El snapshot del
+  // DOM (T02) y la confirmación positiva por fila (T01) viven en _exTerminarConservando: una sola ruta de
+  // cierre, para que «Guardar pendientes y terminar» y la finalización sin listos se comporten igual.
   var rows=(window._dbRows||[]).slice();
-  rows.forEach(function(r){ if(document.getElementById('db-nombre-'+r.nid)){ var f=_dbLeerFila(r.nid); r.nombre=f.nombre||r.nombre; r.dCasa=f.dCasa; r.dHoy=f.dHoy; r.indic=f.indic; r.destino=f.destino; } });
-  _exTerminarConservando(rows);
+  return _exTerminarConservando(rows);
 };
 function _exFinalizarYEnviar(){
   var rows=(window._dbRows||[]);
   var listos=rows.filter(function(r){ return r.estado==='ok' && r.media; });
   var pend=rows.filter(function(r){ return r.estado!=='ok' || !r.media; });
   if(!listos.length){
-    // [REV06.1 S06] Nada listo para enviar AHORA (sin conexión / aún subiendo). Si hay pendientes, CONCLUIR
-    // conservándolos (no descartar, no obligar a esperar); si tampoco hay pendientes, avisar.
-    if(pend.length){ _exTerminarConservando(pend); return; }
+    // [REV06.1 S06 · REV06.2 T01·T02] Nada listo para enviar AHORA (sin conexión / aún subiendo). Si hay
+    // pendientes, CONCLUIR conservándolos: _exTerminarConservando hace el snapshot del DOM (T02, sin esperar
+    // al debounce del autoguardado) y confirma el respaldo por fila (T01, no cierra si alguno falla). Se
+    // devuelve su promesa para poder await-earla; no se descarta nada ni se obliga a esperar.
+    if(pend.length){ return _exTerminarConservando(pend); }
     showToast('Aún no hay ningún ejercicio listo para enviar','warning'); return;
   }
   // [R03-06] finalización parcial: el terapeuta CONFIRMA enviar los listos; los pendientes quedan en su
@@ -33150,7 +33192,13 @@ async function _exRecuperar(pid){
     rows.forEach(function(r){
       if(r.estado==='ok' || !r.file) return;
       if(r.estado==='pausado'){ window._exPausa=window._exPausa||{}; window._exPausa[r.nid]=true; return; }
-      if(r.estado==='offline'){ if(!(window._exColaOffline||[]).some(function(x){return x.nid===r.nid;})) (window._exColaOffline=window._exColaOffline||[]).push(r); return; }
+      if(r.estado==='offline'){
+        // [REV06.2 T03] Si el equipo YA está conectado al reabrir, NO esperar un evento 'online' que nunca
+        // llegará (ya está online) → reanudar la subida de inmediato. Sin conexión, queda en la cola a la
+        // espera. Una pausa explícita del fisio (_exPausa) se respeta: no se reanuda sin ▶ Reanudar.
+        if(typeof navigator!=='undefined' && navigator.onLine!==false && !(window._exPausa&&window._exPausa[r.nid])){ _exEncolar(r); return; }
+        if(!(window._exColaOffline||[]).some(function(x){return x.nid===r.nid;})) (window._exColaOffline=window._exColaOffline||[]).push(r); return;
+      }
       _exEncolar(r);
     });
     try{ showToast('Recuperé '+rows.length+' video(s) a medio guardar','info'); }catch(_){}
